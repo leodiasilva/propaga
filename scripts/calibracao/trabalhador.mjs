@@ -9,6 +9,7 @@ const combustivel = {
   meta: workerData.meta,
   grade: new Uint8Array(workerData.grade),
   altitude: workerData.altitude ? new Float32Array(workerData.altitude) : null,
+  derrubada: workerData.derrubada ? new Uint16Array(workerData.derrubada) : null,
 }
 const casos = []
 

@@ -139,3 +139,12 @@ describe('declividade', () => {
     expect(fatorDeDeclive(-graus(20), 100)).toBeGreaterThan(0.5)
   })
 })
+
+describe('derrubada recente', () => {
+  it('queima como capim baixo, exposta ao vento, e muito mais rápido que a mata em pé', () => {
+    const derrubada = comportamento(CLASSE.DERRUBADA, clima())
+    expect(derrubada).toEqual(comportamento(CLASSE.PASTO, clima()))
+    expect(derrubada.excentricidade).toBeGreaterThan(0)
+    expect(derrubada.cabeca).toBeGreaterThan(comportamento(CLASSE.FLORESTA, clima()).cabeca * 5)
+  })
+})

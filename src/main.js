@@ -34,6 +34,7 @@ const NOME_DA_CLASSE = {
   [CLASSE.FLORESTA]: 'floresta',
   [CLASSE.PASTO]: 'pasto ou lavoura',
   [CLASSE.CAMPO_UMIDO]: 'campo úmido',
+  [CLASSE.DERRUBADA]: 'derrubada recente',
 }
 
 const el = {

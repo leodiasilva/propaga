@@ -27,9 +27,14 @@ function sorteio(texto) {
  */
 export async function montarEquipe({ de = '0000', ate = '9999', fracao = 1, maxHoras = Infinity, processos } = {}) {
   const n = processos ?? Math.max(1, availableParallelism() - 2)
-  const { meta, grade, altitude } = carregarCombustivel()
+  const { meta, grade, altitude, derrubada } = carregarCombustivel()
   const compartilhada = new SharedArrayBuffer(grade.length)
   new Uint8Array(compartilhada).set(grade)
+  let derrubadaCompartilhada = null
+  if (derrubada) {
+    derrubadaCompartilhada = new SharedArrayBuffer(derrubada.byteLength)
+    new Uint16Array(derrubadaCompartilhada).set(derrubada)
+  }
   let altitudeCompartilhada = null
   if (altitude) {
     altitudeCompartilhada = new SharedArrayBuffer(altitude.byteLength)
@@ -52,7 +57,7 @@ export async function montarEquipe({ de = '0000', ate = '9999', fracao = 1, maxH
   const trabalhadores = lotes.map(
     () =>
       new Worker(join(AQUI, 'trabalhador.mjs'), {
-        workerData: { meta, grade: compartilhada, altitude: altitudeCompartilhada },
+        workerData: { meta, grade: compartilhada, altitude: altitudeCompartilhada, derrubada: derrubadaCompartilhada },
       }),
   )
   const resposta = (trabalhador, tipo) =>

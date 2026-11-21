@@ -13,6 +13,7 @@ export const AJUSTES_NEUTROS = Object.freeze({
     [CLASSE.FLORESTA]: 1,
     [CLASSE.PASTO]: 1,
     [CLASSE.CAMPO_UMIDO]: 1,
+    [CLASSE.DERRUBADA]: 1,
   }),
   vento: 1,
   elipse: 1,
@@ -73,6 +74,7 @@ export function comportamento(classe, clima, ajustes = AJUSTES_NEUTROS) {
     case CLASSE.CAMPO_UMIDO: // provisório: a calibrar com a experiência de campo
       return { cabeca: velocidade * taxaCapim(CAPIM.NATURAL, noFogo), excentricidade }
     case CLASSE.PASTO:
+    case CLASSE.DERRUBADA:
       return { cabeca: velocidade * taxaCapim(CAPIM.PASTEJADO, noFogo), excentricidade }
     case CLASSE.FLORESTA:
       // sob o dossel o vento quase não chega ao fogo rasteiro: avanço circular

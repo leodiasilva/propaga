@@ -11,6 +11,9 @@ export const CLASSE = Object.freeze({
   FLORESTA: 2, // fogo rasteiro de sub-bosque
   PASTO: 3, // capim baixo, pastejado ou área aberta antropizada
   CAMPO_UMIDO: 4, // campo alagável e vereda; por ora queima como o lavrado
+  // mata cortada há até 24 meses (DETER e PRODES): galhada seca no chão,
+  // exposta ao vento; queima como capim baixo, com multiplicador calibrado
+  DERRUBADA: 5,
 })
 
 // Capim: modelo de Cheney, Gould e Catchpole (1998), CSIRO.

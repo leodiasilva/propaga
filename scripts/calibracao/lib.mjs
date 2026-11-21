@@ -23,7 +23,10 @@ export function carregarCombustivel() {
   const arquivoAltitude = join(TRABALHO, 'altitude.bin')
   const bruto = existsSync(arquivoAltitude) ? readFileSync(arquivoAltitude) : null
   const altitude = bruto ? new Float32Array(bruto.buffer, bruto.byteOffset, bruto.length / 4) : null
-  return { meta, grade, altitude }
+  const arquivoDerrubada = join(TRABALHO, 'derrubada.bin')
+  const brutoD = existsSync(arquivoDerrubada) ? readFileSync(arquivoDerrubada) : null
+  const derrubada = brutoD ? new Uint16Array(brutoD.buffer, brutoD.byteOffset, brutoD.length / 2) : null
+  return { meta, grade, altitude, derrubada }
 }
 
 export function lerCasos() {
@@ -75,7 +78,10 @@ export function climaDoCaso(caso) {
  * Recorta a janela de combustível do caso e converte os perímetros em células.
  * Devolve null se o caso não couber na janela.
  */
-export function prepararCaso(caso, { meta, grade, altitude }) {
+// mata cortada há até este número de meses vira derrubada recente
+export const MESES_DE_DERRUBADA = 24
+
+export function prepararCaso(caso, { meta, grade, altitude, derrubada }) {
   const g = meta.celulaGraus
   const n = N_JANELA
   const meio = (n - 1) / 2
@@ -90,6 +96,17 @@ export function prepararCaso(caso, { meta, grade, altitude }) {
     const origem = (lin0 + lin) * meta.colunas + col0
     classes.set(grade.subarray(origem, origem + n), lin * n)
     if (elevacao) elevacao.set(altitude.subarray(origem, origem + n), lin * n)
+    if (derrubada) {
+      // só cortes vistos até a data do caso: nada de informação do futuro
+      const mesDoCaso = (Number(caso.inicio.slice(0, 4)) - 2000) * 12 + Number(caso.inicio.slice(5, 7))
+      for (let col = 0; col < n; col++) {
+        const corte = derrubada[origem + col]
+        const i = lin * n + col
+        if (corte && classes[i] === CLASSE.FLORESTA && corte <= mesDoCaso && mesDoCaso - corte <= MESES_DE_DERRUBADA) {
+          classes[i] = CLASSE.DERRUBADA
+        }
+      }
+    }
   }
 
   const indices = (geometria) =>

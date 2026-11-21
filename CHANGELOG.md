@@ -2,6 +2,7 @@
 
 ## 21/11/2026
 
+- Derrubada recente: `scripts/preparar_desmatamento.py` junta o corte raso do DETER e do PRODES (INPE, TerraBrasilis) num mapa datado. Floresta cortada nos últimos 24 meses vira a classe "derrubada recente", que queima como capim baixo, com velocidade calibrada à parte. Na calibração, cada caso só vê cortes anteriores à própria data.
 - Relevo: o motor considera a declividade de cada passo (o fogo sobe a encosta mais depressa do que desce), com a altitude do TOPODATA (INPE) gerada por `scripts/preparar_relevo.py`. Fora do Brasil o terreno é tratado como plano. A calibração também usa a altitude.
 - `scripts/calibracao/calibrar.mjs`: otimiza os ajustes do motor nos casos de treino e mede nos de teste, preparando os casos uma vez só.
 - Faixas de incerteza: cada simulação roda cinco cenários (o provável e variações de vento e umidade dentro do erro típico da previsão) num processo separado do navegador. O mapa mostra listrado o que só o pior caso alcança em 12 h, e a lista do que está no caminho do fogo marca o que é "só no pior caso". Amplitudes provisórias, a trocar pelo espalhamento medido na calibração.

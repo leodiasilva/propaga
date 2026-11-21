@@ -30,6 +30,9 @@ def main():
             arquivo = ORIGEM / f"c{bc}_l{bl}.png"
             if arquivo.exists():
                 bloco = np.asarray(Image.open(arquivo), dtype=np.uint8) // meta["passoCinza"]
+                # a derrubada do mapa de hoje volta a ser floresta: a calibração
+                # aplica a derrubada datada de cada caso, sem olhar o futuro
+                bloco[bloco == 5] = 2
                 grade[bl * b : (bl + 1) * b, bc * b : (bc + 1) * b] = bloco
     DESTINO.mkdir(parents=True, exist_ok=True)
     grade.tofile(DESTINO / "combustivel.bin")

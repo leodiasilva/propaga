@@ -36,8 +36,16 @@ const MAX_HORAS = Number(args['max-horas'] ?? 3)
 const AVALIACOES = Number(args.avaliacoes ?? 120)
 
 // Parâmetros otimizados, todos multiplicadores em escala log (0 = valor da literatura)
-const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'vento', 'elipse']
-const LIMITES = { lavrado: [-3, 1.5], pasto: [-3, 1.5], floresta: [-2, 2.5], campoUmido: [-3, 1.5], vento: [-1.6, 0.4], elipse: [-1, 0.7] }
+const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse']
+const LIMITES = {
+  lavrado: [-3, 1.5],
+  pasto: [-3, 1.5],
+  floresta: [-2, 2.5],
+  campoUmido: [-3, 1.5],
+  derrubada: [-3, 1.5],
+  vento: [-1.6, 0.4],
+  elipse: [-1, 0.7],
+}
 
 function paraParametros(x) {
   const v = Object.fromEntries(NOMES.map((nome, i) => [nome, Math.exp(Math.min(LIMITES[nome][1], Math.max(LIMITES[nome][0], x[i])))]))
@@ -48,6 +56,7 @@ function paraParametros(x) {
         [CLASSE.PASTO]: v.pasto,
         [CLASSE.FLORESTA]: v.floresta,
         [CLASSE.CAMPO_UMIDO]: v.campoUmido,
+        [CLASSE.DERRUBADA]: v.derrubada,
       },
       vento: v.vento,
       elipse: v.elipse,

@@ -48,8 +48,13 @@ BLOCO_SAIDA = 500  # células por bloco PNG
 PASSO_CINZA = 50  # valor gravado no PNG = classe * 50
 
 # Classes de combustível (iguais às de src/motor/parametros.js)
-NAO_QUEIMA, LAVRADO, FLORESTA, PASTO, CAMPO_UMIDO = 0, 1, 2, 3, 4
-N_CLASSES = 5
+NAO_QUEIMA, LAVRADO, FLORESTA, PASTO, CAMPO_UMIDO, DERRUBADA = 0, 1, 2, 3, 4, 5
+N_CLASSES = 5  # classes vindas dos mapas de cobertura; a derrubada entra depois
+
+# Derrubada recente: floresta com corte raso (DETER ou PRODES) nos últimos meses.
+# O mapa datado vem de scripts/preparar_desmatamento.py.
+DERRUBADA_BIN = RAIZ / "dados" / "trabalho" / "derrubada.bin"
+MESES_DE_DERRUBADA = 24
 
 # MapBiomas coleção 11 -> combustível
 DE_MAPBIOMAS = {
@@ -95,6 +100,7 @@ COR_DA_CLASSE = {
     FLORESTA: (47, 107, 58, 255),
     PASTO: (190, 214, 110, 255),
     CAMPO_UMIDO: (110, 180, 160, 255),
+    DERRUBADA: (181, 101, 29, 255),
     NAO_QUEIMA: (150, 150, 150, 255),
 }
 COR_DA_AGUA = (95, 150, 210, 255)
@@ -171,6 +177,20 @@ def main():
                     cores[agua_v] = COR_DA_AGUA
                     visao[i * v : (i + 1) * v, j * v : (j + 1) * v] = cores
 
+    # floresta cortada recentemente vira derrubada (grade e imagem do mapa)
+    if DERRUBADA_BIN.exists():
+        import time
+
+        corte = np.fromfile(DERRUBADA_BIN, dtype=np.uint16).reshape(linhas, colunas)
+        hoje = time.gmtime()
+        mes_atual = (hoje.tm_year - 2000) * 12 + hoje.tm_mon
+        recente = (corte > 0) & (mes_atual - corte.astype(np.int32) <= MESES_DE_DERRUBADA) & (grade == FLORESTA)
+        grade[recente] = DERRUBADA
+        fator = colunas // visao.shape[1]
+        recente_v = recente.reshape(visao.shape[0], fator, visao.shape[1], fator).mean(axis=(1, 3)) >= 0.5
+        visao[recente_v] = COR_DA_CLASSE[DERRUBADA]
+        print(f"derrubada recente (até {MESES_DE_DERRUBADA} meses): {recente.sum()} células")
+
     for antigo in SAIDA.glob("c*_l*.png"):
         antigo.unlink()
     total = 0
@@ -184,7 +204,7 @@ def main():
     Image.fromarray(visao, mode="RGBA").save(SAIDA / "visao.png", optimize=True)
 
     meta = {
-        "fonte": "MapBiomas coleção 11 (2025) no Brasil; ESA WorldCover 2021 fora do Brasil",
+        "fonte": "MapBiomas coleção 11 (2025) no Brasil; ESA WorldCover 2021 fora do Brasil; derrubada recente do DETER e PRODES (INPE)",
         "oeste": OESTE,
         "norte": NORTE,
         "celulaGraus": CELULA,
@@ -200,7 +220,7 @@ def main():
     }
     (SAIDA / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    nomes = ["nao queima", "lavrado", "floresta", "pasto", "campo umido"]
+    nomes = ["nao queima", "lavrado", "floresta", "pasto", "campo umido", "derrubada"]
     for k, nome in enumerate(nomes):
         print(f"{nome}: {(grade == k).mean() * 100:.1f}%")
     print(f"MapBiomas cobre {np.mean(do_mapbiomas) * 100:.0f}% da grade")
