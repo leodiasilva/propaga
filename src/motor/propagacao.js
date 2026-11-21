@@ -1,4 +1,4 @@
-import { comportamento, taxaNaDirecao } from './taxa.js'
+import { comportamento, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
 
 // Raio da vizinhança, em células. O caminho mínimo só anda nas direções dos
 // vizinhos, então a mancha é um polígono inscrito na elipse real: com poucas
@@ -114,7 +114,8 @@ class Fila {
  * Calcula a hora de chegada do fogo em cada célula, por caminho mínimo
  * (Dijkstra), na linha do "minimum travel time" de Finney (2002).
  *
- * @param {{nx: number, ny: number, celula: number, classes: Uint8Array}} grade
+ * @param {{nx: number, ny: number, celula: number, classes: Uint8Array, elevacao?: Float32Array}} grade
+ *   `elevacao` é a altitude de cada célula em metros (NaN onde não se sabe).
  *   `celula` é o lado da célula em metros; a linha 0 é a mais ao norte.
  * @param {object|object[]} clima ventoKmh, ventoDe (graus, de onde o vento vem),
  *   umidadeCapim, curaCapim, umidadeSerrapilheira. Pode ser uma lista com um
@@ -128,7 +129,7 @@ class Fila {
  *   fogo não chega.
  */
 export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes } = {}) {
-  const { nx, ny, celula, classes } = grade
+  const { nx, ny, celula, classes, elevacao } = grade
   const chegada = new Float64Array(nx * ny).fill(Infinity)
 
   const climas = Array.isArray(clima) ? clima : [clima]
@@ -181,7 +182,11 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes
       if (!queima[q + classe]) return Infinity
       minutosPorMetro += fracao * minPorMetro[m + classe * N_VIZ + k]
     }
-    return minutosPorMetro * v.distancia * celula
+    const metros = v.distancia * celula
+    if (!elevacao) return minutosPorMetro * metros
+    // a declividade do passo acelera a subida e freia a descida
+    const dz = elevacao[(lin + v.dl) * nx + col + v.dc] - elevacao[lin * nx + col]
+    return (minutosPorMetro * metros) / fatorDeDeclive(dz, metros)
   }
 
   const fila = new Fila()

@@ -20,7 +20,10 @@ const RAIO_BUFFER = 4 // células; o Censipam usa 400 m em torno de cada foco
 export function carregarCombustivel() {
   const meta = JSON.parse(readFileSync(join(TRABALHO, 'combustivel.meta.json'), 'utf8'))
   const grade = new Uint8Array(readFileSync(join(TRABALHO, 'combustivel.bin')).buffer)
-  return { meta, grade }
+  const arquivoAltitude = join(TRABALHO, 'altitude.bin')
+  const bruto = existsSync(arquivoAltitude) ? readFileSync(arquivoAltitude) : null
+  const altitude = bruto ? new Float32Array(bruto.buffer, bruto.byteOffset, bruto.length / 4) : null
+  return { meta, grade, altitude }
 }
 
 export function lerCasos() {
@@ -72,7 +75,7 @@ export function climaDoCaso(caso) {
  * Recorta a janela de combustível do caso e converte os perímetros em células.
  * Devolve null se o caso não couber na janela.
  */
-export function prepararCaso(caso, { meta, grade }) {
+export function prepararCaso(caso, { meta, grade, altitude }) {
   const g = meta.celulaGraus
   const n = N_JANELA
   const meio = (n - 1) / 2
@@ -82,9 +85,11 @@ export function prepararCaso(caso, { meta, grade }) {
 
   const janela = { oeste: meta.oeste + col0 * g, norte: meta.norte - lin0 * g, celulaGraus: g, n }
   const classes = new Uint8Array(n * n)
+  const elevacao = altitude ? new Float32Array(n * n) : null
   for (let lin = 0; lin < n; lin++) {
     const origem = (lin0 + lin) * meta.colunas + col0
     classes.set(grade.subarray(origem, origem + n), lin * n)
+    if (elevacao) elevacao.set(altitude.subarray(origem, origem + n), lin * n)
   }
 
   const indices = (geometria) =>
@@ -112,7 +117,7 @@ export function prepararCaso(caso, { meta, grade }) {
   const celula = (M_POR_GRAU * g + M_POR_GRAU * g * Math.cos((caso.centro.lat * Math.PI) / 180)) / 2
   const distancias = mapaDeDistancias(inicio, n)
   const avancoObs = avanco(observado, distancias) * celula
-  return { n, celula, classes, inicio, frente, observado, distancias, avancoObs }
+  return { n, celula, classes, elevacao, inicio, frente, observado, distancias, avancoObs }
 }
 
 /**
@@ -196,7 +201,7 @@ function dilatar(celulas, n, raio) {
  * @param {{ajustes?: object, curaCapim?: number, umidadeSerrapilheira?: number}} parametros
  */
 export function avaliar(preparo, clima, caso, parametros = {}) {
-  const { n, celula, classes, inicio, frente, observado, distancias, avancoObs } = preparo
+  const { n, celula, classes, elevacao, inicio, frente, observado, distancias, avancoObs } = preparo
   const { ajustes, curaCapim = 95, umidadeSerrapilheira = 30 } = parametros
   const climas = clima.map((c) => ({
     ventoKmh: c.ventoKmh,
@@ -207,7 +212,7 @@ export function avaliar(preparo, clima, caso, parametros = {}) {
   }))
   const minutos = caso.horas * 60
   const { chegada } = simular(
-    { nx: n, ny: n, celula, classes },
+    { nx: n, ny: n, celula, classes, ...(elevacao ? { elevacao } : {}) },
     climas,
     frente.map((i) => ({ col: i % n, lin: Math.floor(i / n) })),
     { tempoMaximo: minutos, ajustes },

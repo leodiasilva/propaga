@@ -1,0 +1,10 @@
+{
+  "fonte": "TOPODATA (INPE), altitude derivada do SRTM, CC BY 4.0",
+  "oeste": -66.0,
+  "norte": 6.0,
+  "celulaGraus": 0.001,
+  "colunas": 9000,
+  "linhas": 9000,
+  "bloco": 500,
+  "codificacao": "altitude = R * 256 + G; B = 255 com dado, 0 sem dado"
+}

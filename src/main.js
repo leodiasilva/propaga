@@ -4,6 +4,7 @@ import './estilo.css'
 import { CAIXA_RORAIMA, dentroDaCaixa } from './regiao.js'
 import { janelaEmTornoDe } from './grade.js'
 import { carregarJanela } from './combustivel.js'
+import { carregarAltitude } from './relevo.js'
 import { buscarPrevisao, climasDaPrevisao, pontoCardeal, ventoMedioDe } from './clima.js'
 import { buscarFocos, focosParaGeoJSON } from './focos.js'
 import { buscarPainel, CLASSE_FRENTE_24H, frentesDoEvento, STATUS } from './censipam.js'
@@ -23,6 +24,7 @@ const [oeste, sul, leste, norte] = CAIXA_RORAIMA
 const HORIZONTE_MIN = FAIXAS.at(-1).horas * 60
 const BASE_COMBUSTIVEL = `${import.meta.env.BASE_URL}dados/combustivel/`
 const BASE_TERRITORIO = `${import.meta.env.BASE_URL}dados/territorio/`
+const BASE_RELEVO = `${import.meta.env.BASE_URL}dados/relevo/`
 const FUSO = 'America/Boa_Vista'
 const CURA_DO_CAPIM = 95 // % de capim seco; estação seca
 
@@ -70,6 +72,8 @@ mapa.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
 mapa.getCanvas().style.cursor = 'crosshair'
 
 let meta = null
+// grade de altitude; sem ela o terreno é tratado como plano
+let metaRelevo = null
 let painel = null
 // terras indígenas, unidades de conservação, localidades e rodovias
 const territorio = { terrasIndigenas: [], unidadesConservacao: [], localidades: [], rodovias: [] }
@@ -275,7 +279,10 @@ async function simularOrigem() {
   const climas = await obterClimas(ponto)
   if (estaRodada !== rodada) return // o usuário já pediu outra simulação
   const janela = janelaEmTornoDe(ponto, { ventoDe: ventoMedioDe(climas) }, meta)
-  const classes = await carregarJanela(meta, BASE_COMBUSTIVEL, janela.col0, janela.lin0, janela.n)
+  const [classes, elevacao] = await Promise.all([
+    carregarJanela(meta, BASE_COMBUSTIVEL, janela.col0, janela.lin0, janela.n),
+    metaRelevo ? carregarAltitude(metaRelevo, BASE_RELEVO, janela.col0, janela.lin0, janela.n) : null,
+  ])
   if (estaRodada !== rodada) return
 
   const ignicao = geometrias.length ? celulasDasGeometrias(geometrias, janela) : [janela.ignicao]
@@ -287,7 +294,7 @@ async function simularOrigem() {
       if (!naFrente.has(i)) classes[i] = CLASSE.NAO_QUEIMA
     }
   }
-  const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes }
+  const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes, ...(elevacao ? { elevacao } : {}) }
   const { provavel: chegada, piorCaso, milissegundos } = await simularCenarios(grade, climas, ignicao)
   if (estaRodada !== rodada) return
 
@@ -577,6 +584,10 @@ mapa.once('style.load', async () => {
 
   carregarPainel()
   carregarTerritorio()
+  fetch(`${BASE_RELEVO}meta.json`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((m) => (metaRelevo = m))
+    .catch(() => {})
 
   try {
     meta = await (await fetch(`${BASE_COMBUSTIVEL}meta.json`)).json()

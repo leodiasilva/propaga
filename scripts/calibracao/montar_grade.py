@@ -1,4 +1,4 @@
-"""Junta os blocos PNG de combustível num único arquivo binário.
+"""Junta os blocos PNG de combustível (e de altitude) em arquivos binários únicos.
 
 A demo lê os blocos PNG de public/dados/combustivel/. A calibração roda no
 Node e precisa ler janelas da grade muitas vezes; para isso este script grava
@@ -35,6 +35,20 @@ def main():
     grade.tofile(DESTINO / "combustivel.bin")
     shutil.copy(ORIGEM / "meta.json", DESTINO / "combustivel.meta.json")
     print(grade.shape, {int(k): int(n) for k, n in zip(*np.unique(grade, return_counts=True))})
+
+    # altitude (TOPODATA), em float32 com NaN onde não há dado
+    relevo = RAIZ / "public" / "dados" / "relevo"
+    if (relevo / "meta.json").exists():
+        altitude = np.full((meta["linhas"], meta["colunas"]), np.nan, dtype=np.float32)
+        for bl in range(meta["linhas"] // b):
+            for bc in range(meta["colunas"] // b):
+                arquivo = relevo / f"c{bc}_l{bl}.png"
+                if arquivo.exists():
+                    rgb = np.asarray(Image.open(arquivo).convert("RGB"), dtype=np.float32)
+                    bloco = np.where(rgb[..., 2] >= 128, rgb[..., 0] * 256 + rgb[..., 1], np.nan)
+                    altitude[bl * b : (bl + 1) * b, bc * b : (bc + 1) * b] = bloco
+        altitude.tofile(DESTINO / "altitude.bin")
+        print("altitude:", f"{(~np.isnan(altitude)).mean() * 100:.0f}% com dado")
 
 
 if __name__ == "__main__":

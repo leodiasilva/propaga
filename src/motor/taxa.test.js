@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSE } from './parametros.js'
-import { AJUSTES_NEUTROS, comportamento, taxaNaDirecao } from './taxa.js'
+import { AJUSTES_NEUTROS, comportamento, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
 
 const clima = (extra = {}) => ({
   ventoKmh: 20,
@@ -116,5 +116,26 @@ describe('ajustes de calibração', () => {
     const base = comportamento(CLASSE.LAVRADO, clima())
     expect(fina.cabeca).toBe(base.cabeca)
     expect(fina.excentricidade).toBeGreaterThan(base.excentricidade)
+  })
+})
+
+describe('declividade', () => {
+  const graus = (g) => Math.tan((g * Math.PI) / 180) * 100 // subida em 100 m
+
+  it('terreno plano ou sem altitude não muda a velocidade', () => {
+    expect(fatorDeDeclive(0, 100)).toBe(1)
+    expect(fatorDeDeclive(Number.NaN, 100)).toBe(1)
+  })
+
+  it('no aclive a velocidade dobra a cada 10 graus, até 20 graus', () => {
+    expect(fatorDeDeclive(graus(10), 100)).toBeCloseTo(2, 6)
+    expect(fatorDeDeclive(graus(20), 100)).toBeCloseTo(4, 6)
+    expect(fatorDeDeclive(graus(40), 100)).toBeCloseTo(4, 6)
+  })
+
+  it('no declive a velocidade cai, mas nunca abaixo da metade', () => {
+    const f10 = fatorDeDeclive(-graus(10), 100)
+    expect(f10).toBeCloseTo(2 / 3, 6)
+    expect(fatorDeDeclive(-graus(20), 100)).toBeGreaterThan(0.5)
   })
 })

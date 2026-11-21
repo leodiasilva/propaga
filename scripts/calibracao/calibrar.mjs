@@ -1,0 +1,181 @@
+// Calibra os ajustes do motor nos casos reais de treino e mede no teste.
+//
+// Os casos são preparados uma vez só; depois o otimizador (Nelder-Mead em
+// escala logarítmica, sem derivadas) testa conjuntos de parâmetros até o
+// erro parar de cair. O teste usa casos de outro período, que o otimizador
+// nunca viu.
+//
+// Uso:
+//   node scripts/calibracao/calibrar.mjs [--treino-ate 2025-07-01]
+//        [--fracao-treino 0.3] [--max-horas 12] [--avaliacoes 120]
+//
+// Saída: dados/trabalho/calibracao.json e src/motor/calibracao.json (os
+// ajustes que a demo passa a usar).
+
+import { writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { CLASSE } from '../../src/motor/parametros.js'
+import { montarEquipe, resumir } from './equipe.mjs'
+
+const AQUI = dirname(fileURLToPath(import.meta.url))
+const TRABALHO = join(AQUI, '..', '..', 'dados', 'trabalho')
+const SAIDA_MOTOR = join(AQUI, '..', '..', 'src', 'motor', 'calibracao.json')
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((pares, valor, i, lista) => {
+    if (valor.startsWith('--')) pares.push([valor.slice(2), lista[i + 1]])
+    return pares
+  }, []),
+)
+const TREINO_ATE = args['treino-ate'] ?? '2025-07-01'
+const FRACAO_TREINO = Number(args['fracao-treino'] ?? 0.3)
+const MAX_HORAS = Number(args['max-horas'] ?? 12)
+const AVALIACOES = Number(args.avaliacoes ?? 120)
+
+// Parâmetros otimizados, todos multiplicadores em escala log (0 = valor da literatura)
+const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'vento', 'elipse']
+const LIMITES = { lavrado: [-3, 1.5], pasto: [-3, 1.5], floresta: [-2, 2.5], campoUmido: [-3, 1.5], vento: [-1.6, 0.4], elipse: [-1, 0.7] }
+
+function paraParametros(x) {
+  const v = Object.fromEntries(NOMES.map((nome, i) => [nome, Math.exp(Math.min(LIMITES[nome][1], Math.max(LIMITES[nome][0], x[i])))]))
+  return {
+    ajustes: {
+      velocidade: {
+        [CLASSE.LAVRADO]: v.lavrado,
+        [CLASSE.PASTO]: v.pasto,
+        [CLASSE.FLORESTA]: v.floresta,
+        [CLASSE.CAMPO_UMIDO]: v.campoUmido,
+      },
+      vento: v.vento,
+      elipse: v.elipse,
+    },
+    // a mata conta como seca o bastante para queimar: os casos são de fogo real
+    umidadeSerrapilheira: 15,
+  }
+}
+
+/**
+ * Erro de um conjunto de resultados: média do erro logarítmico do avanço,
+ * limitado a 3 (um fator de 20), nos casos em que o evento cresceu.
+ */
+function erro(resultados, celula = 111) {
+  const validos = resultados.filter((r) => r.avancoObs >= celula && r.horas <= MAX_HORAS)
+  if (validos.length === 0) return Infinity
+  let soma = 0
+  for (const r of validos) soma += Math.min(3, Math.abs(Math.log(Math.max(r.avancoSim, celula / 2) / r.avancoObs)))
+  return soma / validos.length
+}
+
+/** Nelder-Mead simples. */
+async function nelderMead(f, x0, passo, maxAval) {
+  const n = x0.length
+  let simplex = [x0, ...x0.map((_, i) => x0.map((v, j) => (i === j ? v + passo : v)))]
+  let valores = []
+  let avaliacoes = 0
+  for (const x of simplex) {
+    valores.push(await f(x))
+    avaliacoes++
+  }
+  while (avaliacoes < maxAval) {
+    const ordem = valores.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i)
+    simplex = ordem.map((i) => simplex[i])
+    valores = ordem.map((i) => valores[i])
+    if (valores[n] - valores[0] < 1e-4) break
+    const centro = x0.map((_, j) => simplex.slice(0, n).reduce((s, x) => s + x[j], 0) / n)
+    const ponto = (t) => centro.map((c, j) => c + t * (simplex[n][j] - c))
+    const refletido = ponto(-1)
+    const fr = await f(refletido)
+    avaliacoes++
+    if (fr < valores[0]) {
+      const expandido = ponto(-2)
+      const fe = await f(expandido)
+      avaliacoes++
+      if (fe < fr) {
+        simplex[n] = expandido
+        valores[n] = fe
+      } else {
+        simplex[n] = refletido
+        valores[n] = fr
+      }
+    } else if (fr < valores[n - 1]) {
+      simplex[n] = refletido
+      valores[n] = fr
+    } else {
+      const contraido = ponto(0.5)
+      const fc = await f(contraido)
+      avaliacoes++
+      if (fc < valores[n]) {
+        simplex[n] = contraido
+        valores[n] = fc
+      } else {
+        for (let i = 1; i <= n; i++) {
+          simplex[i] = simplex[i].map((v, j) => simplex[0][j] + 0.5 * (v - simplex[0][j]))
+          valores[i] = await f(simplex[i])
+          avaliacoes++
+        }
+      }
+    }
+  }
+  const melhor = valores.indexOf(Math.min(...valores))
+  return { x: simplex[melhor], valor: valores[melhor], avaliacoes }
+}
+
+const relogio = Date.now()
+const segundos = () => ((Date.now() - relogio) / 1000).toFixed(0)
+
+const treino = await montarEquipe({ ate: TREINO_ATE, fracao: FRACAO_TREINO })
+console.log(`treino: ${treino.total} casos antes de ${TREINO_ATE} (${segundos()} s)`)
+
+const historico = []
+const objetivo = async (x) => {
+  const valor = erro(await treino.avaliar(paraParametros(x)))
+  historico.push({ x, valor })
+  if (historico.length % 5 === 0) {
+    const melhor = Math.min(...historico.map((h) => h.valor))
+    console.log(`${historico.length} avaliações, melhor erro ${melhor.toFixed(4)} (${segundos()} s)`)
+  }
+  return valor
+}
+
+const neutro = NOMES.map(() => 0)
+const erroNeutroTreino = await objetivo(neutro)
+const otimo = await nelderMead(objetivo, neutro, 0.5, AVALIACOES)
+const resumoTreino = {
+  neutro: resumir(await treino.avaliar(paraParametros(neutro))),
+  calibrado: resumir(await treino.avaliar(paraParametros(otimo.x))),
+}
+await treino.encerrar()
+
+const teste = await montarEquipe({ de: TREINO_ATE })
+console.log(`teste: ${teste.total} casos a partir de ${TREINO_ATE} (${segundos()} s)`)
+const resultadosNeutro = await teste.avaliar(paraParametros(neutro))
+const resultadosCalibrado = await teste.avaliar(paraParametros(otimo.x))
+await teste.encerrar()
+
+const nomesDasClasses = Object.fromEntries(Object.entries(CLASSE).map(([nome, codigo]) => [codigo, nome]))
+const porClasse = (resultados) =>
+  Object.fromEntries(
+    [...new Set(resultados.map((r) => r.classe))].map((c) => [nomesDasClasses[c], resumir(resultados.filter((r) => r.classe === c))]),
+  )
+
+const parametros = paraParametros(otimo.x)
+const relatorio = {
+  data: new Date().toISOString(),
+  configuracao: { TREINO_ATE, FRACAO_TREINO, MAX_HORAS, AVALIACOES, avaliacoesFeitas: otimo.avaliacoes + 1 },
+  multiplicadores: Object.fromEntries(NOMES.map((nome, i) => [nome, Math.exp(otimo.x[i])])),
+  erro: {
+    treino: { neutro: erroNeutroTreino, calibrado: otimo.valor },
+    teste: { neutro: erro(resultadosNeutro), calibrado: erro(resultadosCalibrado) },
+  },
+  treino: resumoTreino,
+  teste: {
+    neutro: resumir(resultadosNeutro),
+    calibrado: resumir(resultadosCalibrado),
+    porClasseCalibrado: porClasse(resultadosCalibrado),
+  },
+}
+writeFileSync(join(TRABALHO, 'calibracao.json'), JSON.stringify({ relatorio, historico }, null, 1))
+writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros }, null, 2)}\n`)
+console.log(JSON.stringify(relatorio, null, 1))
+console.log(`pronto em ${segundos()} s`)

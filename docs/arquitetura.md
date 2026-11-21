@@ -54,7 +54,14 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `src/rasterizar.js` | Converte os polígonos das frentes em células da grade |
 | `src/focos.js` | Busca e lê o CSV de focos de calor do INPE (camada opcional) |
 | `scripts/preparar_combustivel.py` | Gera a grade de combustível a partir do MapBiomas (Brasil) e do ESA WorldCover (fora), rodando fora da demo |
-| `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa |
+| `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa, com o pior caso listrado |
+| `src/cenarios.js` | Os cinco cenários de vento e umidade e o envelope do pior caso |
+| `src/simulador.worker.js` | Roda os cenários num Web Worker, sem travar a tela |
+| `src/impacto.js` | O que está no caminho do fogo: localidades, terras indígenas, unidades de conservação, rodovias, e o carbono do lavrado em risco |
+| `src/relevo.js` | Baixa e decodifica os blocos de altitude que a janela toca |
+| `scripts/preparar_territorio.py` | Gera as camadas de território (Painel do Fogo e SIGGARR) |
+| `scripts/preparar_relevo.py` | Gera a grade de altitude a partir do TOPODATA (INPE) |
+| `scripts/calibracao/` | Monta os casos reais, mede o acerto e calibra os ajustes do motor (ADR 0004) |
 
 - **Vizinhança de 96 direções** (raio de 6 células). O caminho mínimo só anda nas direções dos vizinhos, então a mancha é um polígono inscrito na elipse real. Com 16 direções e vento de 15 km/h a área saía 41% menor que a teórica; com 96, o erro fica entre 1% e 8%.
 - **O tempo de cada passo soma o combustível de todas as células atravessadas.** Uma faixa estreita de mata atrasa o fogo e uma barreira de uma célula o segura, inclusive em diagonal.
@@ -62,7 +69,10 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 - **Combustível real** desde 21/11, a partir do ESA WorldCover ([detalhes](dados/fontes.md)). O diagrama acima cita o MapBiomas, que ficou como alternativa.
 - **Clima por hora** desde 21/11: o motor recebe um clima para cada hora. Cada passo do fogo usa o clima da hora em que acontece; se não termina dentro da hora, o que falta segue no ritmo da hora seguinte. Assim o fogo desacelera à noite, quando a umidade sobe.
 - **Ignição pela frente de fogo** desde 21/11: ao escolher um evento do Censipam, o fogo parte de todas as células da frente das últimas 24 horas, e a área que o evento já atingiu vira área sem combustível. Sem isso, com o vento soprando sobre a área queimada, a projeção "requeimava" o próprio evento.
-- **Limitações atuais:** vento igual em toda a janela (a previsão é a do ponto de ignição); sem declividade; pasto e campo nativo não separados; simular a partir de um foco antigo começa "agora", não na hora da detecção.
+- **Declividade** desde 21/11: cada passo do fogo usa a diferença de altitude entre as duas células. No aclive a velocidade dobra a cada 10 graus; no declive cai, tendendo à metade; o ângulo é limitado a 20 graus (McArthur, 1967; Sullivan e outros, 2014). Fora do Brasil, onde o TOPODATA não cobre, o terreno é tratado como plano.
+- **Incerteza** desde 21/11: cinco cenários por simulação. O provável usa a previsão como veio; os outros variam o vento em velocidade (de 0,8 a 1,25 vez) e direção (20 graus para cada lado) e a umidade do capim. O pior caso é o que algum cenário alcança. As amplitudes são provisórias, até a calibração medir o espalhamento real.
+- **Impacto** desde 21/11: localidades contam como atingidas quando o fogo chega a 500 m delas; terras indígenas e unidades de conservação, quando alguma célula dentro delas é alcançada, com a área atingida; rodovias, pela primeira célula do traçado alcançada. O carbono é só o do lavrado, pela faixa de 551 a 1.474 kg por hectare medida em Roraima.
+- **Limitações atuais:** vento igual em toda a janela (a previsão é a do ponto de ignição); simular a partir de um foco antigo começa "agora", não na hora da detecção; o carbono de floresta não é estimado, porque não há fator medido aberto para Roraima.
 
 ## Decisões em aberto
 

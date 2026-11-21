@@ -89,3 +89,24 @@ export function comportamento(classe, clima, ajustes = AJUSTES_NEUTROS) {
 export function taxaNaDirecao({ cabeca, excentricidade }, teta) {
   return (cabeca * (1 - excentricidade)) / (1 - excentricidade * Math.cos(teta))
 }
+
+// Efeito da declividade (McArthur, 1967; Sullivan e outros, 2014): no aclive a
+// velocidade dobra a cada 10 graus; no declive cai, tendendo à metade. O
+// ângulo é limitado a 20 graus, como no simulador Spark da CSIRO.
+const DECLIVE_MAXIMO_GRAUS = 20
+
+/**
+ * Multiplicador da velocidade para um passo que sobe `dz` metros numa
+ * distância horizontal `distancia` (dz negativo é descida). Sem altitude
+ * conhecida (NaN), o terreno é tratado como plano.
+ */
+export function fatorDeDeclive(dz, distancia) {
+  if (!Number.isFinite(dz) || !(distancia > 0)) return 1
+  const graus = Math.max(
+    -DECLIVE_MAXIMO_GRAUS,
+    Math.min(DECLIVE_MAXIMO_GRAUS, (Math.atan(dz / distancia) * 180) / Math.PI),
+  )
+  if (graus >= 0) return 2 ** (graus / 10)
+  const c = 2 ** (-graus / 10)
+  return c / (2 * c - 1)
+}

@@ -227,3 +227,24 @@ describe('limite de tempo e área', () => {
     expect(areaQueimadaHa(chegada, 600, CELULA)).toBeGreaterThan(areaQueimadaHa(chegada, 300, CELULA))
   })
 })
+
+describe('relevo', () => {
+  it('o fogo sobe a encosta mais depressa do que desce', () => {
+    const g = grade()
+    // rampa: a altitude cresce 10 m por célula de 30 m para o leste (cerca de 18 graus)
+    g.elevacao = new Float32Array(N * N)
+    for (let lin = 0; lin < N; lin++) for (let col = 0; col < N; col++) g.elevacao[em(col, lin)] = col * 10
+    const { chegada } = simular(g, climaBase, { col: MEIO, lin: MEIO })
+    const subindo = chegada[em(MEIO + 15, MEIO)]
+    const descendo = chegada[em(MEIO - 15, MEIO)]
+    expect(subindo).toBeLessThan(descendo / 2)
+  })
+
+  it('sem altitude, o resultado é o mesmo do terreno plano', () => {
+    const plano = simular(grade(), climaBase, { col: MEIO, lin: MEIO }).chegada
+    const g = grade()
+    g.elevacao = new Float32Array(N * N).fill(Number.NaN)
+    const semDado = simular(g, climaBase, { col: MEIO, lin: MEIO }).chegada
+    expect([...semDado]).toEqual([...plano])
+  })
+})

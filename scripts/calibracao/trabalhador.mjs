@@ -5,7 +5,11 @@
 import { parentPort, workerData } from 'node:worker_threads'
 import { avaliar, classeDaFrente, climaDoCaso, prepararCaso } from './lib.mjs'
 
-const combustivel = { meta: workerData.meta, grade: new Uint8Array(workerData.grade) }
+const combustivel = {
+  meta: workerData.meta,
+  grade: new Uint8Array(workerData.grade),
+  altitude: workerData.altitude ? new Float32Array(workerData.altitude) : null,
+}
 const casos = []
 
 parentPort.on('message', (mensagem) => {

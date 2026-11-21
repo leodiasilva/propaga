@@ -1,0 +1,71 @@
+// Leitura da grade de altitude (TOPODATA), publicada em blocos PNG com a
+// altitude codificada em RGB (ver scripts/preparar_relevo.py):
+//   altitude = R * 256 + G; B = 255 onde há dado, 0 onde não há.
+
+import { blocosDaJanela, chaveDoBloco } from './combustivel.js'
+
+/** Decodifica os pixels RGBA de um bloco em altitudes (NaN sem dado). */
+export function decodificarAltitude(px) {
+  const altitudes = new Float32Array(px.length / 4)
+  for (let i = 0; i < altitudes.length; i++) {
+    const p = i * 4
+    altitudes[i] = px[p + 2] >= 128 ? px[p] * 256 + px[p + 1] : Number.NaN
+  }
+  return altitudes
+}
+
+/** Monta a altitude de uma janela a partir dos blocos já carregados. */
+export function montarAltitude(meta, col0, lin0, n, blocos) {
+  const b = meta.bloco
+  const saida = new Float32Array(n * n).fill(Number.NaN)
+  for (const bloco of blocosDaJanela(meta, col0, lin0, n)) {
+    const dados = blocos.get(chaveDoBloco(bloco))
+    if (!dados) continue
+    const colBloco = bloco.bc * b
+    const linBloco = bloco.bl * b
+    const c0 = Math.max(col0, colBloco)
+    const c1 = Math.min(col0 + n, colBloco + b)
+    const l0 = Math.max(lin0, linBloco)
+    const l1 = Math.min(lin0 + n, linBloco + b)
+    for (let lin = l0; lin < l1; lin++) {
+      const origem = (lin - linBloco) * b + (c0 - colBloco)
+      saida.set(dados.subarray(origem, origem + (c1 - c0)), (lin - lin0) * n + (c0 - col0))
+    }
+  }
+  return saida
+}
+
+const cache = new Map()
+
+async function carregarBloco(base, bloco) {
+  const chave = chaveDoBloco(bloco)
+  if (!cache.has(chave)) {
+    cache.set(
+      chave,
+      (async () => {
+        const resposta = await fetch(`${base}${chave}.png`)
+        if (!resposta.ok) return null // bloco fora do Brasil: sem altitude
+        const imagem = await createImageBitmap(await resposta.blob(), {
+          colorSpaceConversion: 'none',
+          premultiplyAlpha: 'none',
+        })
+        const canvas = document.createElement('canvas')
+        canvas.width = imagem.width
+        canvas.height = imagem.height
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        ctx.drawImage(imagem, 0, 0)
+        return decodificarAltitude(ctx.getImageData(0, 0, imagem.width, imagem.height).data)
+      })(),
+    )
+  }
+  return cache.get(chave)
+}
+
+/** Carrega do servidor os blocos de altitude que a janela toca. */
+export async function carregarAltitude(meta, base, col0, lin0, n) {
+  const lista = blocosDaJanela(meta, col0, lin0, n)
+  const dados = await Promise.all(lista.map((bloco) => carregarBloco(base, bloco)))
+  const blocos = new Map()
+  lista.forEach((bloco, i) => dados[i] && blocos.set(chaveDoBloco(bloco), dados[i]))
+  return montarAltitude(meta, col0, lin0, n, blocos)
+}
