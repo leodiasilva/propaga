@@ -53,7 +53,7 @@ O app roda inteiro no navegador, sem servidor.
 
 ## Estado
 
-Em desenvolvimento: o mapa de Roraima abre; o motor de simulação é o próximo passo. Demo pública: *a publicar*. Vídeo: *a publicar*.
+Em desenvolvimento: um clique no mapa já projeta a mancha de 3, 6 e 12 horas, por enquanto com combustível uniforme e vento informado à mão. Os próximos passos são os dados reais de uso do solo, vento e focos. Demo pública: *a publicar*. Vídeo: *a publicar*.
 
 ## Licença
 

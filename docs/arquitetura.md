@@ -40,6 +40,21 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 
 **Decidido em 21/11 ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)):** taxa de propagação em m/min por célula, forma elíptica, hora de chegada por caminho mínimo e conjunto de simulações para a incerteza. Substitui o "autômato celular" do diagrama acima. A base está na [pesquisa dos sistemas de referência](pesquisa/sistemas-de-referencia.md).
 
+### Como está implementado (v0, 21/11)
+
+| Arquivo | Papel |
+|---|---|
+| `src/motor/parametros.js` | Classes de combustível e todos os coeficientes calibráveis, marcados como provisórios |
+| `src/motor/taxa.js` | Taxa da cabeça do fogo (m/min) por classe e clima, e a taxa em cada direção da elipse |
+| `src/motor/propagacao.js` | Hora de chegada por caminho mínimo (Dijkstra) e área queimada |
+| `src/grade.js` | Monta a grade em torno do ponto clicado, deslocada a favor do vento |
+| `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa |
+
+- **Vizinhança de 96 direções** (raio de 6 células). O caminho mínimo só anda nas direções dos vizinhos, então a mancha é um polígono inscrito na elipse real. Com 16 direções e vento de 15 km/h a área saía 41% menor que a teórica; com 96, o erro fica entre 1% e 8%.
+- **O tempo de cada passo soma o combustível de todas as células atravessadas.** Uma faixa estreita de mata atrasa o fogo e uma barreira de uma célula o segura, inclusive em diagonal.
+- **Desempenho:** grade de 801 × 801 células de 120 m (96 km de lado). De 20 a 480 ms por simulação, conforme o vento. O conjunto de simulações vai precisar de um Web Worker.
+- **Limitações da v0:** combustível uniforme (lavrado) até entrarem os dados do MapBiomas; vento constante no tempo e no espaço; sem declividade; clima digitado à mão.
+
 ## Decisões em aberto
 
 - Métrica de acerto da validação.

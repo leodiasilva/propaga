@@ -1,0 +1,40 @@
+// Parâmetros do motor de propagação. Tudo o que é calibrável fica aqui.
+//
+// PROVISÓRIO: os coeficientes abaixo vêm da literatura e ainda precisam ser
+// conferidos nos artigos originais e calibrados contra uma queimada real de
+// Roraima (ver docs/pesquisa/sistemas-de-referencia.md e ADR 0003).
+
+/** Classes de combustível de cada célula da grade. */
+export const CLASSE = Object.freeze({
+  NAO_QUEIMA: 0, // água, área urbana, solo exposto
+  LAVRADO: 1, // savana de capim nativo
+  FLORESTA: 2, // fogo rasteiro de sub-bosque
+  PASTO: 3, // capim baixo, pastejado ou área aberta antropizada
+})
+
+// Capim: modelo de Cheney, Gould e Catchpole (1998), CSIRO.
+// Taxa em km/h, vento a 10 m em km/h. Abaixo de 5 km/h a relação é linear;
+// acima, é uma potência com expoente menor que 1.
+export const CAPIM = Object.freeze({
+  VENTO_LIMIAR: 5,
+  EXPOENTE: 0.844,
+  // pasto natural, não pastejado (lavrado)
+  NATURAL: { base: 0.054, linear: 0.269, patamar: 1.4, potencia: 0.838 },
+  // pasto pastejado ou roçado
+  PASTEJADO: { base: 0.054, linear: 0.209, patamar: 1.1, potencia: 0.715 },
+})
+
+// Floresta: fogo de sub-bosque. A mata só queima com a serrapilheira abaixo
+// do limiar de umidade (Ray et al., 2005); aí avança de 0,2 a 0,5 m/min.
+export const FLORESTA = Object.freeze({
+  LIMIAR_UMIDADE: 23, // % de umidade da serrapilheira
+  TAXA_MINIMA: 0.2, // m/min, no limiar
+  TAXA_MAXIMA: 0.5, // m/min, com serrapilheira totalmente seca
+})
+
+// Forma da elipse no capim: razão comprimento/largura em função do vento.
+export const ELIPSE = Object.freeze({
+  FATOR: 1.1,
+  EXPOENTE: 0.464,
+  RAZAO_MAXIMA: 8,
+})

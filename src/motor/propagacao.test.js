@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest'
+import { CLASSE } from './parametros.js'
+import { comportamento } from './taxa.js'
+import { areaQueimadaHa, simular } from './propagacao.js'
+
+const CELULA = 30 // metros
+const N = 81 // grade 81 x 81, ignição no centro
+const MEIO = 40
+
+const climaBase = {
+  ventoKmh: 0,
+  ventoDe: 0,
+  umidadeCapim: 6,
+  curaCapim: 100,
+  umidadeSerrapilheira: 15,
+}
+
+function grade(classe = CLASSE.LAVRADO) {
+  return { nx: N, ny: N, celula: CELULA, classes: new Uint8Array(N * N).fill(classe) }
+}
+
+const em = (col, lin) => lin * N + col
+
+describe('hora de chegada em terreno uniforme', () => {
+  it('sem vento, o fogo chega ao mesmo tempo em todas as direções', () => {
+    const { chegada } = simular(grade(), climaBase, { col: MEIO, lin: MEIO })
+    const d = 30
+    const leste = chegada[em(MEIO + d, MEIO)]
+    const norte = chegada[em(MEIO, MEIO - d)]
+    const oeste = chegada[em(MEIO - d, MEIO)]
+    // ponto a 30 células de distância numa direção oblíqua (18, 24)
+    const obliquo = chegada[em(MEIO + 18, MEIO + 24)]
+    expect(norte).toBeCloseTo(leste, 6)
+    expect(oeste).toBeCloseTo(leste, 6)
+    expect(Math.abs(obliquo - leste) / leste).toBeLessThan(0.05)
+  })
+
+  it('sem vento, a hora de chegada bate com distância dividida pela taxa', () => {
+    const { chegada } = simular(grade(), climaBase, { col: MEIO, lin: MEIO })
+    const { cabeca } = comportamento(CLASSE.LAVRADO, climaBase)
+    const esperado = (20 * CELULA) / cabeca
+    expect(chegada[em(MEIO + 20, MEIO)]).toBeCloseTo(esperado, 6)
+    expect(chegada[em(MEIO, MEIO)]).toBe(0)
+  })
+
+  it('com vento vindo do norte, a cabeça vai para o sul', () => {
+    const clima = { ...climaBase, ventoKmh: 20, ventoDe: 0 }
+    const { chegada } = simular(grade(), clima, { col: MEIO, lin: MEIO })
+    const sul = chegada[em(MEIO, MEIO + 20)]
+    const norte = chegada[em(MEIO, MEIO - 20)]
+    const leste = chegada[em(MEIO + 20, MEIO)]
+    const { cabeca } = comportamento(CLASSE.LAVRADO, clima)
+    expect(sul).toBeCloseTo((20 * CELULA) / cabeca, 6)
+    expect(leste).toBeGreaterThan(sul * 3)
+    expect(norte).toBeGreaterThan(leste)
+  })
+
+  it('com vento vindo do leste, a cabeça vai para o oeste', () => {
+    const clima = { ...climaBase, ventoKmh: 20, ventoDe: 90 }
+    const { chegada } = simular(grade(), clima, { col: MEIO, lin: MEIO })
+    expect(chegada[em(MEIO - 20, MEIO)]).toBeLessThan(chegada[em(MEIO + 20, MEIO)] / 3)
+  })
+})
+
+describe('forma da mancha com vento', () => {
+  it('a área bate com a da elipse teórica', () => {
+    const n = 241
+    const g = { nx: n, ny: n, celula: CELULA, classes: new Uint8Array(n * n).fill(CLASSE.LAVRADO) }
+    const clima = { ...climaBase, ventoKmh: 15, ventoDe: 0 }
+    const { cabeca, excentricidade: e } = comportamento(CLASSE.LAVRADO, clima)
+    // tempo para a cabeça correr 180 células para o sul
+    const t = (180 * CELULA) / cabeca
+    const { chegada } = simular(g, clima, { col: 120, lin: 30 }, { tempoMaximo: t })
+    const semiEixoMaior = (cabeca * t) / (1 + e)
+    const semiEixoMenor = semiEixoMaior * Math.sqrt(1 - e * e)
+    const esperado = (Math.PI * semiEixoMaior * semiEixoMenor) / 10000
+    const obtido = areaQueimadaHa(chegada, t, CELULA)
+    expect(Math.abs(obtido - esperado) / esperado).toBeLessThan(0.1)
+  })
+
+  it('um trecho de mata seca no caminho atrasa o fogo, mesmo sendo estreito', () => {
+    const g = grade()
+    // duas colunas de mata a leste da ignição
+    for (let lin = 0; lin < N; lin++) {
+      g.classes[em(MEIO + 5, lin)] = CLASSE.FLORESTA
+      g.classes[em(MEIO + 6, lin)] = CLASSE.FLORESTA
+    }
+    const clima = { ...climaBase, umidadeSerrapilheira: 22 }
+    const { chegada } = simular(g, clima, { col: MEIO, lin: MEIO })
+    const lavrado = comportamento(CLASSE.LAVRADO, clima).cabeca
+    const mata = comportamento(CLASSE.FLORESTA, clima).cabeca
+    const esperado = (8 * CELULA) / lavrado + (2 * CELULA) / mata
+    expect(chegada[em(MEIO + 10, MEIO)]).toBeCloseTo(esperado, 6)
+  })
+})
+
+describe('barreiras', () => {
+  it('uma faixa de água segura o fogo', () => {
+    const g = grade()
+    for (let lin = 0; lin < N; lin++) g.classes[em(MEIO + 5, lin)] = CLASSE.NAO_QUEIMA
+    const { chegada } = simular(g, climaBase, { col: MEIO, lin: MEIO })
+    expect(chegada[em(MEIO + 4, MEIO)]).toBeLessThan(Infinity)
+    expect(chegada[em(MEIO + 6, MEIO)]).toBe(Infinity)
+    expect(chegada[em(N - 1, 0)]).toBe(Infinity)
+  })
+
+  it('uma barreira em diagonal, de uma célula de largura, também segura', () => {
+    const g = grade()
+    // escada: cada degrau encosta no anterior só pelo canto
+    for (let i = 0; i < N; i++) g.classes[em(i, N - 1 - i)] = CLASSE.NAO_QUEIMA
+    const { chegada } = simular(g, climaBase, { col: 10, lin: 10 })
+    expect(chegada[em(20, 20)]).toBeLessThan(Infinity)
+    expect(chegada[em(N - 5, N - 5)]).toBe(Infinity)
+  })
+
+  it('a mata úmida segura o fogo do lavrado; a mata seca deixa entrar devagar', () => {
+    const g = grade()
+    for (let lin = 0; lin < N; lin++)
+      for (let col = MEIO + 5; col < N; col++) g.classes[em(col, lin)] = CLASSE.FLORESTA
+
+    const umida = simular(g, { ...climaBase, umidadeSerrapilheira: 30 }, { col: MEIO, lin: MEIO })
+    expect(umida.chegada[em(MEIO + 4, MEIO)]).toBeLessThan(Infinity)
+    expect(umida.chegada[em(MEIO + 8, MEIO)]).toBe(Infinity)
+
+    const seca = simular(g, { ...climaBase, umidadeSerrapilheira: 10 }, { col: MEIO, lin: MEIO })
+    const noLavrado = seca.chegada[em(MEIO + 4, MEIO)]
+    const naMata = seca.chegada[em(MEIO + 8, MEIO)]
+    expect(naMata).toBeLessThan(Infinity)
+    // 4 células de mata demoram mais que as 4 de lavrado
+    expect(naMata - noLavrado).toBeGreaterThan(noLavrado)
+  })
+
+  it('ignição em célula que não queima não gera fogo', () => {
+    const g = grade(CLASSE.NAO_QUEIMA)
+    const { chegada } = simular(g, climaBase, { col: MEIO, lin: MEIO })
+    expect(chegada.every((t) => t === Infinity)).toBe(true)
+  })
+})
+
+describe('limite de tempo e área', () => {
+  it('não calcula além do tempo máximo pedido', () => {
+    const { chegada } = simular(grade(), climaBase, { col: MEIO, lin: MEIO }, { tempoMaximo: 200 })
+    expect(chegada[em(MEIO + 1, MEIO)]).toBeLessThanOrEqual(200)
+    expect(chegada[em(0, 0)]).toBe(Infinity)
+    expect(chegada.every((t) => t === Infinity || t <= 200)).toBe(true)
+  })
+
+  it('a área queimada sem vento é próxima à do círculo', () => {
+    const { chegada } = simular(grade(), climaBase, { col: MEIO, lin: MEIO })
+    const { cabeca } = comportamento(CLASSE.LAVRADO, climaBase)
+    const t = (25 * CELULA) / cabeca
+    const raio = cabeca * t
+    const esperado = (Math.PI * raio * raio) / 10000
+    const obtido = areaQueimadaHa(chegada, t, CELULA)
+    expect(Math.abs(obtido - esperado) / esperado).toBeLessThan(0.06)
+  })
+
+  it('a área cresce com o tempo', () => {
+    const { chegada } = simular(grade(), climaBase, { col: MEIO, lin: MEIO })
+    expect(areaQueimadaHa(chegada, 600, CELULA)).toBeGreaterThan(areaQueimadaHa(chegada, 300, CELULA))
+  })
+})

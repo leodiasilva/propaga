@@ -2,6 +2,7 @@
 
 ## 21/11/2026
 
+- Motor de simulação v0: taxa de propagação por classe de combustível (capim pelo modelo de Cheney de 1998; mata com limiar de umidade), forma elíptica e hora de chegada por caminho mínimo em 96 direções. Clique no mapa desenha as faixas de 3, 6 e 12 h e mostra a área em hectares. Combustível ainda uniforme; coeficientes provisórios, a conferir nos artigos.
 - Esqueleto do app: Vite, MapLibre GL 6 e Vitest; mapa de Roraima com o limite estadual do IBGE; licença MIT.
 - ADR 0002 (tudo no navegador, GitHub Pages) e ADR 0003 (motor por taxa de propagação e hora de chegada).
 - Pesquisa dos sistemas de referência (FISC-Cerrado, FlamMap/MTT, FSPro, Cell2Fire, Wildfire Analyst) em `docs/pesquisa/`, com a proposta de trocar o autômato de probabilidade por taxa de propagação e hora de chegada.

@@ -11,7 +11,38 @@
       <h1>Propaga</h1>
       <p>Para onde o fogo vai em 3, 6 e 12 horas · Roraima</p>
     </header>
-    <main id="mapa" aria-label="Mapa de Roraima"></main>
+    <div class="palco">
+      <main id="mapa" aria-label="Mapa de Roraima"></main>
+      <aside class="painel" aria-label="Simulação">
+        <form class="campos" onsubmit="return false">
+          <label>
+            Vento (km/h)
+            <input id="vento" type="number" min="0" max="80" step="1" value="15" />
+          </label>
+          <label>
+            Vento vem de
+            <select id="vento-de">
+              <option value="0">Norte</option>
+              <option value="45" selected>Nordeste</option>
+              <option value="90">Leste</option>
+              <option value="135">Sudeste</option>
+              <option value="180">Sul</option>
+              <option value="225">Sudoeste</option>
+              <option value="270">Oeste</option>
+              <option value="315">Noroeste</option>
+            </select>
+          </label>
+          <label>
+            Umidade do capim (%)
+            <input id="umidade" type="number" min="2" max="30" step="1" value="8" />
+          </label>
+        </form>
+        <div id="resultado" class="resultado" aria-live="polite">
+          Clique no mapa para escolher o ponto de ignição.
+        </div>
+        <p class="aviso">Apoio à decisão. Não é previsão exata.</p>
+      </aside>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
