@@ -76,10 +76,30 @@ O maior risco é ser desclassificado por descumprir uma regra, mais do que uma f
 |---|---|
 | Fork ou histórico anterior no repositório | Criar o repositório do zero; nunca importar histórico de projetos antigos |
 | Reaproveitar código privado anterior | Não copiar. Código aberto que já era público antes do evento pode entrar, com atribuição e sem o histórico original |
-| Usar dados reais de terceiros na demo | Usar só dados públicos ou sintéticos; nada de dados de incidentes reais de órgãos |
+| Expor dado pessoal real de terceiros na demo (item 6.9) | A demo não mostra nome, documento, endereço nem outro dado de pessoa. Camadas com nome de imóvel ou de responsável ficam fora |
+| Submeter algo que o time não tem o direito de usar (itens 6.5 e 11.3) | Cada fonte de dado tem a licença ou a autorização registrada em `docs/dados/fontes.md` |
 | Licença que impeça o júri de ler ou testar | Usar licença aberta e manter o repositório público até 15/12 |
-| Demo fora do ar durante a avaliação | Hospedagem estável, teste em outro dispositivo e o vídeo como reserva |
-| Fazer commits depois de 30/11 | O repositório fica congelado até a final; só retomar no local, em 12/12 |
+| Demo fora do ar durante a avaliação (item 7.3) | O júri pode então avaliar só pelo vídeo e pelo código. Hospedagem estável, teste em outro dispositivo e o vídeo como reserva |
+| Fazer commits depois de 30/11 (itens 7.1 e 8.4) | Na fase online vale o último commit enviado ao GitHub até 30/11, 23h59. Para os finalistas, o repositório fica congelado até a final; commit nesse período pode desclassificar |
 | Projeto não se enquadrar na trilha | Falar de conservação e monitoramento ambiental, não só de resposta operacional |
 | Modelo parecer previsão exata | Apresentar como apoio à decisão, com faixas de incerteza e a validação |
 | Conflito com trabalho institucional | Se algum dado ou código vier de órgão público, confirmar antes se pode ser usado |
+
+## O que o texto do regulamento diz de fato
+
+Leitura do texto completo em 21/11/2026 (versão atualizada em 18/11/2026). Corrige o resumo anterior, que vinha de segunda mão e era mais restritivo do que o texto em um ponto e menos preciso em outros.
+
+| Item | O que diz | O que muda para o Propaga |
+|---|---|---|
+| 6.1 | Todo o código entregue fica em repositório público no GitHub criado depois de 04/11, 21h, com todos os commits a partir daí. **Todo o código desenvolvido durante o evento precisa estar nesses repositórios** | Os scripts de preparação de dados e de calibração também entram no repositório. Já estão |
+| 6.2 | Código anterior não público, "inclusive código privado do próprio time", não pode ser copiado. Código aberto que já era público pode, sem o histórico e com a origem no commit | Nada do IGNIS nem de outro sistema da casa |
+| 6.5 | Bibliotecas, APIs e código aberto podem ser usados, respeitadas as licenças. "O time declara que tem o direito de usar tudo o que submete" | Vale também para dados: licença ou autorização de cada fonte |
+| 6.9 | "As demos não podem expor dados pessoais reais de terceiros" | **A restrição é a dado pessoal, e na demo.** O texto não proíbe dado real de incidente, nem dado de órgão público |
+| 7.1 | Vale a última versão enviada no prazo. O júri avalia o repositório no último commit enviado até 30/11, 23h59 | Commits locais não contam: é preciso enviar ao GitHub |
+| 7.3 e 7.4 | Se a demo estiver fora do ar, o júri pode avaliar só pelo vídeo e pelo código. Os jurados não são obrigados a instalar nem a executar o projeto | O vídeo e o README carregam a avaliação se a demo falhar |
+| 8.4 | Entre o fim da submissão e a final, os repositórios dos finalistas ficam congelados | Sem commit depois de 30/11 |
+| 9.1 | Execução técnica: "se o produto funciona e está completo". Implementação: arquitetura, qualidade do código, escolha e uso das tecnologias. Impacto: efeito sobre o problema e o público da trilha. Comunicação: o vídeo, na fase online | A validação medida pesa em implementação; o que está no caminho do fogo pesa em impacto |
+| 9.5 | Desempate: maior nota em execução técnica, depois em impacto | Produto funcionando e completo vale mais que um recurso a mais |
+| 11.3 | O time garante que o projeto não viola direitos de terceiros | Dado de órgão exige autorização do órgão |
+| 12.2 | Desclassifica quem descumprir o regulamento, os termos ou a lei | Inclui a lei de proteção de dados |
+| 14.1 | Depois de 04/11 as alterações do regulamento só corrigem erros ou cumprem a lei, e não criam restrição nova | As regras acima não devem mudar |

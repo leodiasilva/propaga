@@ -2,6 +2,7 @@
 
 ## 21/11/2026
 
+- Regulamento lido no texto oficial (versão de 18/11): `docs/competicao/regulamento.md` corrigido. A restrição de dados é a dado pessoal na demo (item 6.9), e não a dado real de incidente. ADR 0005 (proposta) define as condições para usar pontos de combate do CBMRR só como rótulo na calibração.
 - Calibração (ADR 0004, aceita): scripts em `scripts/calibracao/` baixam as passagens de satélite do Censipam e o clima passado, montam 13.826 casos reais e medem o acerto do motor em paralelo. O motor ganhou os ajustes de calibração (multiplicador de velocidade por classe, fator de vento e de elipse), neutros por padrão. Ainda sem resultado: o clima passado está sendo baixado.
 - Script do Earth Engine que exporta as cicatrizes mensais do Monitor do Fogo para Roraima (`scripts/gee/exportar_fogo_mensal.js`); exportações de 2020 a 2026 disparadas.
 - Pesquisa nas fontes locais (SIGGARR da FEMARH e Embrapa Roraima) em `docs/pesquisa/fontes-locais-roraima.md`: cicatrizes de queimada datadas, queima prescrita, áreas licenciadas para uso do fogo, vicinais e localidades.
