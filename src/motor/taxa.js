@@ -1,5 +1,23 @@
 import { CAPIM, CLASSE, ELIPSE, FLORESTA } from './parametros.js'
 
+/**
+ * Ajustes de calibração: multiplicadores aplicados sobre as fórmulas da
+ * literatura. O valor 1 em tudo reproduz a literatura sem alteração.
+ *   velocidade: multiplicador da taxa da cabeça, por classe de combustível
+ *   vento:      fração do vento a 10 m que age sobre o fogo
+ *   elipse:     multiplicador da razão comprimento/largura
+ */
+export const AJUSTES_NEUTROS = Object.freeze({
+  velocidade: Object.freeze({
+    [CLASSE.LAVRADO]: 1,
+    [CLASSE.FLORESTA]: 1,
+    [CLASSE.PASTO]: 1,
+    [CLASSE.CAMPO_UMIDO]: 1,
+  }),
+  vento: 1,
+  elipse: 1,
+})
+
 const KMH_PARA_M_MIN = 1000 / 60
 
 /** Efeito da umidade do combustível morto no capim (Cheney et al., 1998). */
@@ -31,29 +49,34 @@ function taxaFloresta(clima) {
   return FLORESTA.TAXA_MINIMA + (FLORESTA.TAXA_MAXIMA - FLORESTA.TAXA_MINIMA) * secura
 }
 
-function excentricidadeCapim(ventoKmh) {
+function excentricidadeCapim(ventoKmh, fatorElipse = 1) {
   const razao = Math.min(
     ELIPSE.RAZAO_MAXIMA,
-    Math.max(1, ELIPSE.FATOR * Math.max(0, ventoKmh) ** ELIPSE.EXPOENTE),
+    Math.max(1, fatorElipse * ELIPSE.FATOR * Math.max(0, ventoKmh) ** ELIPSE.EXPOENTE),
   )
   return Math.sqrt(razao * razao - 1) / razao
 }
 
 /**
  * Comportamento do fogo numa classe de combustível, para um clima.
+ * @param {object} [ajustes] multiplicadores de calibração (ver AJUSTES_NEUTROS)
  * @returns {{cabeca: number, excentricidade: number}} taxa da cabeça em m/min
  *   e excentricidade da elipse (0 = círculo).
  */
-export function comportamento(classe, clima) {
+export function comportamento(classe, clima, ajustes = AJUSTES_NEUTROS) {
+  const velocidade = ajustes.velocidade?.[classe] ?? 1
+  // o vento que age no fogo é uma fração do medido a 10 m
+  const noFogo = { ...clima, ventoKmh: Math.max(0, clima.ventoKmh) * (ajustes.vento ?? 1) }
+  const excentricidade = excentricidadeCapim(noFogo.ventoKmh, ajustes.elipse ?? 1)
   switch (classe) {
     case CLASSE.LAVRADO:
     case CLASSE.CAMPO_UMIDO: // provisório: a calibrar com a experiência de campo
-      return { cabeca: taxaCapim(CAPIM.NATURAL, clima), excentricidade: excentricidadeCapim(clima.ventoKmh) }
+      return { cabeca: velocidade * taxaCapim(CAPIM.NATURAL, noFogo), excentricidade }
     case CLASSE.PASTO:
-      return { cabeca: taxaCapim(CAPIM.PASTEJADO, clima), excentricidade: excentricidadeCapim(clima.ventoKmh) }
+      return { cabeca: velocidade * taxaCapim(CAPIM.PASTEJADO, noFogo), excentricidade }
     case CLASSE.FLORESTA:
       // sob o dossel o vento quase não chega ao fogo rasteiro: avanço circular
-      return { cabeca: taxaFloresta(clima), excentricidade: 0 }
+      return { cabeca: velocidade * taxaFloresta(clima), excentricidade: 0 }
     default:
       return { cabeca: 0, excentricidade: 0 }
   }

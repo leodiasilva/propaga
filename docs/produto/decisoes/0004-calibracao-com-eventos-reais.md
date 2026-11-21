@@ -1,6 +1,6 @@
 # ADR 0004: calibrar e validar o motor com eventos reais
 
-**Data:** 21/11/2026 · **Situação:** proposta, aguarda aprovação do dono
+**Data:** 21/11/2026 · **Situação:** aceita em 21/11/2026
 
 ## Contexto
 
@@ -18,7 +18,7 @@ A pesquisa de 21/11 mostrou que os dados para isso existem e estão abertos:
 | Área queimada diária desde 2012, com o dia de queima de cada pixel | ALARMES (LASA/UFRJ) | Só por formulário de requisição |
 | Cicatrizes mensais | Monitor do Fogo (MapBiomas) | Só pelo Google Earth Engine |
 
-## Decisão proposta
+## Decisão
 
 ### 1. Montar um conjunto de casos reais
 

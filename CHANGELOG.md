@@ -2,6 +2,7 @@
 
 ## 21/11/2026
 
+- Calibração (ADR 0004, aceita): scripts em `scripts/calibracao/` baixam as passagens de satélite do Censipam e o clima passado, montam 13.826 casos reais e medem o acerto do motor em paralelo. O motor ganhou os ajustes de calibração (multiplicador de velocidade por classe, fator de vento e de elipse), neutros por padrão. Ainda sem resultado: o clima passado está sendo baixado.
 - Script do Earth Engine que exporta as cicatrizes mensais do Monitor do Fogo para Roraima (`scripts/gee/exportar_fogo_mensal.js`); exportações de 2020 a 2026 disparadas.
 - Pesquisa nas fontes locais (SIGGARR da FEMARH e Embrapa Roraima) em `docs/pesquisa/fontes-locais-roraima.md`: cicatrizes de queimada datadas, queima prescrita, áreas licenciadas para uso do fogo, vicinais e localidades.
 - Combustível passa a vir do MapBiomas (coleção 11, 2025) dentro do Brasil, com pasto separado do campo nativo; o WorldCover fica só para fora da fronteira.

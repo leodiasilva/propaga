@@ -29,3 +29,6 @@ Thumbs.db
 
 # Exportações do MapBiomas (dado bruto; o script de combustível lê daqui)
 MAPBIOMAS-EXPORT/
+
+# Arquivos intermediários da calibração (gerados por scripts)
+dados/trabalho/

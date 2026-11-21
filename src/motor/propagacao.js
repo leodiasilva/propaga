@@ -121,11 +121,13 @@ class Fila {
  *   clima por hora, a partir da ignição; a última hora vale daí em diante.
  * @param {{col: number, lin: number}|{col: number, lin: number}[]} ignicao
  *   uma célula ou uma lista de células que já estão em chamas.
- * @param {{tempoMaximo?: number}} [opcoes] minutos; além disso não calcula.
+ * @param {{tempoMaximo?: number, ajustes?: object}} [opcoes] `tempoMaximo` em
+ *   minutos (além disso não calcula); `ajustes` são os multiplicadores de
+ *   calibração de taxa.js.
  * @returns {{chegada: Float64Array}} minutos desde a ignição; Infinity onde o
  *   fogo não chega.
  */
-export function simular(grade, clima, ignicao, { tempoMaximo = Infinity } = {}) {
+export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes } = {}) {
   const { nx, ny, celula, classes } = grade
   const chegada = new Float64Array(nx * ny).fill(Infinity)
 
@@ -142,7 +144,7 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity } = {}) 
     // A cabeça do fogo vai para onde o vento sopra: o oposto de onde ele vem.
     const azimuteCabeca = (((c.ventoDe ?? 0) + 180) * Math.PI) / 180
     for (const classe of classesPresentes) {
-      const fogo = comportamento(classe, c)
+      const fogo = comportamento(classe, c, ajustes)
       if (!(fogo.cabeca > 0)) continue
       queima[hora * nClasses + classe] = 1
       for (let k = 0; k < N_VIZ; k++) {

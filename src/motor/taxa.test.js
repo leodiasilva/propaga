@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSE } from './parametros.js'
-import { comportamento, taxaNaDirecao } from './taxa.js'
+import { AJUSTES_NEUTROS, comportamento, taxaNaDirecao } from './taxa.js'
 
 const clima = (extra = {}) => ({
   ventoKmh: 20,
@@ -85,5 +85,36 @@ describe('forma elíptica', () => {
     expect(cabeca).toBeGreaterThan(flanco * 3)
     expect(flanco).toBeGreaterThan(retaguarda)
     expect(retaguarda).toBeGreaterThan(0)
+  })
+})
+
+describe('ajustes de calibração', () => {
+  it('neutros não mudam nada', () => {
+    for (const classe of Object.values(CLASSE)) {
+      expect(comportamento(classe, clima(), AJUSTES_NEUTROS)).toEqual(comportamento(classe, clima()))
+    }
+  })
+
+  it('o multiplicador de velocidade vale só para a sua classe', () => {
+    const ajustes = { ...AJUSTES_NEUTROS, velocidade: { ...AJUSTES_NEUTROS.velocidade, [CLASSE.LAVRADO]: 0.5 } }
+    expect(comportamento(CLASSE.LAVRADO, clima(), ajustes).cabeca).toBeCloseTo(
+      comportamento(CLASSE.LAVRADO, clima()).cabeca / 2,
+      9,
+    )
+    expect(comportamento(CLASSE.PASTO, clima(), ajustes)).toEqual(comportamento(CLASSE.PASTO, clima()))
+  })
+
+  it('o fator de vento equivale a um vento menor', () => {
+    const ajustes = { ...AJUSTES_NEUTROS, vento: 0.5 }
+    expect(comportamento(CLASSE.LAVRADO, clima({ ventoKmh: 20 }), ajustes)).toEqual(
+      comportamento(CLASSE.LAVRADO, clima({ ventoKmh: 10 })),
+    )
+  })
+
+  it('o fator da elipse alonga ou arredonda a mancha sem mudar a cabeça', () => {
+    const fina = comportamento(CLASSE.LAVRADO, clima(), { ...AJUSTES_NEUTROS, elipse: 1.5 })
+    const base = comportamento(CLASSE.LAVRADO, clima())
+    expect(fina.cabeca).toBe(base.cabeca)
+    expect(fina.excentricidade).toBeGreaterThan(base.excentricidade)
   })
 })
