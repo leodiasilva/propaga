@@ -29,8 +29,10 @@ const args = Object.fromEntries(
   }, []),
 )
 const TREINO_ATE = args['treino-ate'] ?? '2025-07-01'
-const FRACAO_TREINO = Number(args['fracao-treino'] ?? 0.3)
-const MAX_HORAS = Number(args['max-horas'] ?? 12)
+const FRACAO_TREINO = Number(args['fracao-treino'] ?? 1)
+// só pares curtos: nos longos o fogo pode ter apagado entre as passagens, e o
+// avanço observado deixa de medir a velocidade (ver docs/pesquisa/calibracao.md)
+const MAX_HORAS = Number(args['max-horas'] ?? 3)
 const AVALIACOES = Number(args.avaliacoes ?? 120)
 
 // Parâmetros otimizados, todos multiplicadores em escala log (0 = valor da literatura)
@@ -124,7 +126,7 @@ async function nelderMead(f, x0, passo, maxAval) {
 const relogio = Date.now()
 const segundos = () => ((Date.now() - relogio) / 1000).toFixed(0)
 
-const treino = await montarEquipe({ ate: TREINO_ATE, fracao: FRACAO_TREINO })
+const treino = await montarEquipe({ ate: TREINO_ATE, fracao: FRACAO_TREINO, maxHoras: MAX_HORAS })
 console.log(`treino: ${treino.total} casos antes de ${TREINO_ATE} (${segundos()} s)`)
 
 const historico = []
@@ -147,7 +149,7 @@ const resumoTreino = {
 }
 await treino.encerrar()
 
-const teste = await montarEquipe({ de: TREINO_ATE })
+const teste = await montarEquipe({ de: TREINO_ATE, maxHoras: MAX_HORAS })
 console.log(`teste: ${teste.total} casos a partir de ${TREINO_ATE} (${segundos()} s)`)
 const resultadosNeutro = await teste.avaliar(paraParametros(neutro))
 const resultadosCalibrado = await teste.avaliar(paraParametros(otimo.x))

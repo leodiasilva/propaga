@@ -3,9 +3,11 @@
 
 import { aplicarVariacao, envelope, VARIACOES } from './cenarios.js'
 import { simular } from './motor/propagacao.js'
+// ajustes medidos na calibração com incêndios reais (scripts/calibracao/calibrar.mjs)
+import calibracao from './motor/calibracao.json'
 
 self.onmessage = ({ data }) => {
-  const { pedido, grade, climas, ignicao, tempoMaximo, ajustes } = data
+  const { pedido, grade, climas, ignicao, tempoMaximo, ajustes = calibracao.ajustes } = data
   const inicio = performance.now()
   const chegadas = VARIACOES.map(
     (variacao) => simular(grade, aplicarVariacao(climas, variacao), ignicao, { tempoMaximo, ajustes }).chegada,

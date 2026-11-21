@@ -22,10 +22,10 @@ function sorteio(texto) {
 /**
  * Lê os casos do período pedido, sorteia uma fração deles de forma repetível
  * e os entrega aos processos de trabalho.
- * @param {{de?: string, ate?: string, fracao?: number, processos?: number}} opcoes
+ * @param {{de?: string, ate?: string, fracao?: number, maxHoras?: number, processos?: number}} opcoes
  *   `de` e `ate` são datas ISO (o caso entra se inicio >= de e inicio < ate).
  */
-export async function montarEquipe({ de = '0000', ate = '9999', fracao = 1, processos } = {}) {
+export async function montarEquipe({ de = '0000', ate = '9999', fracao = 1, maxHoras = Infinity, processos } = {}) {
   const n = processos ?? Math.max(1, availableParallelism() - 2)
   const { meta, grade, altitude } = carregarCombustivel()
   const compartilhada = new SharedArrayBuffer(grade.length)
@@ -44,7 +44,8 @@ export async function montarEquipe({ de = '0000', ate = '9999', fracao = 1, proc
     // lê só o começo da linha para filtrar, sem interpretar as geometrias
     const id = linha.slice(7, linha.indexOf('"', 7))
     const inicio = linha.match(/"inicio":"([^"]+)"/)[1]
-    if (inicio < de || inicio >= ate || sorteio(id) >= fracao) continue
+    const horas = Number(linha.match(/"horas":([0-9.]+)/)[1])
+    if (inicio < de || inicio >= ate || horas > maxHoras || sorteio(id) >= fracao) continue
     lotes[escolhidos++ % n].push(linha)
   }
 
