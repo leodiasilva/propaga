@@ -10,6 +10,7 @@ export const CLASSE = Object.freeze({
   LAVRADO: 1, // savana de capim nativo
   FLORESTA: 2, // fogo rasteiro de sub-bosque
   PASTO: 3, // capim baixo, pastejado ou área aberta antropizada
+  CAMPO_UMIDO: 4, // campo alagável e vereda; por ora queima como o lavrado
 })
 
 // Capim: modelo de Cheney, Gould e Catchpole (1998), CSIRO.

@@ -57,6 +57,12 @@ describe('taxa de propagação na floresta', () => {
   })
 })
 
+describe('campo úmido', () => {
+  it('por ora queima como o lavrado', () => {
+    expect(comportamento(CLASSE.CAMPO_UMIDO, clima())).toEqual(comportamento(CLASSE.LAVRADO, clima()))
+  })
+})
+
 describe('classes que não queimam', () => {
   it('água e área sem combustível têm taxa zero', () => {
     expect(comportamento(CLASSE.NAO_QUEIMA, clima()).cabeca).toBe(0)

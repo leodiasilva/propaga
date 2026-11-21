@@ -36,7 +36,24 @@
             Umidade do capim (%)
             <input id="umidade" type="number" min="2" max="30" step="1" value="8" />
           </label>
+          <label>
+            Condição da mata
+            <select id="mata">
+              <option value="30" selected>Úmida: segura o fogo</option>
+              <option value="12">Seca: queima devagar</option>
+            </select>
+          </label>
         </form>
+        <label class="chave">
+          <input id="uso-do-solo" type="checkbox" checked />
+          Mostrar uso do solo
+        </label>
+        <ul class="legenda" aria-label="Legenda do uso do solo">
+          <li><span class="amostra" style="background: #e2cd78"></span>Lavrado</li>
+          <li><span class="amostra" style="background: #2f6b3a"></span>Floresta</li>
+          <li><span class="amostra" style="background: #6eb4a0"></span>Campo úmido</li>
+          <li><span class="amostra" style="background: #5f96d2"></span>Água</li>
+        </ul>
         <div id="resultado" class="resultado" aria-live="polite">
           Clique no mapa para escolher o ponto de ignição.
         </div>

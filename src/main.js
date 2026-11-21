@@ -2,7 +2,8 @@ import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './estilo.css'
 import { CAIXA_RORAIMA, dentroDaCaixa } from './regiao.js'
-import { gradeEmTornoDe } from './grade.js'
+import { janelaEmTornoDe } from './grade.js'
+import { carregarJanela } from './combustivel.js'
 import { FAIXAS, pintarMancha } from './mancha.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa, simular } from './motor/propagacao.js'
@@ -15,11 +16,22 @@ maplibregl.setWorkerUrl(urlDoWorker)
 
 const [oeste, sul, leste, norte] = CAIXA_RORAIMA
 const HORIZONTE_MIN = FAIXAS.at(-1).horas * 60
+const BASE_COMBUSTIVEL = `${import.meta.env.BASE_URL}dados/combustivel/`
+
+const NOME_DA_CLASSE = {
+  [CLASSE.NAO_QUEIMA]: 'água, área urbana ou solo exposto',
+  [CLASSE.LAVRADO]: 'lavrado',
+  [CLASSE.FLORESTA]: 'floresta',
+  [CLASSE.PASTO]: 'pasto ou lavoura',
+  [CLASSE.CAMPO_UMIDO]: 'campo úmido',
+}
 
 const el = {
   vento: document.getElementById('vento'),
   ventoDe: document.getElementById('vento-de'),
   umidade: document.getElementById('umidade'),
+  mata: document.getElementById('mata'),
+  usoDoSolo: document.getElementById('uso-do-solo'),
   resultado: document.getElementById('resultado'),
 }
 
@@ -32,13 +44,17 @@ const mapa = new maplibregl.Map({
     [leste, norte],
   ],
   fitBoundsOptions: { padding: 24 },
+  // fontes de imagem não aceitam atribuição própria
+  attributionControl: { customAttribution: 'Cobertura do solo: © ESA WorldCover 2021 (CC BY 4.0)' },
 })
 
 mapa.addControl(new maplibregl.NavigationControl(), 'top-right')
 mapa.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
 mapa.getCanvas().style.cursor = 'crosshair'
 
+let meta = null
 let ponto = null
+let rodada = 0
 const marcador = new maplibregl.Marker({ color: '#14110f' })
 
 function lerClima() {
@@ -47,34 +63,48 @@ function lerClima() {
     ventoDe: Number(el.ventoDe.value),
     umidadeCapim: Number(el.umidade.value),
     curaCapim: 95,
-    umidadeSerrapilheira: 30,
+    umidadeSerrapilheira: Number(el.mata.value),
   }
 }
 
 const formatar = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 
-function mostrarResultado(chegada, celula, clima, milissegundos) {
+function mostrarResultado(chegada, celula, clima, classeNoPonto, milissegundos) {
+  const { cabeca } = comportamento(classeNoPonto, clima)
+  if (!(cabeca > 0)) {
+    const motivo =
+      classeNoPonto === CLASSE.FLORESTA
+        ? 'A mata está úmida demais para o fogo se propagar.'
+        : 'Aqui não há combustível.'
+    el.resultado.innerHTML = `<p><strong>Ponto em ${NOME_DA_CLASSE[classeNoPonto]}.</strong> ${motivo}</p>`
+    return
+  }
   const linhas = FAIXAS.map(({ horas, cor }) => {
     const ha = areaQueimadaHa(chegada, horas * 60, celula)
     return `<li><span class="amostra" style="background: rgb(${cor.join(',')})"></span>
       <strong>${horas} h</strong> ${formatar.format(ha)} ha</li>`
   }).join('')
-  const { cabeca } = comportamento(CLASSE.LAVRADO, clima)
+  const taxa = cabeca >= 10 ? formatar.format(cabeca) : cabeca.toFixed(1).replace('.', ',')
   el.resultado.innerHTML = `
     <ul class="faixas">${linhas}</ul>
-    <p>Cabeça do fogo: ${formatar.format(cabeca)} m/min</p>
-    <p class="nota">Combustível uniforme (lavrado), provisório. Calculado em ${formatar.format(milissegundos)} ms.</p>`
+    <p>Ignição em <strong>${NOME_DA_CLASSE[classeNoPonto]}</strong>. Cabeça do fogo: ${taxa} m/min.</p>
+    <p class="nota">Calculado em ${formatar.format(milissegundos)} ms.</p>`
 }
 
-function simularNoPonto() {
-  if (!ponto) return
+async function simularNoPonto() {
+  if (!ponto || !meta) return
+  const estaRodada = ++rodada
   const clima = lerClima()
+  const janela = janelaEmTornoDe(ponto, clima, meta)
+  const classes = await carregarJanela(meta, BASE_COMBUSTIVEL, janela.col0, janela.lin0, janela.n)
+  if (estaRodada !== rodada) return // o usuário já pediu outra simulação
+
+  const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes }
   const inicio = performance.now()
-  const { grade, ignicao, cantos } = gradeEmTornoDe(ponto, clima)
-  const { chegada } = simular(grade, clima, ignicao, { tempoMaximo: HORIZONTE_MIN })
+  const { chegada } = simular(grade, clima, janela.ignicao, { tempoMaximo: HORIZONTE_MIN })
   const milissegundos = performance.now() - inicio
 
-  const imagem = { url: pintarMancha(chegada, grade.nx, grade.ny), coordinates: cantos }
+  const imagem = { url: pintarMancha(chegada, grade.nx, grade.ny), coordinates: janela.cantos }
   const fonte = mapa.getSource('mancha')
   if (fonte) {
     fonte.updateImage(imagem)
@@ -86,8 +116,9 @@ function simularNoPonto() {
     )
   }
   marcador.setLngLat([ponto.lon, ponto.lat]).addTo(mapa)
-  mostrarResultado(chegada, grade.celula, clima, milissegundos)
-  enquadrar(chegada, grade, cantos)
+  const classeNoPonto = classes[janela.ignicao.lin * janela.n + janela.ignicao.col]
+  mostrarResultado(chegada, grade.celula, clima, classeNoPonto, milissegundos)
+  enquadrar(chegada, grade, janela.cantos)
 }
 
 /** Aproxima o mapa da área atingida até o horizonte da projeção. */
@@ -115,11 +146,11 @@ function enquadrar(chegada, { nx, ny }, cantos) {
       [lon(c0), lat(l1 + 1)],
       [lon(c1 + 1), lat(l0)],
     ],
-    { padding: 60, maxZoom: 14, duration: 600 },
+    { padding: 60, maxZoom: 13, duration: 600 },
   )
 }
 
-mapa.on('load', () => {
+mapa.on('load', async () => {
   mapa.addSource('roraima', {
     type: 'geojson',
     data: `${import.meta.env.BASE_URL}dados/roraima.geojson`,
@@ -132,6 +163,28 @@ mapa.on('load', () => {
     paint: { 'line-color': '#e8590c', 'line-width': 2 },
   })
 
+  try {
+    meta = await (await fetch(`${BASE_COMBUSTIVEL}meta.json`)).json()
+  } catch {
+    el.resultado.textContent = 'Não foi possível carregar os dados de uso do solo.'
+    return
+  }
+
+  mapa.addSource('uso-do-solo', {
+    type: 'image',
+    url: `${BASE_COMBUSTIVEL}${meta.visao.arquivo}`,
+    coordinates: [
+      [meta.oeste, meta.norte],
+      [meta.visao.leste, meta.norte],
+      [meta.visao.leste, meta.visao.sul],
+      [meta.oeste, meta.visao.sul],
+    ],
+  })
+  mapa.addLayer(
+    { id: 'uso-do-solo', type: 'raster', source: 'uso-do-solo', paint: { 'raster-opacity': 0.55 } },
+    'roraima-contorno',
+  )
+
   mapa.on('click', (evento) => {
     const { lng, lat } = evento.lngLat
     if (!dentroDaCaixa(lng, lat)) {
@@ -143,6 +196,12 @@ mapa.on('load', () => {
   })
 })
 
-for (const campo of [el.vento, el.ventoDe, el.umidade]) {
+for (const campo of [el.vento, el.ventoDe, el.umidade, el.mata]) {
   campo.addEventListener('change', simularNoPonto)
 }
+
+el.usoDoSolo.addEventListener('change', () => {
+  if (mapa.getLayer('uso-do-solo')) {
+    mapa.setLayoutProperty('uso-do-solo', 'visibility', el.usoDoSolo.checked ? 'visible' : 'none')
+  }
+})

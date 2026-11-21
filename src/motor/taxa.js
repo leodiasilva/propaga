@@ -47,6 +47,7 @@ function excentricidadeCapim(ventoKmh) {
 export function comportamento(classe, clima) {
   switch (classe) {
     case CLASSE.LAVRADO:
+    case CLASSE.CAMPO_UMIDO: // provisório: a calibrar com a experiência de campo
       return { cabeca: taxaCapim(CAPIM.NATURAL, clima), excentricidade: excentricidadeCapim(clima.ventoKmh) }
     case CLASSE.PASTO:
       return { cabeca: taxaCapim(CAPIM.PASTEJADO, clima), excentricidade: excentricidadeCapim(clima.ventoKmh) }

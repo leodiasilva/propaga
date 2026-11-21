@@ -47,13 +47,16 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `src/motor/parametros.js` | Classes de combustível e todos os coeficientes calibráveis, marcados como provisórios |
 | `src/motor/taxa.js` | Taxa da cabeça do fogo (m/min) por classe e clima, e a taxa em cada direção da elipse |
 | `src/motor/propagacao.js` | Hora de chegada por caminho mínimo (Dijkstra) e área queimada |
-| `src/grade.js` | Monta a grade em torno do ponto clicado, deslocada a favor do vento |
+| `src/grade.js` | Escolhe a janela de simulação em torno do ponto clicado, alinhada à grade de combustível e deslocada a favor do vento |
+| `src/combustivel.js` | Baixa e junta os blocos de combustível que a janela toca |
+| `scripts/preparar_combustivel.py` | Gera a grade de combustível a partir do ESA WorldCover (roda fora da demo) |
 | `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa |
 
 - **Vizinhança de 96 direções** (raio de 6 células). O caminho mínimo só anda nas direções dos vizinhos, então a mancha é um polígono inscrito na elipse real. Com 16 direções e vento de 15 km/h a área saía 41% menor que a teórica; com 96, o erro fica entre 1% e 8%.
 - **O tempo de cada passo soma o combustível de todas as células atravessadas.** Uma faixa estreita de mata atrasa o fogo e uma barreira de uma célula o segura, inclusive em diagonal.
-- **Desempenho:** grade de 801 × 801 células de 120 m (96 km de lado). De 20 a 480 ms por simulação, conforme o vento. O conjunto de simulações vai precisar de um Web Worker.
-- **Limitações da v0:** combustível uniforme (lavrado) até entrarem os dados do MapBiomas; vento constante no tempo e no espaço; sem declividade; clima digitado à mão.
+- **Desempenho:** janela de 801 × 801 células de 111 m (89 km de lado). De 20 a 480 ms por simulação, conforme o vento. O conjunto de simulações vai precisar de um Web Worker.
+- **Combustível real** desde 21/11, a partir do ESA WorldCover ([detalhes](dados/fontes.md)). O diagrama acima cita o MapBiomas, que ficou como alternativa.
+- **Limitações atuais:** vento constante no tempo e no espaço; sem declividade; clima digitado à mão; pasto e campo nativo não separados.
 
 ## Decisões em aberto
 

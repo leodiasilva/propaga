@@ -1,0 +1,15 @@
+{
+  "fonte": "ESA WorldCover 10 m 2021 v200 (CC BY 4.0)",
+  "oeste": -66.0,
+  "norte": 6.0,
+  "celulaGraus": 0.001,
+  "colunas": 9000,
+  "linhas": 9000,
+  "bloco": 500,
+  "passoCinza": 50,
+  "visao": {
+    "arquivo": "visao.png",
+    "leste": -57.0,
+    "sul": -3.0
+  }
+}
