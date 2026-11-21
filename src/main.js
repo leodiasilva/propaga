@@ -59,7 +59,7 @@ const mapa = new maplibregl.Map({
   ],
   fitBoundsOptions: { padding: 24 },
   // os créditos completos dos dados ficam no rodapé do painel
-  attributionControl: { compact: true, customAttribution: '© ESA WorldCover · Censipam · INPE · Open-Meteo' },
+  attributionControl: { compact: true, customAttribution: 'MapBiomas · © ESA WorldCover · Censipam · INPE · Open-Meteo' },
 })
 
 mapa.addControl(new maplibregl.NavigationControl(), 'top-right')

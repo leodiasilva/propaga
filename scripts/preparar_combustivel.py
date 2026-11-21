@@ -1,16 +1,23 @@
-"""Prepara a grade de combustível de Roraima a partir do ESA WorldCover.
+"""Prepara a grade de combustível de Roraima.
 
-Lê os blocos do WorldCover 2021 (10 m, CC BY 4.0) direto do repositório
-público, converte cada classe de cobertura em classe de combustível e grava:
+Dentro do Brasil usa o MapBiomas (coleção 11, 2025, 30 m), que separa pasto
+de campo nativo. Fora do Brasil, onde o MapBiomas não tem dado, usa o ESA
+WorldCover (2021, 10 m), para o fogo não parar artificialmente na fronteira.
 
-  public/dados/combustivel/meta.json       descrição da grade
-  public/dados/combustivel/c{C}_l{L}.png   blocos de 500 x 500 células
-  public/dados/combustivel/visao.png       imagem colorida para o mapa
+Entradas:
+  MAPBIOMAS-EXPORT/mapbiomas_brazil-collection_11_0-coverage-rr-2025.tif
+      exportado pelo toolkit do MapBiomas no Google Earth Engine (fora do git)
+  ESA WorldCover, lido direto do repositório público
+
+Saídas, em public/dados/combustivel/:
+  meta.json         descrição da grade
+  c{C}_l{L}.png     blocos de 500 x 500 células
+  visao.png         imagem colorida para o mapa
 
 A grade tem células de 0,001 grau (cerca de 111 m). Cada célula recebe a
-classe de combustível mais frequente entre os pixels que a compõem, com uma
-exceção: se um terço ou mais for água, a célula vira barreira, para que rios
-mais estreitos que a célula não desapareçam.
+classe de combustível mais frequente entre os 9 pontos amostrados nela, com
+uma exceção: se um terço ou mais for água, a célula vira barreira, para que
+rios mais estreitos que a célula não desapareçam.
 
 Uso:  python scripts/preparar_combustivel.py
 Requer: rasterio, numpy, pillow
@@ -23,52 +30,82 @@ import numpy as np
 import rasterio
 from PIL import Image
 from rasterio.enums import Resampling
+from rasterio.windows import from_bounds
 
-ORIGEM = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{bloco}_Map.tif"
-SAIDA = Path(__file__).resolve().parent.parent / "public" / "dados" / "combustivel"
+RAIZ = Path(__file__).resolve().parent.parent
+MAPBIOMAS = RAIZ / "MAPBIOMAS-EXPORT" / "mapbiomas_brazil-collection_11_0-coverage-rr-2025.tif"
+WORLDCOVER = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{bloco}_Map.tif"
+SAIDA = RAIZ / "public" / "dados" / "combustivel"
 
 # Grade de saída
 OESTE, NORTE = -66.0, 6.0  # canto noroeste (borda dos blocos do WorldCover)
 CELULA = 0.001  # graus
 BLOCOS_LON = [-66, -63, -60]  # borda oeste de cada bloco de 3 graus
 BLOCOS_LAT = [3, 0, -3]  # borda sul de cada bloco, de norte para sul
-CELULAS_POR_BLOCO_WC = 3000  # 3 graus / 0,001
-SUB = 3  # pixels lidos por célula, em cada eixo (9 pixels por célula)
+CELULAS_POR_BLOCO = 3000  # 3 graus / 0,001
+SUB = 3  # pontos amostrados por célula, em cada eixo (9 por célula)
 BLOCO_SAIDA = 500  # células por bloco PNG
 PASSO_CINZA = 50  # valor gravado no PNG = classe * 50
 
 # Classes de combustível (iguais às de src/motor/parametros.js)
 NAO_QUEIMA, LAVRADO, FLORESTA, PASTO, CAMPO_UMIDO = 0, 1, 2, 3, 4
+N_CLASSES = 5
 
-# WorldCover -> combustível
-CONVERSAO = {
+# MapBiomas coleção 11 -> combustível
+DE_MAPBIOMAS = {
+    3: FLORESTA,  # formação florestal
+    4: LAVRADO,  # formação savânica (savana arborizada)
+    6: FLORESTA,  # floresta alagável
+    9: FLORESTA,  # silvicultura
+    11: CAMPO_UMIDO,  # campo alagado e área pantanosa
+    12: LAVRADO,  # formação campestre (campo nativo)
+    15: PASTO,  # pastagem plantada
+    21: PASTO,  # mosaico de usos
+    24: NAO_QUEIMA,  # área urbana
+    25: NAO_QUEIMA,  # outras áreas não vegetadas
+    29: NAO_QUEIMA,  # afloramento rochoso
+    30: NAO_QUEIMA,  # mineração
+    31: NAO_QUEIMA,  # aquicultura
+    33: NAO_QUEIMA,  # rio, lago e oceano
+    35: PASTO,  # dendê
+    39: PASTO,  # soja
+    41: PASTO,  # outras lavouras temporárias
+}
+AGUA_MAPBIOMAS = (31, 33)
+
+# WorldCover -> combustível (só fora do Brasil)
+DE_WORLDCOVER = {
     10: FLORESTA,  # cobertura arbórea
-    20: LAVRADO,  # arbustiva (savana arbustiva)
-    30: LAVRADO,  # campo (savana de capim)
+    20: LAVRADO,  # arbustiva
+    30: LAVRADO,  # campo
     40: PASTO,  # agricultura
     50: NAO_QUEIMA,  # área construída
-    60: NAO_QUEIMA,  # solo exposto ou vegetação esparsa
+    60: NAO_QUEIMA,  # solo exposto
     70: NAO_QUEIMA,  # neve e gelo
     80: NAO_QUEIMA,  # água permanente
     90: CAMPO_UMIDO,  # área úmida herbácea
     95: FLORESTA,  # mangue
     100: NAO_QUEIMA,  # musgo e líquen
 }
-AGUA_WC = 80
+AGUA_WORLDCOVER = (80,)
 
-# Cores da imagem de visão geral (RGBA), por classe do WorldCover
-CORES = {
-    10: (47, 107, 58, 255),
-    20: (196, 170, 84, 255),
-    30: (226, 205, 120, 255),
-    40: (190, 220, 130, 255),
-    50: (120, 120, 120, 255),
-    60: (200, 190, 175, 255),
-    80: (95, 150, 210, 255),
-    90: (110, 180, 160, 255),
-    95: (30, 90, 70, 255),
+# Cores da imagem de visão geral (RGBA)
+COR_DA_CLASSE = {
+    LAVRADO: (226, 205, 120, 255),
+    FLORESTA: (47, 107, 58, 255),
+    PASTO: (190, 214, 110, 255),
+    CAMPO_UMIDO: (110, 180, 160, 255),
+    NAO_QUEIMA: (150, 150, 150, 255),
 }
+COR_DA_AGUA = (95, 150, 210, 255)
 VISAO_POR_BLOCO = 600  # pixels por bloco de 3 graus (0,005 grau por pixel)
+
+
+def tabela(conversao):
+    t = np.zeros(256, dtype=np.uint8)
+    for origem, classe in conversao.items():
+        t[origem] = classe
+    return t
 
 
 def nome_bloco(lon, lat):
@@ -76,46 +113,64 @@ def nome_bloco(lon, lat):
     return f"{ns}{abs(lat):02d}W{abs(lon):03d}"
 
 
-def ler_bloco(lon, lat):
-    """Devolve (combustível 3000x3000, visão 600x600 em classes do WorldCover)."""
-    url = ORIGEM.format(bloco=nome_bloco(lon, lat))
-    n = CELULAS_POR_BLOCO_WC * SUB
-    with rasterio.open(url) as ds:
-        bruto = ds.read(1, out_shape=(n, n), resampling=Resampling.nearest)
-        visao = ds.read(1, out_shape=(VISAO_POR_BLOCO, VISAO_POR_BLOCO), resampling=Resampling.mode)
+def ler_bloco(lon, lat, mapbiomas):
+    """Devolve (combustível e máscara de água na grade fina, fração do bloco vinda do MapBiomas)."""
+    n = CELULAS_POR_BLOCO * SUB
 
-    tabela = np.zeros(256, dtype=np.uint8)
-    for wc, classe in CONVERSAO.items():
-        tabela[wc] = classe
-    combustivel = tabela[bruto]
+    with rasterio.open(WORLDCOVER.format(bloco=nome_bloco(lon, lat))) as wc:
+        bruto_wc = wc.read(1, out_shape=(n, n), resampling=Resampling.nearest)
+    combustivel = tabela(DE_WORLDCOVER)[bruto_wc]
+    agua = np.isin(bruto_wc, AGUA_WORLDCOVER)
 
-    c = CELULAS_POR_BLOCO_WC
-    blocos = combustivel.reshape(c, SUB, c, SUB)
-    contagem = np.stack([(blocos == k).sum(axis=(1, 3)) for k in range(5)])
+    # MapBiomas na mesma janela; fora do arquivo ou fora do Brasil vem 0
+    janela = from_bounds(lon, lat, lon + 3, lat + 3, mapbiomas.transform)
+    bruto_mb = mapbiomas.read(
+        1, window=janela, out_shape=(n, n), resampling=Resampling.nearest, boundless=True, fill_value=0
+    )
+    tem_mb = bruto_mb != 0
+    combustivel[tem_mb] = tabela(DE_MAPBIOMAS)[bruto_mb][tem_mb]
+    agua[tem_mb] = np.isin(bruto_mb, AGUA_MAPBIOMAS)[tem_mb]
+    return combustivel, agua, float(tem_mb.mean())
+
+
+def reduzir(combustivel, agua, fator):
+    """Classe mais frequente em blocos de fator x fator; água acima de 1/3 vira barreira."""
+    c = combustivel.shape[0] // fator
+    blocos = combustivel.reshape(c, fator, c, fator)
+    contagem = np.stack([(blocos == k).sum(axis=(1, 3)) for k in range(N_CLASSES)])
     maioria = contagem.argmax(axis=0).astype(np.uint8)
-
-    agua = (bruto == AGUA_WC).reshape(c, SUB, c, SUB).sum(axis=(1, 3))
-    maioria[agua >= (SUB * SUB) / 3] = NAO_QUEIMA
-    return maioria, visao
+    fracao_agua = agua.reshape(c, fator, c, fator).mean(axis=(1, 3))
+    maioria[fracao_agua >= 1 / 3] = NAO_QUEIMA
+    return maioria, fracao_agua >= 1 / 3
 
 
 def main():
     SAIDA.mkdir(parents=True, exist_ok=True)
-    colunas = len(BLOCOS_LON) * CELULAS_POR_BLOCO_WC
-    linhas = len(BLOCOS_LAT) * CELULAS_POR_BLOCO_WC
+    colunas = len(BLOCOS_LON) * CELULAS_POR_BLOCO
+    linhas = len(BLOCOS_LAT) * CELULAS_POR_BLOCO
     grade = np.zeros((linhas, colunas), dtype=np.uint8)
-    visao = np.zeros((len(BLOCOS_LAT) * VISAO_POR_BLOCO, len(BLOCOS_LON) * VISAO_POR_BLOCO), dtype=np.uint8)
+    v = VISAO_POR_BLOCO
+    visao = np.zeros((len(BLOCOS_LAT) * v, len(BLOCOS_LON) * v, 4), dtype=np.uint8)
+    do_mapbiomas = []
 
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4"):
-        for i, lat in enumerate(BLOCOS_LAT):
-            for j, lon in enumerate(BLOCOS_LON):
-                print("lendo", nome_bloco(lon, lat), flush=True)
-                comb, vis = ler_bloco(lon, lat)
-                c, v = CELULAS_POR_BLOCO_WC, VISAO_POR_BLOCO
-                grade[i * c : (i + 1) * c, j * c : (j + 1) * c] = comb
-                visao[i * v : (i + 1) * v, j * v : (j + 1) * v] = vis
+        with rasterio.open(MAPBIOMAS) as mapbiomas:
+            for i, lat in enumerate(BLOCOS_LAT):
+                for j, lon in enumerate(BLOCOS_LON):
+                    combustivel, agua, fracao = ler_bloco(lon, lat, mapbiomas)
+                    print(f"{nome_bloco(lon, lat)}: {fracao * 100:.0f}% do MapBiomas", flush=True)
+                    do_mapbiomas.append(fracao)
 
-    # blocos PNG em tons de cinza
+                    c = CELULAS_POR_BLOCO
+                    grade[i * c : (i + 1) * c, j * c : (j + 1) * c], _ = reduzir(combustivel, agua, SUB)
+
+                    classes_v, agua_v = reduzir(combustivel, agua, combustivel.shape[0] // v)
+                    cores = np.zeros((v, v, 4), dtype=np.uint8)
+                    for classe, cor in COR_DA_CLASSE.items():
+                        cores[classes_v == classe] = cor
+                    cores[agua_v] = COR_DA_AGUA
+                    visao[i * v : (i + 1) * v, j * v : (j + 1) * v] = cores
+
     for antigo in SAIDA.glob("c*_l*.png"):
         antigo.unlink()
     total = 0
@@ -126,14 +181,10 @@ def main():
             Image.fromarray(parte * PASSO_CINZA, mode="L").save(arquivo, optimize=True)
             total += arquivo.stat().st_size
 
-    # imagem de visão geral
-    rgba = np.zeros((*visao.shape, 4), dtype=np.uint8)
-    for wc, cor in CORES.items():
-        rgba[visao == wc] = cor
-    Image.fromarray(rgba, mode="RGBA").save(SAIDA / "visao.png", optimize=True)
+    Image.fromarray(visao, mode="RGBA").save(SAIDA / "visao.png", optimize=True)
 
     meta = {
-        "fonte": "ESA WorldCover 10 m 2021 v200 (CC BY 4.0)",
+        "fonte": "MapBiomas coleção 11 (2025) no Brasil; ESA WorldCover 2021 fora do Brasil",
         "oeste": OESTE,
         "norte": NORTE,
         "celulaGraus": CELULA,
@@ -147,11 +198,12 @@ def main():
             "sul": NORTE - linhas * CELULA,
         },
     }
-    (SAIDA / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (SAIDA / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    nomes = ["não queima", "lavrado", "floresta", "pasto", "campo úmido"]
+    nomes = ["nao queima", "lavrado", "floresta", "pasto", "campo umido"]
     for k, nome in enumerate(nomes):
         print(f"{nome}: {(grade == k).mean() * 100:.1f}%")
+    print(f"MapBiomas cobre {np.mean(do_mapbiomas) * 100:.0f}% da grade")
     print(f"blocos: {total / 1e6:.1f} MB")
 
 

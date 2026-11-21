@@ -10,8 +10,8 @@ Só dados **públicos ou sintéticos**. Nenhum dado de incidente real de órgão
 | Focos de calor | NASA FIRMS | exige chave de API | não usado: o INPE atende sem chave |
 | Focos de calor (camada opcional, desligada por padrão) | INPE, Programa Queimadas: CSV diário em `dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/` | dado público, sem chave, com acesso liberado para navegador (CORS); citar a fonte; confirmar a licença de reuso | em uso |
 | Vento, temperatura e umidade do ar por hora (13 horas) | Open-Meteo, API de previsão | gratuito para uso não comercial, sem chave, CC BY 4.0; confirmar o limite de chamadas | em uso |
-| Cobertura do solo, convertida em classes de combustível (`public/dados/combustivel/`) | ESA WorldCover 2021 v200, 10 m | CC BY 4.0; atribuição "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | em uso |
-| Uso do solo (alternativa) | MapBiomas, coleção 10 | o acesso direto aos arquivos foi fechado em 21/11/2026 (erro 403); só pela plataforma ou pelo Earth Engine | não usado; ver abaixo |
+| Cobertura do solo fora do Brasil, convertida em classes de combustível | ESA WorldCover 2021 v200, 10 m | CC BY 4.0; atribuição "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | em uso |
+| Cobertura e uso da terra no Brasil, convertida em classes de combustível | MapBiomas, coleção 11, ano 2025, 30 m. Exportado pelo dono no Google Earth Engine (toolkit oficial) para `MAPBIOMAS-EXPORT/`, fora do git | citar "Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil"; confirmar a licença (o acesso direto aos arquivos devolve erro 403) | em uso desde 21/11 |
 | Relevo e declividade | TOPODATA (INPE), 30 m, no Brazil Data Cube: `data.inpe.br/bdc/data/topodata/` | CC BY 4.0; GeoTIFF otimizado, aberto ao navegador; só cobre o Brasil | escolhido em 21/11, ainda não implementado ([pesquisa](../pesquisa/fontes-de-referencia.md)) |
 | Comunidades, estradas e terras indígenas | a definir | a confirmar | se sobrar tempo |
 | Evento passado real para a validação | a definir | a confirmar | previsto |
@@ -42,25 +42,26 @@ O navegador consulta três camadas do Painel do Fogo dentro da caixa de Roraima 
 
 ## Combustível: como é gerado
 
-O script `scripts/preparar_combustivel.py` (requer `rasterio`, `numpy` e `pillow`) lê nove blocos do WorldCover direto do repositório público e grava a grade em `public/dados/combustivel/`: 324 blocos PNG de 500 × 500 células, um `meta.json` e uma imagem colorida para o mapa. Ao todo são 3,3 MB.
+O script `scripts/preparar_combustivel.py` (requer `rasterio`, `numpy` e `pillow`) lê o GeoTIFF do MapBiomas em `MAPBIOMAS-EXPORT/` e nove blocos do WorldCover direto do repositório público. Onde o MapBiomas tem dado (o Brasil), vale o MapBiomas; no resto, o WorldCover. Ele grava a grade em `public/dados/combustivel/`: 324 blocos PNG de 500 × 500 células, um `meta.json` e uma imagem colorida para o mapa. Ao todo são 3,3 MB.
 
 - **Grade:** de 66°O a 57°O e de 6°N a 3°S, com células de 0,001 grau (cerca de 111 m). Cobre Roraima inteira e uma faixa dos vizinhos, então o fogo não para artificialmente na fronteira.
 - **Regra da célula:** vale a classe mais frequente entre os 9 pixels amostrados. Exceção: com um terço ou mais de água, a célula vira barreira, para não perder rios mais estreitos que a célula.
 
-| WorldCover | Classe de combustível |
-|---|---|
-| Cobertura arbórea, mangue | Floresta |
-| Campo, arbustiva | Lavrado |
-| Agricultura | Pasto |
-| Área úmida herbácea | Campo úmido (por ora queima como lavrado) |
-| Água, área construída, solo exposto | Não queima |
+| Classe de combustível | MapBiomas (no Brasil) | WorldCover (fora do Brasil) |
+|---|---|---|
+| Lavrado | Formação campestre, formação savânica | Campo, arbustiva |
+| Floresta | Formação florestal, floresta alagável, silvicultura | Cobertura arbórea, mangue |
+| Pasto | Pastagem, mosaico de usos, soja, outras lavouras, dendê | Agricultura |
+| Campo úmido (por ora queima como lavrado) | Campo alagado e área pantanosa | Área úmida herbácea |
+| Não queima | Rio e lago, área urbana, afloramento rochoso, mineração, aquicultura, outras áreas não vegetadas | Água, área construída, solo exposto |
 
-Proporção na grade: 89,2% floresta, 8,0% lavrado, 1,9% não queima, 0,8% campo úmido.
+Proporção na grade inteira: 88,3% floresta, 6,4% lavrado, 2,3% não queima, 1,7% campo úmido, 1,3% pasto. O MapBiomas cobre 22% da grade, que é a parte brasileira.
 
 **Limitações conhecidas:**
 
-- O WorldCover não separa pasto plantado de campo nativo: os dois saem como "campo". As áreas de assentamento ao sul aparecem como lavrado. O MapBiomas faz essa separação e é mais recente (2024); se o dono baixar o recorte de Roraima pela plataforma, o script pode ser adaptado.
+- A formação savânica (savana com árvores) queima como campo aberto. A literatura sugere reduzir a velocidade onde há árvores; fica para a calibração.
+- Lavoura de soja entra como pasto. Em novembro pode estar recém-plantada e mal queimar.
 - Estradas, aceiros e igarapés estreitos não aparecem numa célula de 111 m.
-- O dado é de 2021.
+- Há uma costura na fronteira: de um lado MapBiomas de 2025, do outro WorldCover de 2021, com legendas diferentes.
 
 Toda fonte usada na demo deve ser citada no README e na tela, quando os termos exigirem atribuição.

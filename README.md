@@ -23,7 +23,7 @@ O Propaga trata os dois com parâmetros distintos.
 
 ## Dados abertos
 
-Cobertura do solo (ESA WorldCover), eventos de fogo (Censipam, Painel do Fogo), focos de calor (INPE, Programa Queimadas), previsão do tempo (Open-Meteo) e, em breve, relevo (SRTM ou Copernicus). Os detalhes e os termos de uso estão em [docs/dados/fontes.md](docs/dados/fontes.md).
+Cobertura e uso da terra (MapBiomas no Brasil, ESA WorldCover fora), eventos de fogo (Censipam, Painel do Fogo), focos de calor (INPE, Programa Queimadas), previsão do tempo (Open-Meteo) e, em breve, relevo (SRTM ou Copernicus). Os detalhes e os termos de uso estão em [docs/dados/fontes.md](docs/dados/fontes.md).
 
 ## Documentação
 
@@ -58,4 +58,4 @@ Em desenvolvimento: um clique no mapa já projeta a mancha de 3, 6 e 12 horas, r
 
 ## Licença
 
-[MIT](LICENSE). Limite estadual: IBGE. Cobertura do solo: © ESA WorldCover project 2021 (CC BY 4.0), contém dados Copernicus Sentinel modificados. Eventos de fogo: Censipam, Painel do Fogo. Focos de calor: INPE, Programa Queimadas. Previsão do tempo: Open-Meteo. Mapa-base: OpenFreeMap, com dados © OpenStreetMap.
+[MIT](LICENSE). Limite estadual: IBGE. Cobertura e uso da terra: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil (2025); fora do Brasil, © ESA WorldCover project 2021 (CC BY 4.0), contém dados Copernicus Sentinel modificados. Eventos de fogo: Censipam, Painel do Fogo. Focos de calor: INPE, Programa Queimadas. Previsão do tempo: Open-Meteo. Mapa-base: OpenFreeMap, com dados © OpenStreetMap.

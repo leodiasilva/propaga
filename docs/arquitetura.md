@@ -53,7 +53,7 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `src/censipam.js` | Busca eventos, frentes e alertas do Painel do Fogo do Censipam, com cópia local |
 | `src/rasterizar.js` | Converte os polígonos das frentes em células da grade |
 | `src/focos.js` | Busca e lê o CSV de focos de calor do INPE (camada opcional) |
-| `scripts/preparar_combustivel.py` | Gera a grade de combustível a partir do ESA WorldCover (roda fora da demo) |
+| `scripts/preparar_combustivel.py` | Gera a grade de combustível a partir do MapBiomas (Brasil) e do ESA WorldCover (fora), rodando fora da demo |
 | `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa |
 
 - **Vizinhança de 96 direções** (raio de 6 células). O caminho mínimo só anda nas direções dos vizinhos, então a mancha é um polígono inscrito na elipse real. Com 16 direções e vento de 15 km/h a área saía 41% menor que a teórica; com 96, o erro fica entre 1% e 8%.

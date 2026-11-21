@@ -2,6 +2,8 @@
 
 ## 21/11/2026
 
+- Combustível passa a vir do MapBiomas (coleção 11, 2025) dentro do Brasil, com pasto separado do campo nativo; o WorldCover fica só para fora da fronteira.
+- ADR 0004 (proposta): calibrar e validar o motor com eventos reais do Censipam, clima passado e imagens Sentinel-2.
 - Pesquisa nas fontes de referência (Brazil Data Cube, Programa Queimadas do INPE, Monitor do Fogo do MapBiomas e um preprint sobre tipificação do uso do fogo) em `docs/pesquisa/fontes-de-referencia.md`, com as melhorias priorizadas. Nada aplicado ao código ainda.
 - Eventos de fogo do Painel do Fogo do Censipam como fonte principal: eventos ativos e em observação, frentes das últimas 24 horas e alertas de possível novo evento. Clicar num evento simula a partir da frente de fogo, e a área já atingida não queima de novo. Os focos do INPE viraram camada opcional.
 - Resumo do FAQ oficial do Painel do Fogo em `docs/pesquisa/painel-do-fogo-censipam.md`; o texto do alerta passa a dizer o que o número significa (chance de virar evento em 12 h).

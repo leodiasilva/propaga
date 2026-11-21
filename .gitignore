@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Exportações do MapBiomas (dado bruto; o script de combustível lê daqui)
+MAPBIOMAS-EXPORT/
