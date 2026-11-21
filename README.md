@@ -23,7 +23,7 @@ O Propaga trata os dois com parâmetros distintos.
 
 ## Dados abertos
 
-Cobertura do solo (ESA WorldCover), focos de calor (NASA FIRMS, INPE), previsão do tempo (Open-Meteo) e relevo (SRTM ou Copernicus). Os detalhes e os termos de uso estão em [docs/dados/fontes.md](docs/dados/fontes.md).
+Cobertura do solo (ESA WorldCover), focos de calor (INPE, Programa Queimadas), previsão do tempo (Open-Meteo) e, em breve, relevo (SRTM ou Copernicus). Os detalhes e os termos de uso estão em [docs/dados/fontes.md](docs/dados/fontes.md).
 
 ## Documentação
 
@@ -53,8 +53,8 @@ O app roda inteiro no navegador, sem servidor.
 
 ## Estado
 
-Em desenvolvimento: um clique no mapa já projeta a mancha de 3, 6 e 12 horas, respeitando rios e matas, por enquanto com o vento informado à mão. Os próximos passos são o vento real, o relevo e os focos de satélite. Demo pública: *a publicar*. Vídeo: *a publicar*.
+Em desenvolvimento: um clique no mapa já projeta a mancha de 3, 6 e 12 horas, respeitando rios e matas, com a previsão real de vento e umidade e os focos de calor do INPE. Os próximos passos são o relevo, a validação e as faixas de incerteza. Demo pública: *a publicar*. Vídeo: *a publicar*.
 
 ## Licença
 
-[MIT](LICENSE). Limite estadual: IBGE. Cobertura do solo: © ESA WorldCover project 2021 (CC BY 4.0), contém dados Copernicus Sentinel modificados. Mapa-base: OpenFreeMap, com dados © OpenStreetMap.
+[MIT](LICENSE). Limite estadual: IBGE. Cobertura do solo: © ESA WorldCover project 2021 (CC BY 4.0), contém dados Copernicus Sentinel modificados. Focos de calor: INPE, Programa Queimadas. Previsão do tempo: Open-Meteo. Mapa-base: OpenFreeMap, com dados © OpenStreetMap.

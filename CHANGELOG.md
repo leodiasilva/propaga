@@ -2,6 +2,8 @@
 
 ## 21/11/2026
 
+- Clima real: previsão horária do Open-Meteo para o ponto escolhido, com vento e umidade mudando hora a hora dentro da simulação. A umidade do capim é calculada da temperatura e da umidade do ar. Há a opção de informar o clima à mão.
+- Focos de calor do INPE no mapa (hoje e ontem), lidos direto pelo navegador. Clicar num foco simula a partir dele.
 - Combustível real: grade de 111 m gerada do ESA WorldCover 2021 por `scripts/preparar_combustivel.py`, publicada em blocos PNG. O mapa mostra o uso do solo e a simulação respeita rios e matas. Nova classe "campo úmido" e opção de mata úmida ou seca. O MapBiomas não pôde ser usado: o acesso direto aos arquivos foi fechado.
 - Motor de simulação v0: taxa de propagação por classe de combustível (capim pelo modelo de Cheney de 1998; mata com limiar de umidade), forma elíptica e hora de chegada por caminho mínimo em 96 direções. Clique no mapa desenha as faixas de 3, 6 e 12 h e mostra a área em hectares. Combustível ainda uniforme; coeficientes provisórios, a conferir nos artigos.
 - Esqueleto do app: Vite, MapLibre GL 6 e Vitest; mapa de Roraima com o limite estadual do IBGE; licença MIT.

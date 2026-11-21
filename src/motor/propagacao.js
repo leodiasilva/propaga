@@ -116,8 +116,9 @@ class Fila {
  *
  * @param {{nx: number, ny: number, celula: number, classes: Uint8Array}} grade
  *   `celula` é o lado da célula em metros; a linha 0 é a mais ao norte.
- * @param {object} clima ventoKmh, ventoDe (graus, de onde o vento vem),
- *   umidadeCapim, curaCapim, umidadeSerrapilheira.
+ * @param {object|object[]} clima ventoKmh, ventoDe (graus, de onde o vento vem),
+ *   umidadeCapim, curaCapim, umidadeSerrapilheira. Pode ser uma lista com um
+ *   clima por hora, a partir da ignição; a última hora vale daí em diante.
  * @param {{col: number, lin: number}} ignicao
  * @param {{tempoMaximo?: number}} [opcoes] minutos; além disso não calcula.
  * @returns {{chegada: Float64Array}} minutos desde a ignição; Infinity onde o
@@ -127,27 +128,55 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity } = {}) 
   const { nx, ny, celula, classes } = grade
   const chegada = new Float64Array(nx * ny).fill(Infinity)
 
-  // A cabeça do fogo vai para onde o vento sopra: o oposto de onde ele vem.
-  const azimuteCabeca = (((clima.ventoDe ?? 0) + 180) * Math.PI) / 180
+  const climas = Array.isArray(clima) ? clima : [clima]
+  const nHoras = climas.length
+  const classesPresentes = [...new Set(classes)]
 
-  // Para cada classe e direção: minutos por metro percorrido.
+  // Para cada hora, classe e direção: minutos por metro percorrido.
   const nClasses = 256
-  const minPorMetro = new Float64Array(nClasses * N_VIZ).fill(Infinity)
-  const queima = new Uint8Array(nClasses)
-  for (const classe of new Set(classes)) {
-    const c = comportamento(classe, clima)
-    if (!(c.cabeca > 0)) continue
-    queima[classe] = 1
-    for (let k = 0; k < N_VIZ; k++) {
-      const v = VIZINHOS[k]
-      const taxa = taxaNaDirecao(c, v.azimute - azimuteCabeca)
-      minPorMetro[classe * N_VIZ + k] = 1 / taxa
+  const passoHora = nClasses * N_VIZ
+  const minPorMetro = new Float64Array(nHoras * passoHora).fill(Infinity)
+  const queima = new Uint8Array(nHoras * nClasses)
+  climas.forEach((c, hora) => {
+    // A cabeça do fogo vai para onde o vento sopra: o oposto de onde ele vem.
+    const azimuteCabeca = (((c.ventoDe ?? 0) + 180) * Math.PI) / 180
+    for (const classe of classesPresentes) {
+      const fogo = comportamento(classe, c)
+      if (!(fogo.cabeca > 0)) continue
+      queima[hora * nClasses + classe] = 1
+      for (let k = 0; k < N_VIZ; k++) {
+        const taxa = taxaNaDirecao(fogo, VIZINHOS[k].azimute - azimuteCabeca)
+        minPorMetro[hora * passoHora + classe * N_VIZ + k] = 1 / taxa
+      }
     }
-  }
+  })
 
   const inicio = ignicao.lin * nx + ignicao.col
   const dentro = (col, lin) => col >= 0 && col < nx && lin >= 0 && lin < ny
-  if (!dentro(ignicao.col, ignicao.lin) || !queima[classes[inicio]]) return { chegada }
+  if (!dentro(ignicao.col, ignicao.lin)) return { chegada }
+  // sem combustível na ignição: nada queima (água, área urbana, solo exposto)
+  if (!classesPresentes.length || !climas.some((_, h) => queima[h * nClasses + classes[inicio]])) return { chegada }
+
+  /**
+   * Minutos para o fogo percorrer o passo inteiro até o vizinho k, com o
+   * clima de uma hora. Infinity se, nessa hora, algo no caminho não queima.
+   */
+  function minutosDoPasso(hora, col, lin, k) {
+    const v = VIZINHOS[k]
+    const q = hora * nClasses
+    const m = hora * passoHora
+    for (const [pc, pl] of v.cantos) {
+      if (!queima[q + classes[(lin + pl) * nx + col + pc]]) return Infinity
+    }
+    // soma o tempo gasto em cada célula atravessada
+    let minutosPorMetro = 0
+    for (const [pc, pl, fracao] of v.trechos) {
+      const classe = classes[(lin + pl) * nx + col + pc]
+      if (!queima[q + classe]) return Infinity
+      minutosPorMetro += fracao * minPorMetro[m + classe * N_VIZ + k]
+    }
+    return minutosPorMetro * v.distancia * celula
+  }
 
   const fila = new Fila()
   chegada[inicio] = 0
@@ -165,22 +194,29 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity } = {}) 
       const l2 = lin + v.dl
       if (!dentro(c2, l2)) continue
       const destino = l2 * nx + c2
-      if (!queima[classes[destino]]) continue
 
-      for (const [pc, pl] of v.cantos) {
-        if (!queima[classes[(lin + pl) * nx + col + pc]]) continue vizinhos
+      // Percorre o passo hora a hora: se ele não termina dentro da hora
+      // atual, o que falta segue no ritmo da hora seguinte.
+      let t = tempo
+      let resto = 1 // fração do passo ainda por percorrer
+      for (;;) {
+        const hora = Math.min(nHoras - 1, Math.floor(t / 60))
+        const ultima = hora === nHoras - 1
+        const fimDaHora = ultima ? Infinity : (hora + 1) * 60
+        const minutos = minutosDoPasso(hora, col, lin, k)
+        if (t + resto * minutos <= fimDaHora) {
+          t += resto * minutos
+          break
+        }
+        if (ultima) continue vizinhos
+        if (minutos < Infinity) resto -= (fimDaHora - t) / minutos
+        t = fimDaHora
+        if (t > tempoMaximo) continue vizinhos
       }
-      // soma o tempo gasto em cada célula atravessada
-      let minutosPorMetro = 0
-      for (const [pc, pl, fracao] of v.trechos) {
-        const classe = classes[(lin + pl) * nx + col + pc]
-        if (!queima[classe]) continue vizinhos
-        minutosPorMetro += fracao * minPorMetro[classe * N_VIZ + k]
-      }
-      const novo = tempo + minutosPorMetro * v.distancia * celula
-      if (novo < chegada[destino] && novo <= tempoMaximo) {
-        chegada[destino] = novo
-        fila.inserir(novo, destino)
+
+      if (t < chegada[destino] && t <= tempoMaximo) {
+        chegada[destino] = t
+        fila.inserir(t, destino)
       }
     }
   }

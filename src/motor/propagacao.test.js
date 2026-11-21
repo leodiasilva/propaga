@@ -94,6 +94,41 @@ describe('forma da mancha com vento', () => {
   })
 })
 
+describe('clima variando hora a hora', () => {
+  const vento = { ...climaBase, ventoKmh: 3, ventoDe: 0 }
+  const parado = { ...climaBase, curaCapim: 0 } // capim verde: o fogo praticamente não anda
+
+  it('uma lista de climas iguais dá o mesmo resultado que um clima só', () => {
+    const fixo = simular(grade(), vento, { col: MEIO, lin: 5 }, { tempoMaximo: 300 })
+    const lista = simular(grade(), [vento, vento, vento], { col: MEIO, lin: 5 }, { tempoMaximo: 300 })
+    let maiorDiferenca = 0
+    for (let i = 0; i < fixo.chegada.length; i++) {
+      const a = fixo.chegada[i]
+      const b = lista.chegada[i]
+      if (a === Infinity || b === Infinity) expect(a).toBe(b)
+      else maiorDiferenca = Math.max(maiorDiferenca, Math.abs(a - b))
+    }
+    expect(maiorDiferenca).toBeLessThan(1e-6)
+  })
+
+  it('o fogo para de avançar quando as condições da hora seguinte não deixam', () => {
+    const { cabeca } = comportamento(CLASSE.LAVRADO, vento)
+    const alcance1h = Math.floor((cabeca * 60) / CELULA) // células ao sul em 1 hora
+    const { chegada } = simular(grade(), [vento, parado], { col: MEIO, lin: 5 }, { tempoMaximo: 720 })
+    expect(chegada[em(MEIO, 5 + alcance1h - 1)]).toBeLessThan(60)
+    expect(chegada[em(MEIO, 5 + alcance1h + 3)]).toBe(Infinity)
+  })
+
+  it('a última hora da lista vale para o resto da simulação', () => {
+    const { chegada } = simular(grade(), [parado, vento], { col: MEIO, lin: 5 }, { tempoMaximo: 720 })
+    const { cabeca } = comportamento(CLASSE.LAVRADO, vento)
+    // parado na primeira hora, depois corre: 30 células levam 60 min + percurso
+    const esperado = 60 + (30 * CELULA) / cabeca
+    expect(chegada[em(MEIO, 35)]).toBeGreaterThan(60)
+    expect(chegada[em(MEIO, 35)]).toBeLessThan(esperado + 5)
+  })
+})
+
 describe('barreiras', () => {
   it('uma faixa de água segura o fogo', () => {
     const g = grade()

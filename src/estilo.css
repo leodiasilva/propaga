@@ -96,12 +96,59 @@ body {
   outline-offset: 1px;
 }
 
+fieldset.campos {
+  margin: 0;
+  padding: 0 0 0 10px;
+  border: 0;
+  border-left: 2px solid var(--borda);
+  min-width: 0;
+}
+
+fieldset.campos:disabled {
+  display: none;
+}
+
+.previsao {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--suave);
+}
+
+.previsao p {
+  margin: 0 0 6px;
+}
+
+.previsao strong {
+  color: var(--texto);
+}
+
+.alerta {
+  color: #ffb866;
+}
+
+.camadas {
+  margin-top: 16px;
+  padding-top: 4px;
+  border-top: 1px solid var(--borda);
+}
+
+.amostra.redonda {
+  border-radius: 50%;
+  border: 1px solid #fff;
+  width: 12px;
+  height: 12px;
+}
+
 .chave {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
   font-size: 0.85rem;
+}
+
+.chave + .nota {
+  margin: 4px 0 0;
 }
 
 .chave input {
@@ -128,8 +175,8 @@ body {
 }
 
 .resultado {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--borda);
 }
 
@@ -186,7 +233,12 @@ body {
     border-top: 1px solid var(--borda);
   }
 
-  .campos {
+  form.campos {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  fieldset.campos {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, 1fr);
   }
 }

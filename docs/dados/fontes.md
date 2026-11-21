@@ -6,14 +6,21 @@ Só dados **públicos ou sintéticos**. Nenhum dado de incidente real de órgão
 |---|---|---|---|
 | Limite estadual de Roraima (`public/dados/roraima.geojson`) | IBGE, API de malhas (`/api/v3/malhas/estados/14`, qualidade intermediária) | dado público do IBGE; citar a fonte | em uso |
 | Mapa-base | OpenFreeMap (estilo Positron), com dados OpenStreetMap | sem chave; atribuição exibida no mapa; confirmar limites de uso | em uso |
-| Focos de calor | NASA FIRMS | a confirmar | previsto |
-| Focos de calor | INPE (Programa Queimadas) | a confirmar | previsto |
-| Vento e umidade por hora, previsão de curto prazo | Open-Meteo | a confirmar | previsto |
+| Focos de calor | NASA FIRMS | exige chave de API | não usado: o INPE atende sem chave |
+| Focos de calor | INPE, Programa Queimadas: CSV diário em `dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/` | dado público, sem chave, com acesso liberado para navegador (CORS); citar a fonte; confirmar a licença de reuso | em uso |
+| Vento, temperatura e umidade do ar por hora (13 horas) | Open-Meteo, API de previsão | gratuito para uso não comercial, sem chave, CC BY 4.0; confirmar o limite de chamadas | em uso |
 | Cobertura do solo, convertida em classes de combustível (`public/dados/combustivel/`) | ESA WorldCover 2021 v200, 10 m | CC BY 4.0; atribuição "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | em uso |
 | Uso do solo (alternativa) | MapBiomas, coleção 10 | o acesso direto aos arquivos foi fechado em 21/11/2026 (erro 403); só pela plataforma ou pelo Earth Engine | não usado; ver abaixo |
 | Relevo e declividade | SRTM ou Copernicus DEM | a confirmar | previsto |
 | Comunidades, estradas e terras indígenas | a definir | a confirmar | se sobrar tempo |
 | Evento passado real para a validação | a definir | a confirmar | previsto |
+
+## Focos e previsão: lidos direto pelo navegador
+
+- **Focos:** o navegador baixa o CSV diário do INPE de hoje e de ontem (dias em GMT, cerca de 2,7 MB cada) e fica só com os focos de Roraima. O arquivo traz vários satélites (NOAA-20, NOAA-21, GOES-19, AQUA, TERRA, METOP), com a hora de cada detecção.
+- **Previsão:** a cada simulação o navegador pede ao Open-Meteo a hora atual e as 12 seguintes para o ponto escolhido.
+- **Umidade do capim:** calculada da temperatura e da umidade do ar pela relação de McArthur (1966), `9,58 − 0,205·T + 0,138·UR`. Provisória: conferir no artigo e calibrar para o lavrado.
+- **O que a previsão não dá:** a cura do capim (fixa em 95%, estação seca) e a umidade da serrapilheira (o usuário escolhe mata úmida ou seca).
 
 ## Combustível: como é gerado
 

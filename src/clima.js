@@ -1,0 +1,66 @@
+// Previsão do tempo por hora (Open-Meteo) convertida no clima que o motor usa.
+
+const API = 'https://api.open-meteo.com/v1/forecast'
+export const HORAS_DE_PREVISAO = 13 // a hora atual e as 12 seguintes
+
+/**
+ * Umidade do capim morto (%) a partir da temperatura (°C) e da umidade
+ * relativa do ar (%). Relação de McArthur (1966) usada com o modelo de capim
+ * da CSIRO. PROVISÓRIO: conferir no artigo e calibrar para o lavrado.
+ */
+export function umidadeDoCapim(temperatura, umidadeRelativa) {
+  const umidade = 9.58 - 0.205 * temperatura + 0.138 * umidadeRelativa
+  return Math.min(30, Math.max(2, umidade))
+}
+
+/**
+ * Converte a resposta horária do Open-Meteo numa lista de climas, um por hora.
+ * `base` traz o que a previsão não informa (cura do capim, umidade da mata).
+ */
+export function climasDaPrevisao(resposta, base) {
+  const h = resposta.hourly
+  return h.time.map((hora, i) => ({
+    ...base,
+    hora,
+    ventoKmh: h.wind_speed_10m[i],
+    ventoDe: h.wind_direction_10m[i],
+    temperatura: h.temperature_2m[i],
+    umidadeRelativa: h.relative_humidity_2m[i],
+    umidadeCapim: umidadeDoCapim(h.temperature_2m[i], h.relative_humidity_2m[i]),
+  }))
+}
+
+/** Direção média de onde o vento vem (graus), ponderada pela velocidade. */
+export function ventoMedioDe(climas) {
+  let leste = 0
+  let norte = 0
+  for (const c of climas) {
+    const rad = (c.ventoDe * Math.PI) / 180
+    leste += Math.sin(rad) * c.ventoKmh
+    norte += Math.cos(rad) * c.ventoKmh
+  }
+  if (Math.hypot(leste, norte) < 1e-9) return climas[0]?.ventoDe ?? 0
+  return ((Math.atan2(leste, norte) * 180) / Math.PI + 360) % 360
+}
+
+const PONTOS_CARDEAIS = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste']
+
+/** Nome do ponto cardeal mais próximo de um azimute em graus. */
+export function pontoCardeal(graus) {
+  return PONTOS_CARDEAIS[Math.round((((graus % 360) + 360) % 360) / 45) % 8]
+}
+
+/** Busca no Open-Meteo a previsão horária para um ponto. */
+export async function buscarPrevisao({ lon, lat }) {
+  const parametros = new URLSearchParams({
+    latitude: lat.toFixed(3),
+    longitude: lon.toFixed(3),
+    hourly: 'wind_speed_10m,wind_direction_10m,relative_humidity_2m,temperature_2m',
+    forecast_hours: String(HORAS_DE_PREVISAO),
+    wind_speed_unit: 'kmh',
+    timezone: 'America/Boa_Vista',
+  })
+  const resposta = await fetch(`${API}?${parametros}`)
+  if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
+  return resposta.json()
+}

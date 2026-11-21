@@ -25,6 +25,10 @@ O regulamento exige uma demo no ar durante toda a avaliação, acessível sem lo
 
 A tela mostra o horário dos dados. Se uma fonte falhar, a demo usa o último arquivo publicado e avisa que os dados estão desatualizados.
 
+## Atualização de 21/11/2026
+
+Os focos não precisam da rotina no GitHub Actions. O INPE publica o CSV diário sem chave e com acesso liberado para navegador, então o app o lê direto. O FIRMS, que exigiria chave e a rotina agendada, não é usado. O GitHub Actions fica só para os testes e o deploy.
+
 ## Consequências
 
 - Não há servidor para cair durante a avaliação.
