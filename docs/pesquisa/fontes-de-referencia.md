@@ -70,6 +70,8 @@ Endereço: [brasil.mapbiomas.org/.../monitor-do-fogo](https://brasil.mapbiomas.o
 - **Teste:** o link direto documentado na própria página devolve erro 403, igual ao da cobertura do solo. Na prática, só o Earth Engine funciona.
 - **Publicações na página:** Relatório Anual do Fogo 2024 e 2025, nota técnica sobre fogo em pastagem (2024) e o documento do método (ATBD). Não lidos ainda.
 
+**Exportação feita em 21/11/2026:** o script `scripts/gee/exportar_fogo_mensal.js` foi rodado na conta do dono no Earth Engine e gera um GeoTIFF por ano, de 2020 a 2026, para a pasta `MAPBIOMAS-EXPORT` do Google Drive. Cada pixel guarda em bits os meses em que queimou. A coleção tinha 94 imagens mensais, de janeiro de 2019 a outubro de 2026.
+
 **Uso no Propaga:** é a melhor verdade de campo para a validação, porque mede área queimada, e não área de influência. A resolução mensal limita: serve para conferir a extensão final de um evento, não o avanço em horas. Para o avanço em horas continua valendo a camada de evolução por passagem de satélite do Censipam.
 
 ## 5. Artigo: tipificação do uso do fogo com eventos do Painel do Fogo

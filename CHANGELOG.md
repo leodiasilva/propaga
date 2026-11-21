@@ -2,6 +2,7 @@
 
 ## 21/11/2026
 
+- Script do Earth Engine que exporta as cicatrizes mensais do Monitor do Fogo para Roraima (`scripts/gee/exportar_fogo_mensal.js`); exportações de 2020 a 2026 disparadas.
 - Pesquisa nas fontes locais (SIGGARR da FEMARH e Embrapa Roraima) em `docs/pesquisa/fontes-locais-roraima.md`: cicatrizes de queimada datadas, queima prescrita, áreas licenciadas para uso do fogo, vicinais e localidades.
 - Combustível passa a vir do MapBiomas (coleção 11, 2025) dentro do Brasil, com pasto separado do campo nativo; o WorldCover fica só para fora da fronteira.
 - ADR 0004 (proposta): calibrar e validar o motor com eventos reais do Censipam, clima passado e imagens Sentinel-2.
