@@ -132,7 +132,7 @@ function prepararOrigem() {
     const geometrias = frentes.length ? frentes.map((f) => f.geometry) : [origem.geometria]
     const situacao = p.id_status_evento === STATUS.ATIVO ? 'ativo' : 'em observação'
     const ignicao = recentes
-      ? `Partindo da frente de fogo das últimas 24 h (detecção mais nova há ${decimal.format(horas)} h). A área já atingida pelo evento não queima de novo.`
+      ? `Partindo da frente de fogo das últimas 24 h (detecção mais nova há ${decimal.format(horas)} h). A área de influência do evento conta como já queimada.`
       : horas === null
         ? 'Sem frente registrada: partindo da área do evento.'
         : `Sem detecção nas últimas 24 h: partindo da mais recente, de ${inteiro.format(horas)} h atrás.`
@@ -153,7 +153,7 @@ function prepararOrigem() {
       ponto: centroDasGeometrias([origem.geometria]),
       texto: `<p><strong>Alerta de possível novo evento</strong> (GOES), ${String(p.tipo_alerta ?? '').toLowerCase()}.
         Visto ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
-        ${horaLocal(p.dt_maxima, DIA_E_HORA)}. Confiança: ${inteiro.format(p.acuracia)}%.</p>`,
+        ${horaLocal(p.dt_maxima, DIA_E_HORA)}. Chance de virar evento de fogo em 12 h: ${inteiro.format(p.acuracia)}%.</p>`,
     }
   }
   if (origem.tipo === 'foco') {

@@ -10,6 +10,8 @@ export const CAMADA = Object.freeze({
   ALERTAS: 'mv_alertas_goes_novos_eventos', // possíveis novos eventos (GOES)
 })
 
+// FAQ do Painel do Fogo, pergunta 19: 1 = ativo (detecção nas últimas 24 h);
+// 2 = em espera ou observação; 3 e 4 = extinto (não vêm nesta camada).
 export const STATUS = Object.freeze({ ATIVO: 1, OBSERVACAO: 2 })
 
 // Classe da frente, pela idade da detecção: 3 é a mais recente (poucas horas),

@@ -3,6 +3,7 @@
 ## 21/11/2026
 
 - Eventos de fogo do Painel do Fogo do Censipam como fonte principal: eventos ativos e em observação, frentes das últimas 24 horas e alertas de possível novo evento. Clicar num evento simula a partir da frente de fogo, e a área já atingida não queima de novo. Os focos do INPE viraram camada opcional.
+- Resumo do FAQ oficial do Painel do Fogo em `docs/pesquisa/painel-do-fogo-censipam.md`; o texto do alerta passa a dizer o que o número significa (chance de virar evento em 12 h).
 - Motor: ignição por várias células ao mesmo tempo.
 - Pesquisa de artigos científicos em `docs/pesquisa/artigos-cientificos.md`, com a conferência dos coeficientes do motor e os ajustes sugeridos (ainda não aplicados).
 - Clima real: previsão horária do Open-Meteo para o ponto escolhido, com vento e umidade mudando hora a hora dentro da simulação. A umidade do capim é calculada da temperatura e da umidade do ar. Há a opção de informar o clima à mão.

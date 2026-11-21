@@ -26,7 +26,7 @@ O navegador consulta três camadas do Painel do Fogo dentro da caixa de Roraima 
 | `mv_deteccoes_classificadas` | Agrupamentos de detecções de cada evento, com a idade em horas (`intervalo`) e a classe: 3 = poucas horas, 2 = até cerca de 12 h, 1 = até cerca de 24 h, 0 = mais antiga | As de classe 1 a 3 são a frente de fogo: é dela que a simulação parte |
 | `mv_alertas_goes_novos_eventos` | Polígonos de possível novo evento vistos pelo GOES, com recorrência e confiança | Camada de atenção; também pode ser simulada |
 
-- **Significado das classes:** deduzido dos dados de 21/11/2026 (classe contra `intervalo`), não de documentação oficial.
+- **Definições oficiais:** o resumo do FAQ do painel está em [painel-do-fogo-censipam.md](../pesquisa/painel-do-fogo-censipam.md). O status e a frente de 24 h conferem com o FAQ. A numeração das classes da frente (0 a 3) foi deduzida dos dados de 21/11/2026, comparando classe e `intervalo`.
 - **Campos de lista** (município, terra indígena, unidade de conservação) chegam corrompidos no JSON (`[Ljava.lang.String;@...`) e são descartados. Para saber o que o evento atinge, é preciso cruzar com as camadas de limites do mesmo servidor.
 - **Área de influência:** o polígono do evento é a área de influência das detecções, não a área queimada medida.
 - **Cópia local:** a última resposta fica guardada no navegador. Se o servidor falhar, o app mostra essa cópia e avisa a hora.
