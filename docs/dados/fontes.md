@@ -12,7 +12,7 @@ Só dados **públicos ou sintéticos**. Nenhum dado de incidente real de órgão
 | Vento, temperatura e umidade do ar por hora (13 horas) | Open-Meteo, API de previsão | gratuito para uso não comercial, sem chave, CC BY 4.0; confirmar o limite de chamadas | em uso |
 | Cobertura do solo, convertida em classes de combustível (`public/dados/combustivel/`) | ESA WorldCover 2021 v200, 10 m | CC BY 4.0; atribuição "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | em uso |
 | Uso do solo (alternativa) | MapBiomas, coleção 10 | o acesso direto aos arquivos foi fechado em 21/11/2026 (erro 403); só pela plataforma ou pelo Earth Engine | não usado; ver abaixo |
-| Relevo e declividade | SRTM ou Copernicus DEM | a confirmar | previsto |
+| Relevo e declividade | TOPODATA (INPE), 30 m, no Brazil Data Cube: `data.inpe.br/bdc/data/topodata/` | CC BY 4.0; GeoTIFF otimizado, aberto ao navegador; só cobre o Brasil | escolhido em 21/11, ainda não implementado ([pesquisa](../pesquisa/fontes-de-referencia.md)) |
 | Comunidades, estradas e terras indígenas | a definir | a confirmar | se sobrar tempo |
 | Evento passado real para a validação | a definir | a confirmar | previsto |
 
