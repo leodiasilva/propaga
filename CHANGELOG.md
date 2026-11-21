@@ -2,6 +2,9 @@
 
 ## 21/11/2026
 
+- Eventos de fogo do Painel do Fogo do Censipam como fonte principal: eventos ativos e em observação, frentes das últimas 24 horas e alertas de possível novo evento. Clicar num evento simula a partir da frente de fogo, e a área já atingida não queima de novo. Os focos do INPE viraram camada opcional.
+- Motor: ignição por várias células ao mesmo tempo.
+- Pesquisa de artigos científicos em `docs/pesquisa/artigos-cientificos.md`, com a conferência dos coeficientes do motor e os ajustes sugeridos (ainda não aplicados).
 - Clima real: previsão horária do Open-Meteo para o ponto escolhido, com vento e umidade mudando hora a hora dentro da simulação. A umidade do capim é calculada da temperatura e da umidade do ar. Há a opção de informar o clima à mão.
 - Focos de calor do INPE no mapa (hoje e ontem), lidos direto pelo navegador. Clicar num foco simula a partir dele.
 - Combustível real: grade de 111 m gerada do ESA WorldCover 2021 por `scripts/preparar_combustivel.py`, publicada em blocos PNG. O mapa mostra o uso do solo e a simulação respeita rios e matas. Nova classe "campo úmido" e opção de mata úmida ou seca. O MapBiomas não pôde ser usado: o acesso direto aos arquivos foi fechado.

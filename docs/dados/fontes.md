@@ -6,14 +6,32 @@ Só dados **públicos ou sintéticos**. Nenhum dado de incidente real de órgão
 |---|---|---|---|
 | Limite estadual de Roraima (`public/dados/roraima.geojson`) | IBGE, API de malhas (`/api/v3/malhas/estados/14`, qualidade intermediária) | dado público do IBGE; citar a fonte | em uso |
 | Mapa-base | OpenFreeMap (estilo Positron), com dados OpenStreetMap | sem chave; atribuição exibida no mapa; confirmar limites de uso | em uso |
+| Eventos de fogo, frentes de fogo e alertas de possível novo evento | Censipam, Painel do Fogo: serviço WFS em `panorama.sipam.gov.br/geoserver/painel_do_fogo/ows` | público, sem chave, com acesso liberado para navegador (CORS); o FAQ do painel documenta o serviço; confirmar a licença de reuso | em uso (fonte principal de fogo ativo) |
 | Focos de calor | NASA FIRMS | exige chave de API | não usado: o INPE atende sem chave |
-| Focos de calor | INPE, Programa Queimadas: CSV diário em `dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/` | dado público, sem chave, com acesso liberado para navegador (CORS); citar a fonte; confirmar a licença de reuso | em uso |
+| Focos de calor (camada opcional, desligada por padrão) | INPE, Programa Queimadas: CSV diário em `dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/` | dado público, sem chave, com acesso liberado para navegador (CORS); citar a fonte; confirmar a licença de reuso | em uso |
 | Vento, temperatura e umidade do ar por hora (13 horas) | Open-Meteo, API de previsão | gratuito para uso não comercial, sem chave, CC BY 4.0; confirmar o limite de chamadas | em uso |
 | Cobertura do solo, convertida em classes de combustível (`public/dados/combustivel/`) | ESA WorldCover 2021 v200, 10 m | CC BY 4.0; atribuição "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | em uso |
 | Uso do solo (alternativa) | MapBiomas, coleção 10 | o acesso direto aos arquivos foi fechado em 21/11/2026 (erro 403); só pela plataforma ou pelo Earth Engine | não usado; ver abaixo |
 | Relevo e declividade | SRTM ou Copernicus DEM | a confirmar | previsto |
 | Comunidades, estradas e terras indígenas | a definir | a confirmar | se sobrar tempo |
 | Evento passado real para a validação | a definir | a confirmar | previsto |
+
+## Eventos de fogo do Censipam
+
+O navegador consulta três camadas do Painel do Fogo dentro da caixa de Roraima e recebe GeoJSON:
+
+| Camada | Conteúdo | Uso no Propaga |
+|---|---|---|
+| `mv_evento_filtro` | Polígono de cada evento, com status (1 = ativo, com detecção nas últimas 24 h; 2 = em observação), início, última detecção, dias de persistência, número de detecções e área em km² | Camada principal do mapa. A área do evento conta como já queimada |
+| `mv_deteccoes_classificadas` | Agrupamentos de detecções de cada evento, com a idade em horas (`intervalo`) e a classe: 3 = poucas horas, 2 = até cerca de 12 h, 1 = até cerca de 24 h, 0 = mais antiga | As de classe 1 a 3 são a frente de fogo: é dela que a simulação parte |
+| `mv_alertas_goes_novos_eventos` | Polígonos de possível novo evento vistos pelo GOES, com recorrência e confiança | Camada de atenção; também pode ser simulada |
+
+- **Significado das classes:** deduzido dos dados de 21/11/2026 (classe contra `intervalo`), não de documentação oficial.
+- **Campos de lista** (município, terra indígena, unidade de conservação) chegam corrompidos no JSON (`[Ljava.lang.String;@...`) e são descartados. Para saber o que o evento atinge, é preciso cruzar com as camadas de limites do mesmo servidor.
+- **Área de influência:** o polígono do evento é a área de influência das detecções, não a área queimada medida.
+- **Cópia local:** a última resposta fica guardada no navegador. Se o servidor falhar, o app mostra essa cópia e avisa a hora.
+- **Outras camadas do mesmo servidor, ainda não usadas:** terras indígenas (Funai), unidades de conservação, quilombos, assentamentos, rodovias federais, áreas urbanizadas, brigadas, tabela de detecções por passagem de satélite e eventos extintos desde 2020.
+- **Alternativa avaliada:** o INPE também publica eventos de fogo (`eventos/ativos/eventos_ativos.gpkg`), com tipo do evento e evolução diária, mas em GeoPackage de 17 MB e com um dia de atraso.
 
 ## Focos e previsão: lidos direto pelo navegador
 

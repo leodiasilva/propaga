@@ -50,7 +50,9 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `src/grade.js` | Escolhe a janela de simulação em torno do ponto clicado, alinhada à grade de combustível e deslocada a favor do vento |
 | `src/combustivel.js` | Baixa e junta os blocos de combustível que a janela toca |
 | `src/clima.js` | Busca a previsão horária do Open-Meteo e a converte no clima do motor |
-| `src/focos.js` | Busca e lê o CSV de focos de calor do INPE |
+| `src/censipam.js` | Busca eventos, frentes e alertas do Painel do Fogo do Censipam, com cópia local |
+| `src/rasterizar.js` | Converte os polígonos das frentes em células da grade |
+| `src/focos.js` | Busca e lê o CSV de focos de calor do INPE (camada opcional) |
 | `scripts/preparar_combustivel.py` | Gera a grade de combustível a partir do ESA WorldCover (roda fora da demo) |
 | `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa |
 
@@ -59,6 +61,7 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 - **Desempenho:** janela de 801 × 801 células de 111 m (89 km de lado). De 20 a 480 ms por simulação, conforme o vento. O conjunto de simulações vai precisar de um Web Worker.
 - **Combustível real** desde 21/11, a partir do ESA WorldCover ([detalhes](dados/fontes.md)). O diagrama acima cita o MapBiomas, que ficou como alternativa.
 - **Clima por hora** desde 21/11: o motor recebe um clima para cada hora. Cada passo do fogo usa o clima da hora em que acontece; se não termina dentro da hora, o que falta segue no ritmo da hora seguinte. Assim o fogo desacelera à noite, quando a umidade sobe.
+- **Ignição pela frente de fogo** desde 21/11: ao escolher um evento do Censipam, o fogo parte de todas as células da frente das últimas 24 horas, e a área que o evento já atingiu vira área sem combustível. Sem isso, com o vento soprando sobre a área queimada, a projeção "requeimava" o próprio evento.
 - **Limitações atuais:** vento igual em toda a janela (a previsão é a do ponto de ignição); sem declividade; pasto e campo nativo não separados; simular a partir de um foco antigo começa "agora", não na hora da detecção.
 
 ## Decisões em aberto

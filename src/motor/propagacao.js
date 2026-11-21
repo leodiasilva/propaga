@@ -119,7 +119,8 @@ class Fila {
  * @param {object|object[]} clima ventoKmh, ventoDe (graus, de onde o vento vem),
  *   umidadeCapim, curaCapim, umidadeSerrapilheira. Pode ser uma lista com um
  *   clima por hora, a partir da ignição; a última hora vale daí em diante.
- * @param {{col: number, lin: number}} ignicao
+ * @param {{col: number, lin: number}|{col: number, lin: number}[]} ignicao
+ *   uma célula ou uma lista de células que já estão em chamas.
  * @param {{tempoMaximo?: number}} [opcoes] minutos; além disso não calcula.
  * @returns {{chegada: Float64Array}} minutos desde a ignição; Infinity onde o
  *   fogo não chega.
@@ -151,11 +152,14 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity } = {}) 
     }
   })
 
-  const inicio = ignicao.lin * nx + ignicao.col
   const dentro = (col, lin) => col >= 0 && col < nx && lin >= 0 && lin < ny
-  if (!dentro(ignicao.col, ignicao.lin)) return { chegada }
-  // sem combustível na ignição: nada queima (água, área urbana, solo exposto)
-  if (!classesPresentes.length || !climas.some((_, h) => queima[h * nClasses + classes[inicio]])) return { chegada }
+  // A ignição pode ser uma célula ou várias (a frente de um incêndio em curso).
+  // Entram só as que estão na grade e têm combustível em alguma hora.
+  const inicios = (Array.isArray(ignicao) ? ignicao : [ignicao])
+    .filter(({ col, lin }) => dentro(col, lin))
+    .map(({ col, lin }) => lin * nx + col)
+    .filter((celulaInicial) => climas.some((_, h) => queima[h * nClasses + classes[celulaInicial]]))
+  if (inicios.length === 0) return { chegada }
 
   /**
    * Minutos para o fogo percorrer o passo inteiro até o vizinho k, com o
@@ -179,8 +183,10 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity } = {}) 
   }
 
   const fila = new Fila()
-  chegada[inicio] = 0
-  fila.inserir(0, inicio)
+  for (const celulaInicial of inicios) {
+    chegada[celulaInicial] = 0
+    fila.inserir(0, celulaInicial)
+  }
 
   while (!fila.vazia) {
     const [tempo, atual] = fila.retirar()

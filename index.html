@@ -57,16 +57,31 @@
         <div id="previsao" class="previsao" aria-live="polite"></div>
 
         <div id="resultado" class="resultado" aria-live="polite">
-          Clique no mapa, ou num foco de calor, para escolher o ponto de ignição.
+          Clique num evento de fogo para simular a partir da frente dele, ou em qualquer ponto do mapa.
         </div>
 
         <div class="camadas">
           <label class="chave">
-            <input id="focos" type="checkbox" checked />
-            <span class="amostra redonda" style="background: #d7263d"></span>
+            <input id="eventos" type="checkbox" checked />
+            Eventos de fogo (Censipam)
+          </label>
+          <ul class="legenda" aria-label="Legenda dos eventos de fogo">
+            <li><span class="amostra" style="background: #ff1f1f"></span>Frente de fogo (24 h)</li>
+            <li><span class="amostra" style="background: #d7263d; opacity: 0.55"></span>Evento ativo</li>
+            <li><span class="amostra" style="background: #f29f05; opacity: 0.55"></span>Em observação</li>
+          </ul>
+          <p id="eventos-info" class="nota">Carregando os eventos de fogo…</p>
+          <label class="chave">
+            <input id="alertas" type="checkbox" checked />
+            <span class="amostra" style="background: #8338ec"></span>
+            Alertas de possível novo evento
+          </label>
+          <label class="chave">
+            <input id="focos" type="checkbox" />
+            <span class="amostra redonda" style="background: #111"></span>
             Focos de calor (INPE)
           </label>
-          <p id="focos-info" class="nota">Carregando os focos…</p>
+          <p id="focos-info" class="nota"></p>
           <label class="chave">
             <input id="uso-do-solo" type="checkbox" checked />
             Uso do solo
@@ -81,8 +96,8 @@
 
         <p class="aviso">Apoio à decisão. Não é previsão exata.</p>
         <p class="nota">
-          Dados: cobertura do solo © ESA WorldCover 2021 (CC BY 4.0); focos de calor do Programa
-          Queimadas do INPE; previsão do tempo do Open-Meteo; limite estadual do IBGE.
+          Dados: eventos de fogo do Painel do Fogo do Censipam; cobertura do solo © ESA WorldCover
+          2021 (CC BY 4.0); focos de calor do Programa Queimadas do INPE; previsão do tempo do Open-Meteo; limite estadual do IBGE.
         </p>
       </aside>
     </div>

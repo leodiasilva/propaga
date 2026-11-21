@@ -23,7 +23,7 @@ O Propaga trata os dois com parâmetros distintos.
 
 ## Dados abertos
 
-Cobertura do solo (ESA WorldCover), focos de calor (INPE, Programa Queimadas), previsão do tempo (Open-Meteo) e, em breve, relevo (SRTM ou Copernicus). Os detalhes e os termos de uso estão em [docs/dados/fontes.md](docs/dados/fontes.md).
+Cobertura do solo (ESA WorldCover), eventos de fogo (Censipam, Painel do Fogo), focos de calor (INPE, Programa Queimadas), previsão do tempo (Open-Meteo) e, em breve, relevo (SRTM ou Copernicus). Os detalhes e os termos de uso estão em [docs/dados/fontes.md](docs/dados/fontes.md).
 
 ## Documentação
 
@@ -32,6 +32,7 @@ Cobertura do solo (ESA WorldCover), focos de calor (INPE, Programa Queimadas), p
 | [docs/produto/visao.md](docs/produto/visao.md) | Ideia, público, enquadramento na trilha e escopo do MVP |
 | [docs/arquitetura.md](docs/arquitetura.md) | Fluxo dos dados, simulador, interface e validação |
 | [docs/dados/fontes.md](docs/dados/fontes.md) | Fontes de dados abertos e termos de uso |
+| [docs/pesquisa/](docs/pesquisa/) | Simuladores de referência e artigos científicos que embasam o modelo |
 | [docs/competicao/regulamento.md](docs/competicao/regulamento.md) | Regras do Hack Brasil, checklist de inscrição e submissão, riscos |
 | [docs/competicao/cronograma.md](docs/competicao/cronograma.md) | Plano dia a dia até a submissão |
 | [docs/competicao/roteiro-video.md](docs/competicao/roteiro-video.md) | Roteiro do vídeo de 3 minutos |
@@ -53,8 +54,8 @@ O app roda inteiro no navegador, sem servidor.
 
 ## Estado
 
-Em desenvolvimento: um clique no mapa já projeta a mancha de 3, 6 e 12 horas, respeitando rios e matas, com a previsão real de vento e umidade e os focos de calor do INPE. Os próximos passos são o relevo, a validação e as faixas de incerteza. Demo pública: *a publicar*. Vídeo: *a publicar*.
+Em desenvolvimento: um clique no mapa já projeta a mancha de 3, 6 e 12 horas, respeitando rios e matas, com a previsão real de vento e umidade. O mapa mostra os eventos de fogo do Painel do Fogo do Censipam, e a simulação parte da frente de fogo de cada um. Os próximos passos são o relevo, a validação e as faixas de incerteza. Demo pública: *a publicar*. Vídeo: *a publicar*.
 
 ## Licença
 
-[MIT](LICENSE). Limite estadual: IBGE. Cobertura do solo: © ESA WorldCover project 2021 (CC BY 4.0), contém dados Copernicus Sentinel modificados. Focos de calor: INPE, Programa Queimadas. Previsão do tempo: Open-Meteo. Mapa-base: OpenFreeMap, com dados © OpenStreetMap.
+[MIT](LICENSE). Limite estadual: IBGE. Cobertura do solo: © ESA WorldCover project 2021 (CC BY 4.0), contém dados Copernicus Sentinel modificados. Eventos de fogo: Censipam, Painel do Fogo. Focos de calor: INPE, Programa Queimadas. Previsão do tempo: Open-Meteo. Mapa-base: OpenFreeMap, com dados © OpenStreetMap.

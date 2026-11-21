@@ -6,6 +6,8 @@ import { janelaEmTornoDe } from './grade.js'
 import { carregarJanela } from './combustivel.js'
 import { buscarPrevisao, climasDaPrevisao, pontoCardeal, ventoMedioDe } from './clima.js'
 import { buscarFocos, focosParaGeoJSON } from './focos.js'
+import { buscarPainel, CLASSE_FRENTE_24H, frentesDoEvento, STATUS } from './censipam.js'
+import { celulasDasGeometrias, centroDasGeometrias } from './rasterizar.js'
 import { FAIXAS, pintarMancha } from './mancha.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa, simular } from './motor/propagacao.js'
@@ -37,9 +39,12 @@ const el = {
   ventoDe: document.getElementById('vento-de'),
   umidade: document.getElementById('umidade'),
   mata: document.getElementById('mata'),
-  usoDoSolo: document.getElementById('uso-do-solo'),
+  eventos: document.getElementById('eventos'),
+  eventosInfo: document.getElementById('eventos-info'),
+  alertas: document.getElementById('alertas'),
   focos: document.getElementById('focos'),
   focosInfo: document.getElementById('focos-info'),
+  usoDoSolo: document.getElementById('uso-do-solo'),
   previsao: document.getElementById('previsao'),
   resultado: document.getElementById('resultado'),
 }
@@ -53,9 +58,8 @@ const mapa = new maplibregl.Map({
     [leste, norte],
   ],
   fitBoundsOptions: { padding: 24 },
-  // fontes de imagem não aceitam atribuição própria
   // os créditos completos dos dados ficam no rodapé do painel
-  attributionControl: { compact: true, customAttribution: '© ESA WorldCover · INPE · Open-Meteo' },
+  attributionControl: { compact: true, customAttribution: '© ESA WorldCover · Censipam · INPE · Open-Meteo' },
 })
 
 mapa.addControl(new maplibregl.NavigationControl(), 'top-right')
@@ -63,13 +67,17 @@ mapa.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
 mapa.getCanvas().style.cursor = 'crosshair'
 
 let meta = null
-let ponto = null
-let focoEscolhido = null
+let painel = null
+// De onde a simulação parte: { tipo: 'ponto' | 'foco' | 'evento' | 'alerta', ... }
+let origem = null
 let rodada = 0
 const marcador = new maplibregl.Marker({ color: '#14110f' })
 
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
+const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 const horaLocal = (iso, opcoes) => new Date(iso).toLocaleString('pt-BR', { timeZone: FUSO, ...opcoes })
+const DIA_E_HORA = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }
+const SO_HORA = { hour: '2-digit', minute: '2-digit' }
 
 function climaManual() {
   return {
@@ -82,7 +90,7 @@ function climaManual() {
 }
 
 /** Clima da simulação: a previsão real hora a hora, ou os valores digitados. */
-async function obterClimas() {
+async function obterClimas(ponto) {
   if (el.modo.value === 'manual') {
     el.previsao.textContent = ''
     return [climaManual()]
@@ -113,49 +121,114 @@ function mostrarPrevisao(climas) {
       umidade do ar de ${inteiro.format(Math.min(...umidades))}% a ${inteiro.format(Math.max(...umidades))}%.</p>`
 }
 
-function mostrarResultado(chegada, celula, climas, classeNoPonto, milissegundos) {
+/**
+ * O que está em chamas no início: as geometrias de ignição, um ponto de
+ * referência (para a previsão e a janela) e o texto que descreve a origem.
+ */
+function prepararOrigem() {
+  if (origem.tipo === 'evento') {
+    const p = origem.propriedades
+    const { frentes, recentes, horas } = frentesDoEvento(painel.frentes, p.id_evento)
+    const geometrias = frentes.length ? frentes.map((f) => f.geometry) : [origem.geometria]
+    const situacao = p.id_status_evento === STATUS.ATIVO ? 'ativo' : 'em observação'
+    const ignicao = recentes
+      ? `Partindo da frente de fogo das últimas 24 h (detecção mais nova há ${decimal.format(horas)} h). A área já atingida pelo evento não queima de novo.`
+      : horas === null
+        ? 'Sem frente registrada: partindo da área do evento.'
+        : `Sem detecção nas últimas 24 h: partindo da mais recente, de ${inteiro.format(horas)} h atrás.`
+    return {
+      geometrias,
+      // a área que o evento já atingiu não queima de novo
+      jaQueimado: frentes.length ? [origem.geometria] : [],
+      ponto: centroDasGeometrias(geometrias),
+      texto: `<p><strong>Evento de fogo ${p.id_evento}</strong>, ${situacao}: ${decimal.format(p.area_total_evento)} km²,
+        ${inteiro.format(p.persistencia_dias)} dias, ${inteiro.format(p.qtd_deteccoes)} detecções.
+        Última em ${horaLocal(p.dt_maxima, DIA_E_HORA)}.</p><p class="nota">${ignicao}</p>`,
+    }
+  }
+  if (origem.tipo === 'alerta') {
+    const p = origem.propriedades
+    return {
+      geometrias: [origem.geometria],
+      ponto: centroDasGeometrias([origem.geometria]),
+      texto: `<p><strong>Alerta de possível novo evento</strong> (GOES), ${String(p.tipo_alerta ?? '').toLowerCase()}.
+        Visto ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
+        ${horaLocal(p.dt_maxima, DIA_E_HORA)}. Confiança: ${inteiro.format(p.acuracia)}%.</p>`,
+    }
+  }
+  if (origem.tipo === 'foco') {
+    const p = origem.propriedades
+    return {
+      geometrias: [],
+      ponto: origem.ponto,
+      texto: `<p>Foco do satélite ${p.satelite}, detectado em ${horaLocal(p.hora, DIA_E_HORA)}, em ${p.municipio}.</p>`,
+    }
+  }
+  return { geometrias: [], ponto: origem.ponto, texto: '' }
+}
+
+/** Classe de combustível mais comum entre as células de ignição que queimam. */
+function classeDaIgnicao(classes, n, celulas, climas) {
+  const contagem = new Map()
+  for (const { col, lin } of celulas) {
+    const classe = classes[lin * n + col]
+    contagem.set(classe, (contagem.get(classe) ?? 0) + 1)
+  }
+  const queima = (classe) => climas.some((c) => comportamento(classe, c).cabeca > 0)
+  const ordenadas = [...contagem.entries()].sort((a, b) => b[1] - a[1])
+  return (ordenadas.find(([classe]) => queima(classe)) ?? ordenadas[0])?.[0] ?? CLASSE.NAO_QUEIMA
+}
+
+function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos }) {
   // a maior taxa da cabeça ao longo da previsão
-  const cabeca = Math.max(...climas.map((c) => comportamento(classeNoPonto, c).cabeca))
-  const origem = focoEscolhido
-    ? `<p>Foco do satélite ${focoEscolhido.satelite}, detectado em
-        ${horaLocal(focoEscolhido.hora, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })},
-        em ${focoEscolhido.municipio}.</p>`
-    : ''
+  const cabeca = Math.max(...climas.map((c) => comportamento(classe, c).cabeca))
   if (!(cabeca > 0)) {
     const motivo =
-      classeNoPonto === CLASSE.FLORESTA
+      classe === CLASSE.FLORESTA
         ? 'A mata está úmida demais para o fogo se propagar.'
         : 'Aqui não há combustível.'
-    el.resultado.innerHTML = `${origem}<p><strong>Ponto em ${NOME_DA_CLASSE[classeNoPonto]}.</strong> ${motivo}</p>`
+    el.resultado.innerHTML = `${texto}<p><strong>Ignição em ${NOME_DA_CLASSE[classe]}.</strong> ${motivo}</p>`
     return
   }
+  const jaQueimando = areaQueimadaHa(chegada, 0, celula)
   const linhas = FAIXAS.map(({ horas, cor }) => {
-    const ha = areaQueimadaHa(chegada, horas * 60, celula)
+    const novo = areaQueimadaHa(chegada, horas * 60, celula) - jaQueimando
     return `<li><span class="amostra" style="background: rgb(${cor.join(',')})"></span>
-      <strong>${horas} h</strong> ${inteiro.format(ha)} ha</li>`
+      <strong>${horas} h</strong> + ${inteiro.format(novo)} ha</li>`
   }).join('')
   const taxa = cabeca >= 10 ? inteiro.format(cabeca) : cabeca.toFixed(1).replace('.', ',')
   el.resultado.innerHTML = `
-    ${origem}
+    ${texto}
+    <p class="rotulo">Área nova projetada</p>
     <ul class="faixas">${linhas}</ul>
-    <p>Ignição em <strong>${NOME_DA_CLASSE[classeNoPonto]}</strong>. Cabeça do fogo: até ${taxa} m/min.</p>
+    <p>Ignição em <strong>${NOME_DA_CLASSE[classe]}</strong>. Cabeça do fogo: até ${taxa} m/min.</p>
     <p class="nota">Calculado em ${inteiro.format(milissegundos)} ms.</p>`
 }
 
-async function simularNoPonto() {
-  if (!ponto || !meta) return
+async function simularOrigem() {
+  if (!origem || !meta) return
   const estaRodada = ++rodada
   el.resultado.textContent = 'Calculando…'
 
-  const climas = await obterClimas()
+  const { geometrias, jaQueimado = [], ponto, texto } = prepararOrigem()
+  const climas = await obterClimas(ponto)
   if (estaRodada !== rodada) return // o usuário já pediu outra simulação
   const janela = janelaEmTornoDe(ponto, { ventoDe: ventoMedioDe(climas) }, meta)
   const classes = await carregarJanela(meta, BASE_COMBUSTIVEL, janela.col0, janela.lin0, janela.n)
   if (estaRodada !== rodada) return
 
+  const ignicao = geometrias.length ? celulasDasGeometrias(geometrias, janela) : [janela.ignicao]
+  const classeDaOrigem = classeDaIgnicao(classes, janela.n, ignicao, climas)
+  if (jaQueimado.length) {
+    const naFrente = new Set(ignicao.map(({ col, lin }) => lin * janela.n + col))
+    for (const { col, lin } of celulasDasGeometrias(jaQueimado, janela)) {
+      const i = lin * janela.n + col
+      if (!naFrente.has(i)) classes[i] = CLASSE.NAO_QUEIMA
+    }
+  }
   const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes }
   const inicio = performance.now()
-  const { chegada } = simular(grade, climas, janela.ignicao, { tempoMaximo: HORIZONTE_MIN })
+  const { chegada } = simular(grade, climas, ignicao, { tempoMaximo: HORIZONTE_MIN })
   const milissegundos = performance.now() - inicio
 
   const imagem = { url: pintarMancha(chegada, grade.nx, grade.ny), coordinates: janela.cantos }
@@ -169,9 +242,17 @@ async function simularNoPonto() {
       'roraima-contorno',
     )
   }
-  marcador.setLngLat([ponto.lon, ponto.lat]).addTo(mapa)
-  const classeNoPonto = classes[janela.ignicao.lin * janela.n + janela.ignicao.col]
-  mostrarResultado(chegada, grade.celula, climas, classeNoPonto, milissegundos)
+  if (geometrias.length) marcador.remove()
+  else marcador.setLngLat([ponto.lon, ponto.lat]).addTo(mapa)
+
+  mostrarResultado({
+    chegada,
+    celula: grade.celula,
+    climas,
+    classe: classeDaOrigem,
+    texto,
+    milissegundos,
+  })
   enquadrar(chegada, grade, janela.cantos)
 }
 
@@ -204,7 +285,83 @@ function enquadrar(chegada, { nx, ny }, cantos) {
   )
 }
 
+const visibilidade = (caixa) => (caixa.checked ? 'visible' : 'none')
+
+/** Eventos de fogo, frentes e alertas do Painel do Fogo do Censipam. */
+async function carregarPainel() {
+  try {
+    painel = await buscarPainel(CAIXA_RORAIMA)
+  } catch {
+    el.eventosInfo.textContent = 'Não foi possível carregar os eventos de fogo do Censipam agora.'
+    return
+  }
+
+  mapa.addSource('eventos', { type: 'geojson', data: painel.eventos })
+  mapa.addSource('frentes', { type: 'geojson', data: painel.frentes })
+  mapa.addSource('alertas', { type: 'geojson', data: painel.alertas })
+
+  const ativo = ['==', ['get', 'id_status_evento'], STATUS.ATIVO]
+  const camadasDeEventos = [
+    {
+      id: 'eventos-area',
+      type: 'fill',
+      source: 'eventos',
+      paint: { 'fill-color': ['case', ativo, '#d7263d', '#f29f05'], 'fill-opacity': ['case', ativo, 0.3, 0.2] },
+    },
+    {
+      id: 'eventos-borda',
+      type: 'line',
+      source: 'eventos',
+      paint: { 'line-color': ['case', ativo, '#d7263d', '#c17d00'], 'line-width': ['case', ativo, 2, 1] },
+    },
+    {
+      // só as frentes das últimas 24 horas; quanto mais nova, mais viva a cor
+      id: 'frentes',
+      type: 'fill',
+      source: 'frentes',
+      filter: ['>=', ['get', 'classe'], CLASSE_FRENTE_24H],
+      paint: {
+        'fill-color': ['match', ['get', 'classe'], 3, '#ff1f1f', 2, '#ff6a00', '#ffa200'],
+        'fill-opacity': 0.85,
+        'fill-outline-color': '#5c0000',
+      },
+    },
+  ]
+  for (const camada of camadasDeEventos) {
+    mapa.addLayer({ ...camada, layout: { visibility: visibilidade(el.eventos) } })
+  }
+  mapa.addLayer({
+    id: 'alertas-area',
+    type: 'fill',
+    source: 'alertas',
+    layout: { visibility: visibilidade(el.alertas) },
+    paint: { 'fill-color': '#8338ec', 'fill-opacity': 0.25 },
+  })
+  mapa.addLayer({
+    id: 'alertas-borda',
+    type: 'line',
+    source: 'alertas',
+    layout: { visibility: visibilidade(el.alertas) },
+    paint: { 'line-color': '#8338ec', 'line-width': 2, 'line-dasharray': [2, 1.5] },
+  })
+
+  const eventos = painel.eventos.features
+  const ativos = eventos.filter((f) => f.properties.id_status_evento === STATUS.ATIVO).length
+  const quando = horaLocal(painel.quando, painel.doCache ? DIA_E_HORA : SO_HORA)
+  el.eventosInfo.textContent = painel.doCache
+    ? `Servidor do Censipam fora do ar: mostrando os dados de ${quando}.`
+    : `${ativos} ativos e ${eventos.length - ativos} em observação na região. ` +
+      `${painel.alertas.features.length} alertas de possível novo evento. Consultado às ${quando}. ` +
+      'Clique num evento para simular a partir da frente de fogo.'
+}
+
+let focosCarregados = false
+
+/** Focos de calor do INPE: só baixados se o usuário ligar a camada. */
 async function carregarFocos() {
+  if (focosCarregados) return
+  focosCarregados = true
+  el.focosInfo.textContent = 'Carregando os focos…'
   try {
     const focos = await buscarFocos()
     mapa.addSource('focos', { type: 'geojson', data: focosParaGeoJSON(focos) })
@@ -212,20 +369,53 @@ async function carregarFocos() {
       id: 'focos',
       type: 'circle',
       source: 'focos',
+      layout: { visibility: visibilidade(el.focos) },
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 6],
-        'circle-color': '#d7263d',
+        'circle-color': '#111111',
         'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 1,
       },
     })
-    const ultimo = focos.reduce((maior, f) => (f.hora > maior ? f.hora : maior), '')
-    el.focosInfo.textContent = focos.length
-      ? `${inteiro.format(focos.length)} focos em Roraima desde ontem. Último às ${horaLocal(ultimo, { hour: '2-digit', minute: '2-digit' })}. Clique num foco para simular a partir dele.`
-      : 'Nenhum foco em Roraima desde ontem.'
+    el.focosInfo.textContent = `${inteiro.format(focos.length)} focos em Roraima desde ontem.`
   } catch {
+    focosCarregados = false
     el.focosInfo.textContent = 'Não foi possível carregar os focos do INPE agora.'
   }
+}
+
+/** Primeira feição sob o clique numa das camadas, se a camada existir e estiver visível. */
+function feicaoSob(ponto, camadas, folga = 0) {
+  const existentes = camadas.filter((id) => mapa.getLayer(id))
+  if (existentes.length === 0) return null
+  const area = folga
+    ? [
+        [ponto.x - folga, ponto.y - folga],
+        [ponto.x + folga, ponto.y + folga],
+      ]
+    : ponto
+  return mapa.queryRenderedFeatures(area, { layers: existentes })[0] ?? null
+}
+
+function escolherOrigem(evento) {
+  const noEvento = feicaoSob(evento.point, ['frentes', 'eventos-area'])
+  if (noEvento) {
+    // a feição do mapa pode vir recortada: usa a original, pelo identificador
+    const id = noEvento.properties.id_evento
+    const original = painel.eventos.features.find((f) => f.properties.id_evento === id)
+    if (original) return { tipo: 'evento', propriedades: original.properties, geometria: original.geometry }
+  }
+  const noAlerta = feicaoSob(evento.point, ['alertas-area'])
+  if (noAlerta) return { tipo: 'alerta', propriedades: noAlerta.properties, geometria: noAlerta.geometry }
+
+  const noFoco = feicaoSob(evento.point, ['focos'], 8)
+  if (noFoco) {
+    const [lon, lat] = noFoco.geometry.coordinates
+    return { tipo: 'foco', propriedades: noFoco.properties, ponto: { lon, lat } }
+  }
+  const { lng, lat } = evento.lngLat
+  if (!dentroDaCaixa(lng, lat)) return null
+  return { tipo: 'ponto', ponto: { lon: lng, lat } }
 }
 
 // 'style.load' chega antes de 'load', que espera todos os blocos do mapa-base
@@ -239,10 +429,10 @@ mapa.once('style.load', async () => {
     id: 'roraima-contorno',
     type: 'line',
     source: 'roraima',
-    paint: { 'line-color': '#e8590c', 'line-width': 2 },
+    paint: { 'line-color': '#3a312b', 'line-width': 1.5 },
   })
 
-  carregarFocos()
+  carregarPainel()
 
   try {
     meta = await (await fetch(`${BASE_COMBUSTIVEL}meta.json`)).json()
@@ -267,31 +457,13 @@ mapa.once('style.load', async () => {
   )
 
   mapa.on('click', (evento) => {
-    // um clique perto de um foco usa a posição exata do foco
-    const { x, y } = evento.point
-    const perto = mapa.getLayer('focos')
-      ? mapa.queryRenderedFeatures(
-          [
-            [x - 8, y - 8],
-            [x + 8, y + 8],
-          ],
-          { layers: ['focos'] },
-        )
-      : []
-    if (perto.length) {
-      const [lon, lat] = perto[0].geometry.coordinates
-      ponto = { lon, lat }
-      focoEscolhido = perto[0].properties
-    } else {
-      const { lng, lat } = evento.lngLat
-      if (!dentroDaCaixa(lng, lat)) {
-        el.resultado.textContent = 'Escolha um ponto dentro de Roraima.'
-        return
-      }
-      ponto = { lon: lng, lat }
-      focoEscolhido = null
+    const escolhida = escolherOrigem(evento)
+    if (!escolhida) {
+      el.resultado.textContent = 'Escolha um ponto dentro de Roraima.'
+      return
     }
-    simularNoPonto()
+    origem = escolhida
+    simularOrigem()
   })
 })
 
@@ -301,19 +473,24 @@ function aplicarModo() {
 
 el.modo.addEventListener('change', () => {
   aplicarModo()
-  simularNoPonto()
+  simularOrigem()
 })
 for (const campo of [el.vento, el.ventoDe, el.umidade, el.mata]) {
-  campo.addEventListener('change', simularNoPonto)
+  campo.addEventListener('change', simularOrigem)
 }
 aplicarModo()
 
-function ligarChave(caixa, camada) {
+function ligarChave(caixa, camadas) {
   caixa.addEventListener('change', () => {
-    if (mapa.getLayer(camada)) {
-      mapa.setLayoutProperty(camada, 'visibility', caixa.checked ? 'visible' : 'none')
+    for (const camada of camadas) {
+      if (mapa.getLayer(camada)) mapa.setLayoutProperty(camada, 'visibility', visibilidade(caixa))
     }
   })
 }
-ligarChave(el.usoDoSolo, 'uso-do-solo')
-ligarChave(el.focos, 'focos')
+ligarChave(el.eventos, ['eventos-area', 'eventos-borda', 'frentes'])
+ligarChave(el.alertas, ['alertas-area', 'alertas-borda'])
+ligarChave(el.usoDoSolo, ['uso-do-solo'])
+ligarChave(el.focos, ['focos'])
+el.focos.addEventListener('change', () => {
+  if (el.focos.checked) carregarFocos()
+})

@@ -129,6 +129,38 @@ describe('clima variando hora a hora', () => {
   })
 })
 
+describe('ignição por várias células', () => {
+  it('uma linha de fogo avança como frente, e não como ponto', () => {
+    const linha = []
+    for (let col = 20; col <= 60; col++) linha.push({ col, lin: MEIO })
+    const { chegada } = simular(grade(), climaBase, linha)
+    const { cabeca } = comportamento(CLASSE.LAVRADO, climaBase)
+    const esperado = (10 * CELULA) / cabeca
+    // 10 células ao norte da linha, no meio e perto da ponta: mesma hora
+    expect(chegada[em(MEIO, MEIO - 10)]).toBeCloseTo(esperado, 6)
+    expect(chegada[em(25, MEIO - 10)]).toBeCloseTo(esperado, 6)
+    expect(chegada[em(MEIO, MEIO)]).toBe(0)
+    expect(chegada[em(60, MEIO)]).toBe(0)
+  })
+
+  it('ignora células fora da grade ou sem combustível', () => {
+    const g = grade()
+    g.classes[em(10, 10)] = CLASSE.NAO_QUEIMA
+    const { chegada } = simular(g, climaBase, [
+      { col: -5, lin: 3 },
+      { col: 10, lin: 10 },
+      { col: MEIO, lin: MEIO },
+    ])
+    expect(chegada[em(MEIO, MEIO)]).toBe(0)
+    expect(chegada[em(10, 10)]).toBe(Infinity)
+  })
+
+  it('sem nenhuma célula válida, nada queima', () => {
+    const { chegada } = simular(grade(), climaBase, [{ col: -1, lin: -1 }])
+    expect(chegada.every((t) => t === Infinity)).toBe(true)
+  })
+})
+
 describe('barreiras', () => {
   it('uma faixa de água segura o fogo', () => {
     const g = grade()

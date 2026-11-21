@@ -184,7 +184,16 @@ fieldset.campos:disabled {
   margin: 8px 0 0;
 }
 
+
+.rotulo {
+  color: var(--suave);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .faixas {
+  margin-top: 4px;
   list-style: none;
   margin: 0;
   padding: 0;

@@ -44,6 +44,10 @@ export function janelaEmTornoDe(ponto, clima, meta, opcoes = {}) {
     lin0,
     n,
     celula,
+    // canto noroeste e tamanho da célula em graus, para localizar polígonos
+    oeste,
+    norte,
+    celulaGraus: g,
     ignicao: { col, lin },
     // cantos na ordem que o MapLibre espera: NO, NE, SE, SO
     cantos: [
