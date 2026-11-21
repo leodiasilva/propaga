@@ -1,0 +1,29 @@
+# Cronograma acelerado
+
+A primeira demo pública sobe na segunda (23/11) e a submissão é feita no sábado (28/11), dois dias antes do prazo de 30/11, 23h59. Como vale a última versão enviada dentro do prazo, dá para reenviar se algo melhorar.
+
+| Quando | Entrega | Pronto quando | Situação |
+|---|---|---|---|
+| Sáb 21/11 | Inscrição do time Ignis Propaga | Tela de confirmação da fase online | feito |
+| Sáb 21/11, bloco 1 (cerca de 1h) | Repositório `propaga` público no GitHub, licença aberta, README e pastas; esqueleto do app com mapa de Roraima | Primeiro commit feito e mapa abrindo localmente | feito localmente; falta criar o repositório no GitHub e fazer o push |
+| Sáb 21/11, bloco 2 (2 a 3h) | Dados de Roraima: uso do solo (MapBiomas), relevo e focos recentes (FIRMS); script que converte o uso do solo em classes de combustível | Mapa mostra savana, floresta e área aberta, e os focos de calor | pendente |
+| Sáb 21/11, bloco 3 (2h) | Motor de simulação v0 ([ADR 0003](../produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)): grade de células, vento fixo, taxa de propagação por classe de combustível e hora de chegada, com testes básicos | A simulação gera uma mancha a partir de um ponto | pendente |
+| Dom 22/11 | Vento e umidade reais por hora (Open-Meteo), declividade do relevo, regras distintas para lavrado e floresta; API de simulação | Uma chamada à API devolve a projeção de 3, 6 e 12 horas | pendente |
+| Seg 23/11 | Interface: clique no mapa, escolha de foco real, projeção animada; **primeira demo pública no ar** | O link abre sem login em outro dispositivo | pendente |
+| Ter 24/11 | Validação contra um evento passado real e calibração dos parâmetros | Métrica de acerto calculada e exibida na tela | pendente |
+| Qua 25/11 | Camada do que está no caminho do fogo (comunidades, estradas, terras indígenas) e faixas de incerteza. **Congelar funcionalidades ao fim do dia** | A lista de itens em risco aparece após cada simulação | pendente |
+| Qui 26/11 | Briefing por IA, só se estiver tudo pronto; senão, polimento, testes e README completo. Primeira gravação do vídeo | Vídeo v1 gravado e demo estável | pendente |
+| Sex 27/11 | Vídeo final (até 3 minutos), teste da demo em janela anônima e em outro aparelho | Vídeo acessível sem login | pendente |
+| Sáb 28/11 | **Submissão no painel do time** | Confirmação de envio recebida | pendente |
+| Dom 29 e seg 30/11 | Reserva: só correções de bug e reenvio, se necessário, antes das 23h59 de 30/11 | Nada novo entra | pendente |
+
+## Dados reais
+
+No ambiente de nuvem do claude.ai, Open-Meteo e FIRMS não responderam e o MapBiomas devolveu 403. O desenvolvimento é **local**. Se algum download falhar aqui também, a saída é prepará-lo pelo GitHub Actions ou baixar manualmente.
+
+## Para ir mais rápido
+
+- Faça commits pequenos e frequentes: o histórico é parte do que o júri vê.
+- Publique a demo já na segunda.
+- Use o Claude Code em paralelo, com um agente nos dados e outro no motor de simulação.
+- **Regra de corte:** o que não estiver funcionando na quarta (25/11) sai do escopo. Validação e demo no ar valem mais que qualquer recurso extra.

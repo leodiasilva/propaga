@@ -1,0 +1,9 @@
+# Changelog
+
+## 21/11/2026
+
+- Esqueleto do app: Vite, MapLibre GL 6 e Vitest; mapa de Roraima com o limite estadual do IBGE; licença MIT.
+- ADR 0002 (tudo no navegador, GitHub Pages) e ADR 0003 (motor por taxa de propagação e hora de chegada).
+- Pesquisa dos sistemas de referência (FISC-Cerrado, FlamMap/MTT, FSPro, Cell2Fire, Wildfire Analyst) em `docs/pesquisa/`, com a proposta de trocar o autômato de probabilidade por taxa de propagação e hora de chegada.
+- Incorporada a conversa de planejamento: critérios de nota e prêmios, inscrição feita, ADR 0001 (escolha do projeto e ideias descartadas) e as duas opções de stack (Python com API ou tudo no navegador com GitHub Pages).
+- Documentação inicial organizada a partir do documento de planejamento do Hack Brasil 2026: visão e escopo do MVP, arquitetura, fontes de dados, regulamento e checklist, cronograma e roteiro do vídeo.

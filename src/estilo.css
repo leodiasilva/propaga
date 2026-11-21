@@ -1,0 +1,48 @@
+:root {
+  --fundo: #14110f;
+  --texto: #f4efe9;
+  --fogo: #e8590c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--fogo);
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.topo p {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+#mapa {
+  flex: 1;
+  min-height: 0;
+}

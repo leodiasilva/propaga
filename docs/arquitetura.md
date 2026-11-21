@@ -1,0 +1,47 @@
+# Arquitetura
+
+Os dados abertos entram, o simulador projeta e a validação calibra os parâmetros.
+
+```mermaid
+flowchart LR
+    D["Dados abertos<br/>Focos: FIRMS e INPE<br/>Clima: Open-Meteo<br/>Solo: MapBiomas<br/>Relevo: SRTM"]
+    P["Preparação<br/>Grade de células<br/>Classe de combustível<br/>Declividade do relevo<br/>Vento e umidade por hora"]
+    S["Simulador<br/>Autômato celular<br/>Regra do lavrado<br/>Regra da floresta"]
+    I["Interface<br/>Mapa e clique<br/>Projeção 3, 6 e 12 h<br/>O que está em risco"]
+    V["Validação<br/>Evento passado real"]
+    D --> P --> S --> I
+    V -- calibra os parâmetros --> S
+```
+
+## Etapas
+
+1. **Dados abertos:** focos de calor, previsão do tempo, uso do solo e relevo de Roraima ([fontes](dados/fontes.md)).
+2. **Preparação:** monta uma grade de células. Cada célula recebe a classe de combustível (savana, floresta ou área aberta, vinda do uso do solo), a declividade e o vento e a umidade por hora.
+3. **Simulador:** autômato celular com uma regra para o lavrado e outra para a floresta. A partir do ponto de ignição, gera as manchas de 3, 6 e 12 horas, com cenário provável e pior caso.
+4. **Interface:** mapa de Roraima, escolha do ponto por clique ou foco real, projeção animada, área em hectares e lista do que está em risco.
+5. **Validação:** compara a simulação com uma queimada passada real (focos e cicatrizes de queimada), calcula uma métrica de acerto, exibe essa métrica na tela e usa o resultado para calibrar os parâmetros.
+
+## Stack
+
+**Decidido em 21/11 ([ADR 0002](produto/decisoes/0002-stack-no-navegador.md)): opção B, tudo no navegador.** Vite, MapLibre GL 6, Vitest, GitHub Pages e GitHub Actions. O worker do MapLibre é empacotado pelo Vite (`?worker&url` em `src/main.js`), porque a versão 6 o procura ao lado do próprio módulo. A comparação abaixo fica como registro.
+
+| | Opção A: motor em Python com API | Opção B: tudo no navegador, sem servidor |
+|---|---|---|
+| Motor | Python, exposto por uma API de simulação (o cronograma de 22/11 prevê "API de simulação") | JavaScript no navegador |
+| Dados | Lidos pela API | Dados de Roraima preparados antes, servidos como arquivos estáticos |
+| Mapa | MapLibre | MapLibre |
+| Testes | Locais | GitHub Actions a cada commit (também pode baixar e preparar os dados reais) |
+| Demo | Precisa de hospedagem com backend | GitHub Pages: gratuito, link público sem login, sem servidor para cair |
+| Testadores | Link da demo | Link do Pages; problemas reportados como issues no repositório |
+
+A opção B reduz o risco de a demo cair durante a avaliação, que é um dos riscos listados no regulamento. Ela surgiu quando se pensou em fazer tudo pela nuvem, mas também serve ao desenvolvimento local. Quando a escolha for feita, registre aqui com o motivo e ajuste o cronograma.
+
+## Motor
+
+**Decidido em 21/11 ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)):** taxa de propagação em m/min por célula, forma elíptica, hora de chegada por caminho mínimo e conjunto de simulações para a incerteza. Substitui o "autômato celular" do diagrama acima. A base está na [pesquisa dos sistemas de referência](pesquisa/sistemas-de-referencia.md).
+
+## Decisões em aberto
+
+- Métrica de acerto da validação.
+- Qual evento passado real usar na validação.
+- Resolução da grade (tamanho da célula), equilibrando precisão e tempo de resposta.

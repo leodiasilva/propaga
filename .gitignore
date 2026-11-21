@@ -1,0 +1,28 @@
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Dados brutos grandes (baixar por script, não versionar)
+dados/brutos/
+*.tif
+*.tiff
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
