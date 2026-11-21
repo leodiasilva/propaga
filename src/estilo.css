@@ -278,3 +278,13 @@ fieldset.campos:disabled {
   color: #ffb866;
   font-size: 0.8rem;
 }
+
+.amostra.listrada {
+  background: repeating-linear-gradient(135deg, rgb(255 194 51 / 75%) 0 3px, transparent 3px 6px);
+  border: 1px solid rgb(255 194 51 / 75%);
+}
+
+.impacto li.pior-caso {
+  border-left-style: dashed;
+  opacity: 0.85;
+}

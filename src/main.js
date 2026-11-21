@@ -11,7 +11,7 @@ import { celulasDasGeometrias, centroDasGeometrias } from './rasterizar.js'
 import { FAIXAS, pintarMancha } from './mancha.js'
 import { carbonoDoLavrado, noCaminhoDoFogo } from './impacto.js'
 import { comportamento } from './motor/taxa.js'
-import { areaQueimadaHa, simular } from './motor/propagacao.js'
+import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE } from './motor/parametros.js'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
 // empacotamento. O Vite empacota o worker e devolve a URL certa.
@@ -200,7 +200,8 @@ function blocoDeImpacto({ itens, vegetacao }) {
         .slice(0, MAX_ITENS)
         .map((item) => {
           const area = item.areaHa ? `, ${inteiro.format(item.areaHa)} ha` : ''
-          return `<li><strong>${item.nome}</strong> <span class="nota">${item.tipo}${area}</span><br><span class="quando">${quando(item.minutos)}</span></li>`
+          const tempo = item.soNoPiorCaso ? `só no pior caso, ${quando(item.minutos)}` : quando(item.minutos)
+          return `<li${item.soNoPiorCaso ? ' class="pior-caso"' : ''}><strong>${item.nome}</strong> <span class="nota">${item.tipo}${area}</span><br><span class="quando">${tempo}</span></li>`
         })
         .join('')}</ul>${itens.length > MAX_ITENS ? `<p class="nota">e mais ${itens.length - MAX_ITENS} itens.</p>` : ''}`
     : '<p class="nota">Nenhuma localidade, terra indígena, unidade de conservação ou rodovia mapeada na área projetada.</p>'
@@ -216,7 +217,7 @@ function blocoDeImpacto({ itens, vegetacao }) {
   return `<p class="rotulo">No caminho do fogo, em 12 h</p>${lista}${emJogo}`
 }
 
-function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos, impacto }) {
+function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos, impacto, piorCasoHa }) {
   // a maior taxa da cabeça ao longo da previsão
   const cabeca = Math.max(...climas.map((c) => comportamento(classe, c).cabeca))
   if (!(cabeca > 0)) {
@@ -237,10 +238,32 @@ function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundo
   el.resultado.innerHTML = `
     ${texto}
     <p class="rotulo">Área nova projetada</p>
-    <ul class="faixas">${linhas}</ul>
+    <ul class="faixas">${linhas}${
+      piorCasoHa >= 1
+        ? `<li><span class="amostra listrada"></span><strong>12 h</strong> até + ${inteiro.format(piorCasoHa)} ha no pior caso</li>`
+        : ''
+    }</ul>
     <p>Ignição em <strong>${NOME_DA_CLASSE[classe]}</strong>. Cabeça do fogo: até ${taxa} m/min.</p>
     ${impacto ? blocoDeImpacto(impacto) : ''}
-    <p class="nota">Calculado em ${inteiro.format(milissegundos)} ms.</p>`
+    <p class="nota">Cinco cenários (vento e umidade dentro do erro da previsão) calculados em ${inteiro.format(milissegundos)} ms.</p>`
+}
+
+// Os cenários rodam num processo separado, para a tela não travar.
+const simulador = new Worker(new URL('./simulador.worker.js', import.meta.url), { type: 'module' })
+let pedidoDoSimulador = 0
+
+/** Roda os cenários da projeção no processo separado. */
+function simularCenarios(grade, climas, ignicao) {
+  const pedido = ++pedidoDoSimulador
+  return new Promise((ok) => {
+    const ouvir = ({ data }) => {
+      if (data.pedido !== pedido) return
+      simulador.removeEventListener('message', ouvir)
+      ok(data)
+    }
+    simulador.addEventListener('message', ouvir)
+    simulador.postMessage({ pedido, grade, climas, ignicao, tempoMaximo: HORIZONTE_MIN })
+  })
 }
 
 async function simularOrigem() {
@@ -265,11 +288,10 @@ async function simularOrigem() {
     }
   }
   const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes }
-  const inicio = performance.now()
-  const { chegada } = simular(grade, climas, ignicao, { tempoMaximo: HORIZONTE_MIN })
-  const milissegundos = performance.now() - inicio
+  const { provavel: chegada, piorCaso, milissegundos } = await simularCenarios(grade, climas, ignicao)
+  if (estaRodada !== rodada) return
 
-  const imagem = { url: pintarMancha(chegada, grade.nx, grade.ny), coordinates: janela.cantos }
+  const imagem = { url: pintarMancha(chegada, grade.nx, grade.ny, piorCaso), coordinates: janela.cantos }
   const fonte = mapa.getSource('mancha')
   if (fonte) {
     fonte.updateImage(imagem)
@@ -291,18 +313,21 @@ async function simularOrigem() {
     if (classes[i] === CLASSE.LAVRADO || classes[i] === CLASSE.CAMPO_UMIDO) vegetacao.lavradoHa += haPorCelula
     else if (classes[i] === CLASSE.FLORESTA) vegetacao.florestaHa += haPorCelula
   }
-  const itens = noCaminhoDoFogo(
-    {
-      chegada,
-      n: janela.n,
-      oeste: janela.oeste,
-      norte: janela.norte,
-      celulaGraus: janela.celulaGraus,
-      celula: janela.celula,
-      horizonte: HORIZONTE_MIN,
-    },
-    territorio,
+  const baseDaJanela = {
+    n: janela.n,
+    oeste: janela.oeste,
+    norte: janela.norte,
+    celulaGraus: janela.celulaGraus,
+    celula: janela.celula,
+    horizonte: HORIZONTE_MIN,
+  }
+  // tudo o que o pior caso alcança; a hora vem do cenário provável quando ele também alcança
+  const provaveis = new Map(
+    noCaminhoDoFogo({ ...baseDaJanela, chegada }, territorio).map((item) => [`${item.tipo}|${item.nome}`, item]),
   )
+  const itens = noCaminhoDoFogo({ ...baseDaJanela, chegada: piorCaso }, territorio)
+    .map((item) => provaveis.get(`${item.tipo}|${item.nome}`) ?? { ...item, soNoPiorCaso: true })
+    .sort((a, b) => (a.soNoPiorCaso === b.soNoPiorCaso ? a.minutos - b.minutos : a.soNoPiorCaso ? 1 : -1))
 
   mostrarResultado({
     chegada,
@@ -312,6 +337,7 @@ async function simularOrigem() {
     texto,
     milissegundos,
     impacto: { itens, vegetacao },
+    piorCasoHa: areaQueimadaHa(piorCaso, HORIZONTE_MIN, grade.celula) - areaQueimadaHa(piorCaso, 0, grade.celula),
   })
   enquadrar(chegada, grade, janela.cantos)
 }

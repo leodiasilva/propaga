@@ -2,6 +2,7 @@
 
 ## 21/11/2026
 
+- Faixas de incerteza: cada simulação roda cinco cenários (o provável e variações de vento e umidade dentro do erro típico da previsão) num processo separado do navegador. O mapa mostra listrado o que só o pior caso alcança em 12 h, e a lista do que está no caminho do fogo marca o que é "só no pior caso". Amplitudes provisórias, a trocar pelo espalhamento medido na calibração.
 - Painel de impacto: a cada simulação, a tela lista as localidades, terras indígenas, unidades de conservação e rodovias (inclusive vicinais) que o fogo alcança em 12 h, com a hora estimada de chegada, e a área de lavrado e de floresta em risco, com o carbono do lavrado pela faixa de Barbosa e Fearnside (2005). Camadas geradas por `scripts/preparar_territorio.py` a partir do Painel do Fogo (Funai, ICMBio, MMA) e do SIGGARR (FEMARH).
 - Calibração: a medida de avanço usa um mapa de distâncias linear, e a avaliação dos 13.826 casos leva cerca de 2 minutos.
 - Regulamento lido no texto oficial (versão de 18/11): `docs/competicao/regulamento.md` corrigido. A restrição de dados é a dado pessoal na demo (item 6.9), e não a dado real de incidente. ADR 0005 (proposta) define as condições para usar pontos de combate do CBMRR só como rótulo na calibração.
