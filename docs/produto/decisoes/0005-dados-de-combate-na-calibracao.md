@@ -1,6 +1,6 @@
 # ADR 0005: usar pontos de combate do CBMRR só para rotular casos da calibração
 
-**Data:** 21/11/2026 · **Situação:** proposta, aguarda aprovação do dono · Altera a regra 2 do `CLAUDE.md` deste projeto
+**Data:** 21/11/2026 · **Situação:** não adotada em 21/11/2026: o dono decidiu seguir sem os dados de combate nesta competição. Fica como registro e como próximo passo do produto · Altera a regra 2 do `CLAUDE.md` deste projeto
 
 ## Contexto
 
@@ -37,7 +37,7 @@ O que continua proibido: qualquer código do IGNIS ou de outro sistema da casa (
 - O repositório público passa a conter um resultado que depende de um dado que o júri não vê. Por isso a transparência do item 5 é obrigatória, e a calibração também é publicada sem esse rótulo, para comparação.
 - Se a autorização não vier a tempo, a calibração segue sem o rótulo, usando só as camadas públicas de queima prescrita e de queima licenciada do SIGGARR.
 
-## Em aberto
+## Respostas do dono (21/11/2026)
 
-- O que é o sistema "Spark" citado pelo dono, e se o dado dele é o mesmo do IGNIS.
-- Se a camada pública de notificações de combate do Painel do Fogo (FAQ do Censipam, pergunta 14) está disponível no serviço WFS. Se estiver, é a fonte preferida, por já ser pública.
+- **Spark** é um sistema do CBMRR. Vale para ele o mesmo que para o IGNIS: dado só nas condições acima, código nunca.
+- **A camada pública de notificações de combate do Painel do Fogo não existe** no serviço do Censipam. Não há fonte pública para esse dado; o único caminho é a extração autorizada.

@@ -13,7 +13,8 @@ Só dados **públicos ou sintéticos**. Nenhum dado de incidente real de órgão
 | Cobertura do solo fora do Brasil, convertida em classes de combustível | ESA WorldCover 2021 v200, 10 m | CC BY 4.0; atribuição "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | em uso |
 | Cobertura e uso da terra no Brasil, convertida em classes de combustível | MapBiomas, coleção 11, ano 2025, 30 m. Exportado pelo dono no Google Earth Engine (toolkit oficial) para `MAPBIOMAS-EXPORT/`, fora do git | citar "Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil"; confirmar a licença (o acesso direto aos arquivos devolve erro 403) | em uso desde 21/11 |
 | Relevo e declividade | TOPODATA (INPE), 30 m, no Brazil Data Cube: `data.inpe.br/bdc/data/topodata/` | CC BY 4.0; GeoTIFF otimizado, aberto ao navegador; só cobre o Brasil | escolhido em 21/11, ainda não implementado ([pesquisa](../pesquisa/fontes-de-referencia.md)) |
-| Comunidades, estradas e terras indígenas | a definir | a confirmar | se sobrar tempo |
+| Terras indígenas e unidades de conservação (`public/dados/territorio/`) | Funai, ICMBio e MMA/CNUC, pelo serviço WFS do Painel do Fogo (Censipam) | dados públicos; citar as fontes | em uso desde 21/11 |
+| Localidades e rodovias, inclusive vicinais (`public/dados/territorio/`) | SIGGARR (FEMARH); localidades com fonte IBGE e FAB | portal público com download; confirmar a licença com a FEMARH | em uso desde 21/11 |
 | Evento passado real para a validação | a definir | a confirmar | previsto |
 
 ## Eventos de fogo do Censipam

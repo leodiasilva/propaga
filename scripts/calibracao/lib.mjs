@@ -110,38 +110,54 @@ export function prepararCaso(caso, { meta, grade }) {
   }
 
   const celula = (M_POR_GRAU * g + M_POR_GRAU * g * Math.cos((caso.centro.lat * Math.PI) / 180)) / 2
-  return { n, celula, classes, inicio, frente, observado }
+  const distancias = mapaDeDistancias(inicio, n)
+  const avancoObs = avanco(observado, distancias) * celula
+  return { n, celula, classes, inicio, frente, observado, distancias, avancoObs }
 }
 
-/** Maior distância (em células) de um conjunto de células até a borda de outro. */
-function avanco(celulas, referencia, n) {
-  if (celulas.length === 0) return 0
-  const borda = []
-  for (const i of referencia) {
-    const col = i % n
-    if (
-      !referencia.has(i - 1) ||
-      !referencia.has(i + 1) ||
-      !referencia.has(i - n) ||
-      !referencia.has(i + n) ||
-      col === 0 ||
-      col === n - 1
-    )
-      borda.push(i)
-  }
-  let maior = 0
-  for (const i of celulas) {
-    const c = i % n
-    const l = (i - c) / n
-    let menor = Infinity
-    for (const b of borda) {
-      const bc = b % n
-      const d = (c - bc) ** 2 + (l - (b - bc) / n) ** 2
-      if (d < menor) menor = d
+/**
+ * Distância (em células) de cada célula da janela até a célula mais próxima
+ * de um conjunto, pela transformada de distância chanfrada em duas passadas
+ * (vizinhos ortogonais valem 1, diagonais valem raiz de 2). Custo linear.
+ */
+export function mapaDeDistancias(origens, n) {
+  const d = new Float32Array(n * n).fill(Infinity)
+  for (const i of origens) d[i] = 0
+  const D = Math.SQRT2
+  for (let l = 0; l < n; l++) {
+    for (let c = 0; c < n; c++) {
+      const i = l * n + c
+      let v = d[i]
+      if (c > 0 && d[i - 1] + 1 < v) v = d[i - 1] + 1
+      if (l > 0) {
+        if (d[i - n] + 1 < v) v = d[i - n] + 1
+        if (c > 0 && d[i - n - 1] + D < v) v = d[i - n - 1] + D
+        if (c < n - 1 && d[i - n + 1] + D < v) v = d[i - n + 1] + D
+      }
+      d[i] = v
     }
-    if (menor > maior) maior = menor
   }
-  return Math.sqrt(maior)
+  for (let l = n - 1; l >= 0; l--) {
+    for (let c = n - 1; c >= 0; c--) {
+      const i = l * n + c
+      let v = d[i]
+      if (c < n - 1 && d[i + 1] + 1 < v) v = d[i + 1] + 1
+      if (l < n - 1) {
+        if (d[i + n] + 1 < v) v = d[i + n] + 1
+        if (c < n - 1 && d[i + n + 1] + D < v) v = d[i + n + 1] + D
+        if (c > 0 && d[i + n - 1] + D < v) v = d[i + n - 1] + D
+      }
+      d[i] = v
+    }
+  }
+  return d
+}
+
+/** Maior distância (em células) das células dadas até o perímetro inicial. */
+function avanco(celulas, distancias) {
+  let maior = 0
+  for (const i of celulas) if (distancias[i] > maior) maior = distancias[i]
+  return maior
 }
 
 function centroide(celulas, n) {
@@ -180,7 +196,7 @@ function dilatar(celulas, n, raio) {
  * @param {{ajustes?: object, curaCapim?: number, umidadeSerrapilheira?: number}} parametros
  */
 export function avaliar(preparo, clima, caso, parametros = {}) {
-  const { n, celula, classes, inicio, frente, observado } = preparo
+  const { n, celula, classes, inicio, frente, observado, distancias, avancoObs } = preparo
   const { ajustes, curaCapim = 95, umidadeSerrapilheira = 30 } = parametros
   const climas = clima.map((c) => ({
     ventoKmh: c.ventoKmh,
@@ -207,8 +223,7 @@ export function avaliar(preparo, clima, caso, parametros = {}) {
     if (col < 2 || lin < 2 || col > n - 3 || lin > n - 3) bateuNaBorda = true
   }
 
-  const avancoObs = avanco(observado, inicio, n) * celula
-  const avancoSim = avanco(simulado, inicio, n) * celula
+  const avancoSim = avanco(simulado, distancias) * celula
 
   // sobreposição, vendo a simulação como o satélite vê: com buffer de 400 m
   const comBuffer = dilatar(simulado, n, RAIO_BUFFER)

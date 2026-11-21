@@ -1,7 +1,7 @@
 // Converte polígonos (GeoJSON, em graus) em células de uma janela da grade.
 
 /** Lista de polígonos de uma geometria Polygon ou MultiPolygon. */
-function poligonosDe(geometria) {
+export function poligonosDe(geometria) {
   if (!geometria) return []
   if (geometria.type === 'Polygon') return [geometria.coordinates]
   if (geometria.type === 'MultiPolygon') return geometria.coordinates
@@ -9,7 +9,7 @@ function poligonosDe(geometria) {
 }
 
 /** Ponto dentro do polígono (anéis externos e furos), pela regra par-ímpar. */
-function dentroDoPoligono(lon, lat, aneis) {
+export function dentroDoPoligono(lon, lat, aneis) {
   let dentro = false
   for (const anel of aneis) {
     for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {

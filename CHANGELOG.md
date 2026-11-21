@@ -2,6 +2,8 @@
 
 ## 21/11/2026
 
+- Painel de impacto: a cada simulação, a tela lista as localidades, terras indígenas, unidades de conservação e rodovias (inclusive vicinais) que o fogo alcança em 12 h, com a hora estimada de chegada, e a área de lavrado e de floresta em risco, com o carbono do lavrado pela faixa de Barbosa e Fearnside (2005). Camadas geradas por `scripts/preparar_territorio.py` a partir do Painel do Fogo (Funai, ICMBio, MMA) e do SIGGARR (FEMARH).
+- Calibração: a medida de avanço usa um mapa de distâncias linear, e a avaliação dos 13.826 casos leva cerca de 2 minutos.
 - Regulamento lido no texto oficial (versão de 18/11): `docs/competicao/regulamento.md` corrigido. A restrição de dados é a dado pessoal na demo (item 6.9), e não a dado real de incidente. ADR 0005 (proposta) define as condições para usar pontos de combate do CBMRR só como rótulo na calibração.
 - Calibração (ADR 0004, aceita): scripts em `scripts/calibracao/` baixam as passagens de satélite do Censipam e o clima passado, montam 13.826 casos reais e medem o acerto do motor em paralelo. O motor ganhou os ajustes de calibração (multiplicador de velocidade por classe, fator de vento e de elipse), neutros por padrão. Ainda sem resultado: o clima passado está sendo baixado.
 - Script do Earth Engine que exporta as cicatrizes mensais do Monitor do Fogo para Roraima (`scripts/gee/exportar_fogo_mensal.js`); exportações de 2020 a 2026 disparadas.

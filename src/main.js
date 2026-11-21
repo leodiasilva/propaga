@@ -9,6 +9,7 @@ import { buscarFocos, focosParaGeoJSON } from './focos.js'
 import { buscarPainel, CLASSE_FRENTE_24H, frentesDoEvento, STATUS } from './censipam.js'
 import { celulasDasGeometrias, centroDasGeometrias } from './rasterizar.js'
 import { FAIXAS, pintarMancha } from './mancha.js'
+import { carbonoDoLavrado, noCaminhoDoFogo } from './impacto.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa, simular } from './motor/propagacao.js'
 import { CLASSE } from './motor/parametros.js'
@@ -21,6 +22,7 @@ maplibregl.setWorkerUrl(urlDoWorker)
 const [oeste, sul, leste, norte] = CAIXA_RORAIMA
 const HORIZONTE_MIN = FAIXAS.at(-1).horas * 60
 const BASE_COMBUSTIVEL = `${import.meta.env.BASE_URL}dados/combustivel/`
+const BASE_TERRITORIO = `${import.meta.env.BASE_URL}dados/territorio/`
 const FUSO = 'America/Boa_Vista'
 const CURA_DO_CAPIM = 95 // % de capim seco; estação seca
 
@@ -45,6 +47,7 @@ const el = {
   focos: document.getElementById('focos'),
   focosInfo: document.getElementById('focos-info'),
   usoDoSolo: document.getElementById('uso-do-solo'),
+  territorios: document.getElementById('territorios'),
   previsao: document.getElementById('previsao'),
   resultado: document.getElementById('resultado'),
 }
@@ -68,6 +71,8 @@ mapa.getCanvas().style.cursor = 'crosshair'
 
 let meta = null
 let painel = null
+// terras indígenas, unidades de conservação, localidades e rodovias
+const territorio = { terrasIndigenas: [], unidadesConservacao: [], localidades: [], rodovias: [] }
 // De onde a simulação parte: { tipo: 'ponto' | 'foco' | 'evento' | 'alerta', ... }
 let origem = null
 let rodada = 0
@@ -179,7 +184,39 @@ function classeDaIgnicao(classes, n, celulas, climas) {
   return (ordenadas.find(([classe]) => queima(classe)) ?? ordenadas[0])?.[0] ?? CLASSE.NAO_QUEIMA
 }
 
-function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos }) {
+/** "já na área do fogo", "em menos de 1 h" ou "em cerca de N h". */
+function quando(minutos) {
+  if (minutos <= 0) return 'já na área do fogo'
+  if (minutos < 60) return 'em menos de 1 h'
+  return `em cerca de ${inteiro.format(Math.round(minutos / 60))} h`
+}
+
+const MAX_ITENS = 8
+
+/** Bloco "no caminho do fogo": o que o fogo alcança até o horizonte e o carbono em jogo. */
+function blocoDeImpacto({ itens, vegetacao }) {
+  const lista = itens.length
+    ? `<ul class="impacto">${itens
+        .slice(0, MAX_ITENS)
+        .map((item) => {
+          const area = item.areaHa ? `, ${inteiro.format(item.areaHa)} ha` : ''
+          return `<li><strong>${item.nome}</strong> <span class="nota">${item.tipo}${area}</span><br><span class="quando">${quando(item.minutos)}</span></li>`
+        })
+        .join('')}</ul>${itens.length > MAX_ITENS ? `<p class="nota">e mais ${itens.length - MAX_ITENS} itens.</p>` : ''}`
+    : '<p class="nota">Nenhuma localidade, terra indígena, unidade de conservação ou rodovia mapeada na área projetada.</p>'
+  const carbono = carbonoDoLavrado(vegetacao.lavradoHa)
+  const partes = []
+  if (vegetacao.lavradoHa >= 1) {
+    partes.push(
+      `${inteiro.format(vegetacao.lavradoHa)} ha de lavrado, que liberariam de ${inteiro.format(carbono.minimo)} a ${inteiro.format(carbono.maximo)} t de carbono`,
+    )
+  }
+  if (vegetacao.florestaHa >= 1) partes.push(`${inteiro.format(vegetacao.florestaHa)} ha de floresta`)
+  const emJogo = partes.length ? `<p class="nota">Vegetação em risco em 12 h: ${partes.join('; ')}.</p>` : ''
+  return `<p class="rotulo">No caminho do fogo, em 12 h</p>${lista}${emJogo}`
+}
+
+function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos, impacto }) {
   // a maior taxa da cabeça ao longo da previsão
   const cabeca = Math.max(...climas.map((c) => comportamento(classe, c).cabeca))
   if (!(cabeca > 0)) {
@@ -202,6 +239,7 @@ function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundo
     <p class="rotulo">Área nova projetada</p>
     <ul class="faixas">${linhas}</ul>
     <p>Ignição em <strong>${NOME_DA_CLASSE[classe]}</strong>. Cabeça do fogo: até ${taxa} m/min.</p>
+    ${impacto ? blocoDeImpacto(impacto) : ''}
     <p class="nota">Calculado em ${inteiro.format(milissegundos)} ms.</p>`
 }
 
@@ -245,6 +283,27 @@ async function simularOrigem() {
   if (geometrias.length) marcador.remove()
   else marcador.setLngLat([ponto.lon, ponto.lat]).addTo(mapa)
 
+  // vegetação que o fogo alcança até o horizonte, fora do que já queimava
+  const haPorCelula = (grade.celula * grade.celula) / 10000
+  const vegetacao = { lavradoHa: 0, florestaHa: 0 }
+  for (let i = 0; i < chegada.length; i++) {
+    if (!(chegada[i] > 0 && chegada[i] <= HORIZONTE_MIN)) continue
+    if (classes[i] === CLASSE.LAVRADO || classes[i] === CLASSE.CAMPO_UMIDO) vegetacao.lavradoHa += haPorCelula
+    else if (classes[i] === CLASSE.FLORESTA) vegetacao.florestaHa += haPorCelula
+  }
+  const itens = noCaminhoDoFogo(
+    {
+      chegada,
+      n: janela.n,
+      oeste: janela.oeste,
+      norte: janela.norte,
+      celulaGraus: janela.celulaGraus,
+      celula: janela.celula,
+      horizonte: HORIZONTE_MIN,
+    },
+    territorio,
+  )
+
   mostrarResultado({
     chegada,
     celula: grade.celula,
@@ -252,6 +311,7 @@ async function simularOrigem() {
     classe: classeDaOrigem,
     texto,
     milissegundos,
+    impacto: { itens, vegetacao },
   })
   enquadrar(chegada, grade, janela.cantos)
 }
@@ -418,7 +478,64 @@ function escolherOrigem(evento) {
   return { tipo: 'ponto', ponto: { lon: lng, lat } }
 }
 
-// 'style.load' chega antes de 'load', que espera todos os blocos do mapa-base
+/** Camadas de território: para o mapa e para o cálculo do que está no caminho. */
+async function carregarTerritorio() {
+  const arquivos = {
+    terrasIndigenas: 'terras_indigenas',
+    unidadesConservacao: 'unidades_conservacao',
+    localidades: 'localidades',
+    rodovias: 'rodovias',
+  }
+  await Promise.all(
+    Object.entries(arquivos).map(async ([chave, nome]) => {
+      try {
+        const geo = await (await fetch(`${BASE_TERRITORIO}${nome}.geojson`)).json()
+        territorio[chave] = geo.features
+        mapa.addSource(`territorio-${nome}`, { type: 'geojson', data: geo })
+      } catch {
+        // sem a camada, o painel de impacto segue com as demais
+      }
+    }),
+  )
+  const visivel = visibilidade(el.territorios)
+  const antesDe = mapa.getLayer('mancha') ? 'mancha' : 'roraima-contorno'
+  if (mapa.getSource('territorio-terras_indigenas')) {
+    mapa.addLayer(
+      {
+        id: 'territorio-ti',
+        type: 'line',
+        source: 'territorio-terras_indigenas',
+        layout: { visibility: visivel },
+        paint: { 'line-color': '#7b2cbf', 'line-width': 1.2, 'line-dasharray': [3, 2] },
+      },
+      antesDe,
+    )
+  }
+  if (mapa.getSource('territorio-unidades_conservacao')) {
+    mapa.addLayer(
+      {
+        id: 'territorio-uc',
+        type: 'line',
+        source: 'territorio-unidades_conservacao',
+        layout: { visibility: visivel },
+        paint: { 'line-color': '#1b7f3b', 'line-width': 1.2, 'line-dasharray': [1, 1.5] },
+      },
+      antesDe,
+    )
+  }
+  if (mapa.getSource('territorio-localidades')) {
+    mapa.addLayer({
+      id: 'territorio-localidades',
+      type: 'circle',
+      source: 'territorio-localidades',
+      minzoom: 7,
+      layout: { visibility: visivel },
+      paint: { 'circle-radius': 3, 'circle-color': '#14110f', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 },
+    })
+  }
+}
+
+// 'style.load' chega antes de 'load, que espera todos os blocos do mapa-base
 mapa.once('style.load', async () => {
   mapa.addSource('roraima', {
     type: 'geojson',
@@ -433,6 +550,7 @@ mapa.once('style.load', async () => {
   })
 
   carregarPainel()
+  carregarTerritorio()
 
   try {
     meta = await (await fetch(`${BASE_COMBUSTIVEL}meta.json`)).json()
@@ -490,6 +608,7 @@ function ligarChave(caixa, camadas) {
 ligarChave(el.eventos, ['eventos-area', 'eventos-borda', 'frentes'])
 ligarChave(el.alertas, ['alertas-area', 'alertas-borda'])
 ligarChave(el.usoDoSolo, ['uso-do-solo'])
+ligarChave(el.territorios, ['territorio-ti', 'territorio-uc', 'territorio-localidades'])
 ligarChave(el.focos, ['focos'])
 el.focos.addEventListener('change', () => {
   if (el.focos.checked) carregarFocos()
