@@ -1,0 +1,61 @@
+// Prepara a reconstituição de um incêndio passado no navegador: busca as
+// passagens, o combustível e o relevo da janela, o vento e a chuva da época, e
+// entrega tudo ao cálculo (que roda num processo separado, para a tela não travar).
+
+import { carregarJanela } from '../combustivel.js'
+import { carregarAltitude } from '../relevo.js'
+import { buscarClimaPassado, buscarMataNaData } from './clima_passado.js'
+import { escolherJanela } from './janela.js'
+import { agruparObservacoes } from './observacoes.js'
+import { buscarPassagens } from './passagens.js'
+import { CURA_DO_CAPIM } from './reconstituir.js'
+
+const HORA = 3600000
+
+/**
+ * @param {number|string} id ID do evento no Painel do Fogo
+ * @param {object} d
+ * @param {object} d.meta metadados da grade de combustível
+ * @param {object|null} d.metaRelevo metadados da grade de altitude; sem ela, o terreno é plano
+ * @param {string} d.baseCombustivel
+ * @param {string} d.baseRelevo
+ * @param {object} d.ajustes os de `src/motor/calibracao.json`
+ * @param {(entrada: object) => Promise<object>} d.calcular roda `reconstituirCompleto`
+ * @param {(texto: string) => void} [d.aoProgresso] avisa cada etapa
+ * @returns {Promise<{id: number, observacoes: object[], janela: object, climas: object[],
+ *   semRelevo: boolean, resultado: object}>}
+ */
+export async function prepararReconstituicao(id, d) {
+  const aviso = d.aoProgresso ?? (() => {})
+  const buscar = d.buscar ?? buscarPassagens
+  const carregarClasses = d.carregarClasses ?? carregarJanela
+  const carregarRelevo = d.carregarAltitude ?? carregarAltitude
+  const clima = d.clima ?? buscarClimaPassado
+  const mataNaData = d.mata ?? buscarMataNaData
+
+  aviso('Buscando as passagens de satélite no Painel do Fogo…')
+  const observacoes = agruparObservacoes(await buscar(id))
+  if (observacoes.length < 3) {
+    throw new Error(`O evento ${id} tem menos de 3 observações (${observacoes.length}); não dá para reconstituir.`)
+  }
+  const { janela, motivo } = escolherJanela(observacoes, d.meta)
+  if (!janela) throw new Error(`Evento ${id}: ${motivo}.`)
+
+  aviso('Carregando o combustível e o relevo…')
+  const [classes, elevacao] = await Promise.all([
+    carregarClasses(d.meta, d.baseCombustivel, janela.col0, janela.lin0, janela.n),
+    d.metaRelevo ? carregarRelevo(d.metaRelevo, d.baseRelevo, janela.col0, janela.lin0, janela.n) : null,
+  ])
+
+  aviso('Buscando o vento e a chuva da época…')
+  const inicio = observacoes[0].tempo
+  const fim = observacoes.at(-1).tempo
+  const { lat, lon } = janela.centro
+  const mata = await mataNaData({ lat, lon, data: inicio })
+  // o motor corre até o dobro do intervalo depois de cada observação
+  const climas = await clima({ lat, lon, inicio, fim: fim + 24 * HORA }, { curaCapim: CURA_DO_CAPIM, umidadeSerrapilheira: mata.umidade })
+
+  aviso('Calculando como o fogo andou…')
+  const resultado = await d.calcular({ observacoes, janela, classes, elevacao: elevacao ?? undefined, climas, ajustes: d.ajustes })
+  return { id: Number(id), observacoes, janela, climas, mata, semRelevo: !elevacao, resultado }
+}

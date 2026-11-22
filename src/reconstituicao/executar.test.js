@@ -1,0 +1,79 @@
+import { describe, expect, it, vi } from 'vitest'
+import { CLASSE } from '../motor/parametros.js'
+import { prepararReconstituicao } from './executar.js'
+
+const HORA = 3600000
+const quadrado = (meio) => ({
+  type: 'Polygon',
+  coordinates: [[[0.2 - meio, 0.2 - meio], [0.2 + meio, 0.2 - meio], [0.2 + meio, 0.2 + meio], [0.2 - meio, 0.2 + meio], [0.2 - meio, 0.2 - meio]]],
+})
+const passagem = (h, meio) => ({ tempo: Date.UTC(2026, 1, 16, 12) + h * HORA, areaHa: 10 * (h + 1), focos: 1, geometria: quadrado(meio) })
+const passagens = [passagem(0, 0.004), passagem(3, 0.007), passagem(6, 0.01), passagem(9, 0.013)]
+const meta = { oeste: 0, norte: 0.4, celulaGraus: 0.001, colunas: 400, linhas: 400 }
+
+const dependencias = (extra = {}) => ({
+  meta,
+  metaRelevo: null,
+  baseCombustivel: '/c/',
+  baseRelevo: '/r/',
+  ajustes: { decaimento: { meiaVidaHoras: 4 } },
+  buscar: async () => passagens,
+  carregarClasses: async (_meta, _base, _col0, _lin0, n) => new Uint8Array(n * n).fill(CLASSE.LAVRADO),
+  carregarAltitude: vi.fn(),
+  clima: async ({ inicio, fim }) => {
+    const horas = []
+    for (let t = Math.floor(inicio / HORA) * HORA; t <= fim; t += HORA) {
+      horas.push({ tempo: t, horaLocal: (new Date(t).getUTCHours() + 20) % 24, ventoKmh: 10, ventoDe: 90, umidadeCapim: 8, curaCapim: 95, umidadeSerrapilheira: 30 })
+    }
+    return horas
+  },
+  mata: async () => ({ dias: 12, umidade: 15 }),
+  calcular: async (entrada) => ({ chamado: true, observacoes: entrada.observacoes.length, ajustes: entrada.ajustes }),
+  aoProgresso: vi.fn(),
+  ...extra,
+})
+
+describe('prepararReconstituicao', () => {
+  it('reúne passagens, combustível e clima e entrega ao cálculo, avisando cada etapa', async () => {
+    const d = dependencias()
+    const r = await prepararReconstituicao(123, d)
+    expect(r.resultado).toEqual({ chamado: true, observacoes: 4, ajustes: d.ajustes })
+    expect(r.observacoes).toHaveLength(4)
+    expect(r.janela.n).toBe(201)
+    expect(r.climas.length).toBeGreaterThan(9)
+    expect(r.semRelevo).toBe(true)
+    const etapas = d.aoProgresso.mock.calls.map(([texto]) => texto)
+    expect(etapas.length).toBeGreaterThanOrEqual(3)
+    expect(etapas[0]).toMatch(/Painel do Fogo/)
+  })
+
+  it('com relevo, carrega a altitude da janela', async () => {
+    const altitude = vi.fn(async (_meta, _base, _c, _l, n) => new Float32Array(n * n))
+    const r = await prepararReconstituicao(123, dependencias({ metaRelevo: { teste: true }, carregarAltitude: altitude }))
+    expect(altitude).toHaveBeenCalledOnce()
+    expect(r.semRelevo).toBe(false)
+  })
+
+  it('recusa evento com menos de 3 observações', async () => {
+    const d = dependencias({ buscar: async () => passagens.slice(0, 2) })
+    await expect(prepararReconstituicao(123, d)).rejects.toThrow(/menos de 3 observações/)
+  })
+
+  it('recusa evento grande demais, com o motivo', async () => {
+    const grande = [passagem(0, 0.1), passagem(3, 0.3), passagem(6, 0.45)]
+    await expect(prepararReconstituicao(123, dependencias({ buscar: async () => grande }))).rejects.toThrow(/grande demais/)
+  })
+
+  it('repassa a falha do clima, sem seguir com dados incompletos', async () => {
+    const clima = async () => {
+      throw new Error('Open-Meteo: faltam dados em algumas horas do período')
+    }
+    await expect(prepararReconstituicao(123, dependencias({ clima }))).rejects.toThrow(/faltam dados/)
+  })
+
+  it('não chama o cálculo se algo antes falhou', async () => {
+    const calcular = vi.fn()
+    await expect(prepararReconstituicao(123, dependencias({ buscar: async () => [], calcular }))).rejects.toThrow()
+    expect(calcular).not.toHaveBeenCalled()
+  })
+})
