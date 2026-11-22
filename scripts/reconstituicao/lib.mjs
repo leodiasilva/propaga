@@ -61,17 +61,10 @@ export async function rodarEvento(id, dependencias = {}) {
   const climas = await (dependencias.clima ?? buscarClimaPassado)({ lat, lon, inicio, fim: fim + 24 * HORA }, base)
 
   const r = reconstituir({ observacoes, janela, classes, elevacao: elevacao ?? undefined, climas, ajustes: dependencias.ajustes ?? lerAjustes() })
-  return {
-    id: Number(id),
-    fonte: r.dominio.fonte.rotulo,
-    observacoes: observacoes.length,
-    inicio,
-    fim,
-    janela: { n: janela.n, centro: janela.centro },
-    mata: { diasSemChuva: mata.dias, umidade: mata.umidade },
-    avisos: semRelevo ? ['Sem relevo nesta área: terreno tratado como plano'] : [],
-    medidas: r.medidas,
-    segmentos: r.segmentos.map((s) => {
+  const resumir = ({ rotulo, medidas, segmentos }) => ({
+    rotulo,
+    medidas,
+    segmentos: segmentos.map((s) => {
       const limite = (s.ate - s.de) / 60000
       let simuladas = 0
       for (let i = 0; i < s.chegada.length; i++) if (s.chegada[i] > 0 && s.chegada[i] <= limite) simuladas++
@@ -85,5 +78,16 @@ export async function rodarEvento(id, dependencias = {}) {
         simuladas,
       }
     }),
+  })
+  return {
+    id: Number(id),
+    fonte: r.dominio.fonte.rotulo,
+    observacoes: observacoes.length,
+    inicio,
+    fim,
+    janela: { n: janela.n, centro: janela.centro },
+    mata: { diasSemChuva: mata.dias, umidade: mata.umidade },
+    avisos: semRelevo ? ['Sem relevo nesta área: terreno tratado como plano'] : [],
+    leituras: { tipico: resumir(r.leituras.tipico), livre: resumir(r.leituras.livre) },
   }
 }

@@ -1,6 +1,13 @@
 // A reconstituição de um incêndio passado, de ponta a ponta e sem entrada e
 // saída: o que a tela e o script de linha de comando chamam. Reúne o domínio,
 // a corrida a cada passagem e as medidas.
+//
+// Duas leituras da mesma corrida (decisão da orquestradora, 22/11):
+//   - fogo típico: os ajustes do produto, com a meia-vida que enfraquece o
+//     fogo com as horas (descreve o fogo médio, inclusive os que apagam);
+//   - fogo livre: os mesmos ajustes sem a meia-vida. A reconstituição escolhe
+//     justamente incêndios que continuaram, então o incêndio costuma ficar
+//     entre as duas.
 
 import { corridaPorPassagem } from './corrida.js'
 import { dominioDoEvento } from './dominio.js'
@@ -9,6 +16,12 @@ import { observacaoDeCadaCelula } from './observado.js'
 
 /** Cura do capim (%) da estação seca; a mesma da tela de projeção (src/main.js). */
 export const CURA_DO_CAPIM = 95
+
+/** Cópia dos ajustes do motor sem a meia-vida (`decaimento`). */
+export function semDecaimento(ajustes = {}) {
+  const { decaimento, ...resto } = ajustes
+  return resto
+}
 
 /**
  * @param {object} p
@@ -20,10 +33,18 @@ export const CURA_DO_CAPIM = 95
  * @param {object} [p.ajustes] os de `src/motor/calibracao.json`
  * @param {object[]} [p.cicatriz] geometrias da cicatriz de imagem, quando houver
  * @param {{id: string, rotulo: string}} [p.fonteDaCicatriz]
+ * @returns {{dominio: object, observada: Int16Array,
+ *   leituras: {tipico: object, livre: object}}} cada leitura tem `rotulo`, `segmentos` e `medidas`;
+ *   sem meia-vida nos ajustes, as duas são o mesmo objeto
  */
-export function reconstituir({ observacoes, janela, classes, elevacao, climas, ajustes, cicatriz = null, fonteDaCicatriz = null }) {
+export function reconstituir({ observacoes, janela, classes, elevacao, climas, ajustes = {}, cicatriz = null, fonteDaCicatriz = null }) {
   const dominio = dominioDoEvento({ observacoes, janela, cicatriz, fonteDaCicatriz })
-  const segmentos = corridaPorPassagem({ observacoes, janela, classes, elevacao, climas, dominio, ajustes })
   const observada = observacaoDeCadaCelula(observacoes, janela, dominio)
-  return { dominio, segmentos, observada, medidas: medir({ segmentos, observacoes, observada }) }
+  const ler = (rotulo, ajustesDaLeitura) => {
+    const segmentos = corridaPorPassagem({ observacoes, janela, classes, elevacao, climas, dominio, ajustes: ajustesDaLeitura })
+    return { rotulo, segmentos, medidas: medir({ segmentos, observacoes, observada }) }
+  }
+  const tipico = ler('Fogo típico', ajustes)
+  const livre = ajustes.decaimento ? ler('Fogo livre', semDecaimento(ajustes)) : tipico
+  return { dominio, observada, leituras: { tipico, livre } }
 }

@@ -53,10 +53,19 @@ describe('rodarEvento', () => {
     const r = await rodarEvento(123, dependencias())
     expect(r.fonte).toBe('Área de influência (Censipam)')
     expect(r.observacoes).toBe(4)
-    expect(r.segmentos).toHaveLength(3)
-    expect(r.medidas.observacoes).toBe(4)
-    expect(r.segmentos[0]).toMatchObject({ k: 1 })
-    expect(r.segmentos[0].novas).toBeGreaterThan(0)
+    const { tipico, livre } = r.leituras
+    expect(tipico.segmentos).toHaveLength(3)
+    expect(tipico.medidas.observacoes).toBe(4)
+    expect(tipico.segmentos[0]).toMatchObject({ k: 1 })
+    expect(tipico.segmentos[0].novas).toBeGreaterThan(0)
+    expect(livre.medidas).toEqual(tipico.medidas) // sem meia-vida nos ajustes, é a mesma corrida
+  })
+
+  it('com meia-vida nos ajustes, o fogo livre alcança pelo menos o que o típico alcança', async () => {
+    const d = { ...dependencias(), ajustes: { decaimento: { meiaVidaHoras: 1 } } }
+    const { tipico, livre } = (await rodarEvento(123, d)).leituras
+    expect(livre.rotulo).toBe('Fogo livre')
+    expect(livre.medidas.alcance).toBeGreaterThanOrEqual(tipico.medidas.alcance)
   })
 
   it('recusa evento com menos de 3 observações', async () => {

@@ -1,5 +1,6 @@
 // Reconstitui um incêndio passado no Node, com o mesmo código da tela, e mede
-// o acerto da simulação contra as passagens de satélite.
+// o acerto da simulação contra as passagens de satélite, em duas leituras:
+// fogo típico (ajustes do produto, com meia-vida) e fogo livre (sem ela).
 //
 // Uso:  node scripts/reconstituicao/rodar_evento.mjs <id do evento>
 // Saída: tabela por passagem, as quatro medidas e dados/trabalho/reconstituicao_<id>.json
@@ -22,21 +23,27 @@ const num = (x, casas = 2) => (x == null ? '-' : x.toFixed(casas))
 
 try {
   const r = await rodarEvento(id)
+  const { tipico, livre } = r.leituras
   console.log(`Evento ${r.id}: ${r.observacoes} observações, de ${local(r.inicio)} a ${local(r.fim)} (Boa Vista)`)
   console.log(`Domínio: ${r.fonte}. Janela de ${r.janela.n} células. Mata: ${r.mata.diasSemChuva} dias sem chuva.`)
   for (const aviso of r.avisos) console.log(`Aviso: ${aviso}`)
-  console.log('\n  k  de           até          h     novas  alcançadas  simuladas')
-  for (const s of r.segmentos) {
-    console.log(
-      `${String(s.k).padStart(3)}  ${local(s.de)}  ${local(s.ate)}  ${s.horas.toFixed(1).padStart(4)}  ${String(s.novas).padStart(5)}  ${String(s.alcancadas).padStart(10)}  ${String(s.simuladas).padStart(9)}`,
-    )
-  }
-  const m = r.medidas
-  console.log('\nMedidas (reconstituição a cada passagem):')
-  console.log(`  erro de hora (mediana): ${num(m.erroDeHoraMedianaHoras)} h`)
-  console.log(`  acerto da ordem (tau-b): ${num(m.acertoDaOrdem)}`)
-  console.log(`  razão de velocidade (simulado/observado, mediana): ${num(m.razaoDeVelocidade)}`)
-  console.log(`  alcance (células novas alcançadas até a passagem seguinte): ${pct(m.alcance)}`)
+
+  console.log('\n  k  de            até           h     novas  alcançadas (típico / livre)  simuladas (típico / livre)')
+  tipico.segmentos.forEach((s, i) => {
+    const l = livre.segmentos[i]
+    const alcancadas = `${s.alcancadas} / ${l.alcancadas}`.padStart(26)
+    const simuladas = `${s.simuladas} / ${l.simuladas}`.padStart(25)
+    console.log(`${String(s.k).padStart(3)}  ${local(s.de)}  ${local(s.ate)}  ${s.horas.toFixed(1).padStart(4)}  ${String(s.novas).padStart(5)}  ${alcancadas}  ${simuladas}`)
+  })
+
+  console.log('\nMedidas da reconstituição a cada passagem:')
+  console.log(`  ${''.padEnd(38)}${tipico.rotulo.padStart(12)}${livre.rotulo.padStart(12)}`)
+  const linha = (nome, f) => console.log(`  ${nome.padEnd(38)}${f(tipico.medidas).padStart(12)}${f(livre.medidas).padStart(12)}`)
+  linha('erro de hora (mediana, h)', (m) => num(m.erroDeHoraMedianaHoras))
+  linha('acerto da ordem (tau-b)', (m) => num(m.acertoDaOrdem))
+  linha('razão de velocidade (sim/obs)', (m) => num(m.razaoDeVelocidade))
+  linha('alcance até a passagem seguinte', (m) => pct(m.alcance))
+
   const saida = join(RAIZ, 'dados', 'trabalho', `reconstituicao_${r.id}.json`)
   mkdirSync(dirname(saida), { recursive: true })
   writeFileSync(saida, JSON.stringify(r, null, 1))
