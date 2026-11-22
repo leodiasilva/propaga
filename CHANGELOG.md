@@ -2,6 +2,8 @@
 
 ## 22/11/2026
 
+- Estudo de barreiras (`docs/pesquisa/barreiras.md`): em 5.130 eventos de fogo do Censipam, rios médios e grandes quase nunca aparecem dentro da área queimada do lavrado (razão de 0,07 a 0,20), rodovias federais seguram bastante (0,34), vicinais seguram em parte (0,55) e igarapés pequenos pouco (0,72). Rodovias estaduais aparecem mais dentro que fora (1,30): fogo que começa na beira da estrada.
+- O motor aceita estradas e rios com um atrito por tipo (`src/estradas.js`, `ajustes.linhas`), neutro até a calibração decidir; no pior caso, as linhas não seguram. A calibração ganhou `--linhas sim`.
 - Interface nova (`docs/produto/design.md`): mapa em tela cheia, ficha do fogo à direita com o primeiro item no caminho e a hora em que o fogo chega, e três abas (Projeção, No caminho e Confiança). As camadas foram para um painel sobre o mapa e os créditos para "Sobre os dados". Paleta fria e clara, com a cor quente só no fogo; fontes Atkinson Hyperlegible Next e Barlow Semi Condensed. No celular, a ficha vira uma folha que sobe de baixo.
 - Régua do tempo e animação: depois de cada simulação, o fogo anda pelo mapa de agora até 12 h, com chamas na frente inclinadas pelo vento de cada hora; o queimado escurece atrás. A régua pode ser arrastada e a barra de espaço toca e pausa. O que o fogo alcança acende na lista e no mapa. Com o pedido de menos movimento no sistema, nada toca sozinho.
 - Eventos de fogo marcados por um ponto no centro, visíveis com o estado inteiro na tela; a ficha vazia mostra o acerto medido do modelo.

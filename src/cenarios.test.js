@@ -52,3 +52,12 @@ describe('cenários da projeção', () => {
     expect([...envelope([a, b])]).toEqual([0, 3, 40, 50])
   })
 })
+
+describe('estradas e rios no pior caso', () => {
+  it('o cenário de fogo mais rápido tira o atrito das linhas', () => {
+    const ajustes = { velocidade: {}, linhas: { 1: 5 } }
+    const rapido = VARIACOES.find((v) => v.velocidade === 2)
+    expect(ajustesDaVariacao(ajustes, rapido).linhas).toBeUndefined()
+    expect(ajustesDaVariacao(ajustes, VARIACOES[0]).linhas).toEqual({ 1: 5 })
+  })
+})

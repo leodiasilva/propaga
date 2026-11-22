@@ -1,0 +1,55 @@
+# O fogo para nas estradas e nos rios?
+
+Estudo de 22/11/2026 (`scripts/calibracao/barreiras.py`) com o perímetro final de 5.130 eventos de fogo do Censipam em Roraima (de 06/2023 a 11/2026), com pelo menos 25 ha cada. Pergunta do dono, que sugeriu separar as estradas e os rios pela largura.
+
+## Método
+
+O jeito ingênuo, contar os perímetros que encostam numa estrada, engana: muita gente põe fogo perto da estrada, então o fogo começa perto dela. Por isso o estudo usa o **perfil de densidade em volta do perímetro**:
+
+- para cada faixa de 200 m de distância ao perímetro (negativa dentro da área queimada), mede a fração de células com estrada ou rio;
+- divide essa fração pela mesma medida longe do fogo, de 1 a 3 km fora do perímetro.
+
+**Como ler a razão:**
+
+| Razão dentro da área queimada | O que indica |
+|---|---|
+| 1 | a linha não muda nada: o fogo passa por cima dela como se não existisse |
+| menor que 1 | há menos estrada ou rio dentro do queimado do que fora, ou seja, o fogo tende a parar nela |
+| maior que 1 | há mais estrada dentro, o que é sinal de ignição na beira da estrada |
+
+O perímetro do Censipam é um buffer de 400 m em volta dos focos, então a borda real do fogo fica até 400 m para dentro da linha. "Dentro" quer dizer a mais de 600 m da linha, para o lado de dentro.
+
+**Classes:**
+- **Estradas, do SIGGARR (FEMARH):** rodovia federal (BR-174, BR-401, BR-210: largas e em boa parte asfaltadas), rodovia estadual e vicinal municipal.
+- **Rios, da base hidrográfica da ANA (pelo WFS do BDQueimadas, INPE):** pela área de drenagem a montante, que cresce com a largura do curso:
+  - igarapé pequeno, menos de 300 km²;
+  - rio médio, de 300 a 3.000 km²;
+  - rio grande, acima de 3.000 km².
+  - A base só tem os cursos com nome. Os igarapés sem nome e os buritizais ficam de fora.
+
+## Resultado: razão dentro da área queimada
+
+| Vegetação do evento (eventos) | Vicinal | Rodovia estadual | Rodovia federal | Igarapé pequeno | Rio médio | Rio grande |
+|---|---|---|---|---|---|---|
+| Lavrado (1.919) | 0,55 | 1,30 | 0,34 | 0,72 | 0,20 | 0,07 |
+| Pasto (877) | 0,70 | 0,06 | 0,26 | 0,53 | 0,08 | 0,00 |
+| Floresta (2.156) | 0,41 | 0,08 | 0,02 | 0,68 | 0,60 | 0,36 |
+
+## O que isso mostra
+
+- **Rios médios e grandes seguram o fogo no lavrado e no pasto.** Quase não aparecem dentro da área queimada: razão de 0,07 a 0,20 no lavrado. Já se esperava isso dos rios grandes, que são água; o resultado confirma que o método funciona.
+- **Igarapés pequenos seguram pouco** (de 0,53 a 0,72): o fogo atravessa a maior parte deles.
+- **Vicinais seguram em parte** (0,55 no lavrado, 0,70 no pasto): o fogo cruza a vicinal em cerca de metade das vezes em que poderia.
+- **Rodovias federais seguram mais** (0,34 no lavrado). É o que o dono observou: as estradas largas seguram, as vicinais não.
+- **Rodovias estaduais no lavrado: 1,30.** Há mais estrada dentro da área queimada do que fora. É o sinal de ignição na beira da estrada: o fogo começa ali e se espalha para os dois lados.
+- **Na floresta, as estradas aparecem como fortes barreiras** (de 0,02 a 0,41), mas isso precisa de cautela. A mata em volta das estradas é a que mais se desmata e queima em pedaços separados, e a floresta longe das estradas raramente queima. O efeito não é só a estrada segurando o fogo.
+
+## Limitações
+
+- O estudo mede o fogo **como o satélite o vê**, com combate incluído. Muitas vezes a estrada segura o fogo porque a brigada a usou como linha de controle, o que também é útil saber.
+- A contagem simples de eventos com a linha na borda e sem atravessar dá perto de 90% para todas as classes. Ela não discrimina, porque nos eventos pequenos quase não há área a mais de 600 m da borda. Por isso a medida usada é a razão de densidade.
+- O SIGGARR não informa largura nem revestimento. As próximas fontes para separar asfalto de terra são o SNV do DNIT (rodovias federais, com o tipo de superfície) e o OpenStreetMap (tipo de via, revestimento e, às vezes, largura).
+
+## Próximo passo
+
+Levar as linhas ao motor com um atrito por classe e calibrar esse atrito nos incêndios reais, como foi feito com a mata e o ciclo diário. No pior caso, a linha não segura.

@@ -21,7 +21,7 @@ export const VARIACOES = Object.freeze([
   { nome: 'vento mais fraco', vento: 0.8, giro: 0, umidade: 1.1 },
   // a mata queima pela borda mesmo depois de chuva: 11% do fogo em mata visto
   // pelo satélite aparece em dia de chuva. 15% é a umidade da calibração.
-  { nome: 'fogo duas vezes mais rápido que o típico', vento: 1, giro: 0, umidade: 1, velocidade: 2, mataSeca: 15 },
+  { nome: 'fogo duas vezes mais rápido que o típico', vento: 1, giro: 0, umidade: 1, velocidade: 2, mataSeca: 15, linhasNaoSeguram: true },
 ])
 
 /**
@@ -31,6 +31,11 @@ export const VARIACOES = Object.freeze([
  */
 export function ajustesDaVariacao(ajustes = {}, variacao) {
   const fator = variacao.velocidade ?? 1
+  // no pior caso, estradas e rios não seguram: o fogo pode saltar
+  if (variacao.linhasNaoSeguram && ajustes.linhas) {
+    const { linhas, ...resto } = ajustes
+    return ajustesDaVariacao(resto, { ...variacao, linhasNaoSeguram: false })
+  }
   if (fator === 1) return ajustes
   const velocidade = Object.fromEntries(
     Object.values(CLASSE).map((classe) => [classe, (ajustes.velocidade?.[classe] ?? 1) * fator]),

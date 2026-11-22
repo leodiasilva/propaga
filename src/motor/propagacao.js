@@ -117,8 +117,11 @@ class Fila {
  * Calcula a hora de chegada do fogo em cada célula, por caminho mínimo
  * (Dijkstra), na linha do "minimum travel time" de Finney (2002).
  *
- * @param {{nx: number, ny: number, celula: number, classes: Uint8Array, elevacao?: Float32Array}} grade
+ * @param {{nx: number, ny: number, celula: number, classes: Uint8Array, elevacao?: Float32Array, linhas?: Uint8Array}} grade
  *   `elevacao` é a altitude de cada célula em metros (NaN onde não se sabe).
+ *   `linhas` é o código da estrada ou do rio que passa em cada célula (0 =
+ *   nenhum; ver src/estradas.js); com `ajustes.linhas`, atravessar a célula
+ *   custa o tempo vezes o atrito daquele código.
  *   `celula` é o lado da célula em metros; a linha 0 é a mais ao norte.
  * @param {object|object[]} clima ventoKmh, ventoDe (graus, de onde o vento vem),
  *   umidadeCapim, curaCapim, umidadeSerrapilheira. Pode ser uma lista com um
@@ -133,6 +136,10 @@ class Fila {
  */
 export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes } = {}) {
   const { nx, ny, celula, classes, elevacao } = grade
+  // atrito de atravessar estradas e rios, por código de linha (1 = nenhum)
+  const atritos = grade.linhas && ajustes?.linhas ? grade.linhas : null
+  const atritoDe = new Float64Array(256).fill(1)
+  if (atritos) for (const [codigo, atrito] of Object.entries(ajustes.linhas)) atritoDe[Number(codigo)] = atrito
   const chegada = new Float64Array(nx * ny).fill(Infinity)
 
   const climas = Array.isArray(clima) ? clima : [clima]
@@ -181,9 +188,11 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes
     // soma o tempo gasto em cada célula atravessada
     let minutosPorMetro = 0
     for (const [pc, pl, fracao] of v.trechos) {
-      const classe = classes[(lin + pl) * nx + col + pc]
+      const indice = (lin + pl) * nx + col + pc
+      const classe = classes[indice]
       if (!queima[q + classe]) return Infinity
-      minutosPorMetro += fracao * minPorMetro[m + classe * N_VIZ + k]
+      const atrito = atritos ? atritoDe[atritos[indice]] : 1
+      minutosPorMetro += fracao * minPorMetro[m + classe * N_VIZ + k] * atrito
     }
     const metros = v.distancia * celula
     if (!elevacao) return minutosPorMetro * metros

@@ -248,3 +248,37 @@ describe('relevo', () => {
     expect([...semDado]).toEqual([...plano])
   })
 })
+
+describe('estradas e rios', () => {
+  // uma linha (estrada ou rio) na coluna MEIO + 10, de cima a baixo
+  function comLinha(codigo = 1) {
+    const g = grade()
+    g.linhas = new Uint8Array(N * N)
+    for (let lin = 0; lin < N; lin++) g.linhas[em(MEIO + 10, lin)] = codigo
+    return g
+  }
+
+  it('sem o ajuste de atrito, a linha não muda nada', () => {
+    const sem = simular(grade(), climaBase, { col: MEIO, lin: MEIO }).chegada
+    const com = simular(comLinha(), climaBase, { col: MEIO, lin: MEIO }).chegada
+    expect(com[em(MEIO + 20, MEIO)]).toBeCloseTo(sem[em(MEIO + 20, MEIO)], 9)
+  })
+
+  it('com atrito, o fogo demora mais para passar da linha, e só depois dela', () => {
+    const ajustes = { linhas: { 1: 10 } }
+    const sem = simular(grade(), climaBase, { col: MEIO, lin: MEIO }, { ajustes }).chegada
+    const com = simular(comLinha(1), climaBase, { col: MEIO, lin: MEIO }, { ajustes }).chegada
+    // antes da linha, igual; depois dela, mais tarde
+    expect(com[em(MEIO + 5, MEIO)]).toBeCloseTo(sem[em(MEIO + 5, MEIO)], 9)
+    expect(com[em(MEIO + 20, MEIO)]).toBeGreaterThan(sem[em(MEIO + 20, MEIO)] * 1.3)
+    // do outro lado, longe da linha, nada muda
+    expect(com[em(MEIO - 20, MEIO)]).toBeCloseTo(sem[em(MEIO - 20, MEIO)], 9)
+  })
+
+  it('o atrito vale por tipo de linha', () => {
+    const ajustes = { linhas: { 1: 1, 6: 50 } }
+    const vicinal = simular(comLinha(1), climaBase, { col: MEIO, lin: MEIO }, { ajustes }).chegada
+    const rio = simular(comLinha(6), climaBase, { col: MEIO, lin: MEIO }, { ajustes }).chegada
+    expect(rio[em(MEIO + 20, MEIO)]).toBeGreaterThan(vicinal[em(MEIO + 20, MEIO)])
+  })
+})

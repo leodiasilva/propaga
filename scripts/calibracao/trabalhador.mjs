@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parentPort, workerData } from 'node:worker_threads'
-import { avaliar, classeDaFrente, climaDoCaso, prepararCaso } from './lib.mjs'
+import { avaliar, carregarLinhas, classeDaFrente, climaDoCaso, prepararCaso } from './lib.mjs'
 
 const combustivel = {
   meta: workerData.meta,
@@ -15,6 +15,8 @@ const combustivel = {
   derrubada: workerData.derrubada ? new Uint16Array(workerData.derrubada) : null,
   queimadas: workerData.queimadas ? new Uint8Array(workerData.queimadas) : null,
   camadasQueimadas: workerData.camadasQueimadas ?? 0,
+  // estradas e rios: cada processo lê os seus (poucos MB)
+  linhas: carregarLinhas(),
 }
 const casos = []
 

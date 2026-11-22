@@ -59,7 +59,11 @@ const CURA = args.cura ?? 'fixa'
 // --ciclo sim: ciclo diário de atividade (taxa.js, fatorDeAtividade) com piso
 // noturno e expoente calibrados; use com --max-horas 12 para os pares longos
 const CICLO = args.ciclo === 'sim'
+// --linhas sim: atrito de atravessar estradas e rios, por tipo (src/estradas.js)
+const LINHAS = args.linhas === 'sim'
+const NOMES_DAS_LINHAS = ['atritoVicinal', 'atritoEstadual', 'atritoFederal', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande']
 const FIXOS = [
+  ...(LINHAS ? [] : NOMES_DAS_LINHAS),
   ...(CICLO ? [] : ['pisoNoturno', 'expoenteCiclo']),
   ...(args.fixos ?? '').split(',').filter(Boolean),
   ...(MATA === 'fixa' ? ['diasParaSecar'] : []),
@@ -74,6 +78,7 @@ const FIXOS = [
 const NOMES = [
   'lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse',
   'diasParaSecar', 'cargaInicial', 'mesesParaRecuperar', 'pisoNoturno', 'expoenteCiclo',
+  'atritoVicinal', 'atritoEstadual', 'atritoFederal', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande',
 ]
 const LIMITES = {
   lavrado: [-3, 1.5],
@@ -89,6 +94,13 @@ const LIMITES = {
   // 0 em log = piso de 0,1 e expoente 1
   pisoNoturno: [-2.3, 2.3],
   expoenteCiclo: [-1.2, 1.2],
+  // 0 em log = atrito 1 (a linha não segura); até cerca de 100 vezes o tempo
+  atritoVicinal: [0, 4.6],
+  atritoEstadual: [0, 4.6],
+  atritoFederal: [0, 4.6],
+  atritoIgarape: [0, 4.6],
+  atritoRioMedio: [0, 4.6],
+  atritoRioGrande: [0, 4.6],
 }
 const PISO_NOTURNO = 0.1
 const CARGA_INICIAL = 0.5
@@ -119,6 +131,11 @@ function paraParametros(x) {
       ...(QUEIMA
         ? { queima: { cargaInicial: Math.min(1, CARGA_INICIAL * v.cargaInicial), mesesParaRecuperar: MESES_PARA_RECUPERAR * v.mesesParaRecuperar } }
         : {}),
+      ...(LINHAS
+        ? {
+            linhas: Object.fromEntries(NOMES_DAS_LINHAS.map((nome, i) => [i + 1, v[nome]])),
+          }
+        : {}),
       ...(CICLO ? { ciclo: { piso: Math.min(1, PISO_NOTURNO * v.pisoNoturno), expoente: v.expoenteCiclo } } : {}),
     },
     // fixa: a mata conta como seca o bastante para queimar, porque os casos
@@ -137,6 +154,7 @@ function parametrosNeutros() {
   const p = paraParametros(NOMES.map(() => 0))
   delete p.ajustes.queima
   delete p.ajustes.ciclo
+  delete p.ajustes.linhas
   return p
 }
 
@@ -276,6 +294,7 @@ const relatorio = {
     QUEIMA,
     CURA,
     CICLO,
+    LINHAS,
     avaliacoesFeitas: otimo.avaliacoes + 1,
   },
   multiplicadores: multiplicadores(otimo.x),

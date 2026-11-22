@@ -8,6 +8,7 @@ import { ajustesDaVariacao, aplicarVariacao, envelope } from '../../src/cenarios
 import { umidadeDaMata, umidadeDoCapim, umidadeDoCapimPorDpv } from '../../src/clima.js'
 import { CLASSE, faixaDeMeses, QUEIMA } from '../../src/motor/parametros.js'
 import { simular } from '../../src/motor/propagacao.js'
+import { linhasDaJanela } from '../../src/estradas.js'
 import { celulasDasGeometrias } from '../../src/rasterizar.js'
 import { arquivoDoClima, mesesDoIntervalo } from './baixar_clima.mjs'
 
@@ -31,7 +32,19 @@ export function carregarCombustivel() {
   const arquivoQueimadas = join(TRABALHO, 'queimadas.bin')
   const queimadas = existsSync(arquivoQueimadas) ? new Uint8Array(readFileSync(arquivoQueimadas).buffer) : null
   const metaQueimadas = queimadas ? JSON.parse(readFileSync(join(TRABALHO, 'queimadas.meta.json'), 'utf8')) : null
-  return { meta, grade, altitude, derrubada, queimadas, camadasQueimadas: metaQueimadas?.camadas ?? 0 }
+  return { meta, grade, altitude, derrubada, queimadas, camadasQueimadas: metaQueimadas?.camadas ?? 0, linhas: carregarLinhas() }
+}
+
+/**
+ * Estradas (SIGGARR) e rios (ANA, pelo BDQueimadas) para o atrito de
+ * atravessá-los (docs/pesquisa/barreiras.md). Sem os arquivos, nada.
+ */
+export function carregarLinhas() {
+  const ler = (arquivo) => (existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')).features : [])
+  return {
+    rodovias: ler(join(RAIZ, 'public', 'dados', 'territorio', 'rodovias.geojson')),
+    rios: ler(join(RAIZ, 'dados', 'brutos', 'hidrografia', 'hidrografia_rr.geojson')),
+  }
 }
 
 /** Mês de uma data ISO no índice das queimadas (1 = janeiro de 2020). */
@@ -103,7 +116,7 @@ export function climaDoCaso(caso) {
 // mata cortada há até este número de meses vira derrubada recente
 export const MESES_DE_DERRUBADA = 24
 
-export function prepararCaso(caso, { meta, grade, altitude, derrubada, queimadas, camadasQueimadas }) {
+export function prepararCaso(caso, { meta, grade, altitude, derrubada, queimadas, camadasQueimadas, linhas: feicoesDasLinhas }) {
   const g = meta.celulaGraus
   const n = N_JANELA
   const meio = (n - 1) / 2
@@ -175,7 +188,9 @@ export function prepararCaso(caso, { meta, grade, altitude, derrubada, queimadas
   const avancoObs = avanco(observado, distancias) * celula
   const classesComQueima = queima ? comporQueima(classes, queima) : null
   const queimaAoRedor = queima ? resumirQueima(classes, queima, distancias) : null
-  return { n, celula, classes, classesComQueima, queimaAoRedor, elevacao, inicio, frente, observado, distancias, avancoObs }
+  // estradas e rios da janela, para o atrito de atravessá-los
+  const linhas = feicoesDasLinhas ? linhasDaJanela(feicoesDasLinhas, janela) : null
+  return { n, celula, classes, classesComQueima, queimaAoRedor, elevacao, linhas, inicio, frente, observado, distancias, avancoObs }
 }
 
 /** Códigos das células com a faixa da última queima no capim (ver QUEIMA). */
@@ -320,7 +335,7 @@ export function avaliar(preparo, clima, caso, parametros = {}) {
   const minutos = caso.horas * 60
   const rodar = (lista, ajustesDoCenario = ajustes) =>
     simular(
-      { nx: n, ny: n, celula, classes, ...(elevacao ? { elevacao } : {}) },
+      { nx: n, ny: n, celula, classes, ...(elevacao ? { elevacao } : {}), ...(preparo.linhas ? { linhas: preparo.linhas } : {}) },
       lista,
       frente.map((i) => ({ col: i % n, lin: Math.floor(i / n) })),
       { tempoMaximo: minutos, ajustes: ajustesDoCenario },
