@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest'
+import { htmlAgora, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+
+// 16/02/2026, 01h22 em Boa Vista (UTC-4)
+const inicio = Date.UTC(2026, 1, 16, 5, 22)
+const MIN_ATE_MEIA_NOITE = 22 * 60 + 38 // a meia-noite de Boa Vista chega às 04h UTC de 17/02
+
+describe('rotuloDoDia', () => {
+  it('é o dia em Boa Vista, e não o do UTC', () => {
+    expect(rotuloDoDia(inicio, 0)).toBe('16/02')
+    expect(rotuloDoDia(inicio, MIN_ATE_MEIA_NOITE)).toBe('17/02')
+    // 02h UTC de 17/02 ainda é 22h de 16/02 em Boa Vista
+    expect(rotuloDoDia(Date.UTC(2026, 1, 17, 2), 0)).toBe('16/02')
+  })
+})
+
+describe('rotuloDoInstante', () => {
+  it('conta os dias do incêndio a partir do primeiro', () => {
+    expect(rotuloDoInstante(inicio, 0)).toBe('dia 1 · 16/02')
+    expect(rotuloDoInstante(inicio, MIN_ATE_MEIA_NOITE - 1)).toBe('dia 1 · 16/02')
+    expect(rotuloDoInstante(inicio, MIN_ATE_MEIA_NOITE)).toBe('dia 2 · 17/02')
+    expect(rotuloDoInstante(inicio, MIN_ATE_MEIA_NOITE + 2 * 1440)).toBe('dia 4 · 19/02')
+  })
+})
+
+describe('marcasDoEvento', () => {
+  it('marca o começo, cada meia-noite de Boa Vista e o fim', () => {
+    const fim = MIN_ATE_MEIA_NOITE + 1440 + 300
+    expect(marcasDoEvento(fim, inicio)).toEqual([0, MIN_ATE_MEIA_NOITE, MIN_ATE_MEIA_NOITE + 1440, fim])
+  })
+
+  it('não marca a meia-noite que cai colada no começo ou no fim', () => {
+    // a meia-noite chega a 22 h 38 do começo; o fim, 40 min depois dela
+    const fim = MIN_ATE_MEIA_NOITE + 40
+    expect(marcasDoEvento(fim, inicio)).toEqual([0, fim])
+  })
+
+  it('num incêndio curto, só começo e fim', () => {
+    expect(marcasDoEvento(300, inicio)).toEqual([0, 300])
+  })
+
+  it('as marcas ficam bem espaçadas, sem uma colada na outra', () => {
+    const horizonte = 8679 // 6 dias, como o evento 6484309
+    const marcas = marcasDoEvento(horizonte, inicio, 4)
+    expect(marcas).toHaveLength(4)
+    for (let i = 1; i < marcas.length; i++) expect(marcas[i] - marcas[i - 1]).toBeGreaterThan(horizonte * 0.2)
+  })
+
+  it('em tela estreita, o máximo de marcas é menor', () => {
+    const marcas = marcasDoEvento(10 * 1440, inicio, 5)
+    expect(marcas.length).toBeLessThanOrEqual(5)
+    expect(marcas.at(0)).toBe(0)
+    expect(marcas.at(-1)).toBe(10 * 1440)
+  })
+
+  it('num incêndio longo, no máximo 8 marcas', () => {
+    expect(marcasDoEvento(40 * 1440, inicio).length).toBeLessThanOrEqual(8)
+    expect(marcasDoEvento(40 * 1440, inicio).at(0)).toBe(0)
+    expect(marcasDoEvento(40 * 1440, inicio).at(-1)).toBe(40 * 1440)
+  })
+})
+
+describe('htmlTitulo', () => {
+  it('mostra o evento, o período, as passagens e a fonte do domínio', () => {
+    const html = htmlTitulo({ id: 6484309, inicio, fim: inicio + 6 * 86400000, observacoes: 23, fonte: 'Área de influência (Censipam)' })
+    expect(html).toContain('Evento 6484309')
+    expect(html).toContain('16/02')
+    expect(html).toContain('22/02')
+    expect(html).toContain('23 passagens')
+    expect(html).toContain('Área de influência (Censipam)')
+    expect(html).toContain('não é a área queimada')
+  })
+
+  it('com cicatriz de imagem não repete o aviso da área de influência', () => {
+    const html = htmlTitulo({ id: 1, inicio, fim: inicio + 86400000, observacoes: 5, fonte: 'Cicatriz de satélite (Sentinel-2)' })
+    expect(html).not.toContain('não é a área queimada')
+  })
+})
+
+describe('htmlMedidas', () => {
+  const leituras = {
+    tipico: {
+      rotulo: 'Fogo típico',
+      medidas: { erroDeHoraMedianaHoras: 3.59, acertoDaOrdem: 0.77, razaoDeVelocidade: 0.57, alcance: 0.24, observacoes: 23 },
+    },
+    livre: {
+      rotulo: 'Fogo livre',
+      medidas: { erroDeHoraMedianaHoras: 6.54, acertoDaOrdem: 0.69, razaoDeVelocidade: 1, alcance: 0.34, observacoes: 23 },
+    },
+  }
+
+  it('põe o fogo típico e o fogo livre lado a lado, em português', () => {
+    const html = htmlMedidas(leituras)
+    for (const texto of ['Fogo típico', 'Fogo livre', '3,6 h', '6,5 h', '0,77', '0,69', '0,57×', '1,00×', '24%', '34%', '23 passagens']) {
+      expect(html).toContain(texto)
+    }
+  })
+
+  it('o que falta aparece como traço, nunca como NaN ou null', () => {
+    const vazia = { rotulo: 'Fogo típico', medidas: { erroDeHoraMedianaHoras: null, acertoDaOrdem: null, razaoDeVelocidade: null, alcance: null, observacoes: 0 } }
+    const html = htmlMedidas({ tipico: vazia, livre: { ...vazia, rotulo: 'Fogo livre' } })
+    expect(html).toContain('–')
+    expect(html).not.toMatch(/NaN|null|undefined/)
+  })
+})
+
+describe('htmlAgora', () => {
+  it('diz o vento e a umidade da hora', () => {
+    const html = htmlAgora({ ventoKmh: 18.4, ventoDe: 90, umidadeRelativa: 42, temperatura: 31 })
+    expect(html).toContain('18 km/h')
+    expect(html).toContain('leste')
+    expect(html).toContain('42%')
+  })
+
+  it('sem clima, texto vazio', () => {
+    expect(htmlAgora(undefined)).toBe('')
+  })
+})

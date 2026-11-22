@@ -1,0 +1,285 @@
+// O modo "Incêndios passados": escolher um evento do Painel do Fogo pelo ID e
+// ver o fogo andar de novo, passagem de satélite a passagem, dentro da área
+// que ele realmente tomou, com o vento e a umidade da época. Só desenha e
+// liga as partes; as contas estão em src/reconstituicao/.
+
+import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
+import { prepararReconstituicao } from '../reconstituicao/executar.js'
+import { criarAnimacao } from './animacao.js'
+import { faixaPorDuracao } from './chamas.js'
+import { htmlAgora, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+import { criarRegua } from './regua.js'
+
+const ID_DA_ANIMACAO = 'mancha-passada'
+const CAMADAS = ['passado-perimetros', 'passado-atual']
+const COR_DO_PERIMETRO = '#1f2a2e'
+const COR_DO_ATUAL = '#b3261e'
+const DURACAO_DA_REPRODUCAO_MS = 14000
+
+/** Mensagem para a pessoa: erros de rede viram texto simples; os nossos já vêm em português. */
+function mensagemDeErro(erro) {
+  if (erro instanceof TypeError || /fetch|network|load failed/i.test(erro.message)) {
+    return 'Sem conexão com o Painel do Fogo ou com o serviço de clima agora. Confira a internet e tente de novo.'
+  }
+  return erro.message
+}
+
+/** Caixa [oeste, sul, leste, norte] das geometrias das observações. */
+function caixaDasObservacoes(observacoes) {
+  let o = Infinity
+  let s = Infinity
+  let l = -Infinity
+  let n = -Infinity
+  const percorrer = (c) => {
+    if (typeof c[0] === 'number') {
+      o = Math.min(o, c[0])
+      l = Math.max(l, c[0])
+      s = Math.min(s, c[1])
+      n = Math.max(n, c[1])
+    } else c.forEach(percorrer)
+  }
+  for (const obs of observacoes) if (obs.geometria) percorrer(obs.geometria.coordinates)
+  return [o, s, l, n]
+}
+
+/**
+ * @param {object} p
+ * @param {import('maplibre-gl').Map} p.mapa
+ * @param {() => string|undefined} p.antesDe camada sob a qual entra a mancha
+ * @param {() => {meta: object|null, metaRelevo: object|null}} p.dadosDoMapa grades de combustível e de altitude
+ * @param {{combustivel: string, relevo: string}} p.bases
+ * @param {object} p.ajustes os de `src/motor/calibracao.json`
+ * @param {(ativo: boolean) => void} p.aoMudarModo para a projeção sair de cena
+ * @returns {{ativo: boolean, abrir: () => void, fechar: () => void, carregar: (id: string) => Promise<void>}}
+ */
+export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo }) {
+  const $ = (id) => document.getElementById(id)
+  const el = {
+    botaoProjecao: $('modo-projecao'),
+    botaoPassado: $('modo-passado'),
+    painel: $('passado'),
+    busca: $('passado-busca'),
+    campo: $('passado-id'),
+    estado: $('passado-estado'),
+    resultado: $('passado-resultado'),
+    titulo: $('passado-titulo'),
+    agora: $('passado-agora'),
+    medidas: $('passado-medidas'),
+    regua: $('regua-passado'),
+  }
+
+  const worker = new Worker(new URL('../reconstituicao/reconstituicao.worker.js', import.meta.url), { type: 'module' })
+  let pedidoDoCalculo = 0
+  let rodada = 0
+  let ativo = false
+  let ultimo = null // o que está na tela: { dados, inicio, climas, instantes }
+
+  /** Roda o cálculo no processo separado. */
+  const calcular = (entrada) =>
+    new Promise((ok, falha) => {
+      const meu = ++pedidoDoCalculo
+      const ouvir = ({ data }) => {
+        if (data.pedido !== meu) return
+        worker.removeEventListener('message', ouvir)
+        if (data.erro) falha(new Error(data.erro))
+        else {
+          if (import.meta.env.DEV) console.info(`Reconstituição calculada em ${Math.round(data.milissegundos)} ms`)
+          ok(data.resultado)
+        }
+      }
+      worker.addEventListener('message', ouvir)
+      worker.postMessage({ pedido: meu, entrada })
+    })
+
+  const animacao = criarAnimacao(mapa, antesDe, { id: ID_DA_ANIMACAO })
+  const regua = criarRegua(
+    el.regua,
+    (t, opcoes) => {
+      animacao.irPara(t, opcoes)
+      mostrarInstante(t)
+    },
+    {
+      id: 'instante-passado',
+      nome: 'o incêndio',
+      marcas: (horizonte) => marcasDoEvento(horizonte, ultimo?.inicio ?? 0, matchMedia('(max-width: 760px)').matches ? 4 : 8),
+      rotulo: (t) => rotuloDoInstante(ultimo?.inicio ?? 0, t),
+      rotuloDaMarca: (minutos, inicio) => rotuloDoDia(inicio, minutos),
+      horaDaMarca: () => '',
+      duracaoMs: DURACAO_DA_REPRODUCAO_MS,
+    },
+  )
+
+  const dizer = (texto) => (el.estado.textContent = texto)
+  const visibilidade = (visivel) => (visivel ? 'visible' : 'none')
+
+  function garantirCamadas() {
+    if (mapa.getSource('passado-perimetros')) return
+    mapa.addSource('passado-perimetros', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+    mapa.addLayer({
+      id: 'passado-perimetros',
+      type: 'line',
+      source: 'passado-perimetros',
+      paint: { 'line-color': COR_DO_PERIMETRO, 'line-width': 1.2, 'line-opacity': 0.6 },
+    })
+    mapa.addLayer({
+      id: 'passado-atual',
+      type: 'line',
+      source: 'passado-perimetros',
+      paint: { 'line-color': COR_DO_ATUAL, 'line-width': 2.6 },
+    })
+  }
+
+  /** O perímetro de cada observação aparece na hora dela; o último visto fica em destaque. */
+  function mostrarInstante(t) {
+    if (!ultimo || !mapa.getLayer('passado-perimetros')) return
+    mapa.setFilter('passado-perimetros', ['<=', ['get', 't'], t])
+    let k = -1
+    ultimo.instantes.forEach((instante, i) => {
+      if (instante <= t) k = i
+    })
+    mapa.setFilter('passado-atual', ['==', ['get', 'k'], k])
+    const hora = Math.min(ultimo.climas.length - 1, Math.floor(t / 60))
+    el.agora.textContent = htmlAgora(ultimo.climas[hora])
+  }
+
+  function mostrar(r) {
+    const { resultado, observacoes, janela } = r
+    const inicio = resultado.continua.inicio
+    const horizonte = resultado.continua.horizonteMin
+    const instantes = observacoes.map((o) => (o.tempo - inicio) / 60000)
+    ultimo = { dados: r, inicio, climas: climasAPartirDe(r.climas, inicio), instantes }
+
+    el.titulo.innerHTML = htmlTitulo({
+      id: r.id,
+      inicio,
+      fim: observacoes.at(-1).tempo,
+      observacoes: observacoes.length,
+      fonte: resultado.fonte,
+    })
+    el.medidas.innerHTML =
+      htmlMedidas(resultado.leituras) +
+      (r.semRelevo ? '<p class="alerta">Sem dados de relevo nesta área: o terreno foi tratado como plano.</p>' : '')
+    el.resultado.hidden = false
+
+    garantirCamadas()
+    mapa.getSource('passado-perimetros').setData({
+      type: 'FeatureCollection',
+      features: observacoes
+        .map((o, k) => (o.geometria ? { type: 'Feature', geometry: o.geometria, properties: { k, t: instantes[k] } } : null))
+        .filter(Boolean),
+    })
+    for (const camada of CAMADAS) mapa.setLayoutProperty(camada, 'visibility', 'visible')
+
+    animacao.mostrar({
+      chegada: resultado.continua.chegada,
+      piorCaso: null,
+      nx: janela.n,
+      ny: janela.n,
+      cantos: janela.cantos,
+      climas: ultimo.climas,
+      horizonte,
+      escalaDaHora: () => 1,
+      faixa: faixaPorDuracao(horizonte),
+      larguraDaFrente: Math.max(20, horizonte / 40),
+      tempoDasCinzas: Math.max(150, horizonte / 4),
+    })
+
+    const [o, s, l, n] = caixaDasObservacoes(observacoes)
+    let comecou = false
+    const comecar = () => {
+      if (comecou || !ativo) return
+      comecou = true
+      regua.preparar(horizonte, inicio)
+    }
+    mapa.once('moveend', comecar)
+    setTimeout(comecar, 1200)
+    mapa.fitBounds(
+      [
+        [o, s],
+        [l, n],
+      ],
+      { padding: { top: 60, bottom: 130, left: 60, right: 60 }, maxZoom: 12, duration: 700 },
+    )
+  }
+
+  function esconderDoMapa() {
+    regua.esconder()
+    animacao.limpar()
+    for (const camada of CAMADAS) if (mapa.getLayer(camada)) mapa.setLayoutProperty(camada, 'visibility', 'none')
+  }
+
+  async function carregar(texto) {
+    const id = String(texto).trim()
+    if (!/^\d{1,12}$/.test(id)) {
+      dizer('Digite o número do evento, só com dígitos. Ele aparece no Painel do Fogo.')
+      return
+    }
+    const { meta, metaRelevo } = dadosDoMapa()
+    if (!meta) {
+      dizer('Os dados de uso do solo ainda estão carregando. Tente de novo em instantes.')
+      return
+    }
+    const minha = ++rodada
+    el.busca.setAttribute('aria-busy', 'true')
+    try {
+      const r = await prepararReconstituicao(id, {
+        meta,
+        metaRelevo,
+        baseCombustivel: bases.combustivel,
+        baseRelevo: bases.relevo,
+        ajustes,
+        calcular,
+        aoProgresso: (texto) => minha === rodada && dizer(texto),
+      })
+      if (minha !== rodada) return
+      dizer('')
+      mostrar(r)
+    } catch (erro) {
+      if (minha !== rodada) return
+      console.error(erro)
+      dizer(mensagemDeErro(erro))
+    } finally {
+      if (minha === rodada) el.busca.removeAttribute('aria-busy')
+    }
+  }
+
+  function abrir() {
+    if (ativo) return
+    ativo = true
+    document.body.dataset.modo = 'passado'
+    el.painel.hidden = false
+    el.botaoPassado.setAttribute('aria-pressed', 'true')
+    el.botaoProjecao.setAttribute('aria-pressed', 'false')
+    aoMudarModo(true)
+    if (ultimo) mostrar(ultimo.dados)
+    el.campo.focus()
+  }
+
+  function fechar() {
+    if (!ativo) return
+    ativo = false
+    rodada++ // um cálculo em andamento é descartado
+    delete document.body.dataset.modo
+    el.painel.hidden = true
+    el.botaoPassado.setAttribute('aria-pressed', 'false')
+    el.botaoProjecao.setAttribute('aria-pressed', 'true')
+    esconderDoMapa()
+    aoMudarModo(false)
+  }
+
+  el.botaoPassado.addEventListener('click', abrir)
+  el.botaoProjecao.addEventListener('click', fechar)
+  el.busca.addEventListener('submit', (evento) => {
+    evento.preventDefault()
+    carregar(el.campo.value)
+  })
+
+  return {
+    get ativo() {
+      return ativo
+    },
+    abrir,
+    fechar,
+    carregar,
+  }
+}

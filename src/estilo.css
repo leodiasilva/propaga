@@ -926,3 +926,191 @@ fieldset.campos:disabled {
     transition: none !important;
   }
 }
+
+/* ---------- modos: projeção e incêndios passados ---------- */
+
+.modos {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--superficie);
+}
+
+.modo {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.modo[aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--superficie);
+}
+
+.estreito {
+  display: none;
+}
+
+/* ---------- incêndios passados ---------- */
+
+.passado[hidden] {
+  display: none;
+}
+
+section.passado {
+  padding: 20px 22px 28px;
+}
+
+.passado > .nota {
+  margin-top: 4px;
+}
+
+.busca {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.busca label {
+  color: var(--suave);
+  font-size: 0.86rem;
+}
+
+.busca-linha {
+  display: flex;
+  gap: 8px;
+}
+
+.busca-linha input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: #fff;
+}
+
+#passado-estado {
+  min-height: 1.4em;
+  margin-top: 10px;
+}
+
+.passado-titulo {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 3px solid var(--brasa);
+}
+
+.passado-titulo .nota + .nota {
+  margin-top: 4px;
+}
+
+.passado-agora {
+  margin-top: 10px;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+.medidas {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.medidas th,
+.medidas td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  font-weight: 400;
+}
+
+.medidas thead th {
+  color: var(--suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.medidas thead th:not(:first-child),
+.medidas td {
+  padding-left: 14px;
+  text-align: right;
+}
+
+.medidas td {
+  font-family: var(--numeros);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+#passado-medidas > .nota {
+  margin-top: 12px;
+}
+
+.regua.passado .trilho input[type='range']::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--brasa), var(--ambar));
+}
+
+.regua.passado .trilho input[type='range']::-moz-range-track {
+  background: linear-gradient(90deg, var(--brasa), var(--ambar));
+}
+
+/* com os incêndios passados abertos, a projeção sai de cena */
+body[data-modo='passado'] #origem,
+body[data-modo='passado'] #destaque,
+body[data-modo='passado'] #ficha-corpo,
+body[data-modo='passado'] #regua {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .largo {
+    display: none;
+  }
+
+  .estreito {
+    display: inline;
+  }
+
+  .modo {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+
+  /* cabem o nome, os dois modos e os dois botões */
+  .topo {
+    gap: 6px;
+    padding: 0 6px 0 10px;
+  }
+
+  .marca {
+    flex: none;
+  }
+
+  .marca h1 {
+    font-size: 1.2rem;
+  }
+
+  .acoes {
+    gap: 3px;
+  }
+
+  .acoes .botao {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+
+  section.passado {
+    padding: 4px 16px 24px;
+  }
+}

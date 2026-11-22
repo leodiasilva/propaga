@@ -26,6 +26,7 @@ import { textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './valida
 import { FUSO, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
+import { criarModoPassado } from './ui/passado.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
@@ -401,6 +402,24 @@ const animacao = criarAnimacao(mapa, antesDaMancha)
 const regua = criarRegua(el.regua, (t, opcoes) => {
   animacao.irPara(t, opcoes)
   acenderAlcancados(t)
+})
+
+// o modo "Incêndios passados" tem a própria animação, régua e painel (src/ui/passado.js);
+// ao abri-lo, a projeção sai de cena
+const passado = criarModoPassado({
+  mapa,
+  antesDe: antesDaMancha,
+  dadosDoMapa: () => ({ meta, metaRelevo }),
+  bases: { combustivel: BASE_COMBUSTIVEL, relevo: BASE_RELEVO },
+  ajustes: calibracao.ajustes,
+  aoMudarModo: (ativo) => {
+    if (!ativo) return
+    rodada++ // uma simulação em andamento é descartada
+    animacao.limpar()
+    regua.esconder()
+    marcador.remove()
+    mapa.getSource('alcancados')?.setData({ type: 'FeatureCollection', features: [] })
+  },
 })
 
 // as chamas diminuem nas horas em que o fogo é menos ativo (se o ciclo diário estiver calibrado)
@@ -933,6 +952,7 @@ mapa.once('style.load', async () => {
   realcarMapaBase()
 
   mapa.on('click', (evento) => {
+    if (passado.ativo) return
     const escolhida = escolherOrigem(evento)
     if (!escolhida) {
       el.origem.innerHTML = '<p class="convite">Escolha um ponto dentro de Roraima.</p>'

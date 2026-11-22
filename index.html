@@ -20,9 +20,13 @@
         <p>Para onde o fogo vai nas próximas 12 horas em Roraima</p>
       </div>
       <p id="eventos-info" class="situacao">Carregando os eventos de fogo…</p>
+      <div class="modos" role="group" aria-label="O que mostrar">
+        <button id="modo-projecao" class="modo" type="button" aria-pressed="true">Projeção</button>
+        <button id="modo-passado" class="modo" type="button" aria-pressed="false"><span class="largo">Incêndios passados</span><span class="estreito">Passados</span></button>
+      </div>
       <nav class="acoes" aria-label="Opções do mapa">
         <button id="abrir-camadas" class="botao" type="button" aria-expanded="false" aria-controls="camadas">Camadas</button>
-        <button id="abrir-sobre" class="botao botao-leve" type="button">Sobre os dados</button>
+        <button id="abrir-sobre" class="botao botao-leve" type="button">Sobre<span class="largo"> os dados</span></button>
       </nav>
     </header>
 
@@ -90,12 +94,31 @@
         </section>
 
         <div id="regua" class="regua" hidden></div>
+        <div id="regua-passado" class="regua passado" hidden></div>
       </div>
 
       <aside id="ficha" class="ficha" aria-label="Ficha do fogo">
         <button id="alca" class="alca" type="button" aria-expanded="false" aria-controls="ficha-corpo">
           <span class="visualmente-oculto">Abrir ou fechar a ficha do fogo</span>
         </button>
+        <section id="passado" class="passado" aria-label="Incêndios passados" hidden>
+          <h2 class="origem-titulo">Incêndios passados</h2>
+          <p class="nota">Veja como um incêndio andou, passagem de satélite a passagem, com o vento e a umidade da época. É uma reconstituição, não uma previsão.</p>
+          <form id="passado-busca" class="busca" role="search">
+            <label for="passado-id">Número do evento no Painel do Fogo</label>
+            <div class="busca-linha">
+              <input id="passado-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="por exemplo, 6484309" />
+              <button class="botao" type="submit">Reconstituir</button>
+            </div>
+          </form>
+          <p id="passado-estado" class="nota" role="status" aria-live="polite"></p>
+          <div id="passado-resultado" hidden>
+            <div id="passado-titulo" class="passado-titulo"></div>
+            <p id="passado-agora" class="passado-agora" aria-live="off"></p>
+            <div id="passado-medidas"></div>
+          </div>
+        </section>
+
         <div id="origem" class="origem">
           <p class="convite">Clique num fogo no mapa para ver para onde ele vai e quem está no caminho.</p>
           <p class="nota">Também dá para clicar em qualquer ponto de Roraima para simular uma ignição ali.</p>

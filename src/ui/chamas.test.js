@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { celulasDaFrente, corNoInstante, faixaDe, LARGURA_DA_FRENTE, pintarInstante, recorteDoFogo } from './chamas.js'
+import { celulasDaFrente, corNoInstante, faixaDe, faixaPorDuracao, LARGURA_DA_FRENTE, pintarInstante, recorteDoFogo } from './chamas.js'
 
 // grade 4 x 3; o fogo chega em minutos diferentes
 const I = Infinity
@@ -99,5 +99,20 @@ describe('escala de tempo própria (incêndios passados, em dias)', () => {
     expect(px[3 * 4 + 3]).toBe(0)
     expect(celulasDaFrente(dias, 4, recorte, 5200, 300, 240)).toEqual([1, 2])
     expect(celulasDaFrente(dias, 4, recorte, 5200)).toEqual([])
+  })
+})
+
+describe('faixaPorDuracao', () => {
+  const faixa = faixaPorDuracao(1000)
+  it('vai da brasa (começo) ao âmbar (fim), e o que nunca queima não tem cor', () => {
+    expect(faixa(0).cor).toEqual([179, 38, 30])
+    expect(faixa(1000).cor).toEqual([242, 184, 75])
+    expect(faixa(500).cor).toEqual([211, 111, 53])
+    expect(faixa(I)).toBeNull()
+  })
+
+  it('não passa das cores das pontas, e sem duração não pinta', () => {
+    expect(faixa(5000).cor).toEqual([242, 184, 75])
+    expect(faixaPorDuracao(0)(10)).toBeNull()
   })
 })

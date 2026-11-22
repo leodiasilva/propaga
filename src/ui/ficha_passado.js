@@ -1,0 +1,104 @@
+// Textos da ficha do modo "Incêndios passados": o título do evento, as medidas
+// de acerto e o clima da hora. Funções puras que devolvem HTML ou texto,
+// testadas no Vitest; a tela só as coloca no lugar.
+
+import { pontoCardeal } from '../clima.js'
+import { escapar, FUSO } from './ficha.js'
+
+const DIA = 86400000
+const FUSO_BOA_VISTA_MS = -4 * 3600000 // sem horário de verão
+const MAXIMO_DE_MARCAS = 8
+
+const dia_mes = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' })
+const casas = (n) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+const umaCasa = casas(1)
+const duasCasas = casas(2)
+const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
+const TRACO = '–'
+
+const valido = (x) => typeof x === 'number' && Number.isFinite(x)
+// dia do calendário de Boa Vista, como número de dias desde 1970
+const diaLocal = (ms) => Math.floor((ms + FUSO_BOA_VISTA_MS) / DIA)
+
+/** "16/02": o dia em Boa Vista de `minutos` depois de `inicio` (ms). */
+export const rotuloDoDia = (inicio, minutos = 0) => dia_mes.format(new Date(inicio + minutos * 60000))
+
+/** "dia 2 · 17/02": o dia do incêndio (o primeiro é o dia 1) no instante `t` (minutos). */
+export function rotuloDoInstante(inicio, t) {
+  const n = diaLocal(inicio + t * 60000) - diaLocal(inicio) + 1
+  return `dia ${n} · ${rotuloDoDia(inicio, t)}`
+}
+
+/**
+ * Minutos das marcas da régua: o começo, cada meia-noite de Boa Vista e o fim,
+ * em no máximo `maximo` marcas (8), sem meia-noite colada nas pontas.
+ */
+export function marcasDoEvento(horizonteMin, inicio, maximo = MAXIMO_DE_MARCAS) {
+  const proximaMeiaNoite = (diaLocal(inicio) + 1) * DIA - FUSO_BOA_VISTA_MS
+  const noites = []
+  // uma meia-noite colada no começo ou no fim ficaria por cima da marca da ponta
+  const folga = horizonteMin * 0.06
+  for (let ms = proximaMeiaNoite; (ms - inicio) / 60000 < horizonteMin; ms += DIA) {
+    const minutos = Math.round((ms - inicio) / 60000)
+    if (minutos > folga && minutos < horizonteMin - folga) noites.push(minutos)
+  }
+  // com meias-noites demais, ficam as mais próximas de pontos igualmente espaçados
+  const vagas = maximo - 2
+  const escolhidas =
+    noites.length <= vagas
+      ? noites
+      : [
+          ...new Set(
+            Array.from({ length: vagas }, (_, i) => {
+              const alvo = ((i + 1) / (vagas + 1)) * horizonteMin
+              return noites.reduce((a, b) => (Math.abs(b - alvo) < Math.abs(a - alvo) ? b : a))
+            }),
+          ),
+        ]
+  return [0, ...escolhidas, horizonteMin]
+}
+
+/** Título da ficha: o evento, o período, as passagens e de onde vem a forma do fogo. */
+export function htmlTitulo({ id, inicio, fim, observacoes, fonte }) {
+  const aviso = fonte.startsWith('Área de influência')
+    ? ' A área de influência cobre o fogo e mais um pouco: não é a área queimada.'
+    : ''
+  return `<h2 class="origem-titulo">Evento ${escapar(id)}</h2>
+    <p class="nota">${rotuloDoDia(inicio)} a ${rotuloDoDia(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>
+    <p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}</p>`
+}
+
+const horas = (x) => (valido(x) ? `${umaCasa.format(x)} h` : TRACO)
+const indice = (x) => (valido(x) ? duasCasas.format(x) : TRACO)
+const razao = (x) => (valido(x) ? `${duasCasas.format(x)}×` : TRACO)
+const porcento = (x) => (valido(x) ? `${inteiro.format(100 * x)}%` : TRACO)
+
+/**
+ * Acerto da reconstituição a cada passagem, com o fogo típico e o fogo livre
+ * lado a lado. O incêndio real costuma ficar entre os dois.
+ * @param {{tipico: {rotulo: string, medidas: object}, livre: {rotulo: string, medidas: object}}} leituras
+ */
+export function htmlMedidas({ tipico, livre }) {
+  const linha = (nome, formato, chave) =>
+    `<tr><th scope="row">${nome}</th><td>${formato(tipico.medidas[chave])}</td><td>${formato(livre.medidas[chave])}</td></tr>`
+  const n = tipico.medidas.observacoes
+  return `<table class="medidas">
+      <caption class="visualmente-oculto">Acerto da reconstituição em ${inteiro.format(n)} passagens de satélite</caption>
+      <thead><tr><th></th><th scope="col">${escapar(tipico.rotulo)}</th><th scope="col">${escapar(livre.rotulo)}</th></tr></thead>
+      <tbody>
+        ${linha('Erro de hora (mediana)', horas, 'erroDeHoraMedianaHoras')}
+        ${linha('Ordem de chegada (0 a 1)', indice, 'acertoDaOrdem')}
+        ${linha('Velocidade, simulado ÷ real', razao, 'razaoDeVelocidade')}
+        ${linha('Chegou a tempo', porcento, 'alcance')}
+      </tbody>
+    </table>
+    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.
+      <strong>Fogo típico</strong>: os ajustes do produto, com o fogo enfraquecendo com as horas.
+      <strong>Fogo livre</strong>: sem esse enfraquecimento. O incêndio real costuma ficar entre os dois.</p>`
+}
+
+/** Vento e umidade da hora, para a linha que acompanha a régua. */
+export function htmlAgora(clima) {
+  if (!clima) return ''
+  return `Vento de ${inteiro.format(clima.ventoKmh)} km/h do ${pontoCardeal(clima.ventoDe)} · umidade do ar ${inteiro.format(clima.umidadeRelativa)}% · ${inteiro.format(clima.temperatura)} °C`
+}

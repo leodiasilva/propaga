@@ -50,6 +50,17 @@ export const faixaDe = (minutos) => (minutos === Infinity ? null : (FAIXAS.find(
 const misturar = (a, b, f) => [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f))
 
 /**
+ * Cor do queimado num incêndio que dura dias: da cor das 3 h (brasa) para a
+ * das 12 h (âmbar) ao longo da duração, o que queimou antes fica mais escuro.
+ * Serve de `faixa` de `corNoInstante`.
+ * @param {number} duracaoMin minutos do primeiro ao último instante
+ */
+export const faixaPorDuracao = (duracaoMin) => (minutos) =>
+  minutos === Infinity || !(duracaoMin > 0)
+    ? null
+    : { cor: misturar(FAIXAS[0].cor, FAIXAS.at(-1).cor, Math.min(1, Math.max(0, minutos / duracaoMin))) }
+
+/**
  * Cor de uma célula no instante t: [r, g, b, a], ou null se ela não aparece.
  *  - à frente do fogo: nada (ou as listras do pior caso, se só ele chega);
  *  - na frente (chegou há menos de LARGURA_DA_FRENTE min): brasa;

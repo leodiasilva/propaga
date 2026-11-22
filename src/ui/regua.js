@@ -31,6 +31,7 @@ export const prefereMenosMovimento = () =>
  * @param {(horizonte: number) => number[]} [opcoes.marcas] minutos das marcas
  * @param {(t: number) => string} [opcoes.rotulo] texto depois da hora do relógio, para o instante t (minutos)
  * @param {(minutos: number, inicio: number) => string} [opcoes.rotuloDaMarca] texto de uma marca; `inicio` em ms
+ * @param {(minutos: number, inicio: number) => string} [opcoes.horaDaMarca] hora do relógio sob a marca; vazio para só o rótulo
  * @param {number} [opcoes.duracaoMs] quanto a reprodução leva de ponta a ponta
  * @param {number} [opcoes.passo] passo do controle, em minutos
  */
@@ -41,6 +42,7 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
     marcas: marcasDe = marcasDaProjecao,
     rotulo = rotuloDaProjecao,
     rotuloDaMarca = (m) => (m === 0 ? 'agora' : `${m / 60} h`),
+    horaDaMarca = (m, inicioMs) => horaDoRelogio(inicioMs, m),
     duracaoMs = DURACAO_DA_REPRODUCAO_MS,
     passo: passoDoControle = 5,
   } = opcoes
@@ -143,7 +145,7 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
       marcas.innerHTML = marcasDe(horizonte)
         .map(
           (m) =>
-            `<span style="left: ${(100 * m) / horizonte}%"><b>${rotuloDaMarca(m, inicio)}</b><i>${horaDoRelogio(inicio, m)}</i></span>`,
+            `<span style="left: ${(100 * m) / horizonte}%"><b>${rotuloDaMarca(m, inicio)}</b><i>${horaDaMarca(m, inicio)}</i></span>`,
         )
         .join('')
       raiz.hidden = false
