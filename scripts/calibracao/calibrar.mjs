@@ -56,7 +56,11 @@ const NOME = args.nome ?? 'variante'
 const ADOTAR = args.adotar === 'sim'
 const QUEIMA = args.queima === 'sim'
 const CURA = args.cura ?? 'fixa'
+// --ciclo sim: ciclo diário de atividade (taxa.js, fatorDeAtividade) com piso
+// noturno e expoente calibrados; use com --max-horas 12 para os pares longos
+const CICLO = args.ciclo === 'sim'
 const FIXOS = [
+  ...(CICLO ? [] : ['pisoNoturno', 'expoenteCiclo']),
   ...(args.fixos ?? '').split(',').filter(Boolean),
   ...(MATA === 'fixa' ? ['diasParaSecar'] : []),
   ...(QUEIMA ? [] : ['cargaInicial', 'mesesParaRecuperar']),
@@ -67,7 +71,10 @@ const FIXOS = [
 // (só com --mata dias-sem-chuva; 0 em log = 20 dias)
 // cargaInicial e mesesParaRecuperar: recuperação do capim depois da queima
 // (só com --queima sim; 0 em log = 50% da carga e 24 meses)
-const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse', 'diasParaSecar', 'cargaInicial', 'mesesParaRecuperar']
+const NOMES = [
+  'lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse',
+  'diasParaSecar', 'cargaInicial', 'mesesParaRecuperar', 'pisoNoturno', 'expoenteCiclo',
+]
 const LIMITES = {
   lavrado: [-3, 1.5],
   pasto: [-3, 1.5],
@@ -79,7 +86,11 @@ const LIMITES = {
   diasParaSecar: [-2, 2],
   cargaInicial: [-3, 0.69],
   mesesParaRecuperar: [-2.5, 1.4],
+  // 0 em log = piso de 0,1 e expoente 1
+  pisoNoturno: [-2.3, 2.3],
+  expoenteCiclo: [-1.2, 1.2],
 }
+const PISO_NOTURNO = 0.1
 const CARGA_INICIAL = 0.5
 const MESES_PARA_RECUPERAR = 24
 // base de dias para secar; com 12, a mata passa do limiar de queima (23%) com 4 dias sem chuva
@@ -108,6 +119,7 @@ function paraParametros(x) {
       ...(QUEIMA
         ? { queima: { cargaInicial: Math.min(1, CARGA_INICIAL * v.cargaInicial), mesesParaRecuperar: MESES_PARA_RECUPERAR * v.mesesParaRecuperar } }
         : {}),
+      ...(CICLO ? { ciclo: { piso: Math.min(1, PISO_NOTURNO * v.pisoNoturno), expoente: v.expoenteCiclo } } : {}),
     },
     // fixa: a mata conta como seca o bastante para queimar, porque os casos
     // são de fogo real; dias-sem-chuva: seca com os dias sem chuva do INPE
@@ -124,6 +136,7 @@ function paraParametros(x) {
 function parametrosNeutros() {
   const p = paraParametros(NOMES.map(() => 0))
   delete p.ajustes.queima
+  delete p.ajustes.ciclo
   return p
 }
 
@@ -262,6 +275,7 @@ const relatorio = {
     MATA,
     QUEIMA,
     CURA,
+    CICLO,
     avaliacoesFeitas: otimo.avaliacoes + 1,
   },
   multiplicadores: multiplicadores(otimo.x),

@@ -84,6 +84,8 @@ export function climaDoCaso(caso) {
     const i = h?.time.indexOf(chave) ?? -1
     if (i < 0 || h.wind_speed_10m[i] == null) return null
     lista.push({
+      // hora local de Boa Vista (UTC-4)
+      horaLocal: (new Date(t).getUTCHours() + 20) % 24,
       ventoKmh: h.wind_speed_10m[i],
       ventoDe: h.wind_direction_10m[i],
       temperatura: h.temperature_2m[i],
@@ -308,6 +310,7 @@ export function avaliar(preparo, clima, caso, parametros = {}) {
       ? umidadeSerrapilheira.semDado
       : umidadeDaMata(caso.diasSemChuva, umidadeSerrapilheira.porDiasSemChuva)
   const climas = clima.map((c) => ({
+    horaLocal: c.horaLocal,
     ventoKmh: c.ventoKmh,
     ventoDe: c.ventoDe,
     umidadeCapim: formula(c.temperatura, c.umidadeRelativa),

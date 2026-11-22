@@ -43,6 +43,7 @@ describe('previsão do Open-Meteo', () => {
     expect(climas).toHaveLength(2)
     expect(climas[0]).toMatchObject({ ventoKmh: 6.5, ventoDe: 34, curaCapim: 95, umidadeSerrapilheira: 30 })
     expect(climas[1].ventoDe).toBe(356)
+    expect(climas[0].horaLocal).toBe(Number(resposta.hourly.time[0].slice(11, 13)))
     expect(climas[0].umidadeCapim).toBeCloseTo(umidadeDoCapim(33.6, 49), 9)
   })
 })

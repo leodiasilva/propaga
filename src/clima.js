@@ -70,6 +70,8 @@ export function climasDaPrevisao(resposta, base) {
   return h.time.map((hora, i) => ({
     ...base,
     hora,
+    // a previsão vem no fuso de Boa Vista: "2026-11-22T14:00"
+    horaLocal: Number(hora.slice(11, 13)),
     ventoKmh: h.wind_speed_10m[i],
     ventoDe: h.wind_direction_10m[i],
     temperatura: h.temperature_2m[i],

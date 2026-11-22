@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSE, classeBase, faixaDaQueima, faixaDeMeses, mesesDaFaixa, QUEIMA } from './parametros.js'
-import { AJUSTES_NEUTROS, comportamento, fatorDaCarga, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
+import { AJUSTES_NEUTROS, comportamento, fatorDaCarga, fatorDeAtividade, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
 
 const clima = (extra = {}) => ({
   ventoKmh: 20,
@@ -190,5 +190,28 @@ describe('tempo desde a última queima', () => {
     expect(mesesDaFaixa(1)).toBe(2)
     expect(classeBase(CLASSE.PASTO | (5 << QUEIMA.BITS_DA_CLASSE))).toBe(CLASSE.PASTO)
     expect(faixaDaQueima(CLASSE.PASTO | (5 << QUEIMA.BITS_DA_CLASSE))).toBe(5)
+  })
+})
+
+describe('ciclo diário de atividade', () => {
+  const ciclo = { piso: 0.1, expoente: 1 }
+
+  it('sem ciclo ou sem hora, não muda nada', () => {
+    expect(fatorDeAtividade(3, undefined)).toBe(1)
+    expect(fatorDeAtividade(undefined, ciclo)).toBe(1)
+    expect(fatorDeAtividade(Number.NaN, ciclo)).toBe(1)
+  })
+
+  it('a madrugada fica perto do piso e a tarde perto de 1', () => {
+    expect(fatorDeAtividade(6, ciclo)).toBeCloseTo(0.1 + 0.9 * 0.01, 9)
+    expect(fatorDeAtividade(15, ciclo)).toBe(1)
+    expect(fatorDeAtividade(4, ciclo)).toBeLessThan(fatorDeAtividade(11, ciclo))
+  })
+
+  it('o fator multiplica a taxa da cabeça de todas as classes', () => {
+    const c = clima({ horaLocal: 4 })
+    const sem = comportamento(CLASSE.LAVRADO, c).cabeca
+    const com = comportamento(CLASSE.LAVRADO, c, { ...AJUSTES_NEUTROS, ciclo }).cabeca
+    expect(com).toBeCloseTo(sem * fatorDeAtividade(4, ciclo), 9)
   })
 })

@@ -1,4 +1,4 @@
-import { CAPIM, CLASSE, classeBase, ELIPSE, FLORESTA, faixaDaQueima, mesesDaFaixa } from './parametros.js'
+import { ATIVIDADE_POR_HORA, CAPIM, CLASSE, classeBase, ELIPSE, FLORESTA, faixaDaQueima, mesesDaFaixa } from './parametros.js'
 
 /**
  * Ajustes de calibração: multiplicadores aplicados sobre as fórmulas da
@@ -8,6 +8,8 @@ import { CAPIM, CLASSE, classeBase, ELIPSE, FLORESTA, faixaDaQueima, mesesDaFaix
  *   elipse:     multiplicador da razão comprimento/largura
  *   queima:     (opcional) recuperação da carga do capim depois de uma queima,
  *               {cargaInicial, mesesParaRecuperar}; ver fatorDaCarga
+ *   ciclo:      (opcional) ciclo diário de atividade, {piso, expoente}; ver
+ *               fatorDeAtividade. Precisa de `horaLocal` no clima.
  */
 export const AJUSTES_NEUTROS = Object.freeze({
   velocidade: Object.freeze({
@@ -89,7 +91,10 @@ export function comportamento(codigo, clima, ajustes = AJUSTES_NEUTROS) {
   const classe = classeBase(codigo)
   const faixa = faixaDaQueima(codigo)
   const carga = faixa ? fatorDaCarga(mesesDaFaixa(faixa), ajustes.queima) : 1
-  const velocidade = (ajustes.velocidade?.[classe] ?? 1) * (CAPIM_QUE_RECUPERA.has(classe) ? carga : 1)
+  const velocidade =
+    (ajustes.velocidade?.[classe] ?? 1) *
+    (CAPIM_QUE_RECUPERA.has(classe) ? carga : 1) *
+    fatorDeAtividade(clima.horaLocal, ajustes.ciclo)
   // o vento que age no fogo é uma fração do medido a 10 m
   const noFogo = { ...clima, ventoKmh: Math.max(0, clima.ventoKmh) * (ajustes.vento ?? 1) }
   const excentricidade = excentricidadeCapim(noFogo.ventoKmh, ajustes.elipse ?? 1)
@@ -106,6 +111,19 @@ export function comportamento(codigo, clima, ajustes = AJUSTES_NEUTROS) {
     default:
       return { cabeca: 0, excentricidade: 0 }
   }
+}
+
+/**
+ * Fração da velocidade que vale numa hora local, pelo ciclo diário de
+ * atividade (ATIVIDADE_POR_HORA, medido no GOES). `piso` é o mínimo da
+ * madrugada e `expoente` acentua (> 1) ou suaviza (< 1) a curva. Sem ciclo ou
+ * sem hora, vale 1.
+ */
+export function fatorDeAtividade(horaLocal, ciclo) {
+  if (!ciclo || horaLocal == null || !Number.isFinite(horaLocal)) return 1
+  const a = ATIVIDADE_POR_HORA[((Math.floor(horaLocal) % 24) + 24) % 24]
+  const piso = Math.min(1, Math.max(0, ciclo.piso ?? 0))
+  return piso + (1 - piso) * a ** (ciclo.expoente ?? 1)
 }
 
 /**

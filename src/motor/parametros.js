@@ -68,3 +68,13 @@ export function faixaDeMeses(meses) {
 
 /** Meses no meio de uma faixa (o valor usado no cálculo da carga). */
 export const mesesDaFaixa = (faixa) => (faixa - 1) * QUEIMA.MESES_POR_FAIXA + (QUEIMA.MESES_POR_FAIXA + 1) / 2
+
+// Ciclo diário de atividade do fogo em Roraima: fração da atividade da hora
+// mais ativa, por hora local (0 h a 23 h). Contagem dos focos do GOES-16 e do
+// GOES-19 (que observam o tempo todo) em Roraima de 2023 a 2026, 112.894 focos
+// do BDQueimadas (INPE), média móvel de 3 horas. O fogo praticamente para
+// entre 2 h e 8 h e é mais ativo das 10 h às 21 h.
+export const ATIVIDADE_POR_HORA = Object.freeze([
+  0.26, 0.16, 0.09, 0.06, 0.04, 0.02, 0.01, 0.02, 0.09, 0.36, 0.74, 0.9, 0.78, 0.69, 0.79, 1.0, 0.95, 0.71, 0.68, 0.69,
+  0.8, 0.64, 0.5, 0.38,
+])
