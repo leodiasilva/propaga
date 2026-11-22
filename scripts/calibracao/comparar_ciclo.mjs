@@ -37,6 +37,14 @@ function parametrosDoRelatorio(r) {
       vento: m.vento,
       elipse: m.elipse,
       ...(r.configuracao.CICLO ? { ciclo: { piso: Math.min(1, 0.1 * m.pisoNoturno), expoente: m.expoenteCiclo } } : {}),
+      ...(r.configuracao.DECAIMENTO ? { decaimento: { meiaVidaHoras: 4 * m.meiaVida } } : {}),
+      ...(r.configuracao.LINHAS
+        ? {
+            linhas: Object.fromEntries(
+              ['atritoVicinal', 'atritoPrimaria', 'atritoPavimentada', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande'].map((nome, i) => [i + 1, m[nome]]),
+            ),
+          }
+        : {}),
     },
     umidadeSerrapilheira: 15,
   }
@@ -47,7 +55,7 @@ const erro = (rs) => {
   return v.reduce((s, r) => s + Math.min(3, Math.abs(Math.log(Math.max(r.avancoSim, CELULA / 2) / r.avancoObs))), 0) / v.length
 }
 
-const variantes = { 'B (em uso)': { ajustes: calibracao.ajustes, umidadeSerrapilheira: 15 } }
+const variantes = { 'em uso': { ajustes: calibracao.ajustes, umidadeSerrapilheira: 15 } }
 for (const nome of (args.variantes ?? 'G_ciclo12,G0_semciclo12').split(',')) {
   const arquivo = join(TRABALHO, `calibracao_${nome}.json`)
   if (existsSync(arquivo)) variantes[nome] = parametrosDoRelatorio(JSON.parse(readFileSync(arquivo, 'utf8')).relatorio)

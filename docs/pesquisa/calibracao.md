@@ -292,3 +292,23 @@ A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos
 - O cenário de fogo mais rápido não tem enfraquecimento nem atrito de linhas: cobre o fogo livre.
 - A aba Confiança mostra o acerto por horizonte.
 - A projeção de 12 h ainda exagera: 2,9 vezes o observado, na mediana.
+
+## Quantas vezes o conjunto de teste foi consultado
+
+Os números publicados são do conjunto de teste (casos de 07/2025 em diante), que nenhuma calibração usou para ajustar parâmetros. Mas ele foi **consultado** muitas vezes para comparar variantes, e cada consulta que leva a uma escolha deixa o número publicado um pouco mais otimista do que seria num conjunto nunca visto. Para o leitor julgar, a contagem até 22/11/2026:
+
+| Consulta ao teste | Variantes medidas |
+|---|---|
+| Configurações do motor (sem ajuste, A, B, C com DPV, D com a mata pelos dias sem chuva, E com a última queima, F com a cura por NDVI, G e G2 com o ciclo dia e noite, H com o atrito de estradas e rios) | 10 |
+| Meia-vida do enfraquecimento (sem, 2, 3, 4, 6, 8, 12 e 24 h) | 8 |
+| Modos da mata na tela (sempre úmida, automática, sempre seca) | 3 |
+| Pior caso (escalas do tempo, fogo mais rápido de ×1,5 a ×2,5, mata automática com e sem a borda, meia-vida nas variações e só no provável) | 15 |
+| **Total** | **36** |
+
+**O que foi escolhido olhando o teste, e o que não:**
+- Os parâmetros de cada variante e a meia-vida de 4 h saíram do treino.
+- A escolha entre variantes usou o teste como desempate, sempre com uma regra escrita antes de medir (por exemplo, a regra de adoção da meia-vida).
+- O fator ×2 do pior caso e a meta de 80% foram fixados no treino.
+
+O número de 3 h subiu de 61,5% para 64,6% ao longo dessas escolhas. Um conjunto de teste nunca consultado é a próxima validação: o **acompanhamento ao vivo** (`docs/pesquisa/acompanhamento-ao-vivo.md`) mede o motor em incêndios que ainda não aconteceram quando a projeção é gravada.
+

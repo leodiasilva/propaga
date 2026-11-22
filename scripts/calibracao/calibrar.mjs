@@ -61,6 +61,9 @@ const CURA = args.cura ?? 'fixa'
 const CICLO = args.ciclo === 'sim'
 // --linhas sim: atrito de atravessar estradas e rios, por tipo (src/estradas.js)
 const LINHAS = args.linhas === 'sim'
+// --decaimento sim: meia-vida da taxa de propagação (o fogo típico enfraquece), calibrada
+const DECAIMENTO = args.decaimento === 'sim'
+const MEIA_VIDA = 4 // horas; 0 em log
 // --equilibrado sim: o erro é a média do erro dos pares curtos (até 3 h) e dos
 // longos (6 h ou mais), para um não dominar o outro; use com --max-horas 12
 const EQUILIBRADO = args.equilibrado === 'sim'
@@ -68,6 +71,7 @@ const EQUILIBRADO = args.equilibrado === 'sim'
 const INICIO = args.inicio ?? null
 const NOMES_DAS_LINHAS = ['atritoVicinal', 'atritoPrimaria', 'atritoPavimentada', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande']
 const FIXOS = [
+  ...(DECAIMENTO ? [] : ['meiaVida']),
   ...(LINHAS ? [] : NOMES_DAS_LINHAS),
   ...(CICLO ? [] : ['pisoNoturno', 'expoenteCiclo']),
   ...(args.fixos ?? '').split(',').filter(Boolean),
@@ -84,6 +88,7 @@ const NOMES = [
   'lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse',
   'diasParaSecar', 'cargaInicial', 'mesesParaRecuperar', 'pisoNoturno', 'expoenteCiclo',
   'atritoVicinal', 'atritoPrimaria', 'atritoPavimentada', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande',
+  'meiaVida',
 ]
 const LIMITES = {
   lavrado: [-3, 1.5],
@@ -106,6 +111,8 @@ const LIMITES = {
   atritoIgarape: [0, 4.6],
   atritoRioMedio: [0, 4.6],
   atritoRioGrande: [0, 4.6],
+  // de cerca de 1 h a 24 h
+  meiaVida: [-1.4, 1.8],
 }
 const PISO_NOTURNO = 0.1
 const CARGA_INICIAL = 0.5
@@ -136,6 +143,7 @@ function paraParametros(x) {
       ...(QUEIMA
         ? { queima: { cargaInicial: Math.min(1, CARGA_INICIAL * v.cargaInicial), mesesParaRecuperar: MESES_PARA_RECUPERAR * v.mesesParaRecuperar } }
         : {}),
+      ...(DECAIMENTO ? { decaimento: { meiaVidaHoras: MEIA_VIDA * v.meiaVida } } : {}),
       ...(LINHAS
         ? {
             linhas: Object.fromEntries(NOMES_DAS_LINHAS.map((nome, i) => [i + 1, v[nome]])),
@@ -160,6 +168,7 @@ function parametrosNeutros() {
   delete p.ajustes.queima
   delete p.ajustes.ciclo
   delete p.ajustes.linhas
+  delete p.ajustes.decaimento
   return p
 }
 
@@ -319,6 +328,7 @@ const relatorio = {
     CURA,
     CICLO,
     LINHAS,
+    DECAIMENTO,
     EQUILIBRADO,
     INICIO,
     avaliacoesFeitas: otimo.avaliacoes + 1,

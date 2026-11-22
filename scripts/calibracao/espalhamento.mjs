@@ -26,6 +26,11 @@ import { montarEquipe } from './equipe.mjs'
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const TRABALHO = join(AQUI, '..', '..', 'dados', 'trabalho')
 const calibracao = JSON.parse(readFileSync(join(AQUI, '..', '..', 'src', 'motor', 'calibracao.json'), 'utf8'))
+// --ajustes <arquivo.json>: mede uma variante candidata, sem mexer no motor em uso
+{
+  const i = process.argv.indexOf('--ajustes')
+  if (i >= 0) calibracao.ajustes = JSON.parse(readFileSync(process.argv[i + 1], 'utf8'))
+}
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((pares, valor, i, lista) => {
