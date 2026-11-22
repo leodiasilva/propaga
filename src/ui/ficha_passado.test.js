@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlAgora, htmlFonte, htmlListaDeEventos, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+import { htmlAgora, htmlAgregada, htmlFonte, htmlListaDeEventos, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
 
 // 16/02/2026, 01h22 em Boa Vista (UTC-4)
 const inicio = Date.UTC(2026, 1, 16, 5, 22)
@@ -103,6 +103,10 @@ describe('htmlMedidas', () => {
     }
   })
 
+  it('não promete que o fogo real fica entre as duas leituras', () => {
+    expect(htmlMedidas(leituras)).not.toMatch(/costuma ficar entre/)
+  })
+
   it('o que falta aparece como traço, nunca como NaN ou null', () => {
     const vazia = { rotulo: 'Fogo típico', medidas: { erroDeHoraMedianaHoras: null, acertoDaOrdem: null, razaoDeVelocidade: null, alcance: null, observacoes: 0 } }
     const html = htmlMedidas({ tipico: vazia, livre: { ...vazia, rotulo: 'Fogo livre' } })
@@ -148,5 +152,28 @@ describe('htmlListaDeEventos', () => {
     const html = htmlListaDeEventos([])
     expect(html).toContain('Nenhum evento')
     expect(html).not.toContain('<button')
+  })
+})
+
+describe('htmlAgregada', () => {
+  const agregada = {
+    sorteados: 300,
+    semente: 20261122,
+    medidas: { tipico: { razaoDeVelocidade: { mediana: 0.32 } }, livre: { razaoDeVelocidade: { mediana: 0.51 } } },
+    entreAsDuas: { n: 297, eventos: 33, fracao: 33 / 297 },
+  }
+
+  it('conta o que a amostra mostra, sem enfeitar', () => {
+    const html = htmlAgregada(agregada)
+    expect(html).toContain('300 eventos sorteados')
+    expect(html).toContain('0,32×')
+    expect(html).toContain('0,51×')
+    expect(html).toContain('mais devagar que o fogo real')
+    expect(html).toContain('11%')
+  })
+
+  it('sem o arquivo da amostra, não escreve nada', () => {
+    expect(htmlAgregada(null)).toBe('')
+    expect(htmlAgregada({})).toBe('')
   })
 })

@@ -79,7 +79,7 @@ const porcento = (x) => (valido(x) ? `${inteiro.format(100 * x)}%` : TRACO)
 
 /**
  * Acerto da reconstituição a cada passagem, com o fogo típico e o fogo livre
- * lado a lado. O incêndio real costuma ficar entre os dois.
+ * lado a lado.
  * @param {{tipico: {rotulo: string, medidas: object}, livre: {rotulo: string, medidas: object}}} leituras
  */
 export function htmlMedidas({ tipico, livre }) {
@@ -98,7 +98,7 @@ export function htmlMedidas({ tipico, livre }) {
     </table>
     <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.
       <strong>Fogo típico</strong>: os ajustes do produto, com o fogo enfraquecendo com as horas.
-      <strong>Fogo livre</strong>: sem esse enfraquecimento. O incêndio real costuma ficar entre os dois.</p>`
+      <strong>Fogo livre</strong>: sem esse enfraquecimento.</p>`
 }
 
 /** Vento e umidade da hora, para a linha que acompanha a régua. */
@@ -123,4 +123,20 @@ export function htmlListaDeEventos(eventos, maximo = 12) {
   const resto = eventos.length - maximo
   if (resto > 0) itens.push(`<li class="mais">e mais ${resto} ${resto === 1 ? 'evento menor' : 'eventos menores'}</li>`)
   return itens.join('')
+}
+
+/**
+ * O que a amostra sorteada de eventos mostra (scripts/reconstituicao/medida_agregada.mjs):
+ * o contexto honesto para ler as medidas de um evento só.
+ * @param {{sorteados: number, semente: number, medidas: object, entreAsDuas: {n: number, eventos: number, fracao: number|null}}|null} agregada
+ */
+export function htmlAgregada(agregada) {
+  const t = agregada?.medidas?.tipico?.razaoDeVelocidade?.mediana
+  const l = agregada?.medidas?.livre?.razaoDeVelocidade?.mediana
+  const entre = agregada?.entreAsDuas
+  if (![t, l].every(valido) || !entre?.n) return ''
+  const sentido = l < 1 ? 'o modelo tende a andar mais devagar que o fogo real' : 'o modelo tende a acompanhar ou passar do fogo real'
+  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a velocidade simulada ÷ real teve mediana de
+    ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre: ${sentido}.
+    O fogo real ficou entre os dois em ${inteiro.format(100 * entre.fracao)}% dos eventos.</p>`
 }

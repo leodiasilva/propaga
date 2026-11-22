@@ -32,7 +32,7 @@ A área de influência é a **união** dos perímetros de todas as observações
 
 ### 3. Fogo típico e fogo livre, lado a lado
 
-A meia-vida de 4 h do `calibracao.json` descreve o fogo médio, que inclui os que apagam. A reconstituição escolhe justamente incêndios que continuaram, então a medida sai em duas leituras rotuladas: **fogo típico** (ajustes do produto) e **fogo livre** (os mesmos sem `decaimento`). O incêndio real costuma ficar entre as duas. No evento 6484309: razão de velocidade 0,57 e 1,00; erro de hora 3,6 h e 6,5 h.
+A meia-vida de 4 h do `calibracao.json` descreve o fogo médio, que inclui os que apagam. A reconstituição escolhe justamente incêndios que continuaram, então a medida sai em duas leituras rotuladas: **fogo típico** (ajustes do produto) e **fogo livre** (os mesmos sem `decaimento`). Num evento só, o real pode ficar entre as duas (no 6484309: razão de velocidade 0,57 e 1,00; erro de hora 3,6 h e 6,5 h), mas na amostra de 300 eventos sorteados (semente 20261122) ele ficou entre elas em apenas 11% (33 de 297), com mediana de velocidade de 0,32× no típico e 0,51× no livre: o modelo tende a andar mais devagar que o fogo real. A ficha mostra esse número ao lado das medidas do evento.
 
 ### 4. Medidas
 

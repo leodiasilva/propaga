@@ -10,6 +10,7 @@ import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
 import {
   htmlAgora,
+  htmlAgregada,
   htmlFonte,
   htmlListaDeEventos,
   htmlMedidas,
@@ -177,6 +178,13 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.agora.textContent = htmlAgora(ultimo.climas[hora])
   }
 
+  // a amostra sorteada de eventos (medida_agregada.json) dá o contexto das medidas de um evento só
+  let agregada = null
+  fetch(`${import.meta.env.BASE_URL}dados/reconstituicao/medida_agregada.json`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => (agregada = j))
+    .catch(() => {})
+
   /** As medidas, quando chegam (a parte pesada do cálculo). */
   function mostrarMedidas(id, leituras, semRelevo) {
     if (!ultimo || ultimo.dados.id !== id) return
@@ -184,6 +192,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     ultimo.semRelevo = semRelevo
     el.medidas.innerHTML =
       htmlMedidas(leituras) +
+      htmlAgregada(agregada) +
       (semRelevo ? '<p class="alerta">Sem dados de relevo nesta área: o terreno foi tratado como plano.</p>' : '')
   }
 

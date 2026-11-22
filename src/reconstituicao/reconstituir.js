@@ -6,8 +6,8 @@
 //   - fogo típico: os ajustes do produto, com a meia-vida que enfraquece o
 //     fogo com as horas (descreve o fogo médio, inclusive os que apagam);
 //   - fogo livre: os mesmos ajustes sem a meia-vida. A reconstituição escolhe
-//     justamente incêndios que continuaram, então o incêndio costuma ficar
-//     entre as duas.
+//     justamente incêndios que continuaram. Na amostra de 300 eventos o real
+//     ficou entre as duas leituras em só 11% (medida_agregada.mjs).
 
 import { corridaContinua, corridaPorPassagem, reescalarNoTempo } from './corrida.js'
 import { dominioDoEvento } from './dominio.js'
