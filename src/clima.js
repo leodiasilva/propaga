@@ -14,6 +14,40 @@ export function umidadeDoCapim(temperatura, umidadeRelativa) {
 }
 
 /**
+ * Umidade da serrapilheira (%) pelos dias seguidos sem chuva (chuva <= 1 mm,
+ * a definição do INPE): cai em linha reta de `umida` (no dia da chuva) até
+ * `seca` depois de `dias` dias, e fica nela. Sem o número de dias, devolve
+ * `umida`.
+ */
+export function umidadeDaMata(diasSemChuva, { umida = 30, seca = 10, dias = 30 } = {}) {
+  if (diasSemChuva == null || !(diasSemChuva >= 0)) return umida
+  return umida - (umida - seca) * Math.min(1, diasSemChuva / dias)
+}
+
+/** Dias seguidos sem chuva até o fim de uma lista de chuvas diárias (mm). */
+export function diasSemChuva(chuvasDiarias, limiar = 1) {
+  let dias = 0
+  for (let i = chuvasDiarias.length - 1; i >= 0 && chuvasDiarias[i] <= limiar; i--) dias++
+  return dias
+}
+
+/** Déficit de pressão de vapor (kPa), pela fórmula de Tetens. */
+export function deficitDePressaoDeVapor(temperatura, umidadeRelativa) {
+  const saturacao = 0.6108 * Math.exp((17.27 * temperatura) / (temperatura + 237.3))
+  return Math.max(0, saturacao * (1 - umidadeRelativa / 100))
+}
+
+/**
+ * Alternativa em teste: umidade do material morto fino (%) pelo déficit de
+ * pressão de vapor, na forma exponencial de Resco de Dios et al. (2015).
+ * Coeficientes a conferir no artigo; a calibração decide qual das duas fica.
+ */
+export function umidadeDoCapimPorDpv(temperatura, umidadeRelativa) {
+  const umidade = 5.43 + 52.91 * Math.exp(-0.64 * deficitDePressaoDeVapor(temperatura, umidadeRelativa))
+  return Math.min(30, Math.max(2, umidade))
+}
+
+/**
  * Converte a resposta horária do Open-Meteo numa lista de climas, um por hora.
  * `base` traz o que a previsão não informa (cura do capim, umidade da mata).
  */

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { climasDaPrevisao, pontoCardeal, umidadeDoCapim, ventoMedioDe } from './clima.js'
+import {
+  climasDaPrevisao,
+  deficitDePressaoDeVapor,
+  diasSemChuva,
+  pontoCardeal,
+  umidadeDaMata,
+  umidadeDoCapim,
+  umidadeDoCapimPorDpv,
+  ventoMedioDe,
+} from './clima.js'
 
 describe('umidade do capim', () => {
   it('tarde quente e seca dá capim seco; madrugada úmida dá capim úmido', () => {
@@ -60,5 +69,27 @@ describe('ponto cardeal', () => {
     expect(pontoCardeal(50)).toBe('nordeste')
     expect(pontoCardeal(356)).toBe('norte')
     expect(pontoCardeal(225)).toBe('sudoeste')
+  })
+})
+
+describe('secura da mata e déficit de pressão de vapor', () => {
+  it('conta os dias seguidos sem chuva até o último dia, com limiar de 1 mm', () => {
+    expect(diasSemChuva([5, 0, 0.5, 1, 0])).toBe(4)
+    expect(diasSemChuva([0, 0, 3])).toBe(0)
+    expect(diasSemChuva([])).toBe(0)
+  })
+
+  it('a umidade da mata cai com os dias sem chuva e para no valor seco', () => {
+    const p = { umida: 30, seca: 10, dias: 20 }
+    expect(umidadeDaMata(0, p)).toBe(30)
+    expect(umidadeDaMata(10, p)).toBe(20)
+    expect(umidadeDaMata(60, p)).toBe(10)
+    expect(umidadeDaMata(null, p)).toBe(30)
+  })
+
+  it('o DPV cresce com o calor e o ar seco, e o capim seca junto', () => {
+    expect(deficitDePressaoDeVapor(25, 100)).toBe(0)
+    expect(deficitDePressaoDeVapor(35, 30)).toBeCloseTo(3.93, 1)
+    expect(umidadeDoCapimPorDpv(35, 30)).toBeLessThan(umidadeDoCapimPorDpv(22, 90))
   })
 })

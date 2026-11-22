@@ -2,6 +2,10 @@
 
 ## 21/11/2026
 
+- Pior caso medido nos incêndios reais (`scripts/calibracao/espalhamento.mjs`). Variar só o vento e a umidade cobria 59% dos avanços observados no treino, e nem o triplo da amplitude chegava à meta de 80%. A projeção ganhou um sexto cenário, o fogo duas vezes mais rápido que o típico, e o pior caso passou a cobrir 80% do treino e 88% do teste. A nota dos cenários na tela mostra a cobertura. Detalhes em `docs/pesquisa/calibracao.md`.
+- `scripts/baixar_risco_fogo.py`: baixa do INPE (Programa Queimadas) os dias sem chuva e o Risco de Fogo diários, recortados para Roraima. `scripts/calibracao/dias_sem_chuva.py` junta esses valores a cada caso.
+- Calibração com variantes: `calibrar.mjs` aceita `--umidade-capim dpv` (umidade do capim pelo déficit de pressão de vapor) e `--mata dias-sem-chuva` (secura da mata pelos dias sem chuva). Só grava os ajustes da demo com `--adotar sim`.
+
 - Motor calibrado com incêndios reais de Roraima. Nos 871 avanços de teste (de julho de 2025 em diante, nunca vistos na calibração), o avanço simulado fica entre a metade e o dobro do observado em 62% dos casos, contra 28% sem ajuste. A tela mostra esse número. O vento e a forma da elipse ficaram no valor da literatura, e só a velocidade de cada vegetação foi calibrada: lavrado ×0,28, pasto ×0,29, campo úmido ×0,35, mata seca ×12 e derrubada ×3,8. A variante com tudo livre acertava 2 pontos a mais, mas desligava o vento. Detalhes em `docs/pesquisa/calibracao.md`.
 - A taxa da cabeça mostrada no painel passa a usar os mesmos ajustes calibrados da simulação.
 - `calibrar.mjs`: opção `--fixos` para manter parâmetros no valor da literatura; o relatório mostra os multiplicadores efetivos e os que bateram no limite, e o resumo de validação vai junto com os ajustes.

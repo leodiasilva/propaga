@@ -2,6 +2,9 @@
 // um uma vez só (recorte do combustível, perímetros em células, clima) e
 // depois responde a pedidos de avaliação com conjuntos de parâmetros.
 
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parentPort, workerData } from 'node:worker_threads'
 import { avaliar, classeDaFrente, climaDoCaso, prepararCaso } from './lib.mjs'
 
@@ -12,6 +15,10 @@ const combustivel = {
   derrubada: workerData.derrubada ? new Uint16Array(workerData.derrubada) : null,
 }
 const casos = []
+
+// dias sem chuva do INPE no local e no dia de cada caso (scripts/calibracao/dias_sem_chuva.py)
+const TABELA = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dados', 'trabalho', 'dias_sem_chuva_casos.json')
+const DIAS_SEM_CHUVA = existsSync(TABELA) ? JSON.parse(readFileSync(TABELA, 'utf8')) : null
 
 parentPort.on('message', (mensagem) => {
   if (mensagem.tipo === 'casos') {
@@ -30,7 +37,13 @@ parentPort.on('message', (mensagem) => {
       }
       // guarda só o necessário; as geometrias já viraram células
       casos.push({
-        caso: { id: caso.id, inicio: caso.inicio, horas: caso.horas, crescimentoHa: caso.crescimentoHa },
+        caso: {
+          id: caso.id,
+          inicio: caso.inicio,
+          horas: caso.horas,
+          crescimentoHa: caso.crescimentoHa,
+          diasSemChuva: DIAS_SEM_CHUVA?.[caso.id] ?? null,
+        },
         preparo,
         clima,
         classe: classeDaFrente(preparo),

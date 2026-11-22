@@ -1,11 +1,26 @@
 // Texto da validação do motor, mostrado na tela: quanto a simulação acerta
 // em passagens reais de satélite que a calibração não viu.
 
+import { VARIACOES } from './cenarios.js'
+
 const pct = (x) => `${Math.round(x * 100)}%`
 
 function mesAno(data) {
   const [ano, mes] = data.split('-')
   return `${mes}/${ano}`
+}
+
+/**
+ * Nota dos cenários, com a cobertura do pior caso medida nos casos de teste.
+ * @param {{validacao?: {piorCasoCobre?: number}}} calibracao
+ */
+export function textoDosCenarios(calibracao) {
+  const n = VARIACOES.length
+  const cobre = calibracao?.validacao?.piorCasoCobre
+  return (
+    `${n} cenários: o provável, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico.` +
+    (cobre ? ` Nos testes, o pior caso alcançou o avanço real em ${pct(cobre)} dos casos.` : '')
+  )
 }
 
 /**

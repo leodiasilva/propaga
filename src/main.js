@@ -14,7 +14,7 @@ import { carbonoDoLavrado, noCaminhoDoFogo } from './impacto.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE } from './motor/parametros.js'
-import { textoDaValidacao } from './validacao.js'
+import { textoDaValidacao, textoDosCenarios } from './validacao.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
@@ -258,7 +258,7 @@ function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundo
     }</ul>
     <p>Ignição em <strong>${NOME_DA_CLASSE[classe]}</strong>. Cabeça do fogo: até ${taxa} m/min.</p>
     ${impacto ? blocoDeImpacto(impacto) : ''}
-    <p class="nota">Cinco cenários (vento e umidade dentro do erro da previsão) calculados em ${inteiro.format(milissegundos)} ms.</p>`
+    <p class="nota">${textoDosCenarios(calibracao)} Calculados em ${inteiro.format(milissegundos)} ms.</p>`
 }
 
 // Os cenários rodam num processo separado, para a tela não travar.

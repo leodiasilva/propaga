@@ -90,8 +90,29 @@ Na tela, a mata só queima quando o usuário escolhe "mata seca". Com a mata úm
   - relatórios completos em `dados/trabalho/calibracao_A_livre.json` e `calibracao_B_fixos.json`, fora do git;
   - ajustes em uso em `src/motor/calibracao.json`.
 
+## O pior caso: quanto ele cobre do fogo real
+
+Medido em 21/11/2026 por `scripts/calibracao/espalhamento.mjs`, com os ajustes da variante B e os mesmos pares de até 3 h. A pergunta: em quantos casos o avanço do pior caso (o envelope de todos os cenários) alcança o avanço observado? A meta, definida antes de medir, foi **80% no treino**.
+
+| Cenários | Cobertura no treino | Cobertura no teste | Pior caso ÷ observado (mediana, teste) |
+|---|---|---|---|
+| Só o provável | 49% | 64% | 1,21 |
+| Provável e 4 variações de vento e umidade (erro da previsão) | 59% | 76% | 1,62 |
+| As mesmas variações com o triplo da amplitude | 76% | 91% | 2,62 |
+| Variações do tempo e fogo ×1,5 | 68% | 82% | 1,89 |
+| **Variações do tempo e fogo ×2 (adotado)** | **80%** | **88%** | **2,41** |
+| Variações do tempo e fogo ×2,5 | 87% | 93% | 3,02 |
+
+O que isso ensinou:
+- **O erro do motor é maior que o da previsão.** Variar só o vento e a umidade não alcança a meta, mesmo com o triplo da amplitude, que já sai do plausível (vento ×1,75 e giro de 60°). Na mata, quase nada muda, porque a velocidade sob o dossel não depende do vento nem da umidade do capim.
+- **Por isso o pior caso ganhou um sexto cenário:** o clima provável com o fogo duas vezes mais rápido que o típico calibrado. Ele representa o fogo livre, sem combate, num dia pior que a média, como na seca de 2024. A mata úmida continua sem queimar nesse cenário.
+- **O treino cobre menos que o teste** (80% contra 88%). A explicação mais provável é a seca extrema do começo de 2024, que está no período de treino, com fogo mais rápido que o típico.
+- **Cobertura por classe no teste, com ×2:** floresta 94%, pasto 88%, lavrado 85%, campo úmido 81% e derrubada 88% (8 casos).
+
+A tela mostra a cobertura do teste na nota dos cenários.
+
 ### Pendências
 
-- Ajustar as amplitudes dos cenários pelo espalhamento medido: a razão simulado/observado tem quartis largos.
+- Recalibrar invalida a cobertura do pior caso: depois de cada nova calibração, rodar de novo `espalhamento.mjs` e atualizar `piorCasoCobre` em `src/motor/calibracao.json`.
 - Separar a derrubada com mais casos: estender o período ou aceitar pares de até 6 h só para essa classe.
 - Conferir a extensão total com as cicatrizes do MapBiomas e do SIGGARR.

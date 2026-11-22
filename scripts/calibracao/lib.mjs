@@ -4,7 +4,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { umidadeDoCapim } from '../../src/clima.js'
+import { ajustesDaVariacao, aplicarVariacao, envelope } from '../../src/cenarios.js'
+import { umidadeDaMata, umidadeDoCapim, umidadeDoCapimPorDpv } from '../../src/clima.js'
 import { CLASSE } from '../../src/motor/parametros.js'
 import { simular } from '../../src/motor/propagacao.js'
 import { celulasDasGeometrias } from '../../src/rasterizar.js'
@@ -219,21 +220,34 @@ function dilatar(celulas, n, raio) {
  */
 export function avaliar(preparo, clima, caso, parametros = {}) {
   const { n, celula, classes, elevacao, inicio, frente, observado, distancias, avancoObs } = preparo
-  const { ajustes, curaCapim = 95, umidadeSerrapilheira = 30 } = parametros
+  const { ajustes, curaCapim = 95, umidadeSerrapilheira = 30, umidadeCapim = 'mcarthur' } = parametros
+  const formula = umidadeCapim === 'dpv' ? umidadeDoCapimPorDpv : umidadeDoCapim
+  // a umidade da mata pode vir dos dias sem chuva do INPE no local e no dia do caso
+  // (sem o dado do INPE para o dia, usa `semDado`)
+  const serrapilheira = !umidadeSerrapilheira.porDiasSemChuva
+    ? umidadeSerrapilheira
+    : caso.diasSemChuva == null
+      ? umidadeSerrapilheira.semDado
+      : umidadeDaMata(caso.diasSemChuva, umidadeSerrapilheira.porDiasSemChuva)
   const climas = clima.map((c) => ({
     ventoKmh: c.ventoKmh,
     ventoDe: c.ventoDe,
-    umidadeCapim: umidadeDoCapim(c.temperatura, c.umidadeRelativa),
+    umidadeCapim: formula(c.temperatura, c.umidadeRelativa),
     curaCapim,
-    umidadeSerrapilheira,
+    umidadeSerrapilheira: serrapilheira,
   }))
   const minutos = caso.horas * 60
-  const { chegada } = simular(
-    { nx: n, ny: n, celula, classes, ...(elevacao ? { elevacao } : {}) },
-    climas,
-    frente.map((i) => ({ col: i % n, lin: Math.floor(i / n) })),
-    { tempoMaximo: minutos, ajustes },
-  )
+  const rodar = (lista, ajustesDoCenario = ajustes) =>
+    simular(
+      { nx: n, ny: n, celula, classes, ...(elevacao ? { elevacao } : {}) },
+      lista,
+      frente.map((i) => ({ col: i % n, lin: Math.floor(i / n) })),
+      { tempoMaximo: minutos, ajustes: ajustesDoCenario },
+    ).chegada
+  // com `variacoes`, mede o pior caso da tela: o envelope dos cenários
+  const chegada = parametros.variacoes
+    ? envelope(parametros.variacoes.map((v) => rodar(aplicarVariacao(climas, v), ajustesDaVariacao(ajustes, v))))
+    : rodar(climas)
 
   const simulado = []
   let bateuNaBorda = false

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { aplicarVariacao, envelope, VARIACOES } from './cenarios.js'
+import { ajustesDaVariacao, aplicarVariacao, envelope, VARIACOES } from './cenarios.js'
+import { CLASSE } from './motor/parametros.js'
+import { comportamento } from './motor/taxa.js'
 
 describe('cenários da projeção', () => {
   const climas = [{ ventoKmh: 10, ventoDe: 350, umidadeCapim: 8, curaCapim: 95 }]
@@ -17,6 +19,23 @@ describe('cenários da projeção', () => {
     expect(c.curaCapim).toBe(95)
     const [d] = aplicarVariacao([{ ...climas[0], ventoDe: 5 }], { vento: 1, giro: -20, umidade: 1 })
     expect(d.ventoDe).toBe(345)
+  })
+
+  it('o fogo mais rápido multiplica a velocidade calibrada de todas as classes', () => {
+    const ajustes = { velocidade: { [CLASSE.LAVRADO]: 0.3 }, vento: 1, elipse: 1 }
+    expect(ajustesDaVariacao(ajustes, { velocidade: 1 })).toBe(ajustes)
+    expect(ajustesDaVariacao(ajustes, VARIACOES[0])).toBe(ajustes)
+    const rapido = ajustesDaVariacao(ajustes, { velocidade: 2 })
+    expect(rapido.velocidade[CLASSE.LAVRADO]).toBeCloseTo(0.6, 9)
+    expect(rapido.velocidade[CLASSE.PASTO]).toBe(2)
+    expect(rapido.vento).toBe(1)
+    expect(ajustes.velocidade[CLASSE.LAVRADO]).toBe(0.3)
+  })
+
+  it('a mata úmida continua sem queimar no fogo mais rápido', () => {
+    const umida = { ventoKmh: 10, ventoDe: 0, umidadeCapim: 8, curaCapim: 95, umidadeSerrapilheira: 30 }
+    const rapido = ajustesDaVariacao({}, { velocidade: 3 })
+    expect(comportamento(CLASSE.FLORESTA, umida, rapido).cabeca).toBe(0)
   })
 
   it('o envelope fica com a menor hora de chegada de cada célula', () => {

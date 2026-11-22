@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textoDaValidacao } from './validacao.js'
+import { textoDaValidacao, textoDosCenarios } from './validacao.js'
 
 describe('textoDaValidacao', () => {
   it('descreve o teste com o número de casos e o acerto antes e depois', () => {
@@ -11,6 +11,12 @@ describe('textoDaValidacao', () => {
     expect(texto).toContain('até 3 h')
     expect(texto).toContain('Em 64%')
     expect(texto).toContain('sem calibração: 28%')
+  })
+
+  it('a nota dos cenários diz quanto o pior caso cobriu nos testes', () => {
+    expect(textoDosCenarios({ validacao: { piorCasoCobre: 0.878 } })).toContain('em 88% dos casos')
+    expect(textoDosCenarios({})).toMatch(/^6 cenários/)
+    expect(textoDosCenarios({})).not.toContain('Nos testes')
   })
 
   it('não mostra nada enquanto o motor não foi calibrado', () => {

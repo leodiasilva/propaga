@@ -8,12 +8,17 @@
 // Uso:
 //   node scripts/calibracao/calibrar.mjs [--treino-ate 2025-07-01]
 //        [--fracao-treino 0.3] [--max-horas 12] [--avaliacoes 120]
-//        [--fixos vento,elipse]
+//        [--fixos vento,elipse] [--umidade-capim mcarthur|dpv]
+//        [--mata fixa|dias-sem-chuva] [--nome variante] [--adotar sim]
 //
 // --fixos mantém os parâmetros citados no valor da literatura.
+// --umidade-capim escolhe a fórmula da umidade do capim morto.
+// --mata dias-sem-chuva calcula a umidade da serrapilheira pelos dias sem
+//   chuva do INPE (scripts/calibracao/dias_sem_chuva.py) e otimiza quantos
+//   dias a mata leva para secar.
 //
-// Saída: dados/trabalho/calibracao.json e src/motor/calibracao.json (os
-// ajustes que a demo passa a usar).
+// Saída: dados/trabalho/calibracao_<nome>.json. Só com --adotar sim grava
+// src/motor/calibracao.json (os ajustes que a demo passa a usar).
 
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -37,10 +42,16 @@ const FRACAO_TREINO = Number(args['fracao-treino'] ?? 1)
 // avanço observado deixa de medir a velocidade (ver docs/pesquisa/calibracao.md)
 const MAX_HORAS = Number(args['max-horas'] ?? 3)
 const AVALIACOES = Number(args.avaliacoes ?? 120)
-const FIXOS = (args.fixos ?? '').split(',').filter(Boolean)
+const UMIDADE_CAPIM = args['umidade-capim'] ?? 'mcarthur'
+const MATA = args.mata ?? 'fixa'
+const NOME = args.nome ?? 'variante'
+const ADOTAR = args.adotar === 'sim'
+const FIXOS = [...(args.fixos ?? '').split(',').filter(Boolean), ...(MATA === 'fixa' ? ['diasParaSecar'] : [])]
 
 // Parâmetros otimizados, todos multiplicadores em escala log (0 = valor da literatura)
-const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse']
+// diasParaSecar: dias sem chuva até a serrapilheira chegar ao valor seco
+// (só com --mata dias-sem-chuva; 0 em log = 20 dias)
+const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse', 'diasParaSecar']
 const LIMITES = {
   lavrado: [-3, 1.5],
   pasto: [-3, 1.5],
@@ -49,7 +60,9 @@ const LIMITES = {
   derrubada: [-3, 1.5],
   vento: [-1.6, 0.4],
   elipse: [-1, 0.7],
+  diasParaSecar: [-2, 2],
 }
+const DIAS_PARA_SECAR = 20
 
 // valor efetivo de cada multiplicador: dentro dos limites, e 1 para os fixos
 function multiplicadores(x) {
@@ -72,8 +85,13 @@ function paraParametros(x) {
       vento: v.vento,
       elipse: v.elipse,
     },
-    // a mata conta como seca o bastante para queimar: os casos são de fogo real
-    umidadeSerrapilheira: 15,
+    // fixa: a mata conta como seca o bastante para queimar, porque os casos
+    // são de fogo real; dias-sem-chuva: seca com os dias sem chuva do INPE
+    umidadeSerrapilheira:
+      MATA === 'fixa'
+        ? 15
+        : { porDiasSemChuva: { umida: 30, seca: 8, dias: DIAS_PARA_SECAR * v.diasParaSecar }, semDado: 15 },
+    umidadeCapim: UMIDADE_CAPIM,
   }
 }
 
@@ -201,7 +219,16 @@ const porClasse = (resultados) =>
 const parametros = paraParametros(otimo.x)
 const relatorio = {
   data: new Date().toISOString(),
-  configuracao: { TREINO_ATE, FRACAO_TREINO, MAX_HORAS, AVALIACOES, FIXOS, avaliacoesFeitas: otimo.avaliacoes + 1 },
+  configuracao: {
+    TREINO_ATE,
+    FRACAO_TREINO,
+    MAX_HORAS,
+    AVALIACOES,
+    FIXOS,
+    UMIDADE_CAPIM,
+    MATA,
+    avaliacoesFeitas: otimo.avaliacoes + 1,
+  },
   multiplicadores: multiplicadores(otimo.x),
   noLimite: NOMES.filter((nome, i) => !FIXOS.includes(nome) && (otimo.x[i] <= LIMITES[nome][0] || otimo.x[i] >= LIMITES[nome][1])),
   erro: {
@@ -216,7 +243,7 @@ const relatorio = {
     porClasseCalibrado: porClasse(resultadosCalibrado),
   },
 }
-writeFileSync(join(TRABALHO, 'calibracao.json'), JSON.stringify({ relatorio, historico }, null, 1))
-writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros, validacao: validacao(relatorio) }, null, 2)}\n`)
+writeFileSync(join(TRABALHO, `calibracao_${NOME}.json`), JSON.stringify({ relatorio, historico }, null, 1))
+if (ADOTAR) writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros, validacao: validacao(relatorio) }, null, 2)}\n`)
 console.log(JSON.stringify(relatorio, null, 1))
 console.log(`pronto em ${segundos()} s`)
