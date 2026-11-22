@@ -156,6 +156,9 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes
     const azimuteCabeca = (((c.ventoDe ?? 0) + 180) * Math.PI) / 180
     for (const classe of classesPresentes) {
       const fogo = comportamento(classe, c, ajustes)
+      // o fogo típico enfraquece com as horas (combate, noite, fim do combustível):
+      // a taxa cai à metade a cada `meiaVidaHoras`, se houver o ajuste
+      if (ajustes?.decaimento) fogo.cabeca *= 0.5 ** ((hora + 0.5) / ajustes.decaimento.meiaVidaHoras)
       if (!(fogo.cabeca > 0)) continue
       queima[hora * nClasses + classe] = 1
       for (let k = 0; k < N_VIZ; k++) {

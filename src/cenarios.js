@@ -32,8 +32,9 @@ export const VARIACOES = Object.freeze([
 export function ajustesDaVariacao(ajustes = {}, variacao) {
   const fator = variacao.velocidade ?? 1
   // no pior caso, estradas e rios não seguram: o fogo pode saltar
-  if (variacao.linhasNaoSeguram && ajustes.linhas) {
-    const { linhas, ...resto } = ajustes
+  if (variacao.linhasNaoSeguram && (ajustes.linhas || ajustes.decaimento)) {
+    // no pior caso também não há enfraquecimento: o fogo livre segue forte
+    const { linhas, decaimento, ...resto } = ajustes
     return ajustesDaVariacao(resto, { ...variacao, linhasNaoSeguram: false })
   }
   if (fator === 1) return ajustes

@@ -245,3 +245,48 @@ Não há relação: no lavrado, o motor anda até um pouco menos onde a cura pel
 - Separar a derrubada com mais casos: estender o período ou aceitar pares de até 6 h só para essa classe.
 - Conferir a extensão total com as cicatrizes do MapBiomas e do SIGGARR.
 - Os casos sem composição boa do MODIS (tempo nublado) são aqueles em que o motor mais anda além do real: vale testar a chuva das últimas horas ou dias como freio do capim.
+
+
+## Projeção de 6 e 12 h: o fogo típico enfraquece (22/11/2026)
+
+A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos pares de 6 a 12 h, o motor andava 6,7 vezes o observado: só 7,5% dentro do dobro. Foram testadas três explicações.
+
+**1. Ciclo dia e noite** (`ajustes.ciclo`, curva medida em 112.894 focos do GOES em Roraima; `--ciclo sim`):
+- Calibrado em todos os pares de até 12 h (variante G), acertou os longos (56%), mas estragou os curtos (24%): os longos são a maioria e puxaram o lavrado para ×0,09.
+- Com peso igual para curtos e longos (variante G2, partindo de G), o otimizador levou o piso noturno ao máximo, ou seja, desligou o ciclo.
+- **Não adotado.** A noite sozinha não explica a lentidão dos pares longos.
+
+**2. Atrito de estradas e rios** (`ajustes.linhas`, `--linhas sim`, variante H, pares de até 3 h):
+- Todos os atritos ficaram no mínimo (sem efeito), menos o das pavimentadas (×1,35). O erro não mudou (0,646).
+- **Não adotado.** Em 3 h o fogo raramente chega a uma estrada; o efeito medido no estudo de barreiras aparece no perímetro final, ao longo de dias.
+- Fica para testar nos pares longos, já com o enfraquecimento.
+
+**3. Enfraquecimento com as horas** (`ajustes.decaimento`, `scripts/calibracao/decaimento.mjs`):
+- A taxa cai à metade a cada N horas, por cima dos ajustes da variante B. Representa o fogo típico: combate, noite, umidade e fim do capim.
+
+| Meia-vida | Treino: curtos | Treino: longos | Teste: curtos | Teste: longos | Teste: razão dos longos |
+|---|---|---|---|---|---|
+| sem | 64,5% | 7,1% | 61,5% | 7,5% | 6,65 |
+| 2 h | 58,8% | 47,7% | 65,7% | 47,7% | 1,63 |
+| 3 h | 60,9% | 33,9% | 65,9% | 34,5% | 2,31 |
+| **4 h (adotada)** | **62,6%** | **27,0%** | **64,6%** | **27,3%** | **2,87** |
+| 6 h | 63,6% | 19,4% | 63,9% | 20,1% | 3,65 |
+| 12 h | 63,6% | 12,5% | 63,6% | 12,7% | 4,79 |
+
+**Regra de adoção**, escrita antes do resultado, valendo no teste:
+- (a) os longos sobem pelo menos 15 pontos;
+- (b) os curtos não caem mais de 3 pontos;
+- (c) o pior caso mantém 80% de cobertura ou mais.
+
+**Escolha da meia-vida pelo treino:** 4 h é a mais curta que perde menos de 3 pontos nos curtos do treino. A de 2 h sairia melhor no teste, mas no treino derruba os curtos em 5,7 pontos, e escolhê-la seria ajustar pelo teste.
+
+**Teste com 4 h:**
+- (a) longos de 7,5% para 27,3%, +19,8 pontos ✓;
+- (b) curtos de 61,5% para 64,6%, subiram ✓;
+- (c) o pior caso, com a mata automática, cobre 82,3% dos avanços curtos no teste (era 87%; no treino, 76%) ✓.
+
+**O que muda:**
+- O cenário provável descreve o fogo típico, com noite e combate.
+- O cenário de fogo mais rápido não tem enfraquecimento nem atrito de linhas: cobre o fogo livre.
+- A aba Confiança mostra o acerto por horizonte.
+- A projeção de 12 h ainda exagera: 2,9 vezes o observado, na mediana.

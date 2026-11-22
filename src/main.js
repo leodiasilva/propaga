@@ -244,7 +244,8 @@ async function obterClimas(ponto) {
   const mata = await obterMata(ponto)
   if (el.modo.value === 'manual') {
     el.previsao.innerHTML = mata.nota
-    return [climaManual(mata.umidade)]
+    // um clima por hora, para o enfraquecimento do fogo valer ao longo das 12 h
+    return Array.from({ length: 13 }, () => climaManual(mata.umidade))
   }
   try {
     const resposta = await buscarPrevisao(ponto)
@@ -258,7 +259,7 @@ async function obterClimas(ponto) {
   } catch {
     el.previsao.innerHTML =
       '<p class="alerta">Sem acesso à previsão do tempo agora. Usando os valores informados à mão.</p>' + mata.nota
-    return [climaManual(mata.umidade)]
+    return Array.from({ length: 13 }, () => climaManual(mata.umidade))
   }
 }
 

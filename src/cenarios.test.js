@@ -61,3 +61,12 @@ describe('estradas e rios no pior caso', () => {
     expect(ajustesDaVariacao(ajustes, VARIACOES[0]).linhas).toEqual({ 1: 5 })
   })
 })
+
+describe('enfraquecimento no pior caso', () => {
+  it('o cenário de fogo mais rápido tira o enfraquecimento: o fogo livre segue forte', () => {
+    const ajustes = { velocidade: {}, decaimento: { meiaVidaHoras: 4 } }
+    const rapido = VARIACOES.find((v) => v.velocidade === 2)
+    expect(ajustesDaVariacao(ajustes, rapido).decaimento).toBeUndefined()
+    expect(ajustesDaVariacao(ajustes, VARIACOES[1]).decaimento).toEqual({ meiaVidaHoras: 4 })
+  })
+})

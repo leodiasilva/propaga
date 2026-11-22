@@ -282,3 +282,24 @@ describe('estradas e rios', () => {
     expect(rio[em(MEIO + 20, MEIO)]).toBeGreaterThan(vicinal[em(MEIO + 20, MEIO)])
   })
 })
+
+describe('enfraquecimento do fogo com as horas', () => {
+  const horas = (n) => Array.from({ length: n }, () => climaBase)
+
+  it('sem o ajuste, nada muda; com meia-vida, o fogo anda menos', () => {
+    const sem = simular(grade(), horas(13), { col: MEIO, lin: MEIO }).chegada
+    const com = simular(grade(), horas(13), { col: MEIO, lin: MEIO }, { ajustes: { decaimento: { meiaVidaHoras: 4 } } }).chegada
+    expect(com[em(MEIO + 30, MEIO)]).toBeGreaterThan(sem[em(MEIO + 30, MEIO)])
+  })
+
+  it('o fator de cada hora é 0,5 elevado a (hora + 0,5) / meia-vida', () => {
+    const ajustes = { decaimento: { meiaVidaHoras: 4 } }
+    const sem = simular(grade(), horas(13), { col: MEIO, lin: MEIO }).chegada
+    const com = simular(grade(), horas(13), { col: MEIO, lin: MEIO }, { ajustes }).chegada
+    // a célula vizinha é alcançada entre a primeira e a segunda hora: a razão
+    // de velocidade fica entre os fatores dessas duas horas (0,92 e 0,77)
+    const razao = sem[em(MEIO + 1, MEIO)] / com[em(MEIO + 1, MEIO)]
+    expect(razao).toBeLessThanOrEqual(0.5 ** (0.5 / 4) + 1e-9)
+    expect(razao).toBeGreaterThanOrEqual(0.5 ** (1.5 / 4) - 1e-9)
+  })
+})

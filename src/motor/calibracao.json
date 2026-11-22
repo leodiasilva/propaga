@@ -10,25 +10,29 @@
       "5": 3.75721242251445
     },
     "vento": 1,
-    "elipse": 1
+    "elipse": 1,
+    "decaimento": {
+      "meiaVidaHoras": 4
+    }
   },
   "umidadeSerrapilheira": 15,
   "validacao": {
     "desde": "2025-07-01",
     "maxHoras": 3,
     "casos": 871,
-    "dentroDoDobro": 0.6153846153846154,
+    "dentroDoDobro": 0.6464,
     "dentroDoDobroSemAjuste": 0.2835820895522388,
-    "razaoMediana": 1.2071068286895752,
-    "piorCasoCobre": 0.8669,
-    "piorCasoCobreTreino": 0.8129,
+    "razaoMediana": 1.061,
+    "piorCasoCobre": 0.8226,
+    "piorCasoCobreTreino": 0.7602,
     "piorCasoCasos": 496,
     "condicaoDaMata": "seca",
     "longos": {
       "horas": "6 a 12",
       "casos": 1870,
-      "dentroDoDobro": 0.0749,
-      "razaoMediana": 6.651
-    }
+      "dentroDoDobro": 0.2727,
+      "razaoMediana": 2.871
+    },
+    "decaimento": "meia-vida de 4 h, escolhida no treino (scripts/calibracao/decaimento.mjs)"
   }
 }
