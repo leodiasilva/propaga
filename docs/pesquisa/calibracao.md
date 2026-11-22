@@ -70,7 +70,7 @@ Por isso adotamos a **variante B**:
 | Floresta (com a mata seca) | ×12, no limite | de 2,4 a 6 m/min: o que o satélite vê "na floresta" é sobretudo borda, capoeira e corte pequeno que o DETER e o PRODES não mapeiam; não é fogo de sub-bosque em mata fechada |
 | Derrubada recente | ×3,8 | só 8 casos com crescimento no teste; número frágil |
 
-Na tela, a mata só queima quando o usuário escolhe "mata seca". Com a mata úmida (padrão), ela continua barrando o fogo, como na literatura.
+Na tela, o padrão é a mata automática pelos dias sem chuva (desde 22/11): ela barra o fogo até cerca de 4 dias sem chuva e depois queima com este multiplicador. O usuário também pode escolher "úmida" (sempre barra) ou "seca" (sempre queima).
 
 ### Acerto por classe no teste (variante B)
 

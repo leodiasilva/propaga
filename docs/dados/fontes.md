@@ -120,3 +120,16 @@ Proporção na grade inteira, antes da derrubada recente: 88,3% floresta, 6,4% l
 - Há uma costura na fronteira: de um lado MapBiomas de 2025, do outro WorldCover de 2021, com legendas diferentes.
 
 Toda fonte usada na demo é citada no README e na tela ("Sobre os dados").
+
+## Como baixar de novo as camadas-base (fora do git)
+
+Alguns scripts leem arquivos de `dados/brutos/`, que não vão ao repositório. Para reproduzir:
+
+| Arquivo | Script | Origem |
+|---|---|---|
+| `dados/brutos/siggarr/localidades.geojson` e `rodovias.geojson` | `scripts/baixar_camadas_base.py` | portal público do SIGGARR (FEMARH-RR), `https://siggarr.femarh.rr.gov.br/index.php?r=dados&c=<camada>.geojson`, o mesmo arquivo do botão de download de cada camada |
+| `dados/brutos/hidrografia/hidrografia_rr.geojson` | `scripts/baixar_camadas_base.py` | base hidrográfica da ANA pelo WFS público do BDQueimadas (INPE), camada `bdqueimadas:hidrografia`, recorte de Roraima |
+| `dados/brutos/osm/estradas_rr.json` | `scripts/baixar_estradas_osm.py` | OpenStreetMap (ODbL), pela API Overpass; usado só no estudo de barreiras |
+| `dados/brutos/inpe/` (dias sem chuva e Risco de Fogo) | `scripts/baixar_risco_fogo.py` | Programa Queimadas, INPE |
+| `dados/brutos/inpe_focos/` (focos de todos os satélites em Roraima) | `scripts/baixar_focos_inpe.py` | BDQueimadas, INPE, pelo WFS do TerraBrasilis |
+

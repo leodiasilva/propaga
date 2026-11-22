@@ -24,7 +24,7 @@ Em Roraima o fogo anda rápido no lavrado e entra na mata quando ela seca. Quem 
 - **Anima o avanço:** uma régua do tempo faz o fogo andar pelo mapa, de agora até 12 horas.
 - **Lista quem está no caminho,** em ordem de chegada: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
 - **Diz quanto confiar:** a aba Confiança traz o acerto medido por horizonte e o que o modelo não vê.
-- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada e avisa a hora.
+- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez não tem cópia: com o Censipam fora do ar, os eventos não aparecem, mas a simulação num ponto clicado segue funcionando.
 
 ## Os dois regimes de fogo
 
@@ -47,12 +47,13 @@ A calibração usou só os pares de até 3 horas anteriores a julho de 2025 (1.4
 
 | Horizonte | Casos de teste | Dentro do dobro | Simulado ÷ observado (mediana) |
 |---|---|---|---|
-| **Até 3 h** | 871 | **62%** (sem calibração: 28%) | 1,21 |
-| **De 6 a 12 h** | 1.870 | **7%** | 6,7 |
+| **Até 3 h** | 871 | **65%** (sem calibração: 28%) | 1,06 |
+| **De 6 a 12 h** | 1.870 | **27%** (sem o enfraquecimento: 7%) | 2,9 |
 
-- **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 60%, floresta 65%, pasto 67%.
-- **O pior caso alcança o avanço real em 87% dos casos de teste** (81% nos de calibração). A meta de 80% foi fixada antes de medir.
-- **Limite conhecido, em 6 e 12 horas: a projeção provável exagera.** Na mediana, ela anda quase 7 vezes o que o fogo andou. O fogo real enfraquece, para à noite ou é combatido, e o motor ainda o deixa seguir. Num teste com o satélite GOES, nos 480 casos em que o fogo parou antes do fim do intervalo, simular só as horas com fogo ativo levou o acerto de 5% para 42% dentro do dobro. As faixas de 6 e 12 horas mostram, portanto, até onde o fogo pode chegar se continuar ativo, e não o avanço típico. A tela diz isso na aba Confiança.
+- **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 61%, floresta 71%, pasto 72%.
+- **O fogo típico enfraquece com as horas.** No cenário provável, a velocidade cai à metade a cada 4 horas: é o fogo como os satélites o veem, com a noite, o combate e o fim do capim dentro. A meia-vida foi escolhida nos casos de calibração e levou o acerto de 6 a 12 h de 7% para 27%, sem piorar o de 3 h. O pior caso não tem esse enfraquecimento: mostra até onde o fogo livre pode chegar.
+- **O pior caso alcança o avanço real em 82% dos casos de teste** (76% nos de calibração). A meta de 80% foi fixada antes de medir.
+- **Limite conhecido, em 6 e 12 horas: a projeção provável ainda exagera.** Na mediana, ela anda 2,9 vezes o que o fogo andou. O fogo real para por horas à noite e muitas vezes é apagado; a meia-vida captura a média disso, não cada caso. A tela diz esse limite na aba Confiança.
 - **O que a calibração não separa:** os satélites veem o fogo com combate e manejo incluídos. Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista. Por isso o pior caso fica sempre na tela.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área) e o carbono da floresta (só o do lavrado é estimado).
 

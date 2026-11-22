@@ -15,7 +15,9 @@ do fogo fica até 400 m para dentro da linha.
 Entradas: dados/trabalho/casos.ndjson (perímetros), combustivel.bin (tipo de
 vegetação dentro do evento), public/dados/territorio/rodovias.geojson
 (SIGGARR) e dados/brutos/hidrografia/hidrografia_rr.geojson (ANA, pelo WFS do
-BDQueimadas). Saída: dados/trabalho/barreiras.json e tabela no terminal.
+BDQueimadas), baixadas por scripts/baixar_camadas_base.py; e, se existir,
+dados/brutos/osm/estradas_rr.json (scripts/baixar_estradas_osm.py). Saída:
+dados/trabalho/barreiras.json e tabela no terminal.
 """
 
 import json

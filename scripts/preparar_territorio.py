@@ -10,7 +10,8 @@ As geometrias são simplificadas (cerca de 50 m) e ficam só os campos que a
 tela mostra: nome e tipo. Nada de dado pessoal.
 
 As camadas do SIGGARR são lidas de dados/brutos/siggarr/, baixadas antes do
-portal público (o servidor não libera leitura direta pelo navegador).
+portal público por scripts/baixar_camadas_base.py (o servidor não libera
+leitura direta pelo navegador).
 
 Uso:  python scripts/preparar_territorio.py
 Requer: shapely

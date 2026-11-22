@@ -65,6 +65,8 @@ Contagem: 350 ativos até o fim, 625 pararam antes, 25 com o fim encoberto e 1.3
 
 Casos em que o evento cresceu. Razão = avanço simulado ÷ avanço observado. Para comparar, os pares de até 3 h do teste dão 62% dentro do dobro e razão de 1,21.
 
+**Sobre a amostra, e por que os números diferem dos da tela:** esta validação usa 70 dias sorteados, dois por mês, de 09/2023 a 11/2026, com casos de treino e de teste. São 2.348 pares longos, 1.679 com crescimento. A tela, o README e `src/motor/calibracao.json` usam outra base: todos os pares de 6 a 12 h do período de teste (de 07/2025 em diante), 1.870 com crescimento, medidos por `scripts/calibracao/decaimento.mjs`. Com o motor desta seção, sem o enfraquecimento, aquela base dá 7,5% dentro do dobro e razão de 6,65; esta dá 6% e 6,8. Os números são próximos, mas as amostras são diferentes. Desde 22/11, o motor tem o enfraquecimento de meia-vida de 4 h, e a base de teste passou a 27,3% e 2,87 (`docs/pesquisa/calibracao.md`).
+
 | Grupo | Casos | Dentro do dobro | Razão mediana | Velocidade observada | Pior caso cobre |
 |---|---|---|---|---|---|
 | Todos os longos | 1.679 | 6% | 6,8 | 0,77 m/min | 99% |
