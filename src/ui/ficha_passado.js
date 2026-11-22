@@ -137,6 +137,7 @@ export function htmlAgregada(agregada) {
   if (![t, l].every(valido) || !entre?.n) return ''
   return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a área nova simulada ÷ observada teve mediana de
     ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre; o fogo real ficou entre os dois em
-    ${inteiro.format(100 * entre.fracao)}% dos eventos. Essa medida compara a área nova coberta no intervalo, e não o avanço da
-    cabeça do fogo; o diagnóstico de como ler essa diferença está em andamento.</p>`
+    ${inteiro.format(100 * entre.fracao)}% dos eventos. Essa medida compara a área nova coberta no intervalo, dentro da
+    área de influência, e não a velocidade da cabeça do fogo: boa parte do crescimento observado são manchas novas soltas do
+    perímetro anterior, que a simulação não alcança.</p>`
 }
