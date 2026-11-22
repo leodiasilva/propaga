@@ -10,6 +10,7 @@ import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
 import {
   htmlAgora,
+  htmlFonte,
   htmlListaDeEventos,
   htmlMedidas,
   htmlTitulo,
@@ -77,6 +78,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     titulo: $('passado-titulo'),
     agora: $('passado-agora'),
     medidas: $('passado-medidas'),
+    fonte: $('passado-fonte'),
+    buscaArea: $('passado-busca-area'),
     regua: $('regua-passado'),
   }
 
@@ -84,7 +87,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   let pedidoDoCalculo = 0
   let rodada = 0
   let ativo = false
-  let ultimo = null // o que está na tela: { dados, inicio, climas, instantes }
+  let ultimo = null // o que está na tela: { dados, inicio, climas, instantes, leituras, semRelevo }
 
   /**
    * Roda o cálculo no processo separado, que responde em duas etapas: a corrida
@@ -174,24 +177,42 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.agora.textContent = htmlAgora(ultimo.climas[hora])
   }
 
-  function mostrar(r) {
+  /** As medidas, quando chegam (a parte pesada do cálculo). */
+  function mostrarMedidas(id, leituras, semRelevo) {
+    if (!ultimo || ultimo.dados.id !== id) return
+    ultimo.leituras = leituras
+    ultimo.semRelevo = semRelevo
+    el.medidas.innerHTML =
+      htmlMedidas(leituras) +
+      (semRelevo ? '<p class="alerta">Sem dados de relevo nesta área: o terreno foi tratado como plano.</p>' : '')
+  }
+
+  /**
+   * A animação e o resultado do evento, assim que a corrida contínua termina.
+   * As medidas ainda estão sendo calculadas e chegam em `mostrarMedidas`.
+   */
+  function mostrarEvento(r) {
     const { resultado, observacoes, janela } = r
     const inicio = resultado.continua.inicio
     const horizonte = resultado.continua.horizonteMin
     const instantes = observacoes.map((o) => (o.tempo - inicio) / 60000)
-    ultimo = { dados: r, inicio, climas: climasAPartirDe(r.climas, inicio), instantes }
-
-    el.titulo.innerHTML = htmlTitulo({
-      id: r.id,
+    const mesmo = ultimo?.dados.id === r.id
+    ultimo = {
+      dados: r,
       inicio,
-      fim: observacoes.at(-1).tempo,
-      observacoes: observacoes.length,
-      fonte: resultado.fonte,
-    })
-    el.medidas.innerHTML =
-      htmlMedidas(resultado.leituras) +
-      (r.semRelevo ? '<p class="alerta">Sem dados de relevo nesta área: o terreno foi tratado como plano.</p>' : '')
+      climas: climasAPartirDe(r.climas, inicio),
+      instantes,
+      leituras: mesmo ? ultimo.leituras : null,
+      semRelevo: mesmo ? ultimo.semRelevo : false,
+    }
+
+    el.titulo.innerHTML = htmlTitulo({ id: r.id, inicio, fim: observacoes.at(-1).tempo, observacoes: observacoes.length })
+    el.fonte.innerHTML = htmlFonte(resultado.fonte)
+    el.medidas.innerHTML = '<p class="passado-calculando" role="status">Calculando as medidas…</p>'
+    if (ultimo.leituras) mostrarMedidas(r.id, ultimo.leituras, ultimo.semRelevo)
     el.resultado.hidden = false
+    el.painel.classList.add('com-resultado')
+    el.buscaArea.open = false // o resultado primeiro; a busca fica a um toque
 
     garantirCamadas()
     mapa.getSource('passado-perimetros').setData({
@@ -264,10 +285,15 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
         ajustes,
         calcular,
         aoProgresso: (texto) => minha === rodada && dizer(texto),
+        aoContinua: (parcial) => {
+          if (minha !== rodada) return
+          dizer('')
+          mostrarEvento(parcial)
+        },
       })
       if (minha !== rodada) return
       dizer('')
-      mostrar(r)
+      mostrarMedidas(r.id, r.resultado.leituras, r.semRelevo)
     } catch (erro) {
       if (minha !== rodada) return
       console.error(erro)
@@ -285,7 +311,11 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.botaoPassado.setAttribute('aria-pressed', 'true')
     el.botaoProjecao.setAttribute('aria-pressed', 'false')
     aoMudarModo(true)
-    if (ultimo) mostrar(ultimo.dados)
+    if (ultimo) {
+      mostrarEvento(ultimo.dados)
+      // fechou no meio do cálculo: as medidas se perderam
+      if (!ultimo.leituras) el.medidas.innerHTML = '<p class="nota">As medidas foram interrompidas. Reconstitua o evento de novo.</p>'
+    }
     el.campo.focus()
   }
 

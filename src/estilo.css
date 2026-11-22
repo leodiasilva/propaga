@@ -925,6 +925,10 @@ fieldset.campos:disabled {
   * {
     transition: none !important;
   }
+
+  .passado-calculando::before {
+    animation: none;
+  }
 }
 
 /* ---------- modos: projeção e incêndios passados ---------- */
@@ -1144,4 +1148,60 @@ body[data-modo='passado'] #regua {
 .eventos-do-dia .vazio {
   color: var(--suave);
   font-size: 0.84rem;
+}
+
+.busca-area {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+}
+
+.busca-area > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.passado-calculando {
+  margin-top: 14px;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+.passado-calculando::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--linha);
+  border-top-color: var(--tinta);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#passado-fonte .nota {
+  margin-top: 12px;
+}
+
+/* com um evento aberto, o texto de apresentação sai do caminho */
+.passado.com-resultado #passado-intro {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* a folha mostra o resultado e a régua; a busca fica recolhida */
+  body[data-modo='passado'] .ficha {
+    max-height: 53vh;
+  }
+
+  body[data-modo='passado'] .ficha.aberta {
+    max-height: 78vh;
+  }
 }

@@ -103,28 +103,32 @@
         </button>
         <section id="passado" class="passado" aria-label="Incêndios passados" hidden>
           <h2 class="origem-titulo">Incêndios passados</h2>
-          <p class="nota">Veja como um incêndio andou, passagem de satélite a passagem, com o vento e a umidade da época. É uma reconstituição, não uma previsão.</p>
-          <form id="passado-busca" class="busca" role="search">
-            <label for="passado-id">Número do evento no Painel do Fogo</label>
-            <div class="busca-linha">
-              <input id="passado-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="por exemplo, 6484309" />
-              <button class="botao" type="submit">Reconstituir</button>
-            </div>
-          </form>
-          <form id="passado-data-form" class="busca" role="search">
-            <label for="passado-data">Ou escolha um dia, para ver os eventos dele</label>
-            <div class="busca-linha">
-              <input id="passado-data" type="date" min="2023-06-01" />
-              <button class="botao botao-leve" type="submit">Ver eventos</button>
-            </div>
-          </form>
-          <ul id="passado-lista" class="eventos-do-dia"></ul>
+          <p id="passado-intro" class="nota">Veja como um incêndio andou, passagem de satélite a passagem, com o vento e a umidade da época. É uma reconstituição, não uma previsão.</p>
           <p id="passado-estado" class="nota" role="status" aria-live="polite"></p>
           <div id="passado-resultado" hidden>
             <div id="passado-titulo" class="passado-titulo"></div>
             <p id="passado-agora" class="passado-agora" aria-live="off"></p>
-            <div id="passado-medidas"></div>
+            <div id="passado-medidas" aria-live="polite"></div>
+            <div id="passado-fonte"></div>
           </div>
+          <details id="passado-busca-area" class="busca-area" open>
+            <summary>Buscar um evento</summary>
+            <form id="passado-busca" class="busca" role="search">
+              <label for="passado-id">Número do evento no Painel do Fogo</label>
+              <div class="busca-linha">
+                <input id="passado-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="por exemplo, 6484309" />
+                <button class="botao" type="submit">Reconstituir</button>
+              </div>
+            </form>
+            <form id="passado-data-form" class="busca" role="search">
+              <label for="passado-data">Ou escolha um dia, para ver os eventos dele</label>
+              <div class="busca-linha">
+                <input id="passado-data" type="date" min="2023-06-01" />
+                <button class="botao botao-leve" type="submit">Ver eventos</button>
+              </div>
+            </form>
+            <ul id="passado-lista" class="eventos-do-dia"></ul>
+          </details>
         </section>
 
         <div id="origem" class="origem">

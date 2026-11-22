@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlAgora, htmlListaDeEventos, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+import { htmlAgora, htmlFonte, htmlListaDeEventos, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
 
 // 16/02/2026, 01h22 em Boa Vista (UTC-4)
 const inicio = Date.UTC(2026, 1, 16, 5, 22)
@@ -61,18 +61,25 @@ describe('marcasDoEvento', () => {
 })
 
 describe('htmlTitulo', () => {
-  it('mostra o evento, o período, as passagens e a fonte do domínio', () => {
-    const html = htmlTitulo({ id: 6484309, inicio, fim: inicio + 6 * 86400000, observacoes: 23, fonte: 'Área de influência (Censipam)' })
+  it('mostra o evento, o período e as passagens', () => {
+    const html = htmlTitulo({ id: 6484309, inicio, fim: inicio + 6 * 86400000, observacoes: 23 })
     expect(html).toContain('Evento 6484309')
     expect(html).toContain('16/02')
     expect(html).toContain('22/02')
     expect(html).toContain('23 passagens')
+  })
+})
+
+describe('htmlFonte', () => {
+  it('diz de onde vem a forma do fogo e avisa que a área de influência não é a área queimada', () => {
+    const html = htmlFonte('Área de influência (Censipam)')
     expect(html).toContain('Área de influência (Censipam)')
     expect(html).toContain('não é a área queimada')
   })
 
-  it('com cicatriz de imagem não repete o aviso da área de influência', () => {
-    const html = htmlTitulo({ id: 1, inicio, fim: inicio + 86400000, observacoes: 5, fonte: 'Cicatriz de satélite (Sentinel-2)' })
+  it('com cicatriz de imagem não repete o aviso', () => {
+    const html = htmlFonte('Cicatriz de satélite (Sentinel-2)')
+    expect(html).toContain('Cicatriz de satélite (Sentinel-2)')
     expect(html).not.toContain('não é a área queimada')
   })
 })

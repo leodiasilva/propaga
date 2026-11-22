@@ -58,14 +58,18 @@ export function marcasDoEvento(horizonteMin, inicio, maximo = MAXIMO_DE_MARCAS) 
   return [0, ...escolhidas, horizonteMin]
 }
 
-/** Título da ficha: o evento, o período, as passagens e de onde vem a forma do fogo. */
-export function htmlTitulo({ id, inicio, fim, observacoes, fonte }) {
+/** Título da ficha: o evento, o período e as passagens. */
+export function htmlTitulo({ id, inicio, fim, observacoes }) {
+  return `<h2 class="origem-titulo">Evento ${escapar(id)}</h2>
+    <p class="nota">${rotuloDoDia(inicio)} a ${rotuloDoDia(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>`
+}
+
+/** De onde vem a forma do fogo; a área de influência avisa que não é a área queimada. */
+export function htmlFonte(fonte) {
   const aviso = fonte.startsWith('Área de influência')
     ? ' A área de influência cobre o fogo e mais um pouco: não é a área queimada.'
     : ''
-  return `<h2 class="origem-titulo">Evento ${escapar(id)}</h2>
-    <p class="nota">${rotuloDoDia(inicio)} a ${rotuloDoDia(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>
-    <p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}</p>`
+  return `<p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}</p>`
 }
 
 const horas = (x) => (valido(x) ? `${umaCasa.format(x)} h` : TRACO)
