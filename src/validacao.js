@@ -39,3 +39,24 @@ export function textoDaValidacao(calibracao) {
     (v.condicaoDaMata === 'seca' ? ', com a mata em condição de queimar.' : '.')
   )
 }
+
+/**
+ * Acerto separado por horizonte: até 3 h e de 6 a 12 h. O produto projeta
+ * 12 h; a tela diz o limite medido, não só o número das primeiras horas.
+ * @param {{validacao?: {casos: number, maxHoras: number, dentroDoDobro: number,
+ *   longos?: {horas: string, casos: number, dentroDoDobro: number, razaoMediana: number}}}} calibracao
+ * @returns {string|null}
+ */
+export function textoDosHorizontes(calibracao) {
+  const v = calibracao?.validacao
+  if (!v?.casos || !v.longos?.casos) return null
+  const l = v.longos
+  const exagero =
+    l.razaoMediana >= 1.5
+      ? ` Nesse horizonte a projeção tende a exagerar: o avanço simulado é, na mediana, ${l.razaoMediana.toFixed(1).replace('.', ',')} vezes o observado, porque o fogo real enfraquece, para à noite ou é combatido.`
+      : ''
+  return (
+    `Até ${v.maxHoras} h: ${pct(v.dentroDoDobro)} dos avanços simulados ficaram entre a metade e o dobro do real (${v.casos.toLocaleString('pt-BR')} casos). ` +
+    `De ${l.horas} h: ${pct(l.dentroDoDobro)} (${l.casos.toLocaleString('pt-BR')} casos).${exagero}`
+  )
+}

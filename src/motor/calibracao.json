@@ -23,6 +23,12 @@
     "piorCasoCobre": 0.8669,
     "piorCasoCobreTreino": 0.8129,
     "piorCasoCasos": 496,
-    "condicaoDaMata": "seca"
+    "condicaoDaMata": "seca",
+    "longos": {
+      "horas": "6 a 12",
+      "casos": 1870,
+      "dentroDoDobro": 0.0749,
+      "razaoMediana": 6.651
+    }
   }
 }

@@ -2,6 +2,7 @@
 
 ## 22/11/2026
 
+- A aba Confiança mostra o acerto separado por horizonte: até 3 h, 62% dentro do dobro (871 casos); de 6 a 12 h, 7% (1.870 casos), com o aviso de que nesse horizonte a projeção tende a exagerar (6,7 vezes o observado, na mediana).
 - Acompanhamento ao vivo também projeta, a cada hora, os alertas de possível novo evento do GOES (Censipam), para medir a antecipação no estágio mais cedo; a conferência separa eventos e alertas. Ideia registrada para depois do concurso: alertas próprios de fogo novo pelo GOES, com modelo de chance de virar incêndio (`docs/pesquisa/satelites-de-fogo.md`).
 - O uso do solo (MapBiomas) passa a ficar por baixo da água, das estradas e dos nomes do mapa-base: rios e igarapés aparecem em azul e as estradas em cinza escuro por cima dele.
 - Acompanhamento ao vivo (`docs/pesquisa/acompanhamento-ao-vivo.md`): a cada hora, `scripts/acompanhamento/registrar.mjs` grava a projeção de todos os eventos ativos do Censipam e as detecções do momento (atividade do GOES, alertas e focos do INPE); `conferir.mjs` mede, depois, quantas detecções novas caíram dentro da faixa projetada. Primeira rodada em 22/11: 18 projeções.

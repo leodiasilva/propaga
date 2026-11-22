@@ -22,7 +22,7 @@ import { noCaminhoDoFogo, pessoasNaArea } from './impacto.js'
 import { comportamento, fatorDeAtividade } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE, FLORESTA } from './motor/parametros.js'
-import { textoDaValidacao, textoDosCenarios } from './validacao.js'
+import { textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
 import { FUSO, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
@@ -102,6 +102,10 @@ const textoValidacao = textoDaValidacao(calibracao)
 if (textoValidacao) el.validacao.textContent = textoValidacao
 else el.validacao.hidden = true
 el.cenarios.textContent = textoDosCenarios(calibracao)
+const textoHorizontes = textoDosHorizontes(calibracao)
+const paragrafoHorizontes = document.getElementById('horizontes')
+if (textoHorizontes) paragrafoHorizontes.textContent = textoHorizontes
+else paragrafoHorizontes.hidden = true
 
 // antes da primeira simulação, a ficha mostra quanto o modelo acerta
 const v = calibracao.validacao
