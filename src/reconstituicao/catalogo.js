@@ -81,3 +81,15 @@ export async function buscarCatalogo(url, buscar = fetch) {
   if (!Array.isArray(catalogo?.eventos)) throw new Error('O arquivo não é um catálogo de eventos')
   return catalogo
 }
+
+/**
+ * Eventos para quem ainda não sabe o número de nenhum: escolhidos só por regra
+ * (10 passagens ou mais, de 300 a 3.000 ha), os mais recentes, sem olhar medida.
+ */
+export function exemplosDoCatalogo(catalogo, quantos = 4) {
+  return catalogo.eventos
+    .map(lerEvento)
+    .filter((e) => e.observacoes >= 10 && e.areaHa >= 300 && e.areaHa <= 3000)
+    .sort((a, b) => b.inicio - a.inicio)
+    .slice(0, quantos)
+}

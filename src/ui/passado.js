@@ -3,7 +3,7 @@
 // que ele realmente tomou, com o vento e a umidade da época. Só desenha e
 // liga as partes; as contas estão em src/reconstituicao/.
 
-import { buscarCatalogo, eventosNaData } from '../reconstituicao/catalogo.js'
+import { buscarCatalogo, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
 import { criarAnimacao } from './animacao.js'
@@ -74,6 +74,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     buscaData: $('passado-data-form'),
     data: $('passado-data'),
     lista: $('passado-lista'),
+    exemplos: $('passado-exemplos'),
+    exemplosArea: $('passado-exemplos-area'),
     estado: $('passado-estado'),
     resultado: $('passado-resultado'),
     titulo: $('passado-titulo'),
@@ -270,9 +272,20 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     for (const camada of CAMADAS) if (mapa.getLayer(camada)) mapa.setLayoutProperty(camada, 'visibility', 'none')
   }
 
+  /** Tira o evento da tela (mapa, régua e ficha) e volta à busca. */
+  function esconderResultado() {
+    ultimo = null
+    el.resultado.hidden = true
+    el.painel.classList.remove('com-resultado')
+    el.buscaArea.open = true
+    esconderDoMapa()
+  }
+
   async function carregar(texto) {
-    const id = String(texto).trim()
+    // espaços e quebras entram fácil ao colar o número
+    const id = String(texto).replace(/\s+/g, '')
     if (!/^\d{1,12}$/.test(id)) {
+      esconderResultado()
       dizer('Digite o número do evento, só com dígitos. Ele aparece no Painel do Fogo.')
       return
     }
@@ -305,7 +318,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       mostrarMedidas(r.id, r.resultado.leituras, r.semRelevo)
     } catch (erro) {
       if (minha !== rodada) return
-      console.error(erro)
+      console.warn(erro)
+      esconderResultado() // o evento anterior não fica na tela sob a mensagem de erro
       dizer(mensagemDeErro(erro))
     } finally {
       if (minha === rodada) el.busca.removeAttribute('aria-busy')
@@ -325,7 +339,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       // fechou no meio do cálculo: as medidas se perderam
       if (!ultimo.leituras) el.medidas.innerHTML = '<p class="nota">As medidas foram interrompidas. Reconstitua o evento de novo.</p>'
     }
-    el.campo.focus()
+    mostrarExemplos()
   }
 
   function fechar() {
@@ -361,10 +375,29 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       dizer(mensagemDeErro(erro))
     }
   })
-  el.lista.addEventListener('click', (evento) => {
-    const botao = evento.target.closest('button[data-id]')
-    if (botao) carregar(botao.dataset.id)
-  })
+  for (const lista of [el.lista, el.exemplos]) {
+    lista.addEventListener('click', (evento) => {
+      const botao = evento.target.closest('button[data-id]')
+      if (botao) carregar(botao.dataset.id)
+    })
+  }
+
+  // exemplos visíveis sem digitar nada, para quem não sabe um número
+  let exemplosPedidos = false
+  function mostrarExemplos() {
+    if (exemplosPedidos) return
+    exemplosPedidos = true
+    obterCatalogo()
+      .then((c) => {
+        const lista = exemplosDoCatalogo(c)
+        if (lista.length === 0) return
+        el.exemplos.innerHTML = htmlListaDeEventos(lista, lista.length)
+        el.exemplosArea.hidden = false
+      })
+      .catch(() => {
+        exemplosPedidos = false // tenta de novo na próxima vez que abrir
+      })
+  }
 
   return {
     get ativo() {

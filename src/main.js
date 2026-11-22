@@ -349,7 +349,10 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   const cabeca = Math.max(...climas.map((c) => comportamento(classe, c, calibracao.ajustes).cabeca))
   el.caminho.innerHTML = htmlCaminho(impacto, inicio)
   if (!(cabeca > 0)) {
-    const motivo = classe === CLASSE.FLORESTA ? 'A mata está úmida demais para o fogo se propagar.' : 'Aqui não há combustível.'
+    const motivo =
+      classe === CLASSE.FLORESTA
+        ? 'A mata está úmida demais para o fogo se propagar no cenário provável.'
+        : 'Aqui não há combustível.'
     el.destaque.innerHTML = htmlDestaque({ itens: [], semPropagacao: motivo, piorCasoHa })
     el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
     return
@@ -413,7 +416,11 @@ const passado = criarModoPassado({
   bases: { combustivel: BASE_COMBUSTIVEL, relevo: BASE_RELEVO },
   ajustes: calibracao.ajustes,
   aoMudarModo: (ativo) => {
-    if (!ativo) return
+    if (!ativo) {
+      // na volta para a projeção, a ficha e o mapa refletem a origem escolhida antes
+      if (origem) simularOrigem()
+      return
+    }
     rodada++ // uma simulação em andamento é descartada
     animacao.limpar()
     regua.esconder()

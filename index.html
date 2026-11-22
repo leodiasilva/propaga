@@ -113,10 +113,14 @@
           </div>
           <details id="passado-busca-area" class="busca-area" open>
             <summary>Buscar um evento</summary>
-            <form id="passado-busca" class="busca" role="search">
+            <div id="passado-exemplos-area" hidden>
+              <p class="nota">Sem um número em mãos? Comece por um destes eventos:</p>
+              <ul id="passado-exemplos" class="eventos-do-dia"></ul>
+            </div>
+            <form id="passado-busca" class="busca" role="search" novalidate>
               <label for="passado-id">Número do evento no Painel do Fogo</label>
               <div class="busca-linha">
-                <input id="passado-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="por exemplo, 6484309" />
+                <input id="passado-id" type="text" inputmode="numeric" autocomplete="off" placeholder="por exemplo, 6484309" />
                 <button class="botao" type="submit">Reconstituir</button>
               </div>
             </form>

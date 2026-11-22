@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buscarCatalogo, eventoPorId, eventosNaData, montarCatalogo } from './catalogo.js'
+import { buscarCatalogo, eventoPorId, eventosNaData, exemplosDoCatalogo, montarCatalogo } from './catalogo.js'
 
 const MIN = 60000
 const min = (iso) => Date.parse(iso) / MIN
@@ -94,5 +94,29 @@ describe('buscarCatalogo', () => {
 
   it('recusa um arquivo que não é um catálogo', async () => {
     await expect(buscarCatalogo('/x.json', async () => resposta({ coisa: 1 }))).rejects.toThrow(/catálogo/)
+  })
+})
+
+describe('exemplosDoCatalogo', () => {
+  const dia = (d) => Date.UTC(2026, 1, d) / 60000
+  const linha = (id, d, observacoes, areaHa) => [id, dia(d), dia(d) + 600, observacoes, areaHa, -60.5, 3]
+  const c = {
+    campos: [],
+    eventos: [
+      linha(1, 10, 12, 500), // serve, o mais antigo
+      linha(2, 20, 12, 5000), // grande demais
+      linha(3, 21, 5, 500), // poucas passagens
+      linha(4, 15, 20, 800), // serve
+      linha(5, 18, 15, 1000), // serve, o mais recente
+    ],
+  }
+
+  it('escolhe por regra, sem olhar medida: 10 passagens ou mais, de 300 a 3.000 ha, os mais recentes', () => {
+    expect(exemplosDoCatalogo(c, 2).map((e) => e.id)).toEqual([5, 4])
+    expect(exemplosDoCatalogo(c, 10).map((e) => e.id)).toEqual([5, 4, 1])
+  })
+
+  it('catálogo sem nenhum que sirva devolve lista vazia', () => {
+    expect(exemplosDoCatalogo({ campos: [], eventos: [linha(9, 1, 3, 100)] })).toEqual([])
   })
 })

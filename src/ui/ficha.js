@@ -33,26 +33,40 @@ export function horaDoRelogio(inicio, minutos = 0) {
 /** O primeiro item que o cenário provável alcança (a lista já vem em ordem de chegada). */
 export const primeiroNoCaminho = (itens) => itens.find((item) => !item.soNoPiorCaso && item.minutos > 0) ?? null
 
+/** O que já está na área do fogo no começo, no cenário provável. */
+const jaNaArea = (itens) => itens.find((item) => !item.soNoPiorCaso && !(item.minutos > 0)) ?? null
+
 /**
- * Destaque do topo da ficha: o que o fogo alcança primeiro e quando. Sem
- * nada mapeado no caminho, a área que ele toma em 12 h.
+ * Destaque do topo da ficha, nesta ordem: o que já está na área do fogo; o
+ * primeiro que o cenário provável alcança e quando; se o provável não alcança
+ * nada, o primeiro do pior caso, dito como tal; sem nada mapeado, a área que
+ * o fogo toma em 12 h.
  */
 export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagacao }) {
   if (semPropagacao) {
     return `<p class="destaque-rotulo">O fogo não se espalha aqui</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
-      piorCasoHa >= 1 ? `<p class="destaque-pior">No pior caso, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>` : ''
+      piorCasoHa >= 1
+        ? `<p class="destaque-pior">No pior caso, que supõe a mata mais seca do que a estimada, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>`
+        : ''
     }`
   }
+  const nome = (item) => `<p class="destaque-nome">${escapar(item.nome)}</p><p class="destaque-tipo">${escapar(item.tipo)}</p>`
+  const ja = jaNaArea(itens)
+  if (ja) return `<p class="destaque-rotulo">Já na área do fogo</p>${nome(ja)}`
   const primeiro = primeiroNoCaminho(itens)
-  if (!primeiro) {
-    return `<p class="destaque-rotulo">Nada mapeado no caminho em 12 h</p>
-      <p class="destaque-numero"><span class="numero">+${inteiro.format(areaHa12)}</span> ha em 12 h</p>`
-  }
-  return `<p class="destaque-rotulo">Primeiro no caminho</p>
-    <p class="destaque-nome">${escapar(primeiro.nome)}</p>
-    <p class="destaque-tipo">${escapar(primeiro.tipo)}</p>
+  if (primeiro) {
+    return `<p class="destaque-rotulo">Primeiro no caminho</p>${nome(primeiro)}
     <p class="destaque-numero"><span class="numero">${duracao(primeiro.minutos)}</span>
       <span class="relogio">às ${horaDoRelogio(inicio, primeiro.minutos)}</span></p>`
+  }
+  const noPior = itens.find((item) => item.soNoPiorCaso)
+  if (noPior) {
+    return `<p class="destaque-rotulo">Só no pior caso</p>${nome(noPior)}
+    <p class="destaque-numero"><span class="numero">${duracao(noPior.minutos)}</span>
+      <span class="relogio">no pior caso</span></p>`
+  }
+  return `<p class="destaque-rotulo">Nada mapeado no caminho em 12 h</p>
+      <p class="destaque-numero"><span class="numero">+${inteiro.format(areaHa12)}</span> ha em 12 h</p>`
 }
 
 /** Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS. */
