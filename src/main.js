@@ -23,7 +23,7 @@ import { comportamento, fatorDeAtividade } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE, FLORESTA } from './motor/parametros.js'
 import { textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
-import { FUSO, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
+import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
@@ -508,12 +508,11 @@ async function simularOrigemSemProtecao() {
     horizonte: HORIZONTE_MIN,
   }
   // tudo o que o pior caso alcança; a hora vem do cenário provável quando ele também alcança
-  const provaveis = new Map(
-    noCaminhoDoFogo({ ...baseDaJanela, chegada }, territorio).map((item) => [`${item.tipo}|${item.nome}`, item]),
+  // as duas horas de chegada de cada item (fogo típico e fogo livre), em ordem de chegada mais cedo
+  const itens = fundirCenarios(
+    noCaminhoDoFogo({ ...baseDaJanela, chegada }, territorio),
+    noCaminhoDoFogo({ ...baseDaJanela, chegada: piorCaso }, territorio),
   )
-  const itens = noCaminhoDoFogo({ ...baseDaJanela, chegada: piorCaso }, territorio)
-    .map((item) => provaveis.get(`${item.tipo}|${item.nome}`) ?? { ...item, soNoPiorCaso: true })
-    .sort((a, b) => (a.soNoPiorCaso === b.soNoPiorCaso ? a.minutos - b.minutos : a.soNoPiorCaso ? 1 : -1))
   // pessoas na área: cenário provável em 3, 6 e 12 h e o pior caso em 12 h
   const pessoas = populacao
     ? {

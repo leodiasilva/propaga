@@ -728,12 +728,10 @@ fieldset.campos:disabled {
 }
 
 .caminho .item-quando {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  text-align: right;
-  font-size: 0.84rem;
-  white-space: nowrap;
+  /* a janela de chegada é longa ("entre 2 h (livre) e 5 h (típico)"): fica numa linha própria */
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-size: 0.86rem;
 }
 
 .caminho li.alcancado {
@@ -1204,4 +1202,10 @@ body[data-modo='passado'] #regua {
   body[data-modo='passado'] .ficha.aberta {
     max-height: 78vh;
   }
+}
+
+.destaque-janela {
+  margin-top: 4px;
+  color: var(--suave);
+  font-size: 0.9rem;
 }

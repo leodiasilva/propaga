@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { duracao, escapar, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, primeiroNoCaminho } from './ficha.js'
+import { duracao, escapar, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaChegada } from './ficha.js'
 
 // 22/11/2026 14h00 em Boa Vista (UTC-4)
 const INICIO = Date.parse('2026-11-22T18:00:00Z')
@@ -33,7 +33,7 @@ describe('destaque', () => {
   })
 
   it('mostra nome escapado, duração e hora, quando nada já está na área', () => {
-    const html = htmlDestaque({ itens: itens.slice(1), inicio: INICIO, areaHa12: 700 })
+    const html = htmlDestaque({ itens: itens.slice(1, 2), inicio: INICIO, areaHa12: 700 })
     expect(html).toContain('Escola &lt;Teste&gt;')
     expect(html).toContain('3 h 40')
     expect(html).toContain('às 17h40')
@@ -59,13 +59,125 @@ describe('destaque', () => {
     expect(html).not.toContain('Vicinal B')
   })
 
-  it('sem nada no cenário provável, mostra o primeiro do pior caso, dito como tal', () => {
-    const lista = [{ nome: 'Terra Indígena X', tipo: 'Terra indígena', minutos: 200, soNoPiorCaso: true }]
+  it('sem nada no cenário provável, mostra o primeiro do pior caso com a janela aberta para cima', () => {
+    const lista = [{ nome: 'Terra Indígena X', tipo: 'Terra indígena', minutos: 200, minutosLivre: 200, soNoPiorCaso: true }]
     const html = htmlDestaque({ itens: lista, inicio: INICIO, areaHa12: 100 })
-    expect(html).toContain('Só no pior caso')
     expect(html).toContain('Terra Indígena X')
-    expect(html).toContain('3 h 20')
+    expect(html).toContain('a partir de 3 h 20')
+    expect(html).toContain('se o fogo seguir livre')
+    expect(html).toContain('fora do cenário típico em 12 h')
     expect(html).not.toContain('Nada mapeado')
+  })
+
+  it('o destaque é o item de chegada mais cedo, mesmo que só o fogo livre o alcance primeiro', () => {
+    const lista = [
+      { nome: 'Escola Tardia', tipo: 'Escola', minutos: 300, minutosLivre: 300 },
+      { nome: 'Vila Cedo', tipo: 'Localidade', minutos: 400, minutosLivre: 120 },
+    ]
+    const html = htmlDestaque({ itens: lista, inicio: INICIO, areaHa12: 100 })
+    expect(html).toContain('Vila Cedo')
+    expect(html).toContain('entre 2 h')
+    expect(html).toContain('6 h 40')
+    expect(html).not.toContain('Escola Tardia')
+  })
+})
+
+describe('chegada como janela', () => {
+  const item = (minutos, minutosLivre, extra = {}) => ({ nome: 'X', tipo: 'Escola', minutos, minutosLivre, ...extra })
+
+  it('dá a hora mais cedo primeiro, com o fogo livre e o fogo típico', () => {
+    const t = textoDaChegada(item(300, 120), INICIO)
+    expect(t).toBe('entre 2 h (se o fogo seguir livre) e 5 h (fogo típico)')
+    expect(t.indexOf('2 h')).toBeLessThan(t.indexOf('5 h'))
+  })
+
+  it('na lista abreviada, a legenda vem uma vez no topo', () => {
+    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('entre 2 h (livre) e 5 h (típico)')
+  })
+
+  it('se as duas horas coincidem, mostra uma só, com o relógio', () => {
+    expect(textoDaChegada(item(300, 300), INICIO)).toBe('em 5 h, às 19h00')
+    expect(textoDaChegada(item(300, 303), INICIO)).toBe('em 5 h, às 19h00')
+  })
+
+  it('se o provável não alcança em 12 h, diz a partir de quando, se o fogo seguir livre', () => {
+    const t = textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO)
+    expect(t).toBe('a partir de 2 h, se o fogo seguir livre; fora do cenário típico em 12 h')
+    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('a partir de 2 h (livre); fora do típico em 12 h')
+  })
+
+  it('o que já está na área do fogo continua assim', () => {
+    expect(textoDaChegada(item(0, 0), INICIO)).toBe('já na área do fogo')
+  })
+
+  it('a hora mais cedo é a menor entre os dois cenários', () => {
+    expect(maisCedo(item(300, 120))).toBe(120)
+    expect(maisCedo(item(0, 0))).toBe(0)
+    expect(maisCedo(item(120, 120, { soNoPiorCaso: true }))).toBe(120)
+  })
+})
+
+describe('fundirCenarios', () => {
+  const dado = (nome, minutos, tipo = 'Escola') => ({ nome, tipo, minutos })
+
+  it('junta o provável e o fogo livre, e ordena pela chegada mais cedo, sem deixar o que só o fogo livre alcança no fim', () => {
+    const provavel = [dado('A', 300), dado('B', 500)]
+    const livre = [dado('A', 120), dado('B', 480), dado('C', 90)] // C só o fogo livre alcança
+    const itens = fundirCenarios(provavel, livre)
+    expect(itens.map((i) => i.nome)).toEqual(['C', 'A', 'B'])
+    const a = itens.find((i) => i.nome === 'A')
+    expect(a).toMatchObject({ minutos: 300, minutosLivre: 120 })
+    expect(a.soNoPiorCaso).toBeUndefined()
+    const c = itens.find((i) => i.nome === 'C')
+    expect(c).toMatchObject({ minutos: 90, minutosLivre: 90, soNoPiorCaso: true })
+  })
+
+  it('o que já está na área vem antes de todos', () => {
+    const itens = fundirCenarios([dado('Já', 0), dado('Cedo', 60)], [dado('Já', 0), dado('Cedo', 30), dado('Pior', 10)])
+    expect(itens.map((i) => i.nome)).toEqual(['Já', 'Pior', 'Cedo'])
+  })
+
+  it('o mesmo nome em tipos diferentes não se confunde', () => {
+    const itens = fundirCenarios([dado('Santa Rosa', 100, 'Localidade')], [dado('Santa Rosa', 50, 'Escola'), dado('Santa Rosa', 80, 'Localidade')])
+    expect(itens).toHaveLength(2)
+    expect(itens.find((i) => i.tipo === 'Escola').soNoPiorCaso).toBe(true)
+    expect(itens.find((i) => i.tipo === 'Localidade').minutosLivre).toBe(80)
+  })
+})
+
+describe('lista com janela e pessoas em dupla', () => {
+  it('a lista mostra a janela abreviada e a legenda uma vez', () => {
+    const html = htmlCaminho({ itens: [{ nome: 'Vila', tipo: 'Localidade', minutos: 300, minutosLivre: 120 }], vegetacao: { lavradoHa: 0, florestaHa: 0 }, pessoas: null }, INICIO)
+    expect(html).toContain('entre 2 h (livre) e 5 h (típico)')
+    expect(html.match(/livre: se o fogo seguir livre/g)).toHaveLength(1)
+  })
+
+  it('o item que só o fogo livre alcança aparece pela hora dele, não como nota no fim', () => {
+    const html = htmlCaminho(
+      {
+        itens: [
+          { nome: 'Pior', tipo: 'Escola', minutos: 60, minutosLivre: 60, soNoPiorCaso: true },
+          { nome: 'Tipico', tipo: 'Escola', minutos: 120, minutosLivre: 100 },
+        ],
+        vegetacao: { lavradoHa: 0, florestaHa: 0 },
+        pessoas: null,
+      },
+      INICIO,
+    )
+    expect(html).toContain('a partir de 1 h (livre); fora do típico em 12 h')
+  })
+
+  it('pessoas: fogo típico e fogo livre, sem zeros repetidos', () => {
+    const html = htmlPopulacao({ provavel: [0, 0, 120], piorCaso: 900 })
+    expect(html).toContain('120')
+    expect(html).toContain('fogo típico')
+    expect(html).toMatch(/se o fogo seguir livre/i)
+    expect(html).toContain('900')
+    expect(html).not.toMatch(/0 em 3 h|0 em 6 h/)
+  })
+
+  it('pessoas: nenhuma nos dois cenários', () => {
+    expect(htmlPopulacao({ provavel: [0, 0, 0], piorCaso: 0 })).toContain('Nenhuma pessoa')
   })
 })
 

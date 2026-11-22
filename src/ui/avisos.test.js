@@ -16,6 +16,10 @@ describe('textoElNino', () => {
     expect(texto).toMatch(/não apagar à noite/)
   })
 
+  it('fecha com a orientação: planeje pela hora mais cedo', () => {
+    expect(texto).toContain('planeje pela hora mais cedo')
+  })
+
   it('nunca diz que a floresta primária não queima', () => {
     expect(texto).not.toMatch(/não queima/)
   })

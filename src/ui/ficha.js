@@ -33,6 +33,54 @@ export function horaDoRelogio(inicio, minutos = 0) {
 /** O primeiro item que o cenário provável alcança (a lista já vem em ordem de chegada). */
 export const primeiroNoCaminho = (itens) => itens.find((item) => !item.soNoPiorCaso && item.minutos > 0) ?? null
 
+/**
+ * Hora mais cedo (em minutos) em que o fogo pode chegar ao item: a menor entre
+ * o fogo típico (cenário provável) e o fogo livre (pior caso, `minutosLivre`).
+ * Um item que só o pior caso alcança tem a hora dele em `minutos`.
+ */
+export const maisCedo = (item) => Math.min(item.soNoPiorCaso ? Infinity : item.minutos, item.minutosLivre ?? item.minutos)
+
+/**
+ * A chegada ao item como janela: a hora mais cedo primeiro. "Livre" é o pior
+ * caso (se o fogo seguir livre) e "típico" é o cenário provável. Com `curto`,
+ * os nomes saem abreviados (a lista traz a legenda uma vez no topo).
+ */
+export function textoDaChegada(item, inicio, { curto = false } = {}) {
+  const tipico = item.soNoPiorCaso ? null : item.minutos
+  const livre = item.minutosLivre ?? item.minutos
+  if (tipico !== null && !(tipico > 0)) return 'já na área do fogo'
+  if (tipico === null) {
+    return curto
+      ? `a partir de ${duracao(livre)} (livre); fora do típico em 12 h`
+      : `a partir de ${duracao(livre)}, se o fogo seguir livre; fora do cenário típico em 12 h`
+  }
+  if (duracao(livre) === duracao(tipico)) return `em ${duracao(tipico)}, às ${horaDoRelogio(inicio, tipico)}`
+  return curto
+    ? `entre ${duracao(livre)} (livre) e ${duracao(tipico)} (típico)`
+    : `entre ${duracao(livre)} (se o fogo seguir livre) e ${duracao(tipico)} (fogo típico)`
+}
+
+/**
+ * Junta o que o cenário provável e o pior caso alcançam numa lista só,
+ * ordenada pela chegada mais cedo: o que só o pior caso alcança entra na ordem
+ * pela hora dele (`soNoPiorCaso`), e o que os dois alcançam leva as duas horas.
+ * @param {{tipo: string, nome: string, minutos: number}[]} provavel
+ * @param {{tipo: string, nome: string, minutos: number}[]} livre
+ */
+export function fundirCenarios(provavel, livre) {
+  const chave = (item) => `${item.tipo}|${item.nome}`
+  const doProvavel = new Map(provavel.map((item) => [chave(item), item]))
+  const visto = new Set()
+  const itens = livre.map((item) => {
+    visto.add(chave(item))
+    const p = doProvavel.get(chave(item))
+    return p ? { ...p, minutosLivre: item.minutos } : { ...item, minutosLivre: item.minutos, soNoPiorCaso: true }
+  })
+  // o pior caso contém o provável; por segurança, o que faltar nele entra com a hora do provável
+  for (const item of provavel) if (!visto.has(chave(item))) itens.push({ ...item, minutosLivre: item.minutos })
+  return itens.sort((a, b) => maisCedo(a) - maisCedo(b) || a.minutos - b.minutos)
+}
+
 /** O que já está na área do fogo no começo, no cenário provável. */
 const jaNaArea = (itens) => itens.find((item) => !item.soNoPiorCaso && !(item.minutos > 0)) ?? null
 
@@ -53,17 +101,15 @@ export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagaca
   const nome = (item) => `<p class="destaque-nome">${escapar(item.nome)}</p><p class="destaque-tipo">${escapar(item.tipo)}</p>`
   const ja = jaNaArea(itens)
   if (ja) return `<p class="destaque-rotulo">Já na área do fogo</p>${nome(ja)}`
-  const primeiro = primeiroNoCaminho(itens)
+  // o primeiro pela chegada mais cedo, com a janela entre o fogo livre e o típico
+  const primeiro = itens.reduce((a, b) => (a && maisCedo(a) <= maisCedo(b) ? a : b), null)
   if (primeiro) {
+    const cedo = maisCedo(primeiro)
+    const janela = textoDaChegada(primeiro, inicio)
     return `<p class="destaque-rotulo">Primeiro no caminho</p>${nome(primeiro)}
-    <p class="destaque-numero"><span class="numero">${duracao(primeiro.minutos)}</span>
-      <span class="relogio">às ${horaDoRelogio(inicio, primeiro.minutos)}</span></p>`
-  }
-  const noPior = itens.find((item) => item.soNoPiorCaso)
-  if (noPior) {
-    return `<p class="destaque-rotulo">Só no pior caso</p>${nome(noPior)}
-    <p class="destaque-numero"><span class="numero">${duracao(noPior.minutos)}</span>
-      <span class="relogio">no pior caso</span></p>`
+    <p class="destaque-numero"><span class="numero">${duracao(cedo)}</span>
+      <span class="relogio">às ${horaDoRelogio(inicio, cedo)}</span></p>
+    ${janela.startsWith('em ') ? '' : `<p class="destaque-janela">${escapar(janela)}</p>`}`
   }
   return `<p class="destaque-rotulo">Nada mapeado no caminho em 12 h</p>
       <p class="destaque-numero"><span class="numero">+${inteiro.format(areaHa12)}</span> ha em 12 h</p>`
@@ -87,12 +133,17 @@ export function htmlPopulacao(pessoas) {
   if (!pessoas) return ''
   const porFaixa = FAIXAS.map(({ horas }, i) => ({ horas, n: arredondarPessoas(pessoas.provavel[i]) }))
   const em12 = porFaixa.at(-1).n
-  const amais = arredondarPessoas(pessoas.piorCaso - pessoas.provavel.at(-1))
-  if (em12 < 1 && amais < 1) return '<p class="nota">Nenhuma pessoa recenseada na área (Censo 2022).</p>'
-  const faixas = porFaixa.map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`).join(', ')
-  const pior = amais >= 1 ? ` No pior caso, cerca de ${inteiro.format(amais)} a mais.` : ''
-  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área em 12 h
-    <span class="nota">(${faixas}).${pior} Censo 2022, IBGE.</span></p>`
+  const livre = arredondarPessoas(pessoas.piorCaso)
+  if (em12 < 1 && livre < 1) return '<p class="nota">Nenhuma pessoa recenseada na área (Censo 2022).</p>'
+  // só os valores que mudam: sem "0 em 3 h, 0 em 6 h" nem números repetidos
+  const faixas = porFaixa
+    .filter(({ n }, i) => n > 0 && (i === 0 || n !== porFaixa[i - 1].n))
+    .map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`)
+    .join(', ')
+  const detalhe = faixas ? `(${faixas}). ` : ''
+  const seLivre = livre > em12 ? `Se o fogo seguir livre, até ${inteiro.format(livre)}. ` : ''
+  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área em 12 h, no fogo típico.
+    <span class="nota">${detalhe}${seLivre}Censo 2022, IBGE.</span></p>`
 }
 
 /**
@@ -100,15 +151,13 @@ export function htmlPopulacao(pessoas) {
  * chegada em `data-minutos`, para acender durante a reprodução.
  */
 export function htmlCaminho({ itens, vegetacao, pessoas }, inicio) {
+  const comJanela = itens.some((item) => item.soNoPiorCaso || (item.minutosLivre ?? item.minutos) !== item.minutos)
+  const legenda = comJanela ? '<p class="nota">livre: se o fogo seguir livre · típico: fogo típico</p>' : ''
   const lista = itens.length
-    ? `<ol class="caminho">${itens
+    ? `${legenda}<ol class="caminho">${itens
         .map((item) => {
           const area = item.areaHa ? `, ${inteiro.format(item.areaHa)} ha atingidos` : ''
-          const chegada = item.soNoPiorCaso
-            ? `só no pior caso, em ${duracao(item.minutos)}`
-            : item.minutos > 0
-              ? `em ${duracao(item.minutos)}, às ${horaDoRelogio(inicio, item.minutos)}`
-              : 'já na área do fogo'
+          const chegada = textoDaChegada(item, inicio, { curto: true })
           return `<li data-minutos="${item.soNoPiorCaso ? '' : item.minutos}"${item.soNoPiorCaso ? ' class="so-pior"' : ''}>
             <span class="item-nome">${escapar(item.nome)}</span>
             <span class="item-tipo">${escapar(item.tipo)}${area}</span>
