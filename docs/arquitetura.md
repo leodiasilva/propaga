@@ -4,41 +4,41 @@ Os dados abertos entram, o simulador projeta e a validação calibra os parâmet
 
 ```mermaid
 flowchart LR
-    D["Dados abertos<br/>Focos: FIRMS e INPE<br/>Clima: Open-Meteo<br/>Solo: MapBiomas<br/>Relevo: SRTM"]
-    P["Preparação<br/>Grade de células<br/>Classe de combustível<br/>Declividade do relevo<br/>Vento e umidade por hora"]
-    S["Simulador<br/>Autômato celular<br/>Regra do lavrado<br/>Regra da floresta"]
-    I["Interface<br/>Mapa e clique<br/>Projeção 3, 6 e 12 h<br/>O que está em risco"]
-    V["Validação<br/>Evento passado real"]
+    D["Dados abertos<br/>Fogo ativo: Censipam e INPE<br/>Clima: Open-Meteo<br/>Solo: MapBiomas e WorldCover<br/>Relevo: TOPODATA"]
+    P["Preparação<br/>Grade de células de 111 m<br/>Classe de combustível<br/>Altitude<br/>Vento e umidade por hora"]
+    S["Simulador<br/>Taxa de propagação<br/>Hora de chegada<br/>Lavrado e floresta<br/>Seis cenários"]
+    I["Interface<br/>Mapa e clique<br/>Projeção 3, 6 e 12 h<br/>O que está no caminho"]
+    V["Validação<br/>Incêndios reais<br/>vistos por satélite"]
     D --> P --> S --> I
     V -- calibra os parâmetros --> S
 ```
 
 ## Etapas
 
-1. **Dados abertos:** focos de calor, previsão do tempo, uso do solo e relevo de Roraima ([fontes](dados/fontes.md)).
-2. **Preparação:** monta uma grade de células. Cada célula recebe a classe de combustível (savana, floresta ou área aberta, vinda do uso do solo), a declividade e o vento e a umidade por hora.
-3. **Simulador:** autômato celular com uma regra para o lavrado e outra para a floresta. A partir do ponto de ignição, gera as manchas de 3, 6 e 12 horas, com cenário provável e pior caso.
-4. **Interface:** mapa de Roraima, escolha do ponto por clique ou foco real, projeção animada, área em hectares e lista do que está em risco.
-5. **Validação:** compara a simulação com uma queimada passada real (focos e cicatrizes de queimada), calcula uma métrica de acerto, exibe essa métrica na tela e usa o resultado para calibrar os parâmetros.
+1. **Dados abertos:** eventos de fogo e focos de calor, previsão do tempo, uso do solo, derrubada recente e relevo de Roraima ([fontes](dados/fontes.md)).
+2. **Preparação:** os scripts de `scripts/` montam antes uma grade de células de 111 m, publicada como arquivos estáticos. Cada célula tem a classe de combustível (lavrado, floresta, pasto, campo úmido, derrubada recente ou não queima) e a altitude. O vento e a umidade por hora chegam na hora da simulação.
+3. **Simulador:** taxa de propagação por célula e hora de chegada por caminho mínimo, com um modelo para o capim do lavrado e outro para a floresta ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)). A partir da frente de fogo ou do ponto de ignição, gera as manchas de 3, 6 e 12 horas, com cenário provável e pior caso.
+4. **Interface:** mapa de Roraima, escolha de um evento de fogo real ou de um ponto por clique, projeção animada, área em hectares e lista do que está no caminho, em ordem de chegada.
+5. **Validação:** compara a simulação com o avanço de incêndios reais vistos por satélite, calibra a velocidade de cada vegetação nos casos antigos e mede o acerto nos recentes, que a calibração não viu. O acerto aparece na tela ([ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md), [calibração](pesquisa/calibracao.md)).
 
 ## Stack
 
-**Decidido em 21/11 ([ADR 0002](produto/decisoes/0002-stack-no-navegador.md)): opção B, tudo no navegador.** Vite, MapLibre GL 6, Vitest, GitHub Pages e GitHub Actions. O worker do MapLibre é empacotado pelo Vite (`?worker&url` em `src/main.js`), porque a versão 6 o procura ao lado do próprio módulo. A comparação abaixo fica como registro.
+**Decidido em 21/11 ([ADR 0002](produto/decisoes/0002-stack-no-navegador.md)): opção B, tudo no navegador.** Vite, MapLibre GL 6 e Vitest, com a demo no GitHub Pages. Os testes rodam localmente (`npm test`). Não há rotina no GitHub Actions: o workflow que publica a demo está escrito no [roteiro de publicação](competicao/publicacao.md) e só entra no repositório quando o dono autorizar o envio. O worker do MapLibre é empacotado pelo Vite (`?worker&url` em `src/main.js`), porque a versão 6 o procura ao lado do próprio módulo. A comparação abaixo fica como registro do que se pesou na escolha.
 
 | | Opção A: motor em Python com API | Opção B: tudo no navegador, sem servidor |
 |---|---|---|
 | Motor | Python, exposto por uma API de simulação (o cronograma de 22/11 prevê "API de simulação") | JavaScript no navegador |
 | Dados | Lidos pela API | Dados de Roraima preparados antes, servidos como arquivos estáticos |
 | Mapa | MapLibre | MapLibre |
-| Testes | Locais | GitHub Actions a cada commit (também pode baixar e preparar os dados reais) |
+| Testes | Locais | Locais, com o Vitest. A opção previa também o GitHub Actions a cada commit, que não foi ligado: os testes só rodam lá dentro do workflow de publicação, antes do build |
 | Demo | Precisa de hospedagem com backend | GitHub Pages: gratuito, link público sem login, sem servidor para cair |
 | Testadores | Link da demo | Link do Pages; problemas reportados como issues no repositório |
 
-A opção B reduz o risco de a demo cair durante a avaliação, que é um dos riscos listados no regulamento. Ela surgiu quando se pensou em fazer tudo pela nuvem, mas também serve ao desenvolvimento local. Quando a escolha for feita, registre aqui com o motivo e ajuste o cronograma.
+A opção B reduz o risco de a demo cair durante a avaliação, que é um dos riscos listados no regulamento. Ela surgiu quando se pensou em fazer tudo pela nuvem, mas também serve ao desenvolvimento local.
 
 ## Motor
 
-**Decidido em 21/11 ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)):** taxa de propagação em m/min por célula, forma elíptica, hora de chegada por caminho mínimo e conjunto de simulações para a incerteza. Substitui o "autômato celular" do diagrama acima. A base está na [pesquisa dos sistemas de referência](pesquisa/sistemas-de-referencia.md).
+**Decidido em 21/11 ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)):** taxa de propagação em m/min por célula, forma elíptica, hora de chegada por caminho mínimo e conjunto de simulações para a incerteza. Substitui o autômato celular do plano original. A base está na [pesquisa dos sistemas de referência](pesquisa/sistemas-de-referencia.md).
 
 ### Como está implementado (v0, 21/11)
 
@@ -71,7 +71,7 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 - **Vizinhança de 96 direções** (raio de 6 células). O caminho mínimo só anda nas direções dos vizinhos, então a mancha é um polígono inscrito na elipse real. Com 16 direções e vento de 15 km/h a área saía 41% menor que a teórica; com 96, o erro fica entre 1% e 8%.
 - **O tempo de cada passo soma o combustível de todas as células atravessadas.** Uma faixa estreita de mata atrasa o fogo e uma barreira de uma célula o segura, inclusive em diagonal.
 - **Desempenho:** janela de 801 × 801 células de 111 m (89 km de lado). De 20 a 480 ms por simulação, conforme o vento. O conjunto de simulações vai precisar de um Web Worker.
-- **Combustível real** desde 21/11, a partir do ESA WorldCover ([detalhes](dados/fontes.md)). O diagrama acima cita o MapBiomas, que ficou como alternativa.
+- **Combustível real** desde 21/11: MapBiomas (coleção 11, 2025) dentro do Brasil e ESA WorldCover 2021 fora dele, com a floresta cortada nos últimos 24 meses (DETER e PRODES) como classe à parte ([detalhes](dados/fontes.md)).
 - **Clima por hora** desde 21/11: o motor recebe um clima para cada hora. Cada passo do fogo usa o clima da hora em que acontece; se não termina dentro da hora, o que falta segue no ritmo da hora seguinte. Assim o fogo desacelera à noite, quando a umidade sobe.
 - **Ignição pela frente de fogo** desde 21/11: ao escolher um evento do Censipam, o fogo parte de todas as células da frente das últimas 24 horas, e a área que o evento já atingiu vira área sem combustível. Sem isso, com o vento soprando sobre a área queimada, a projeção "requeimava" o próprio evento.
 - **Declividade** desde 21/11: cada passo do fogo usa a diferença de altitude entre as duas células. No aclive a velocidade dobra a cada 10 graus; no declive cai, tendendo à metade; o ângulo é limitado a 20 graus (McArthur, 1967; Sullivan e outros, 2014). Fora do Brasil, onde o TOPODATA não cobre, o terreno é tratado como plano.
@@ -84,8 +84,12 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 - **Impacto** desde 21/11: localidades contam como atingidas quando o fogo chega a 500 m delas; terras indígenas e unidades de conservação, quando alguma célula dentro delas é alcançada, com a área atingida; rodovias, pela primeira célula do traçado alcançada. O carbono é só o do lavrado, pela faixa de 551 a 1.474 kg por hectare medida em Roraima. Desde 22/11, escolas e unidades de saúde contam como as localidades (500 m), e linhas de transmissão como as rodovias. A população vem da Grade Estatística do Censo 2022, publicada como lista de células (centro, lado e pessoas) em vez de raster: são só 15 mil células com gente (344 kB), e cada uma conta na fração da sua área que o fogo alcança. Escolas vêm do CNEFE 2022 porque o Catálogo de Escolas do INEP bloqueia acesso automatizado; linhas de transmissão vêm do Webmap da EPE porque o serviço de download do SIGEL (ANEEL) estava fora do ar.
 - **Limitações atuais:** vento igual em toda a janela (a previsão é a do ponto de ignição); simular a partir de um foco antigo começa "agora", não na hora da detecção; o carbono de floresta não é estimado, porque não há fator medido aberto para Roraima.
 
-## Decisões em aberto
+## Decisões que estavam em aberto
 
-- Métrica de acerto da validação.
-- Qual evento passado real usar na validação.
-- Resolução da grade (tamanho da célula), equilibrando precisão e tempo de resposta.
+Nenhuma continua aberta. Ficam aqui com o que foi decidido e onde está o motivo.
+
+| Decisão | O que ficou | Onde está |
+|---|---|---|
+| Métrica de acerto da validação | O avanço do fogo: a fração dos casos em que o avanço simulado fica entre a metade e o dobro do observado, e o erro logarítmico médio do avanço, que é o que a calibração minimiza. A sobreposição de áreas (Sørensen), prevista na ADR, foi medida e descartada: fica perto de zero porque os focos novos de uma passagem aparecem em pontos isolados da borda | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
+| Qual evento passado real usar | Nenhum evento escolhido à mão. A validação usa todos os pares de observações seguidas dos eventos do Painel do Fogo em Roraima, de junho de 2023 a novembro de 2026, com os casos a partir de julho de 2025 reservados para o teste | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
+| Resolução da grade | Células de 0,001 grau (cerca de 111 m), numa janela de 801 × 801 células por simulação. A [ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md) deixou o tamanho para ser ajustado ao tempo de resposta; o valor adotado e o desempenho medido estão na seção Motor, acima | [ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md) e [fontes](dados/fontes.md) |

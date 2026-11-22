@@ -14,7 +14,7 @@ O vídeo mostra o produto funcionando e pesa no critério de comunicação (item
 | 1:15 a 1:40 | Simular um ponto no lavrado e outro encostado na mata; trocar "mata úmida" por "mata seca" | "Roraima tem dois fogos. No lavrado, o capim queima rápido e o vento manda. Na mata, o fogo é rasteiro e lento, e só entra quando a serrapilheira seca. Veja a diferença." |
 | 1:40 a 2:10 | Lista "no caminho do fogo": localidade, terra indígena, vicinal, com horário; o carbono do lavrado | "E o mais importante para quem decide: o que está no caminho. Esta comunidade em cerca de [N] horas, esta terra indígena, esta vicinal. E [N] hectares de vegetação, o equivalente a [N] toneladas de carbono." |
 | 2:10 a 2:40 | Gráfico ou tabela da validação: casos reais, acerto antes e depois da calibração | "Não é chute. Calibramos o Propaga com incêndios reais de Roraima e testamos em 871 avanços de fogo que ele nunca tinha visto, comparando com o que os satélites viram depois. Calibrado, ele acerta o avanço dentro do dobro em 62% dos casos; sem calibrar, eram 28%. É apoio à decisão, não previsão exata, e a gente mostra o limite." |
-| 2:40 a 3:00 | Logo, link do repositório aberto, fontes | "Propaga: código aberto, dados abertos do INPE, Censipam, MapBiomas, FEMARH e Embrapa. O próximo passo é integrar o registro de combate dos bombeiros para o modelo aprender com cada ocorrência." |
+| 2:40 a 3:00 | Logo, link do repositório aberto, fontes | "Propaga: código aberto, dados abertos do INPE, Censipam, MapBiomas e FEMARH. O próximo passo é integrar o registro de combate dos bombeiros para o modelo aprender com cada ocorrência." |
 
 ## Antes de gravar
 
