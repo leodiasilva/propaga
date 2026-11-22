@@ -54,6 +54,31 @@ def classe_do_rio(props):
     return "rio grande (> 3.000 km²)"
 
 
+ASFALTO = {"asphalt", "paved", "concrete", "concrete:plates", "paving_stones"}
+TERRA = {"unpaved", "ground", "dirt", "gravel", "earth", "sand", "compacted", "fine_gravel", "grass"}
+
+
+def classe_osm(tags):
+    """Estrada do OpenStreetMap pela largura provável: asfaltada, de terra ou trilha."""
+    tipo = tags.get("highway", "")
+    sup = tags.get("surface", "")
+    if sup in ASFALTO or (tipo in {"motorway", "trunk", "trunk_link"} and sup not in TERRA):
+        return "OSM asfaltada"
+    if tipo in {"track", "road"}:
+        return "OSM trilha ou carreador"
+    return "OSM estrada de terra"
+
+
+def segmentos_osm(arquivo):
+    saida = []
+    for e in json.loads(arquivo.read_text(encoding="utf-8"))["elements"]:
+        geo = e.get("geometry") or []
+        c = classe_osm(e.get("tags", {}))
+        for a, b in zip(geo[:-1], geo[1:]):
+            saida.append((c, a["lon"], a["lat"], b["lon"], b["lat"]))
+    return saida
+
+
 def segmentos(geojson, classificar):
     """Lista de (classe, x0, y0, x1, y1) de todas as linhas."""
     saida = []
@@ -91,7 +116,8 @@ def main():
     g = meta["celulaGraus"]
     estradas = segmentos(json.loads((RAIZ / "public/dados/territorio/rodovias.geojson").read_text(encoding="utf-8")), classe_da_estrada)
     rios = segmentos(json.loads((RAIZ / "dados/brutos/hidrografia/hidrografia_rr.geojson").read_text(encoding="utf-8")), classe_do_rio)
-    todos = estradas + rios
+    osm = RAIZ / "dados/brutos/osm/estradas_rr.json"
+    todos = estradas + rios + (segmentos_osm(osm) if osm.exists() else [])
     caixas = np.array([(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)) for _, x0, y0, x1, y1 in todos])
 
     # perímetro final de cada evento: a última observação

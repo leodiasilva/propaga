@@ -44,6 +44,25 @@ O perímetro do Censipam é um buffer de 400 m em volta dos focos, então a bord
 - **Rodovias estaduais no lavrado: 1,30.** Há mais estrada dentro da área queimada do que fora. É o sinal de ignição na beira da estrada: o fogo começa ali e se espalha para os dois lados.
 - **Na floresta, as estradas aparecem como fortes barreiras** (de 0,02 a 0,41), mas isso precisa de cautela. A mata em volta das estradas é a que mais se desmata e queima em pedaços separados, e a floresta longe das estradas raramente queima. O efeito não é só a estrada segurando o fogo.
 
+## Com as estradas do OpenStreetMap
+
+O SIGGARR não informa largura nem revestimento. O OpenStreetMap (12.984 trechos em Roraima, baixados pela API Overpass em 22/11; `scripts/baixar_estradas_osm.py`) traz o tipo de via em todos e o revestimento em 5.107. Classes:
+- **Asfaltada:** revestimento asfáltico, ou rodovia troncal sem revestimento de terra informado.
+- **Estrada de terra:** os demais tipos de estrada.
+- **Trilha ou carreador:** `track`.
+
+A largura só vem informada em 95 trechos, e não foi usada.
+
+| Vegetação do evento | Asfaltada | Estrada de terra | Trilha ou carreador |
+|---|---|---|---|
+| Lavrado | 0,53 | 0,43 | 1,48 |
+| Pasto | 0,28 | 0,67 | 1,31 |
+| Floresta | 0,08 | 0,44 | 0,37 |
+
+- **No lavrado, as estradas de terra seguram tanto quanto as asfaltadas** (0,43 e 0,53). É provável que as asfaltadas do OSM incluam ruas perto das cidades, onde o fogo também começa.
+- **As trilhas e os carreadores são onde o fogo nasce** (1,48 no lavrado, 1,31 no pasto): há mais trilha dentro da área queimada do que fora. É o mesmo sinal das rodovias estaduais do SIGGARR: é por onde se chega ao lavrado para queimar.
+- Para o motor, isso pede um atrito pequeno para trilhas e moderado para estradas de terra e asfalto. Também sugere usar a proximidade de trilhas como indício de onde nascem os focos, numa versão futura.
+
 ## Limitações
 
 - O estudo mede o fogo **como o satélite o vê**, com combate incluído. Muitas vezes a estrada segura o fogo porque a brigada a usou como linha de controle, o que também é útil saber.
