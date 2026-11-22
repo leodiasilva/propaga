@@ -2,6 +2,7 @@
 
 ## 22/11/2026
 
+- Repositório preparado para o primeiro envio público, sem enviar nada: auditoria do que vai a público, licença e atribuição de cada fonte em `docs/dados/fontes.md` (a grade de combustível passa a ser CC BY-SA 4.0, por causa do PRODES e do DETER), README no estado real e roteiro de publicação em `docs/competicao/publicacao.md`, com o workflow do GitHub Pages e a troca opcional do e-mail dos commits, os dois ensaiados e não executados.
 - A aba Confiança mostra o acerto separado por horizonte: até 3 h, 62% dentro do dobro (871 casos); de 6 a 12 h, 7% (1.870 casos), com o aviso de que nesse horizonte a projeção tende a exagerar (6,7 vezes o observado, na mediana).
 - Acompanhamento ao vivo também projeta, a cada hora, os alertas de possível novo evento do GOES (Censipam), para medir a antecipação no estágio mais cedo; a conferência separa eventos e alertas. Ideia registrada para depois do concurso: alertas próprios de fogo novo pelo GOES, com modelo de chance de virar incêndio (`docs/pesquisa/satelites-de-fogo.md`).
 - O uso do solo (MapBiomas) passa a ficar por baixo da água, das estradas e dos nomes do mapa-base: rios e igarapés aparecem em azul e as estradas em cinza escuro por cima dele.
