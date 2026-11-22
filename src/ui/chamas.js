@@ -56,16 +56,30 @@ const misturar = (a, b, f) => [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k
  *  - queimada: a cor da faixa, escurecendo para fuligem com o tempo, se
  *    `cinzas` (durante a reprodução); sem `cinzas`, as faixas puras.
  */
-export function corNoInstante(minutos, t, { cinzas = true, piorCaso = Infinity, listra = false, horizonte = 720 } = {}) {
+export function corNoInstante(
+  minutos,
+  t,
+  {
+    cinzas = true,
+    piorCaso = Infinity,
+    listra = false,
+    horizonte = 720,
+    // a projeção usa as faixas de 3, 6 e 12 h; a reconstituição de incêndios
+    // passados, que dura dias, dá a sua cor e a sua escala de tempo
+    faixa: faixaDoTempo = faixaDe,
+    larguraDaFrente = LARGURA_DA_FRENTE,
+    tempoDasCinzas = TEMPO_DAS_CINZAS,
+  } = {},
+) {
   if (minutos <= t) {
-    const faixa = faixaDe(minutos)
+    const faixa = faixaDoTempo(minutos)
     if (!faixa) return null
     const desde = t - minutos
-    if (cinzas && desde < LARGURA_DA_FRENTE && minutos > 0) {
+    if (cinzas && desde < larguraDaFrente && minutos > 0) {
       // da brasa para a cor da faixa ao longo da frente
-      return [...misturar(BRASA, faixa.cor, desde / LARGURA_DA_FRENTE), 235]
+      return [...misturar(BRASA, faixa.cor, desde / larguraDaFrente), 235]
     }
-    const escurecer = cinzas ? Math.min(MAXIMO_DE_CINZAS, (MAXIMO_DE_CINZAS * desde) / TEMPO_DAS_CINZAS) : 0
+    const escurecer = cinzas ? Math.min(MAXIMO_DE_CINZAS, (MAXIMO_DE_CINZAS * desde) / tempoDasCinzas) : 0
     return [...misturar(faixa.cor, FULIGEM, escurecer), OPACIDADE]
   }
   if (listra && piorCaso <= horizonte) return [...COR_PIOR_CASO, OPACIDADE_PIOR_CASO]
@@ -76,7 +90,7 @@ export function corNoInstante(minutos, t, { cinzas = true, piorCaso = Infinity, 
  * Pinta o recorte no instante t num vetor RGBA (largura x altura x 4).
  * O pior caso aparece em listras diagonais onde o cenário provável não chega.
  */
-export function pintarInstante(px, chegada, piorCaso, nx, recorte, t, { cinzas = true, horizonte = 720 } = {}) {
+export function pintarInstante(px, chegada, piorCaso, nx, recorte, t, { cinzas = true, horizonte = 720, ...escala } = {}) {
   const { c0, l0, largura, altura } = recorte
   for (let l = 0; l < altura; l++) {
     for (let c = 0; c < largura; c++) {
@@ -84,7 +98,7 @@ export function pintarInstante(px, chegada, piorCaso, nx, recorte, t, { cinzas =
       const p = (l * largura + c) * 4
       const minutosPior = piorCaso ? piorCaso[i] : Infinity
       const listra = (c0 + c + l0 + l) % 6 < 3 && !(chegada[i] <= horizonte)
-      const cor = corNoInstante(chegada[i], t, { cinzas, piorCaso: minutosPior, listra, horizonte })
+      const cor = corNoInstante(chegada[i], t, { cinzas, piorCaso: minutosPior, listra, horizonte, ...escala })
       if (cor) {
         px[p] = cor[0]
         px[p + 1] = cor[1]
@@ -102,14 +116,14 @@ export function pintarInstante(px, chegada, piorCaso, nx, recorte, t, { cinzas =
  * minutos), no máximo `maximo`, escolhidas em passo fixo para a escolha ser a
  * mesma a cada quadro e as chamas não piscarem de lugar.
  */
-export function celulasDaFrente(chegada, nx, recorte, t, maximo = 300) {
+export function celulasDaFrente(chegada, nx, recorte, t, maximo = 300, larguraDaFrente = LARGURA_DA_FRENTE) {
   const { c0, l0, largura, altura } = recorte
   const frente = []
   for (let l = 0; l < altura; l++) {
     for (let c = 0; c < largura; c++) {
       const i = (l0 + l) * nx + (c0 + c)
       const m = chegada[i]
-      if (m > 0 && m <= t && t - m < LARGURA_DA_FRENTE) frente.push(i)
+      if (m > 0 && m <= t && t - m < larguraDaFrente) frente.push(i)
     }
   }
   if (frente.length <= maximo) return frente

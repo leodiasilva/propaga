@@ -5,13 +5,14 @@
 import { celulasDaFrente, faseDaChama, pintarInstante, recorteDoFogo } from './chamas.js'
 import { prefereMenosMovimento } from './regua.js'
 
-const ID = 'mancha'
+const ID_PADRAO = 'mancha'
 
 /**
  * @param {import('maplibre-gl').Map} mapa
  * @param {() => string|undefined} antesDe camada sob a qual a mancha entra
+ * @param {{id?: string}} [opcoes] `id` da fonte e da camada, para ter mais de uma animação no mapa
  */
-export function criarAnimacao(mapa, antesDe) {
+export function criarAnimacao(mapa, antesDe, { id: ID = ID_PADRAO } = {}) {
   const mancha = document.createElement('canvas')
   const ctxMancha = mancha.getContext('2d')
   const camadaDasChamas = document.createElement('canvas')
@@ -50,7 +51,11 @@ export function criarAnimacao(mapa, antesDe) {
   }
 
   function pintar(cinzas) {
-    pintarInstante(imagem.data, sim.chegada, sim.piorCaso, sim.nx, sim.recorte, instante, { cinzas, horizonte: sim.horizonte })
+    pintarInstante(imagem.data, sim.chegada, sim.piorCaso, sim.nx, sim.recorte, instante, {
+      cinzas,
+      horizonte: sim.horizonte,
+      ...sim.escala,
+    })
     ctxMancha.putImageData(imagem, 0, 0)
     const fonte = mapa.getSource(ID)
     if (fonte) {
@@ -132,10 +137,17 @@ export function criarAnimacao(mapa, antesDe) {
     /**
      * Uma simulação nova.
      * @param {{chegada: Float64Array, piorCaso: Float64Array, nx: number, ny: number,
-     *   cantos: number[][], climas: object[], horizonte: number, escalaDaHora: (clima: object) => number}} dados
+     *   cantos: number[][], climas: object[], horizonte: number, escalaDaHora: (clima: object) => number,
+     *   faixa?: (minutos: number) => {cor: number[]}|null, larguraDaFrente?: number, tempoDasCinzas?: number}} dados
+     *   `faixa`, `larguraDaFrente` e `tempoDasCinzas` dão a cor e a escala de tempo
+     *   de um fogo que dura dias; sem eles valem as faixas de 3, 6 e 12 h
      */
-    mostrar(dados) {
-      sim = { ...dados, recorte: recorteDoFogo(dados.chegada, dados.piorCaso, dados.nx, dados.ny, dados.horizonte) }
+    mostrar({ faixa, larguraDaFrente, tempoDasCinzas, ...dados }) {
+      sim = {
+        ...dados,
+        escala: { faixa, larguraDaFrente, tempoDasCinzas },
+        recorte: recorteDoFogo(dados.chegada, dados.piorCaso, dados.nx, dados.ny, dados.horizonte),
+      }
       frente = []
       if (!sim.recorte) {
         if (mapa.getLayer(ID)) mapa.setLayoutProperty(ID, 'visibility', 'none')
@@ -165,7 +177,7 @@ export function criarAnimacao(mapa, antesDe) {
       tocando = agoraTocando
       const fim = t >= sim.horizonte
       pintar(!fim)
-      frente = fim ? [] : celulasDaFrente(sim.chegada, sim.nx, sim.recorte, t)
+      frente = fim ? [] : celulasDaFrente(sim.chegada, sim.nx, sim.recorte, t, 300, sim.escala.larguraDaFrente)
       garantirChamas()
     },
 

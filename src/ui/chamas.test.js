@@ -67,3 +67,37 @@ describe('pintura e frente', () => {
     expect(celulasDaFrente(juntas, 4, { c0: 0, l0: 0, largura: 4, altura: 1 }, 10, 2)).toEqual([0, 2])
   })
 })
+
+describe('escala de tempo própria (incêndios passados, em dias)', () => {
+  const faixa = (minutos) => (minutos === I ? null : { cor: [10, 20, 30] })
+
+  it('usa a cor da faixa dada, em vez das de 3, 6 e 12 h', () => {
+    // 5000 min está além das faixas de 12 h: sem `faixa` não aparece
+    expect(corNoInstante(5000, 9000, { cinzas: false })).toBeNull()
+    expect(corNoInstante(5000, 9000, { cinzas: false, faixa }).slice(0, 3)).toEqual([10, 20, 30])
+  })
+
+  it('a frente e as cinzas acompanham a escala de tempo dada', () => {
+    const larga = corNoInstante(5000, 5100, { larguraDaFrente: 240, faixa })
+    expect(larga[3]).toBe(235) // 100 min depois, ainda dentro de uma frente de 240 min
+    const estreita = corNoInstante(5000, 5100, { faixa })
+    expect(estreita[3]).toBe(165) // com a frente padrão de 20 min, já é queimado
+    const quase = corNoInstante(5000, 5000 + 1500, { tempoDasCinzas: 1500, faixa })
+    const curto = corNoInstante(5000, 5000 + 1500, { faixa })
+    expect(quase[0]).toBe(curto[0]) // as duas já no máximo de fuligem
+    const meio = corNoInstante(5000, 5000 + 750, { tempoDasCinzas: 1500, faixa })
+    const cheio = corNoInstante(5000, 5000 + 1500, { tempoDasCinzas: 1500, faixa })
+    expect(meio[0]).toBeLessThan(cheio[0]) // a fuligem é progressiva: no meio do tempo, mais perto da cor da faixa
+  })
+
+  it('pintarInstante e celulasDaFrente repassam as opções', () => {
+    const recorte = { c0: 0, l0: 0, largura: 4, altura: 1 }
+    const dias = Float64Array.from([0, 5000, 5100, I])
+    const px = new Uint8ClampedArray(4 * 4).fill(9)
+    pintarInstante(px, dias, null, 4, recorte, 5200, { cinzas: false, horizonte: 6000, faixa })
+    expect(px[1 * 4 + 3]).toBe(165)
+    expect(px[3 * 4 + 3]).toBe(0)
+    expect(celulasDaFrente(dias, 4, recorte, 5200, 300, 240)).toEqual([1, 2])
+    expect(celulasDaFrente(dias, 4, recorte, 5200)).toEqual([])
+  })
+})
