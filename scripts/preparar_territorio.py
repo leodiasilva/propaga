@@ -154,6 +154,9 @@ def main():
                 {
                     "nome": nome_da_rodovia(f["properties"].get("codtrechor")),
                     "tipo": f"Rodovia {str(f['properties'].get('jurisdicao') or '').lower()}".strip(),
+                    # pavimentado, revestimento primário ou desconhecido (as vicinais):
+                    # o mais perto da largura que o SIGGARR informa (docs/pesquisa/barreiras.md)
+                    "revestimento": f["properties"].get("revestimen") or "Desconhecido",
                 },
             )
             for f in rodovias

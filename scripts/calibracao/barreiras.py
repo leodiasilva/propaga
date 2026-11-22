@@ -37,6 +37,11 @@ CLASSES_COMBUSTIVEL = {1: "lavrado", 2: "floresta", 3: "pasto", 4: "campo úmido
 
 
 def classe_da_estrada(props):
+    revestimento = (props.get("revestimento") or "").lower()
+    if revestimento.startswith("pavimentad"):
+        return "SIGGARR pavimentada"
+    if "prim" in revestimento:
+        return "SIGGARR revestimento primário"
     tipo = props.get("tipo", "")
     if "federal" in tipo:
         return "rodovia federal"

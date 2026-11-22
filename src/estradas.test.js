@@ -38,7 +38,9 @@ describe('estradas na grade', () => {
 
 describe('estradas e rios por tipo', () => {
   it('rodovias pelo tipo e rios pela área de drenagem', () => {
-    expect(codigoDaRodovia({ tipo: 'Rodovia federal' })).toBe(LINHA.RODOVIA_FEDERAL)
+    expect(codigoDaRodovia({ tipo: 'Rodovia federal' })).toBe(LINHA.PAVIMENTADA)
+    expect(codigoDaRodovia({ tipo: 'Rodovia federal', revestimento: 'Revestimento primário' })).toBe(LINHA.REVESTIMENTO_PRIMARIO)
+    expect(codigoDaRodovia({ tipo: 'Rodovia estadual', revestimento: 'Pavimentado' })).toBe(LINHA.PAVIMENTADA)
     expect(codigoDaRodovia({ tipo: 'Rodovia municipal' })).toBe(LINHA.VICINAL)
     expect(codigoDoRio({ nuareamont: 120 })).toBe(LINHA.IGARAPE)
     expect(codigoDoRio({ nuareamont: 5000 })).toBe(LINHA.RIO_GRANDE)

@@ -8,18 +8,25 @@
 /** Códigos das linhas, do que menos segura ao que mais segura. */
 export const LINHA = Object.freeze({
   VICINAL: 1,
-  RODOVIA_ESTADUAL: 2,
-  RODOVIA_FEDERAL: 3,
+  REVESTIMENTO_PRIMARIO: 2,
+  PAVIMENTADA: 3,
   IGARAPE: 4,
   RIO_MEDIO: 5,
   RIO_GRANDE: 6,
 })
 
-/** Código de uma rodovia do SIGGARR pelo tipo. */
+/**
+ * Código de uma rodovia do SIGGARR pelo revestimento, o mais perto da largura
+ * que ele informa: pavimentada, revestimento primário (cascalho) ou vicinal
+ * (revestimento desconhecido). Sem o revestimento, pelo tipo.
+ */
 export function codigoDaRodovia(propriedades) {
+  const revestimento = (propriedades?.revestimento ?? '').toLowerCase()
+  if (revestimento.startsWith('pavimentad')) return LINHA.PAVIMENTADA
+  if (revestimento.includes('prim')) return LINHA.REVESTIMENTO_PRIMARIO
   const tipo = propriedades?.tipo ?? ''
-  if (tipo.includes('federal')) return LINHA.RODOVIA_FEDERAL
-  if (tipo.includes('estadual')) return LINHA.RODOVIA_ESTADUAL
+  if (tipo.includes('federal')) return LINHA.PAVIMENTADA
+  if (tipo.includes('estadual')) return LINHA.REVESTIMENTO_PRIMARIO
   return LINHA.VICINAL
 }
 

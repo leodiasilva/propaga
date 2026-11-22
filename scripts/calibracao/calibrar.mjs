@@ -28,7 +28,7 @@
 // Saída: dados/trabalho/calibracao_<nome>.json. Só com --adotar sim grava
 // src/motor/calibracao.json (os ajustes que a demo passa a usar).
 
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CLASSE } from '../../src/motor/parametros.js'
@@ -61,7 +61,12 @@ const CURA = args.cura ?? 'fixa'
 const CICLO = args.ciclo === 'sim'
 // --linhas sim: atrito de atravessar estradas e rios, por tipo (src/estradas.js)
 const LINHAS = args.linhas === 'sim'
-const NOMES_DAS_LINHAS = ['atritoVicinal', 'atritoEstadual', 'atritoFederal', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande']
+// --equilibrado sim: o erro é a média do erro dos pares curtos (até 3 h) e dos
+// longos (6 h ou mais), para um não dominar o outro; use com --max-horas 12
+const EQUILIBRADO = args.equilibrado === 'sim'
+// --inicio <nome>: começa dos multiplicadores de dados/trabalho/calibracao_<nome>.json
+const INICIO = args.inicio ?? null
+const NOMES_DAS_LINHAS = ['atritoVicinal', 'atritoPrimaria', 'atritoPavimentada', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande']
 const FIXOS = [
   ...(LINHAS ? [] : NOMES_DAS_LINHAS),
   ...(CICLO ? [] : ['pisoNoturno', 'expoenteCiclo']),
@@ -78,7 +83,7 @@ const FIXOS = [
 const NOMES = [
   'lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse',
   'diasParaSecar', 'cargaInicial', 'mesesParaRecuperar', 'pisoNoturno', 'expoenteCiclo',
-  'atritoVicinal', 'atritoEstadual', 'atritoFederal', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande',
+  'atritoVicinal', 'atritoPrimaria', 'atritoPavimentada', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande',
 ]
 const LIMITES = {
   lavrado: [-3, 1.5],
@@ -96,8 +101,8 @@ const LIMITES = {
   expoenteCiclo: [-1.2, 1.2],
   // 0 em log = atrito 1 (a linha não segura); até cerca de 100 vezes o tempo
   atritoVicinal: [0, 4.6],
-  atritoEstadual: [0, 4.6],
-  atritoFederal: [0, 4.6],
+  atritoPrimaria: [0, 4.6],
+  atritoPavimentada: [0, 4.6],
   atritoIgarape: [0, 4.6],
   atritoRioMedio: [0, 4.6],
   atritoRioGrande: [0, 4.6],
@@ -163,6 +168,15 @@ function parametrosNeutros() {
  * limitado a 3 (um fator de 20), nos casos em que o evento cresceu.
  */
 function erro(resultados, celula = 111) {
+  if (EQUILIBRADO) {
+    const curtos = resultados.filter((r) => r.horas <= 3)
+    const longos = resultados.filter((r) => r.horas >= 6)
+    return (erroSimples(curtos, celula) + erroSimples(longos, celula)) / 2
+  }
+  return erroSimples(resultados, celula)
+}
+
+function erroSimples(resultados, celula = 111) {
   const validos = resultados.filter((r) => r.avancoObs >= celula && r.horas <= MAX_HORAS)
   if (validos.length === 0) return Infinity
   let soma = 0
@@ -260,7 +274,17 @@ await objetivo(neutro)
 // o otimizador só anda nos parâmetros livres; os fixos ficam em 0 (literatura)
 const livres = NOMES.map((nome, i) => i).filter((i) => !FIXOS.includes(NOMES[i]))
 const completar = (parcial) => NOMES.map((_, i) => (livres.includes(i) ? parcial[livres.indexOf(i)] : 0))
-const parcial = await nelderMead((xl) => objetivo(completar(xl)), livres.map(() => 0), 0.5, AVALIACOES)
+// ponto de partida: zero (literatura) ou os multiplicadores de uma calibração anterior
+const partida = INICIO
+  ? (() => {
+      const m = JSON.parse(readFileSync(join(TRABALHO, `calibracao_${INICIO}.json`), 'utf8')).relatorio.multiplicadores
+      return livres.map((i) => {
+        const nome = NOMES[i]
+        return m[nome] > 0 ? Math.log(m[nome]) : 0
+      })
+    })()
+  : livres.map(() => 0)
+const parcial = await nelderMead((xl) => objetivo(completar(xl)), partida, INICIO ? 0.3 : 0.5, AVALIACOES)
 const otimo = { ...parcial, x: completar(parcial.x) }
 const resumoTreino = {
   neutro: resumir(await treino.avaliar(parametrosNeutros())),
@@ -295,6 +319,8 @@ const relatorio = {
     CURA,
     CICLO,
     LINHAS,
+    EQUILIBRADO,
+    INICIO,
     avaliacoesFeitas: otimo.avaliacoes + 1,
   },
   multiplicadores: multiplicadores(otimo.x),

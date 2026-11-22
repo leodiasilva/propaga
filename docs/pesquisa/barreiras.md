@@ -63,6 +63,24 @@ A largura só vem informada em 95 trechos, e não foi usada.
 - **As trilhas e os carreadores são onde o fogo nasce** (1,48 no lavrado, 1,31 no pasto): há mais trilha dentro da área queimada do que fora. É o mesmo sinal das rodovias estaduais do SIGGARR: é por onde se chega ao lavrado para queimar.
 - Para o motor, isso pede um atrito pequeno para trilhas e moderado para estradas de terra e asfalto. Também sugere usar a proximidade de trilhas como indício de onde nascem os focos, numa versão futura.
 
+## Com o revestimento do SIGGARR e o DNIT
+
+O SIGGARR informa o revestimento de cada trecho: pavimentado (229 trechos), revestimento primário, isto é, cascalho (177), e desconhecido (as 889 vicinais). É o mais perto da largura que ele dá. O preparo das rodovias (`scripts/preparar_territorio.py`) passou a manter esse campo.
+
+| Vegetação do evento | Pavimentada | Revestimento primário | Vicinal |
+|---|---|---|---|
+| Lavrado | 0,34 | 1,39 | 0,55 |
+| Pasto | 0,32 | 0,09 | 0,70 |
+| Floresta | 0,02 | 0,05 | 0,41 |
+
+- **No lavrado, a estrada pavimentada segura e a de cascalho é onde o fogo nasce.** As estradas de cascalho que cortam o lavrado são estaduais, e o fogo começa na beira delas.
+- O motor classifica as estradas por esse revestimento (`src/estradas.js`): vicinal, revestimento primário e pavimentada, cada uma com seu atrito a calibrar.
+- **O SNV do DNIT** (serviço WFS público `vgeo:vw_snv_rod`, versão 202610A) traz a superfície das rodovias federais em Roraima:
+  - asfaltada: 1.298 km;
+  - só implantada, de terra: 383 km;
+  - só planejada, que não existe no chão: 308 km, sendo 214 km da BR-210 e 79 km da BR-431.
+- Trechos só planejados não podem segurar fogo. Fica pendente usar o SNV para tirar esses trechos das bases que os desenham.
+
 ## Limitações
 
 - O estudo mede o fogo **como o satélite o vê**, com combate incluído. Muitas vezes a estrada segura o fogo porque a brigada a usou como linha de controle, o que também é útil saber.
