@@ -47,6 +47,23 @@ Segmentos de 1 a 12 h, até 4 por evento. Fogo típico (com meia-vida) / fogo li
 - **Sem domínio, em avanço, o resultado reproduz a calibração:** 2,41 (típico) e 6,04 (livre) em 6 a 12 h, contra 2,87 e 6,65 da calibração. O motor exagera o avanço da cabeça e a área.
 - **Dentro do domínio, a razão cai para 0,05 a 0,25 e nunca passa de 1,** em nenhum dos 289 segmentos de 6 a 12 h. Duas causas, medidas acima: o domínio limita o que a simulação pode cobrir (a área de influência), e a maior parte das células novas observadas é de manchas soltas que a propagação a partir da frente não alcança.
 
+### 3. Hipótese do ruído de posição do perímetro (anel de 5 células)
+
+O perímetro derivado do VIIRS tem incerteza de posição da ordem de 500 m (4 a 5 células da grade). Se for isso, parte da "área nova observada" é o perímetro tremendo e não o fogo andando: um anel fino em todas as direções em volta do perímetro anterior, inclusive contra o vento. Mesma amostra de 300 eventos, ajustes fixados no `calibracao.json` do commit `cf9dc25` (meia-vida de 4 h, a mesma versão dos números acima; o resultado grava o hash).
+
+| Intervalo | Células novas a até 5 células do perímetro anterior | a favor do vento (setor de 45°) | no resto (inclusive contra o vento) |
+|---|---|---|---|
+| 1 a 3 h | **77%** | 23% | 53% |
+| 3 a 6 h | **69%** | 14% | 55% |
+| 6 a 12 h | **71%** | 15% | 55% |
+| mais de 12 h | **72%** | 17% | 55% |
+
+- **De 69 a 77% das células novas ficam no anel de 5 células,** e a maior parte delas (53 a 55% de todas as novas) fora do setor do vento: é o padrão de um anel redondo, e não de uma frente puxada pelo vento. Isso concorda com a hipótese.
+- **Contando só o que está além do anel,** a razão simulado ÷ observado da reconstituição cai para **0,00** (mediana, fogo típico e livre) em todas as faixas, mas só em 21, 13 e 106 segmentos há célula observada além do anel (a amostra encolhe para um terço). A simulação, presa ao domínio, quase não alcança nada além de 5 células do perímetro anterior; o que está lá é, em grande parte, mancha solta (seção 1).
+- O avanço sem domínio não muda com isso (2,41 e 5,83 em 6 a 12 h, contra 2,41 e 6,04 antes; a diferença vem de 3 eventos a mais lidos do cache).
+
+**Leitura:** o ruído de posição explica a maior parte do que a reconstituição chama de "área nova", e por isso a razão da reconstituição tem pouco poder para julgar o motor no regime de menos de 500 m. Tirar o anel não a "conserta": deixa quase nada para medir. Essa é uma limitação da observação por satélite (perímetro de influência de 400 m em torno de focos de 375 m), não do motor. A frente do motor testa a mesma hipótese nos pares da calibração; os dois resultados devem ser lidos juntos.
+
 ### Conclusão
 
 A razão "área nova simulada ÷ observada" da reconstituição **não é uma medida de velocidade e não pode ser lida como "o modelo é lento"**. O que ela mostra é a fração da área nova observada que a simulação, presa à área de influência, alcança a partir da frente real. A leitura de velocidade é a da calibração, e ela diz o contrário: o motor exagera o avanço da cabeça nos intervalos longos.
