@@ -9,7 +9,7 @@
 //     justamente incêndios que continuaram, então o incêndio costuma ficar
 //     entre as duas.
 
-import { corridaPorPassagem } from './corrida.js'
+import { corridaContinua, corridaPorPassagem, reescalarNoTempo } from './corrida.js'
 import { dominioDoEvento } from './dominio.js'
 import { medir } from './medidas.js'
 import { observacaoDeCadaCelula } from './observado.js'
@@ -47,4 +47,57 @@ export function reconstituir({ observacoes, janela, classes, elevacao, climas, a
   const tipico = ler('Fogo típico', ajustes)
   const livre = ajustes.decaimento ? ler('Fogo livre', semDecaimento(ajustes)) : tipico
   return { dominio, observada, leituras: { tipico, livre } }
+}
+
+/**
+ * A leitura sem os vetores da grade (um por segmento, pesados): o que a tela
+ * e o relatório precisam, e o que cabe numa mensagem entre processos.
+ */
+export function resumirLeitura({ rotulo, medidas, segmentos }) {
+  return {
+    rotulo,
+    medidas,
+    segmentos: segmentos.map((s) => {
+      const limite = (s.ate - s.de) / 60000
+      let simuladas = 0
+      for (let i = 0; i < s.chegada.length; i++) if (s.chegada[i] > 0 && s.chegada[i] <= limite) simuladas++
+      return {
+        k: s.k,
+        de: s.de,
+        ate: s.ate,
+        horas: (s.ate - s.de) / 3600000,
+        novas: s.novas.length,
+        alcancadas: s.novas.filter((i) => s.chegada[i] <= limite).length,
+        simuladas,
+      }
+    }),
+  }
+}
+
+/**
+ * Tudo o que a tela mostra de um incêndio passado: as duas leituras a cada
+ * passagem, resumidas, e a corrida contínua para a animação. A contínua roda
+ * sem a meia-vida (o ritmo vem das passagens; com ela a corrida morre no
+ * primeiro dia e não preenche o domínio) e o tempo do motor é trocado pelo
+ * das passagens. Mesmos parâmetros de `reconstituir`.
+ * @returns {{fonte: string, leituras: {tipico: object, livre: object},
+ *   continua: {chegada: Float64Array, extras: object[], inicio: number, horizonteMin: number}}}
+ *   `continua.chegada` em minutos desde `continua.inicio` (ms, a primeira observação)
+ */
+export function reconstituirCompleto(entrada) {
+  const { dominio, observada, leituras } = reconstituir(entrada)
+  const { observacoes, janela, classes, elevacao, climas, ajustes = {} } = entrada
+  const bruta = corridaContinua({ observacoes, janela, classes, elevacao, climas, dominio, ajustes: semDecaimento(ajustes) })
+  const chegada = reescalarNoTempo({ chegada: bruta.chegada, observacoes, observada, dominio })
+  const primeira = observacoes.find((o) => o.geometria)
+  return {
+    fonte: dominio.fonte.rotulo,
+    leituras: { tipico: resumirLeitura(leituras.tipico), livre: resumirLeitura(leituras.livre) },
+    continua: {
+      chegada,
+      extras: bruta.extras,
+      inicio: primeira.tempo,
+      horizonteMin: (observacoes.at(-1).tempo - primeira.tempo) / 60000,
+    },
+  }
 }

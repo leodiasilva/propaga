@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSE } from '../motor/parametros.js'
 import { FONTES } from './dominio.js'
-import { reconstituir, semDecaimento } from './reconstituir.js'
+import { reconstituir, reconstituirCompleto, resumirLeitura, semDecaimento } from './reconstituir.js'
 
 const HORA = 3600000
 const N = 40
@@ -62,5 +62,40 @@ describe('reconstituir', () => {
   it('o mesmo evento dá sempre as mesmas medidas', () => {
     const rodar = () => reconstituir({ observacoes, janela, classes: classes(), climas }).leituras.tipico.medidas
     expect(rodar()).toEqual(rodar())
+  })
+})
+
+describe('resumirLeitura', () => {
+  it('resume cada segmento sem levar os vetores da grade', () => {
+    const { leituras } = reconstituir({ observacoes, janela, classes: classes(), climas })
+    const resumo = resumirLeitura(leituras.tipico)
+    expect(resumo.rotulo).toBe('Fogo típico')
+    expect(resumo.medidas).toEqual(leituras.tipico.medidas)
+    expect(resumo.segmentos).toHaveLength(2)
+    expect(resumo.segmentos[0]).toMatchObject({ k: 1, de: 0, ate: 3 * HORA, horas: 3 })
+    expect(resumo.segmentos[0].novas).toBeGreaterThan(0)
+    expect(resumo.segmentos[0].chegada).toBeUndefined()
+  })
+})
+
+describe('reconstituirCompleto', () => {
+  it('devolve as duas leituras resumidas e a corrida contínua em tempo real', () => {
+    const r = reconstituirCompleto({ observacoes, janela, classes: classes(), climas, ajustes: { decaimento: { meiaVidaHoras: 4 } } })
+    expect(r.fonte).toBe(FONTES.AREA_INFLUENCIA.rotulo)
+    expect(r.leituras.tipico.rotulo).toBe('Fogo típico')
+    expect(r.leituras.livre.rotulo).toBe('Fogo livre')
+    expect(r.continua.inicio).toBe(0)
+    expect(r.continua.horizonteMin).toBe(360)
+    // o domínio inteiro queima, e a última célula na hora da última observação
+    const finitos = [...r.continua.chegada].filter(Number.isFinite)
+    expect(finitos.length).toBeGreaterThan(50)
+    expect(Math.max(...finitos)).toBeCloseTo(360, 5)
+    expect(r.continua.extras).toEqual([])
+  })
+
+  it('a leitura contínua não usa a meia-vida', () => {
+    const com = reconstituirCompleto({ observacoes, janela, classes: classes(), climas, ajustes: { decaimento: { meiaVidaHoras: 1 } } })
+    const sem = reconstituirCompleto({ observacoes, janela, classes: classes(), climas, ajustes: {} })
+    expect([...com.continua.chegada]).toEqual([...sem.continua.chegada])
   })
 })

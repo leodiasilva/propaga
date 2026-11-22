@@ -8,7 +8,7 @@ import { buscarClimaPassado, buscarMataNaData } from '../../src/reconstituicao/c
 import { escolherJanela } from '../../src/reconstituicao/janela.js'
 import { agruparObservacoes } from '../../src/reconstituicao/observacoes.js'
 import { buscarPassagens } from '../../src/reconstituicao/passagens.js'
-import { CURA_DO_CAPIM, reconstituir } from '../../src/reconstituicao/reconstituir.js'
+import { CURA_DO_CAPIM, reconstituir, resumirLeitura } from '../../src/reconstituicao/reconstituir.js'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const HORA = 3600000
@@ -61,24 +61,6 @@ export async function rodarEvento(id, dependencias = {}) {
   const climas = await (dependencias.clima ?? buscarClimaPassado)({ lat, lon, inicio, fim: fim + 24 * HORA }, base)
 
   const r = reconstituir({ observacoes, janela, classes, elevacao: elevacao ?? undefined, climas, ajustes: dependencias.ajustes ?? lerAjustes() })
-  const resumir = ({ rotulo, medidas, segmentos }) => ({
-    rotulo,
-    medidas,
-    segmentos: segmentos.map((s) => {
-      const limite = (s.ate - s.de) / 60000
-      let simuladas = 0
-      for (let i = 0; i < s.chegada.length; i++) if (s.chegada[i] > 0 && s.chegada[i] <= limite) simuladas++
-      return {
-        k: s.k,
-        de: s.de,
-        ate: s.ate,
-        horas: (s.ate - s.de) / HORA,
-        novas: s.novas.length,
-        alcancadas: s.novas.filter((i) => s.chegada[i] <= limite).length,
-        simuladas,
-      }
-    }),
-  })
   return {
     id: Number(id),
     fonte: r.dominio.fonte.rotulo,
@@ -88,6 +70,6 @@ export async function rodarEvento(id, dependencias = {}) {
     janela: { n: janela.n, centro: janela.centro },
     mata: { diasSemChuva: mata.dias, umidade: mata.umidade },
     avisos: semRelevo ? ['Sem relevo nesta área: terreno tratado como plano'] : [],
-    leituras: { tipico: resumir(r.leituras.tipico), livre: resumir(r.leituras.livre) },
+    leituras: { tipico: resumirLeitura(r.leituras.tipico), livre: resumirLeitura(r.leituras.livre) },
   }
 }
