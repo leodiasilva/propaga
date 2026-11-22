@@ -27,6 +27,7 @@ import { FUSO, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
+import { textoElNino, textoMeiaVida } from './ui/avisos.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
@@ -103,6 +104,11 @@ const textoValidacao = textoDaValidacao(calibracao)
 if (textoValidacao) el.validacao.textContent = textoValidacao
 else el.validacao.hidden = true
 el.cenarios.textContent = textoDosCenarios(calibracao)
+// frases que dependem de um ajuste ou de uma data: lidas de um lugar só (src/ui/avisos.js)
+const frase = textoMeiaVida(calibracao.ajustes?.decaimento?.meiaVidaHoras)
+$('limite-meia-vida').textContent = frase
+$('limite-meia-vida').hidden = !frase
+$('aviso-el-nino').textContent = textoElNino()
 const textoHorizontes = textoDosHorizontes(calibracao)
 const paragrafoHorizontes = document.getElementById('horizontes')
 if (textoHorizontes) paragrafoHorizontes.textContent = textoHorizontes
@@ -231,7 +237,7 @@ async function obterMata(ponto) {
     const { dias, umidade } = mataPelaChuva(await buscarChuvaRecente(ponto))
     const estado = umidade < FLORESTA.LIMIAR_UMIDADE ? 'seca o bastante para queimar' : 'úmida, segura o fogo'
     const quantos = dias >= 30 ? '30 dias ou mais' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`
-    return { umidade, nota: `<p>Mata: ${quantos} sem chuva aqui, ${estado}.</p>` }
+    return { umidade, nota: `<p>Mata: ${quantos} sem chuva aqui, ${estado}.</p><p class="nota">${textoElNino()}</p>` }
   } catch {
     return {
       umidade: MATA_PELA_CHUVA.umida,

@@ -8,6 +8,10 @@
 //      (b) não encosta no perímetro anterior (folga de 2 células: ignição nova
 //      ou salto) e (c) fica fora de um setor de 45 graus para cada lado da
 //      direção do vento, a partir do centro do já queimado;
+//   1b. (hipótese do ruído de posição do VIIRS, ~500 m ou 4 a 5 células) a parcela das
+//      células novas a até 5 células do perímetro anterior, separada em "a favor do
+//      vento" (dentro do setor) e "resto", e a razão da reconstituição contando só o que
+//      está além de 5 células do perímetro anterior, no observado e no simulado;
 //   2. as mesmas razões em três medidas, nos mesmos segmentos: a reconstituição
 //      (área nova dentro do domínio), a corrida SEM domínio medida em área
 //      (como a calibração mede a área) e em avanço da cabeça (como a calibração
@@ -19,6 +23,7 @@
 // Uso:  node scripts/reconstituicao/diagnostico_agregada.mjs [eventos = 300] [semente = 20261122] [segmentos por evento = 4]
 // Saída: dados/trabalho/diagnostico_agregada.json
 
+import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -53,7 +58,13 @@ globalThis.fetch = (url, opcoes) => original(url, { signal: AbortSignal.timeout(
 mkdirSync(CACHE, { recursive: true })
 const combustivel = carregarCombustivel()
 const semLinhas = { ...combustivel, linhas: undefined }
-const ajustesTipico = lerAjustes()
+// os ajustes de uma versão do calibracao.json (AJUSTES_COMMIT=cf9dc25, por exemplo), para os
+// números não se misturarem com uma recalibração em andamento; sem isso, vale o arquivo atual
+const AJUSTES_COMMIT = process.env.AJUSTES_COMMIT ?? 'atual'
+const ajustesTipico =
+  AJUSTES_COMMIT === 'atual'
+    ? lerAjustes()
+    : JSON.parse(execSync(`git show ${AJUSTES_COMMIT}:src/motor/calibracao.json`, { cwd: RAIZ, encoding: 'utf8' })).ajustes
 const ajustesLivre = semDecaimento(ajustesTipico)
 const catalogo = JSON.parse(readFileSync(CATALOGO, 'utf8'))
 const ids = sortear(catalogo.eventos.map((e) => e[0]), quantos, semente)
@@ -82,9 +93,10 @@ async function contexto(id) {
 
 const faixaDe = (horas) => (horas < 3 ? '1 a 3 h' : horas < 6 ? '3 a 6 h' : horas <= 12 ? '6 a 12 h' : 'mais de 12 h')
 const FAIXAS = ['1 a 3 h', '3 a 6 h', '6 a 12 h', 'mais de 12 h']
-const novoAcumulo = () => ({ celulas: 0, semCombustivel: 0, naoEncosta: 0, foraDoSetor: 0, algum: 0, nenhum: 0, segmentos: 0 })
+const ANEL = 5 // células: a incerteza de posição do perímetro derivado do VIIRS
+const novoAcumulo = () => ({ celulas: 0, semCombustivel: 0, naoEncosta: 0, foraDoSetor: 0, algum: 0, nenhum: 0, segmentos: 0, noAnelVento: 0, noAnelResto: 0 })
 const acumulo = Object.fromEntries(FAIXAS.map((f) => [f, novoAcumulo()]))
-const razoes = Object.fromEntries(FAIXAS.map((f) => [f, { dominioTipico: [], dominioLivre: [], areaTipico: [], areaLivre: [], avancoTipico: [], avancoLivre: [] }]))
+const razoes = Object.fromEntries(FAIXAS.map((f) => [f, { dominioTipico: [], dominioLivre: [], alemTipico: [], alemLivre: [], areaTipico: [], areaLivre: [], avancoTipico: [], avancoLivre: [] }]))
 const excluidos = {}
 
 /** Item 1: o que são as células novas de cada intervalo. */
@@ -124,6 +136,10 @@ function parcelas(ctx, obsDe) {
       if (semCombustivel) a.semCombustivel++
       if (naoEncosta) a.naoEncosta++
       if (foraDoSetor) a.foraDoSetor++
+      if (distancias[i] <= ANEL) {
+        if (foraDoSetor) a.noAnelResto++
+        else a.noAnelVento++
+      }
       if (semCombustivel || naoEncosta || foraDoSetor) a.algum++
       else a.nenhum++
     }
@@ -148,6 +164,11 @@ function medidas(ctx) {
     // a reconstituição (dentro do domínio): só este segmento, com as duas observações anteriores
     const recorte = observacoes.slice(Math.max(0, k - 2), k + 1)
     const dominio = dominioDoEvento({ observacoes: recorte, janela })
+    // perímetro anterior deste segmento e distância de cada célula a ele
+    const obsDeRecorte = observacaoDeCadaCelula(recorte, janela, dominio)
+    const previas = []
+    for (let i = 0; i < obsDeRecorte.length; i++) if (obsDeRecorte[i] !== -1 && obsDeRecorte[i] < recorte.length - 1) previas.push(i)
+    const distancia = previas.length ? mapaDeDistancias(previas, janela.n) : null
     for (const [nome, ajustes] of [['Tipico', ajustesTipico], ['Livre', ajustesLivre]]) {
       const [s] = corridaPorPassagem({ observacoes: recorte, janela, classes, elevacao, climas, dominio, ajustes }).slice(-1)
       if (!s || s.novas.length === 0) continue
@@ -155,6 +176,13 @@ function medidas(ctx) {
       let simuladas = 0
       for (let i = 0; i < s.chegada.length; i++) if (s.chegada[i] > 0 && s.chegada[i] <= limite) simuladas++
       razoes[faixa][`dominio${nome}`].push(simuladas / s.novas.length)
+      if (distancia) {
+        // só o que está além da faixa de ruído de posição, no observado e no simulado
+        const observadas = s.novas.filter((i) => distancia[i] > ANEL).length
+        let alem = 0
+        for (let i = 0; i < s.chegada.length; i++) if (s.chegada[i] > 0 && s.chegada[i] <= limite && distancia[i] > ANEL) alem++
+        if (observadas > 0) razoes[faixa][`alem${nome}`].push(alem / observadas)
+      }
     }
     // sem domínio, como a calibração mede
     const caso = {
@@ -194,7 +222,7 @@ for (const id of ids) {
 }
 
 const pct = (x, n) => (n ? Math.round((100 * x) / n) : null)
-const resumo = { semente, eventos: ids.length, excluidos, parcelas: {}, razoes: {} }
+const resumo = { semente, ajustesCommit: AJUSTES_COMMIT, meiaVidaHoras: ajustesTipico.decaimento?.meiaVidaHoras ?? null, eventos: ids.length, excluidos, parcelas: {}, razoes: {} }
 for (const f of FAIXAS) {
   const a = acumulo[f]
   resumo.parcelas[f] = {
@@ -203,6 +231,9 @@ for (const f of FAIXAS) {
     semCombustivelPct: pct(a.semCombustivel, a.celulas),
     naoEncostaPct: pct(a.naoEncosta, a.celulas),
     foraDoSetorPct: pct(a.foraDoSetor, a.celulas),
+    noAnelPct: pct(a.noAnelVento + a.noAnelResto, a.celulas),
+    noAnelAFavorDoVentoPct: pct(a.noAnelVento, a.celulas),
+    noAnelRestoPct: pct(a.noAnelResto, a.celulas),
     algumPct: pct(a.algum, a.celulas),
     nenhumPct: pct(a.nenhum, a.celulas),
   }
@@ -222,10 +253,15 @@ for (const f of FAIXAS) {
   const p = resumo.parcelas[f]
   console.log(f.padEnd(14), String(p.segmentos).padStart(6), String(p.celulasNovas).padStart(9), `${p.semCombustivelPct}%`.padStart(10), `${p.naoEncostaPct}%`.padStart(12), `${p.foraDoSetorPct}%`.padStart(14), `${p.algumPct}%`.padStart(8), `${p.nenhumPct}%`.padStart(9))
 }
+console.log('\nItem 1b: células novas a até 5 células do perímetro anterior (% das células novas)')
+for (const f of FAIXAS) {
+  const p = resumo.parcelas[f]
+  console.log(f.padEnd(14), `no anel ${p.noAnelPct}%`.padEnd(14), `a favor do vento ${p.noAnelAFavorDoVentoPct}%`.padEnd(24), `resto ${p.noAnelRestoPct}%`)
+}
 console.log('\nItem 2: razão simulado ÷ observado, mediana (n) e % acima de 1, nos mesmos segmentos')
 for (const f of FAIXAS) {
   console.log(`\n${f}`)
-  for (const chave of ['dominioTipico', 'dominioLivre', 'areaTipico', 'areaLivre', 'avancoTipico', 'avancoLivre']) {
+  for (const chave of ['dominioTipico', 'dominioLivre', 'alemTipico', 'alemLivre', 'areaTipico', 'areaLivre', 'avancoTipico', 'avancoLivre']) {
     const r = resumo.razoes[f][chave]
     console.log(`  ${chave.padEnd(14)} ${num(r.mediana)}  (n=${r.n}, ${r.acimaDe1Pct}% acima de 1)`)
   }
