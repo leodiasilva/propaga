@@ -105,3 +105,58 @@ export async function buscarPainel(caixa) {
     throw erro
   }
 }
+
+// Grade de datas das imagens do Sentinel-2 do painel: polígonos por órbita,
+// cada um com a hora da passagem. O mosaico só guarda a imagem mais recente
+// (docs/pesquisa/sentinel2-painel-do-fogo.md).
+const GRADE_SENTINEL = 'sentinel2_footprint'
+const TEMPO_LIMITE_DA_GRADE_MS = 8_000
+
+/**
+ * Endereço da consulta à grade de datas num ponto [lon, lat] ou numa caixa
+ * [oeste, sul, leste, norte]. Usa o WFS 1.0.0, em que o filtro espera a
+ * longitude primeiro; no 2.0.0 a ordem se inverte.
+ */
+export function urlDaPassagemSentinel(lugar) {
+  const [oeste, sul, leste, norte] = lugar
+  const forma =
+    lugar.length === 2
+      ? `POINT(${oeste} ${sul})`
+      : `POLYGON((${oeste} ${sul},${leste} ${sul},${leste} ${norte},${oeste} ${norte},${oeste} ${sul}))`
+  const parametros = new URLSearchParams({
+    service: 'WFS',
+    version: '1.0.0',
+    request: 'GetFeature',
+    typeName: `painel_do_fogo:${GRADE_SENTINEL}`,
+    outputFormat: 'application/json',
+    propertyName: 'orbita_relativa,dt_passagem',
+    cql_filter: `INTERSECTS(geom,${forma})`,
+  })
+  return `${WFS}?${parametros}`
+}
+
+/** Instante (ms) de uma `dt_passagem` da grade, como "20-11-2026 11:27", que vem em GMT-3. */
+export function instanteDaPassagem(texto) {
+  const partes = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(texto ?? '')
+  if (!partes) return null
+  const [dia, mes, ano, hora, minuto] = partes.slice(1).map(Number)
+  return Date.UTC(ano, mes - 1, dia, hora + 3, minuto)
+}
+
+/** Passagens de uma resposta da grade, da mais nova para a mais antiga: `{quando, orbita}`. */
+export function passagensDaGrade(geojson) {
+  return (geojson.features ?? [])
+    .map((f) => ({ quando: instanteDaPassagem(f.properties?.dt_passagem), orbita: f.properties?.orbita_relativa }))
+    .filter((p) => p.quando !== null)
+    .sort((a, b) => b.quando - a.quando)
+}
+
+/**
+ * Passagens do Sentinel-2 cuja imagem cobre o ponto ou a caixa. Lista vazia
+ * quer dizer que o painel não tem imagem ali; falha de rede lança erro.
+ */
+export async function buscarPassagensSentinel(lugar) {
+  const resposta = await fetch(urlDaPassagemSentinel(lugar), { signal: AbortSignal.timeout(TEMPO_LIMITE_DA_GRADE_MS) })
+  if (!resposta.ok) throw new Error(`Censipam respondeu ${resposta.status}`)
+  return passagensDaGrade(await resposta.json())
+}

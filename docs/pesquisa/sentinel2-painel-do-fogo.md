@@ -147,7 +147,7 @@ O comando com `--dias 14` é o recomendado para a rotina: um evento extinto ante
 |---|---|---|---|
 | **Guardar as imagens enquanto existem** (feito em 22/11, ver "Capturas guardadas") | Rotina: `python scripts/censipam/capturar_sentinel2.py --dias 14`, chamado pelo registrador do acompanhamento | Pronto; 10 min para ligar ao registrador | A camada não guarda histórico. A passagem de 25/11 da órbita 53 entra em 26/11 e traz a cicatriz final dos eventos de 19 a 21/11 |
 | **(a) Camada opcional na Projeção: "Imagem de satélite mais recente (Sentinel-2, Censipam)"**, desligada por padrão | `src/main.js`, `src/censipam.js`, `index.html`, "Sobre os dados", `docs/dados/fontes.md` | 2 a 3 h | Dá a quem decide o terreno, o queimado real e a frente das 10h30, a 20 m. **Decisão do dono**, por ser escopo novo perto do corte |
-| **(b) Cicatriz e frente dos eventos de novembro para a vitrine da reconstituição**, a partir das capturas | Script novo em `scripts/reconstituicao/` (da frente de reconstituição) e o pacote da vitrine | 2 a 3 h para 3 a 5 eventos, com conferência visual | É a única cicatriz de imagem já em mãos, sem processar cena. Só vale em lavrado, com imagem limpa de até 2 dias depois do fogo |
+| **(b) Cicatriz e frente dos eventos de novembro para a vitrine da reconstituição**, a partir das capturas | Script novo em `scripts/reconstituicao/` (da frente de reconstituição) e o pacote da vitrine | 2 a 3 h para 3 a 5 eventos, com conferência visual | É a única cicatriz de imagem já em mãos, sem processar cena. Só vale em lavrado e com imagem limpa; as mais nítidas são as de até 2 dias depois do fogo |
 | **A mesma camada de (a) no modo "Incêndios passados", só quando a imagem é posterior ao início do evento** | `src/ui/passado.js` | 1 h, depois de (a) | Mostra a cicatriz sob a animação nos eventos de novembro. Em evento antigo o interruptor não aparece |
 
 #### (a) Camada de imagem na Projeção
@@ -180,17 +180,32 @@ O comando com `--dias 14` é o recomendado para a rotina: um evento extinto ante
 - **De onde sai:** de `dados/brutos/sentinel2_painel/<id>/<passagem>/swir.tif` (GeoTIFF, 20 m, EPSG:4674), com o `perimetro.geojson` do evento.
 - **Frente acesa:** pixel com R acima de 200 e R menos G acima de 60 (B11 muito acima do B8A). Bateu com a linha laranja em todas as capturas conferidas a olho.
 - **Cicatriz fresca de capim:** pixel com `(G − R) / (G + R)` abaixo de 0,03 e `R + G + B` abaixo de 400, sem ser frente, **só dentro da área de influência do evento mais 400 m** (a regra que `docs/produto/reconstituicao.md` já define). O recorte é o que torna o limiar aceitável: fora dele a mesma cor pega solo exposto e cicatriz antiga. Depois, limpar manchas de menos de 1 ha e conferir a olho.
-- **Candidatos**, pela triagem de 22/11 (imagem limpa, cor de queimado em mais de 5% do perímetro e o dobro do entorno):
+- **Quanto tempo a cicatriz dura na imagem.** Medido nas 442 capturas guardadas, com `scripts/censipam/medir_capturas.py`: a parte dos eventos sem nuvem em que a cor de queimado passa de 5% do perímetro e tem o dobro da frequência de fora.
 
-  | Evento | Área do perímetro | Imagem | Queimado dentro / fora | Observação |
-  |---|---|---|---|---|
-  | 7219051 | 365 ha | 22 h depois do fim | 67% / 22% | Cicatriz final; conferido na captura |
-  | 7223525 | 119 ha | 9 h depois do início | 51% / 21% | Não conferido a olho |
-  | 7216929 | 412 ha | 1,8 dia depois do fim | 43% / 13% | Não conferido a olho |
-  | 7221037 | 227 ha | 22 h depois do fim | 35% / 4% | Não conferido a olho |
-  | 7223179 | 924 ha | 10 h depois do início | 26% / 7% | Cicatriz parcial e frente acesa; a final vem com a passagem de 25/11 |
-  | 7220994 | 1.441 ha | 22 h depois do início | 10% / 2% | Parcial, com nuvem; a final vem com a passagem de 25/11 |
+  | Imagem em relação ao fogo | Eventos sem nuvem | Cicatriz que se separa |
+  |---|---|---|
+  | Antes do início (controle) | 39 | 0 |
+  | Durante o fogo (até 12 h depois da última detecção) | 37 | 4 (11%) |
+  | De 12 h a 2 dias depois | 58 | 10 (17%) |
+  | De 2 a 5 dias depois | 29 | 8 (28%) |
+  | De 5 a 8 dias depois | 78 | 19 (24%) |
+  | De 8 a 11 dias depois | 76 | 16 (21%) |
+  | Mais de 11 dias depois (até 14) | 77 | 13 (17%) |
 
+  O controle dá zero, então a cor mede fogo, e não ruído; e ela ainda aparece duas semanas depois, nesta época sem chuva. **Mas a contagem é teto, não lista pronta.** Conferi a olho duas capturas antigas: no 7198938 (8 dias depois) a cicatriz está desbotada, de marrom escuro para marrom avermelhado, e é mais larga que o perímetro; no 7179145 (13 dias depois) a cor pega talhões retangulares de lavoura ou pasto, que podem ou não ter queimado. As nítidas são as recentes.
+- **Candidatos com a imagem depois do fim do fogo:** 66 eventos. A lista completa, com a área queimada medida, fica em `dados/trabalho/sentinel2_painel/cicatriz_nas_capturas.json`. Os de maior área queimada, por ordem de confiança:
+
+  | Evento | Perímetro | Queimado na imagem | Dentro / fora | Imagem | Conferência |
+  |---|---|---|---|---|---|
+  | 7219051 | 365 ha | 243 ha | 67% / 19% | 22 h depois do fim | Cicatriz final nítida, conferida a olho |
+  | 7216929 | 412 ha | 176 ha | 44% / 12% | 1,8 dia depois | Só pela medida |
+  | 7209060 | 1.082 ha | 245 ha | 23% / 4% | 2,9 dias depois | Só pela medida |
+  | 7209061 | 158 ha | 122 ha | 77% / 22% | 3,9 dias depois | Só pela medida |
+  | 7198938 | 256 ha | 213 ha | 84% / 17% | 7,8 dias depois | Conferida: desbotada e mais larga que o perímetro |
+  | 7056438 | 4.028 ha | 358 ha | 10% / 0% | 5,8 dias depois | Só pela medida |
+  | 7179145 | 579 ha | 204 ha | 35% / 9% | 12,6 dias depois | Conferida: duvidosa, talhões de lavoura ou pasto |
+
+- **Candidatos com a imagem no meio do fogo** (cicatriz parcial e frente acesa; a final vem com a passagem de 25/11): 7223179 (924 ha, 10 h depois do início, conferido a olho), 7220994 (1.441 ha, com nuvem, conferido) e 7223525 (119 ha, só pela medida).
 - **Dois usos diferentes da mesma imagem:**
   - *Imagem depois do fim do fogo* (7219051): vira o domínio da reconstituição, com o rótulo "Cicatriz de satélite (Sentinel-2)".
   - *Imagem no meio do fogo* (7223179): não é o domínio, porque o fogo continuou. Vira uma **observação intermediária**: o queimado real às 14h27 UTC, para comparar com a área reconstituída naquela hora, e a linha da frente desenhada no mapa nesse instante.
@@ -202,6 +217,134 @@ O comando com `--dias 14` é o recomendado para a rotina: um evento extinto ante
 - **Junto do mapa** (campo `attribution` da fonte, visível com a camada ligada): "Imagem Sentinel-2: Copernicus, processada pelo Censipam (Painel do Fogo)".
 - **Em "Sobre os dados" e em `docs/dados/fontes.md`:** "Contém dados Copernicus Sentinel modificados (2026), processados pelo Censipam e servidos pelo Painel do Fogo (panorama.sipam.gov.br/painel-do-fogo)." O aviso legal do Copernicus pede a frase "Contains modified Copernicus Sentinel data [ano]" quando o dado foi alterado; o crédito ao Censipam segue o que a demo já faz com os eventos.
 - **Na vitrine,** ao lado do rótulo da fonte do domínio: "Cicatriz de satélite (Sentinel-2, imagem de DD/MM, via Censipam)".
+
+#### Camada pronta em 22/11: o que falta é ligar na tela
+
+A orquestração decidiu em 22/11 que a camada entra na demo, ao vivo pelo WMS e desligada por padrão. As duas peças que não dependem da tela estão feitas e testadas:
+
+- `src/censipam.js`: `buscarPassagensSentinel(lugar)` devolve as passagens que cobrem um ponto `[lon, lat]` ou uma caixa `[oeste, sul, leste, norte]`, da mais nova para a mais antiga, como `{quando, orbita}` (`quando` em milissegundos). Lista vazia quer dizer "sem imagem ali"; falha de rede lança erro.
+- `src/ui/imagem_satelite.js`: `criarImagemDeSatelite({ mapa, antesDe, lugar, aoMudar })` instala a fonte `raster` do WMS, liga e desliga, troca entre falsa cor e cor verdadeira e avisa o estado por `aoMudar`. `textoDaLegenda(estado)` dá a frase pronta e `imagemDoEvento(passagem, { inicio, fim })` dá a condição do modo de incêndios passados.
+
+Conferido num mapa MapLibre de verdade, com uma página de teste que não entrou no repositório:
+
+| Situação | Resultado |
+|---|---|
+| Camada desligada, inclusive movendo o mapa | Nenhuma requisição ao Censipam |
+| Ligada sobre o evento 7223179, zoom 12 | 1 consulta de data e 20 ladrilhos, de 0,4 a 0,95 s cada; cicatriz e frente visíveis |
+| Legenda | "Imagem de 20/11, 10h27 (há 2 dias). Foto da manhã: o fogo pode ter andado desde então." |
+| Crédito | Aparece no canto do mapa enquanto a camada está ligada |
+| Zoom 8 | Nenhum ladrilho pedido; a legenda pede para aproximar |
+| Troca para cor verdadeira | A fonte passa a `sentinel_tci`, sem camada duplicada |
+| Serviço fora do ar (requisição forçada a falhar) | A camada sai do mapa, o interruptor desmarca e a legenda diz "Imagem de satélite indisponível agora." |
+
+**Ordem das camadas.** Com `antesDe` apontando para `water`, a mesma âncora do uso do solo, a imagem fica por cima do uso do solo e por baixo da água, das estradas, dos nomes, dos eventos e da projeção. Foi a melhor leitura no teste: as rodovias e os nomes continuam por cima da foto.
+
+**O que colar.** Em `index.html`, dentro de `<section id="camadas">`, depois da legenda do uso do solo:
+
+```html
+<div id="imagem-satelite-area">
+  <label class="chave">
+    <input id="imagem-satelite" type="checkbox" />
+    Imagem de satélite recente (Sentinel-2, Censipam)
+  </label>
+  <label class="chave" id="imagem-satelite-cor-area" hidden>
+    <input id="imagem-satelite-cor" type="checkbox" />
+    Cor verdadeira (fumaça e uso do solo)
+  </label>
+  <p id="imagem-satelite-legenda" class="nota" role="status" aria-live="polite"></p>
+</div>
+```
+
+Em `index.html`, na lista de "Sobre os dados":
+
+```html
+<li>Imagem de satélite recente: contém dados Copernicus Sentinel modificados (2026), processados pelo Censipam e servidos pelo Painel do Fogo.</li>
+```
+
+Em `src/main.js`, o import:
+
+```js
+import { COMPOSICAO, criarImagemDeSatelite, imagemDoEvento, textoDaLegenda } from './ui/imagem_satelite.js'
+import { buscarPassagensSentinel } from './censipam.js' // junte ao import que já existe
+```
+
+Em `src/main.js`, no objeto `el`:
+
+```js
+imagemSateliteArea: $('imagem-satelite-area'),
+imagemSatelite: $('imagem-satelite'),
+imagemSateliteCor: $('imagem-satelite-cor'),
+imagemSateliteCorArea: $('imagem-satelite-cor-area'),
+imagemSateliteLegenda: $('imagem-satelite-legenda'),
+```
+
+Em `src/main.js`, depois de criar o `mapa` (pode ser antes do `load`: o módulo só toca o mapa ao ligar):
+
+```js
+// evento aberto em "Incêndios passados": { centro: [lon, lat], inicio: ms, fim: ms }
+let eventoPassado = null
+
+const imagemDeSatelite = criarImagemDeSatelite({
+  mapa,
+  // mesma âncora do uso do solo: a foto fica por cima dele e por baixo da água,
+  // das estradas, dos nomes, dos eventos e da projeção
+  antesDe: () => (mapa.getLayer('water') ? 'water' : undefined),
+  // a data da legenda é a do evento aberto em "Incêndios passados"; fora dele, a do centro do mapa
+  lugar: () => (passado.ativo && eventoPassado ? eventoPassado.centro : null),
+  aoMudar: (estado) => {
+    el.imagemSatelite.checked = estado.ligada
+    el.imagemSateliteCorArea.hidden = !estado.ligada
+    el.imagemSateliteLegenda.textContent = textoDaLegenda(estado)
+  },
+})
+el.imagemSatelite.addEventListener('change', () =>
+  el.imagemSatelite.checked ? imagemDeSatelite.ligar() : imagemDeSatelite.desligar(),
+)
+el.imagemSateliteCor.addEventListener('change', () =>
+  imagemDeSatelite.trocar(el.imagemSateliteCor.checked ? COMPOSICAO.COR : COMPOSICAO.FOGO),
+)
+
+// Em "Incêndios passados" a foto só aparece quando é posterior ao início do evento
+// e tem até 14 dias depois da última observação: fora disso ela mostra o terreno
+// de hoje, e não o do incêndio.
+async function conferirImagemDoPassado() {
+  if (!passado.ativo || !eventoPassado) {
+    el.imagemSateliteArea.hidden = false
+    return
+  }
+  const pedido = eventoPassado
+  const passagens = await buscarPassagensSentinel(pedido.centro).catch(() => [])
+  if (pedido !== eventoPassado) return
+  const serve = imagemDoEvento(passagens[0] ?? null, pedido)
+  el.imagemSateliteArea.hidden = !serve
+  if (!serve) imagemDeSatelite.desligar()
+  else imagemDeSatelite.atualizar()
+}
+```
+
+Em `src/main.js`, na chamada de `criarModoPassado`, dois acréscimos:
+
+```js
+aoAbrirEvento: (evento) => {
+  eventoPassado = evento
+  conferirImagemDoPassado()
+},
+aoMudarModo: (ativo) => {
+  if (!ativo) eventoPassado = null
+  conferirImagemDoPassado()
+  // ...o que já existe
+},
+```
+
+Em `src/ui/passado.js`, receber `aoAbrirEvento` nos parâmetros de `criarModoPassado` e chamá-lo em `mostrarEvento(r)`, logo depois de `ultimo = { ... }`:
+
+```js
+aoAbrirEvento?.({ centro: [r.janela.centro.lon, r.janela.centro.lat], inicio, fim: observacoes.at(-1).tempo })
+```
+
+`janela.centro` é o `{ lon, lat }` que `src/reconstituicao/janela.js` já devolve; `inicio` e `observacoes.at(-1).tempo` são os instantes da primeira e da última observação, em milissegundos.
+
+**Por que a condição tem um teto de dias.** "Posterior ao início" sozinho não basta: um evento de fevereiro recebe a imagem de novembro, que é posterior ao início dele e não mostra aquele fogo (no 6484309, 271 dias depois). `imagemDoEvento` exige também que a imagem tenha até 14 dias depois da última observação, o prazo até onde a cor de queimado foi medida nas capturas (seção seguinte). `imagemPosteriorA(passagem, inicio)` continua exportada, para quem quiser só a primeira metade da condição.
 
 ### Depois do concurso
 
@@ -229,9 +372,9 @@ O comando com `--dias 14` é o recomendado para a rotina: um evento extinto ante
 
 ## O que depende de decisão do dono
 
-1. Incluir a camada de imagem na demo antes de 27/11 (uso (a): 3 a 4 horas com o modo de incêndios passados), ou deixar para depois.
-2. Usar capturas do Sentinel-2 do Censipam no repositório público ou no vídeo. O dado é Copernicus, livre com atribuição, e o serviço não declara restrição; não há termo de uso escrito. A opção sem risco é mostrar a camada ao vivo, com o crédito, e não guardar a imagem no repositório.
-3. Levar o 7223179 e o 7219051 para a vitrine da reconstituição (decisão da frente de reconstituição, com o dono).
+1. ~~Incluir a camada de imagem na demo antes de 27/11.~~ Decidido em 22/11 pela orquestração: entra, ao vivo pelo WMS e desligada por padrão. O módulo está pronto; falta ligar na tela (trecho em "Camada pronta em 22/11").
+2. ~~Usar capturas do Sentinel-2 do Censipam no repositório público ou no vídeo.~~ Decidido em 22/11: as capturas ficam fora do repositório e fora do vídeo como arquivo; a demo mostra a camada ao vivo, com o crédito. **Continua com o dono:** perguntar ao Censipam (paineldofogo@sipam.gov.br) se há termo de uso.
+3. Levar o 7223179 e o 7219051 para a vitrine da reconstituição: vão como candidatos, e a frente da reconstituição decide pela regra da ADR 0006.
 
 ## Como repetir
 
@@ -240,9 +383,10 @@ python scripts/censipam/sentinel2_painel.py                    # triagem de todo
 python scripts/censipam/sentinel2_painel.py --capturas 8       # mais as capturas dos 8 maiores
 python scripts/censipam/sentinel2_painel.py --eventos 7223179,7219051   # eventos escolhidos, mesmo extintos
 python scripts/censipam/capturar_sentinel2.py --dias 14        # guarda os GeoTIFF que ainda não estão em disco
+python scripts/censipam/medir_capturas.py                      # em quais capturas a cicatriz se separa do entorno
 ```
 
-O script de triagem precisa de Python com `numpy` e `Pillow`; o de captura, só da biblioteca padrão. Grava em `dados/trabalho/sentinel2_painel/`: `resumo.json` ou `resumo_escolhidos.json`, e por evento capturado `<id>_swir.png`, `<id>_tci.png` e `<id>_painel.png`.
+O script de triagem precisa de Python com `numpy` e `Pillow`; o de captura, só da biblioteca padrão; o de medida, de `numpy` e `rasterio`. Grava em `dados/trabalho/sentinel2_painel/`: `resumo.json` ou `resumo_escolhidos.json`, e por evento capturado `<id>_swir.png`, `<id>_tci.png` e `<id>_painel.png`.
 
 ## Fontes
 
