@@ -293,6 +293,19 @@ A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos
 - A aba Confiança mostra o acerto por horizonte.
 - A projeção de 12 h ainda exagera: 2,9 vezes o observado, na mediana.
 
+### A meia-vida subestima os eventos grandes? (22/11, só no treino)
+
+A frente da reconstituição achou um evento grande (6484309, 2.042 ha, 23 observações) em que a meia-vida de 4 h faz o motor subestimar: razão de 0,57. A hipótese era de seleção: a meia-vida descreve o fogo típico, que inclui os que apagam, e um evento grande e longo é justamente o que não apagou. Conferido nos pares de 6 a 12 h do **treino**, por faixa de área do evento no início do par:
+
+| Área inicial | Casos | Dentro do dobro, com meia-vida | Razão, com meia-vida | Razão, sem meia-vida |
+|---|---|---|---|---|
+| até 50 ha | 419 | 38,7% | 2,30 | 5,30 |
+| 50 a 200 ha | 1.959 | 22,5% | 3,24 | 7,46 |
+| 200 a 1.000 ha | 1.855 | 27,2% | 3,07 | 6,95 |
+| mais de 1.000 ha | 917 | 30,6% | 2,75 | 5,71 |
+
+**Sem sinal de troca:** em todas as faixas o motor ainda exagera nos pares longos, inclusive nos eventos com mais de 1.000 ha. O evento 6484309 é uma exceção. Uma meia-vida em dois níveis pela área inicial não se justifica. Na reconstituição de um evento conhecido, mostrar o "típico" e o "livre" lado a lado resolve o caso.
+
 ## Quantas vezes o conjunto de teste foi consultado
 
 Os números publicados são do conjunto de teste (casos de 07/2025 em diante), que nenhuma calibração usou para ajustar parâmetros. Mas ele foi **consultado** muitas vezes para comparar variantes, e cada consulta que leva a uma escolha deixa o número publicado um pouco mais otimista do que seria num conjunto nunca visto. Para o leitor julgar, a contagem até 22/11/2026:
