@@ -1,13 +1,13 @@
 # Sentinel-2 no Painel do Fogo: o que as camadas são e onde ajudam o Propaga
 
-Investigação de 22/11/2026. Pergunta do dono: as camadas "Sentinel 2 - Fogo Ativo" e "Sentinel 2 - Composição cor-verdadeira" do Painel do Fogo do Censipam ajudam o Propaga? O teste foi feito no GeoServer do Censipam, sem chave, com 121 eventos reais de Roraima. O script da medição é `scripts/censipam/sentinel2_painel.py`; as capturas ficam em `dados/trabalho/sentinel2_painel/` (fora do git).
+Investigação de 22/11/2026. Pergunta do dono: as camadas "Sentinel 2 - Fogo Ativo" e "Sentinel 2 - Composição cor-verdadeira" do Painel do Fogo do Censipam ajudam o Propaga? O teste foi feito no GeoServer do Censipam, sem chave, com 121 eventos reais de Roraima. O script da medição é `scripts/censipam/sentinel2_painel.py`, com as capturas de conferência em `dados/trabalho/sentinel2_painel/`; as imagens georreferenciadas são guardadas por `scripts/censipam/capturar_sentinel2.py` em `dados/brutos/sentinel2_painel/` (as duas pastas ficam fora do git).
 
 ## Resposta curta
 
 1. **As camadas são uma fotografia recente, não um arquivo.** Cada uma é um mosaico só com a imagem mais nova de cada órbita do Sentinel-2. Não dá para pedir data passada: o parâmetro `TIME` é ignorado. Para o evento 6484309 (16 a 22/02/2026) a camada devolve a imagem de 20/11/2026.
 2. **Em fogo recente de lavrado, a imagem é melhor do que tudo o que o Propaga tem hoje.** A 20 m, a camada "Fogo Ativo" mostra a área queimada em marrom escuro e a frente acesa como uma linha laranja. No evento 7223179, dez horas depois da primeira detecção, a imagem mostra cerca de 240 ha queimados dentro de um perímetro do Censipam de 444 ha.
 3. **Serve como imagem para quem decide e como conferência; não serve como fonte de dado.** Chega com atraso de pelo menos 8 horas, uma vez a cada 1 a 5 dias, sempre perto de 10h30 em Boa Vista, com nuvem, e é uma imagem de 8 bits já realçada, sem as bandas para calcular índice.
-4. **A reconstituição continua precisando da triagem própria** (cena do Sentinel-2 de antes e de depois) para os eventos passados da vitrine. A camada do Censipam ajuda nos eventos de novembro de 2026, se a captura for guardada agora.
+4. **A reconstituição continua precisando da triagem própria** (cena do Sentinel-2 de antes e de depois) para os eventos passados da vitrine. A camada do Censipam ajuda nos eventos de novembro de 2026, e por isso as imagens de 17 a 21/11 foram guardadas em disco em 22/11 (ver "Capturas guardadas").
 
 ## O que as camadas são
 
@@ -81,6 +81,45 @@ Leitura:
 - **A cicatriz só se separa bem no lavrado e nos primeiros dias.** Dos 55 eventos com imagem durante ou depois do fogo e sem nuvem, só 7 tinham a cor de queimado em mais de 5% do perímetro e com o dobro da frequência de fora dele. Na mata o fogo anda por baixo da copa e não muda a cor. Solo exposto, cicatriz antiga e sombra de nuvem têm a mesma cor: no recorte do 7223179 a cor de queimado soma 603 ha, e só 242 estão dentro do perímetro do evento.
 - **A frente acesa aparece em 13 eventos**, 9 deles com 300 ha ou mais. É a posição da frente a 20 m, numa hora conhecida.
 
+## Capturas guardadas
+
+Como cada passagem nova apaga a anterior, as imagens passaram a ser guardadas por `scripts/censipam/capturar_sentinel2.py`.
+
+- **O que guarda:** para cada evento de Roraima, o recorte do perímetro com folga de 2 km (ou 30% do tamanho, o que for maior), nas duas camadas, em GeoTIFF na resolução nativa (WCS, EPSG:4674, compressão DEFLATE): `swir.tif` a 20 m e `tci.tif` a 10 m.
+- **Onde:** `dados/brutos/sentinel2_painel/<id_evento>/<AAAAMMDDTHHMMZ>/` (fora do git), com a hora da passagem em UTC no nome da pasta. Ao lado, `captura.json` (evento, caixa, órbita, `dt_passagem`, hora da captura, outras passagens que entram no recorte) e, na pasta do evento, `perimetro.geojson`.
+- **Quais eventos:** os ativos e em observação (`mv_evento_filtro`) e, com `--dias N` ou `--desde AAAA-MM-DD`, todos os que tiveram passagem de satélite no período (`mv_indicadores_queimadas`), mesmo os já extintos.
+- **Não repete download:** só baixa quando a `dt_passagem` que cobre o centro do evento ainda não está em disco, ou quando o evento cresceu além do recorte guardado. Uma pasta sem `captura.json` é captura incompleta e é refeita.
+- **Cuidado com o serviço:** uma requisição por vez, pausa de 1 s entre elas (`--pausa`), só o recorte de cada evento. Em rodada longa a grade de datas é relida a cada 25 capturas, e o resumo avisa se ela mudou no meio.
+- **Comando de rotina:** `python scripts/censipam/capturar_sentinel2.py --dias 14`. Só usa a biblioteca padrão do Python. Cada rodada acrescenta uma linha em `dados/brutos/sentinel2_painel/rodadas.ndjson`.
+
+### Captura imediata de 22/11/2026
+
+Rodada de `--desde 2026-11-08`, das 22h08 às 22h55 UTC, sem nenhuma falha e sem troca do mosaico no meio.
+
+| | |
+|---|---|
+| Eventos de Roraima com passagem desde 08/11 | 442 listados; 441 com imagem guardada (1 sem perímetro no serviço) |
+| Situação dos eventos | 56 ativos, 65 em observação, 320 extintos |
+| Imagens guardadas | **882 GeoTIFF** (441 de cada camada), cerca de 330 MB em disco |
+| Passagens guardadas | 20/11 às 14h27 UTC, órbita 53 (416 eventos); 20/11 às 14h37, órbita 96 (23); 21/11 às 14h47, órbita 139 (2) |
+| Imagem durante o fogo (do início até 12 h depois da última detecção) | 39 eventos |
+| Imagem mais de 12 h depois da última detecção | 360 eventos: 64 até 2 dias depois, 32 de 2 a 5 dias, 264 com mais de 5 dias |
+| Imagem de antes do início | 42 eventos (é a imagem "de antes" para quando a passagem seguinte chegar) |
+| Custo da rodada | 1.220 requisições, 334 MB, 47 minutos (cerca de 6 s por evento, com a pausa de 1 s) |
+
+Também está guardado o 6484309 (fevereiro), só como contraprova de que a imagem não é a do evento.
+
+### Custo de uma rodada sem novidade
+
+Medido em 22/11, logo depois da captura:
+
+| Comando | Requisições | Banda | Tempo |
+|---|---|---|---|
+| `python scripts/censipam/capturar_sentinel2.py --dias 14` | 3 (grade de datas, eventos do painel, lista de passagens) | 1,04 MB | 7 s |
+| `python scripts/censipam/capturar_sentinel2.py` | 2 (grade de datas, eventos do painel) | 0,59 MB | 4 s |
+
+O comando com `--dias 14` é o recomendado para a rotina: um evento extinto antes de a passagem seguinte entrar (o 7219051 se extingue em 24/11, e a passagem de 25/11 entra em 26/11) só é revisitado por ele. De hora em hora, são cerca de 25 MB por dia pedidos ao Censipam; como o mosaico muda uma vez por dia, **de 3 em 3 horas basta** (8 MB por dia). Quando entra uma passagem nova, a rodada baixa de novo os eventos que ela cobre: no pior caso, o custo da captura imediata.
+
 ## Para que serve, por frente
 
 ### Reconstituição de incêndios passados
@@ -98,7 +137,7 @@ Leitura:
 ### Validação e acompanhamento ao vivo
 
 - **Conferir a frente projetada contra a imagem: sim, à mão; automático, depois.** A imagem dá o que a validação atual não tem: o queimado real numa hora conhecida, em vez da área de influência. O caso 7225966 mostra o uso: a imagem de 20/11 tem a frente entrando na área em que o painel só registrou fogo 15 horas depois. Para virar número, falta extrair a frente e a cicatriz das bandas originais, o que não cabe até 27/11.
-- **Guardar as capturas dos eventos acompanhados: sim.** A camada não guarda histórico. O que não for capturado nesta semana some do serviço a cada passagem nova (a cena original continua disponível no Copernicus e no Earth Search).
+- **Guardar as capturas dos eventos acompanhados: sim, e já está feito.** A camada não guarda histórico. O que não for capturado some do serviço a cada passagem nova (a cena original continua disponível no Copernicus e no Earth Search). O script `capturar_sentinel2.py` guarda cada passagem uma vez.
 
 ## Recomendação
 
@@ -106,10 +145,63 @@ Leitura:
 
 | O quê | Onde mudaria | Esforço | Motivo |
 |---|---|---|---|
-| **Capturar agora e de novo em 26/11 os eventos candidatos à vitrine de novembro** (7223179, 7219051, 7220994) | Nenhum arquivo do repositório: `python scripts/censipam/sentinel2_painel.py --eventos <ids>` | 15 min por rodada | A próxima passagem da órbita 53 é em 25/11 e entra no serviço em 26/11: mostra a cicatriz final. É a conferência visual que a Fase 0 da reconstituição pede, sem processar cena |
-| **Rodar a captura uma vez por dia junto do acompanhamento ao vivo** | Rotina do dono; opcionalmente uma chamada em `scripts/acompanhamento/registrar.mjs` | 15 min | Guarda a imagem de cada evento acompanhado enquanto ela existe. Vira material para o vídeo e para a validação visual |
-| **Camada "Imagem de satélite recente (Sentinel-2, Censipam)" no painel de camadas, desligada por padrão** | `src/main.js` (fonte `raster` com o WMS em `EPSG:3857`, por baixo dos eventos), `src/censipam.js` (função que lê a data da imagem na grade de datas, com teste), `index.html` (o interruptor), "Sobre os dados" e `docs/dados/fontes.md` | 2 a 3 h | Dá a quem decide o terreno, o queimado real e a frente das 10h30, a 20 m. Sem chave, com CORS aberto, no mesmo servidor de que a demo já depende. **Decisão do dono**, por ser escopo novo perto do corte |
-| **A mesma camada no modo "Incêndios passados", só quando a imagem é posterior ao início do evento** | `src/ui/passado.js` | 1 h, depois do item anterior | Mostra a cicatriz sob a animação nos eventos de novembro. Em evento antigo o interruptor não aparece |
+| **Guardar as imagens enquanto existem** (feito em 22/11, ver "Capturas guardadas") | Rotina: `python scripts/censipam/capturar_sentinel2.py --dias 14`, chamado pelo registrador do acompanhamento | Pronto; 10 min para ligar ao registrador | A camada não guarda histórico. A passagem de 25/11 da órbita 53 entra em 26/11 e traz a cicatriz final dos eventos de 19 a 21/11 |
+| **(a) Camada opcional na Projeção: "Imagem de satélite mais recente (Sentinel-2, Censipam)"**, desligada por padrão | `src/main.js`, `src/censipam.js`, `index.html`, "Sobre os dados", `docs/dados/fontes.md` | 2 a 3 h | Dá a quem decide o terreno, o queimado real e a frente das 10h30, a 20 m. **Decisão do dono**, por ser escopo novo perto do corte |
+| **(b) Cicatriz e frente dos eventos de novembro para a vitrine da reconstituição**, a partir das capturas | Script novo em `scripts/reconstituicao/` (da frente de reconstituição) e o pacote da vitrine | 2 a 3 h para 3 a 5 eventos, com conferência visual | É a única cicatriz de imagem já em mãos, sem processar cena. Só vale em lavrado, com imagem limpa de até 2 dias depois do fogo |
+| **A mesma camada de (a) no modo "Incêndios passados", só quando a imagem é posterior ao início do evento** | `src/ui/passado.js` | 1 h, depois de (a) | Mostra a cicatriz sob a animação nos eventos de novembro. Em evento antigo o interruptor não aparece |
+
+#### (a) Camada de imagem na Projeção
+
+- **Fonte no MapLibre:** `raster`, com o WMS em ladrilhos de 256 px. O formato `image/vnd.jpeg-png` devolve JPEG onde há imagem (8 KB por ladrilho, contra 120 KB do PNG) e PNG transparente onde falta.
+
+  ```js
+  mapa.addSource('sentinel2', {
+    type: 'raster',
+    tileSize: 256,
+    minzoom: 10,
+    maxzoom: 14,
+    tiles: [
+      'https://panorama.sipam.gov.br/geoserver/painel_do_fogo/wms?service=WMS&version=1.1.1&request=GetMap' +
+        '&layers=sentinel_swir&styles=&format=image/vnd.jpeg-png&transparent=true' +
+        '&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256',
+    ],
+    attribution: 'Imagem Sentinel-2: Copernicus, processada pelo Censipam (Painel do Fogo)',
+  })
+  ```
+
+- **Zoom mínimo 10.** A camada não está no cache de ladrilhos do Censipam: cada ladrilho é desenhado na hora. Com o estado inteiro na tela ela fica desligada, para não pesar no servidor.
+- **Onde fica:** por baixo dos eventos, das frentes e da projeção, com opacidade cheia. Um segundo interruptor troca `sentinel_swir` por `sentinel_tci` (cor verdadeira), para ver fumaça e uso do solo.
+- **Data na legenda:** uma função nova em `src/censipam.js` pergunta à grade de datas qual passagem cobre o ponto (o centro do evento escolhido, ou o centro do mapa) e devolve a hora. A legenda mostra, por exemplo, "Imagem de 20/11, 10h27 (há 2 dias)", na hora de Boa Vista. Consulta: `sentinel2_footprint`, WFS 1.0.0, `cql_filter=INTERSECTS(geom,POINT(lon lat))`, `propertyName=orbita_relativa,dt_passagem`; a resposta tem 280 bytes e chega em 0,6 s, com CORS aberto. `dt_passagem` vem em GMT-3.
+- **Aviso na tela:** "Foto da manhã do dia indicado. O fogo pode ter andado desde então." Sem imagem no ponto, ou com imagem anterior ao início do evento, a legenda diz isso.
+- **Falha:** se o WMS não responder, a camada some e a projeção continua. Teste com a rede cortada para o endereço do Censipam.
+
+#### (b) Cicatriz e frente dos eventos de novembro para a vitrine
+
+- **De onde sai:** de `dados/brutos/sentinel2_painel/<id>/<passagem>/swir.tif` (GeoTIFF, 20 m, EPSG:4674), com o `perimetro.geojson` do evento.
+- **Frente acesa:** pixel com R acima de 200 e R menos G acima de 60 (B11 muito acima do B8A). Bateu com a linha laranja em todas as capturas conferidas a olho.
+- **Cicatriz fresca de capim:** pixel com `(G − R) / (G + R)` abaixo de 0,03 e `R + G + B` abaixo de 400, sem ser frente, **só dentro da área de influência do evento mais 400 m** (a regra que `docs/produto/reconstituicao.md` já define). O recorte é o que torna o limiar aceitável: fora dele a mesma cor pega solo exposto e cicatriz antiga. Depois, limpar manchas de menos de 1 ha e conferir a olho.
+- **Candidatos**, pela triagem de 22/11 (imagem limpa, cor de queimado em mais de 5% do perímetro e o dobro do entorno):
+
+  | Evento | Área do perímetro | Imagem | Queimado dentro / fora | Observação |
+  |---|---|---|---|---|
+  | 7219051 | 365 ha | 22 h depois do fim | 67% / 22% | Cicatriz final; conferido na captura |
+  | 7223525 | 119 ha | 9 h depois do início | 51% / 21% | Não conferido a olho |
+  | 7216929 | 412 ha | 1,8 dia depois do fim | 43% / 13% | Não conferido a olho |
+  | 7221037 | 227 ha | 22 h depois do fim | 35% / 4% | Não conferido a olho |
+  | 7223179 | 924 ha | 10 h depois do início | 26% / 7% | Cicatriz parcial e frente acesa; a final vem com a passagem de 25/11 |
+  | 7220994 | 1.441 ha | 22 h depois do início | 10% / 2% | Parcial, com nuvem; a final vem com a passagem de 25/11 |
+
+- **Dois usos diferentes da mesma imagem:**
+  - *Imagem depois do fim do fogo* (7219051): vira o domínio da reconstituição, com o rótulo "Cicatriz de satélite (Sentinel-2)".
+  - *Imagem no meio do fogo* (7223179): não é o domínio, porque o fogo continuou. Vira uma **observação intermediária**: o queimado real às 14h27 UTC, para comparar com a área reconstituída naquela hora, e a linha da frente desenhada no mapa nesse instante.
+- **Limite a declarar na tela:** a cicatriz vem de uma imagem só, de cor realçada, sem a imagem de antes. Para os eventos em que a triagem própria (dNBR com as bandas originais) tiver a mesma cena limpa, ela é a fonte melhor; a captura do Censipam diz de antemão qual data e qual órbita estão limpas.
+- **Na mata não há o que extrair** (7186671, 7175036, 7211817).
+
+#### Atribuição que a tela precisa mostrar
+
+- **Junto do mapa** (campo `attribution` da fonte, visível com a camada ligada): "Imagem Sentinel-2: Copernicus, processada pelo Censipam (Painel do Fogo)".
+- **Em "Sobre os dados" e em `docs/dados/fontes.md`:** "Contém dados Copernicus Sentinel modificados (2026), processados pelo Censipam e servidos pelo Painel do Fogo (panorama.sipam.gov.br/painel-do-fogo)." O aviso legal do Copernicus pede a frase "Contains modified Copernicus Sentinel data [ano]" quando o dado foi alterado; o crédito ao Censipam segue o que a demo já faz com os eventos.
+- **Na vitrine,** ao lado do rótulo da fonte do domínio: "Cicatriz de satélite (Sentinel-2, imagem de DD/MM, via Censipam)".
 
 ### Depois do concurso
 
@@ -137,7 +229,7 @@ Leitura:
 
 ## O que depende de decisão do dono
 
-1. Incluir a camada de imagem na demo antes de 27/11 (3 a 4 horas com o modo de incêndios passados), ou deixar para depois.
+1. Incluir a camada de imagem na demo antes de 27/11 (uso (a): 3 a 4 horas com o modo de incêndios passados), ou deixar para depois.
 2. Usar capturas do Sentinel-2 do Censipam no repositório público ou no vídeo. O dado é Copernicus, livre com atribuição, e o serviço não declara restrição; não há termo de uso escrito. A opção sem risco é mostrar a camada ao vivo, com o crédito, e não guardar a imagem no repositório.
 3. Levar o 7223179 e o 7219051 para a vitrine da reconstituição (decisão da frente de reconstituição, com o dono).
 
@@ -147,9 +239,10 @@ Leitura:
 python scripts/censipam/sentinel2_painel.py                    # triagem de todos os eventos de Roraima
 python scripts/censipam/sentinel2_painel.py --capturas 8       # mais as capturas dos 8 maiores
 python scripts/censipam/sentinel2_painel.py --eventos 7223179,7219051   # eventos escolhidos, mesmo extintos
+python scripts/censipam/capturar_sentinel2.py --dias 14        # guarda os GeoTIFF que ainda não estão em disco
 ```
 
-Precisa de Python com `numpy` e `Pillow`. Grava em `dados/trabalho/sentinel2_painel/`: `resumo.json` ou `resumo_escolhidos.json`, e por evento capturado `<id>_swir.png`, `<id>_tci.png` e `<id>_painel.png`.
+O script de triagem precisa de Python com `numpy` e `Pillow`; o de captura, só da biblioteca padrão. Grava em `dados/trabalho/sentinel2_painel/`: `resumo.json` ou `resumo_escolhidos.json`, e por evento capturado `<id>_swir.png`, `<id>_tci.png` e `<id>_painel.png`.
 
 ## Fontes
 
