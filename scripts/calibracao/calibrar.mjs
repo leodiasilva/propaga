@@ -8,6 +8,9 @@
 // Uso:
 //   node scripts/calibracao/calibrar.mjs [--treino-ate 2025-07-01]
 //        [--fracao-treino 0.3] [--max-horas 12] [--avaliacoes 120]
+//        [--fixos vento,elipse]
+//
+// --fixos mantém os parâmetros citados no valor da literatura.
 //
 // Saída: dados/trabalho/calibracao.json e src/motor/calibracao.json (os
 // ajustes que a demo passa a usar).
@@ -34,6 +37,7 @@ const FRACAO_TREINO = Number(args['fracao-treino'] ?? 1)
 // avanço observado deixa de medir a velocidade (ver docs/pesquisa/calibracao.md)
 const MAX_HORAS = Number(args['max-horas'] ?? 3)
 const AVALIACOES = Number(args.avaliacoes ?? 120)
+const FIXOS = (args.fixos ?? '').split(',').filter(Boolean)
 
 // Parâmetros otimizados, todos multiplicadores em escala log (0 = valor da literatura)
 const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse']
@@ -47,8 +51,15 @@ const LIMITES = {
   elipse: [-1, 0.7],
 }
 
+// valor efetivo de cada multiplicador: dentro dos limites, e 1 para os fixos
+function multiplicadores(x) {
+  return Object.fromEntries(
+    NOMES.map((nome, i) => [nome, FIXOS.includes(nome) ? 1 : Math.exp(Math.min(LIMITES[nome][1], Math.max(LIMITES[nome][0], x[i])))]),
+  )
+}
+
 function paraParametros(x) {
-  const v = Object.fromEntries(NOMES.map((nome, i) => [nome, Math.exp(Math.min(LIMITES[nome][1], Math.max(LIMITES[nome][0], x[i])))]))
+  const v = multiplicadores(x)
   return {
     ajustes: {
       velocidade: {
@@ -76,6 +87,19 @@ function erro(resultados, celula = 111) {
   let soma = 0
   for (const r of validos) soma += Math.min(3, Math.abs(Math.log(Math.max(r.avancoSim, celula / 2) / r.avancoObs)))
   return soma / validos.length
+}
+
+/** Resumo do teste que a tela mostra: casos que o ajuste não viu. */
+function validacao(relatorio) {
+  const { neutro, calibrado } = relatorio.teste
+  return {
+    desde: relatorio.configuracao.TREINO_ATE,
+    maxHoras: relatorio.configuracao.MAX_HORAS,
+    casos: calibrado.comCrescimento,
+    dentroDoDobro: calibrado.dentroDoDobro,
+    dentroDoDobroSemAjuste: neutro.dentroDoDobro,
+    razaoMediana: calibrado.razaoMediana,
+  }
 }
 
 /** Nelder-Mead simples. */
@@ -151,7 +175,11 @@ const objetivo = async (x) => {
 
 const neutro = NOMES.map(() => 0)
 const erroNeutroTreino = await objetivo(neutro)
-const otimo = await nelderMead(objetivo, neutro, 0.5, AVALIACOES)
+// o otimizador só anda nos parâmetros livres; os fixos ficam em 0 (literatura)
+const livres = NOMES.map((nome, i) => i).filter((i) => !FIXOS.includes(NOMES[i]))
+const completar = (parcial) => NOMES.map((_, i) => (livres.includes(i) ? parcial[livres.indexOf(i)] : 0))
+const parcial = await nelderMead((xl) => objetivo(completar(xl)), livres.map(() => 0), 0.5, AVALIACOES)
+const otimo = { ...parcial, x: completar(parcial.x) }
 const resumoTreino = {
   neutro: resumir(await treino.avaliar(paraParametros(neutro))),
   calibrado: resumir(await treino.avaliar(paraParametros(otimo.x))),
@@ -173,8 +201,9 @@ const porClasse = (resultados) =>
 const parametros = paraParametros(otimo.x)
 const relatorio = {
   data: new Date().toISOString(),
-  configuracao: { TREINO_ATE, FRACAO_TREINO, MAX_HORAS, AVALIACOES, avaliacoesFeitas: otimo.avaliacoes + 1 },
-  multiplicadores: Object.fromEntries(NOMES.map((nome, i) => [nome, Math.exp(otimo.x[i])])),
+  configuracao: { TREINO_ATE, FRACAO_TREINO, MAX_HORAS, AVALIACOES, FIXOS, avaliacoesFeitas: otimo.avaliacoes + 1 },
+  multiplicadores: multiplicadores(otimo.x),
+  noLimite: NOMES.filter((nome, i) => !FIXOS.includes(nome) && (otimo.x[i] <= LIMITES[nome][0] || otimo.x[i] >= LIMITES[nome][1])),
   erro: {
     treino: { neutro: erroNeutroTreino, calibrado: otimo.valor },
     teste: { neutro: erro(resultadosNeutro), calibrado: erro(resultadosCalibrado) },
@@ -183,10 +212,11 @@ const relatorio = {
   teste: {
     neutro: resumir(resultadosNeutro),
     calibrado: resumir(resultadosCalibrado),
+    porClasseNeutro: porClasse(resultadosNeutro),
     porClasseCalibrado: porClasse(resultadosCalibrado),
   },
 }
 writeFileSync(join(TRABALHO, 'calibracao.json'), JSON.stringify({ relatorio, historico }, null, 1))
-writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros }, null, 2)}\n`)
+writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros, validacao: validacao(relatorio) }, null, 2)}\n`)
 console.log(JSON.stringify(relatorio, null, 1))
 console.log(`pronto em ${segundos()} s`)

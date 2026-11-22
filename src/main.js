@@ -14,6 +14,9 @@ import { carbonoDoLavrado, noCaminhoDoFogo } from './impacto.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE } from './motor/parametros.js'
+import { textoDaValidacao } from './validacao.js'
+// os mesmos ajustes calibrados que o worker usa
+import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
 // empacotamento. O Vite empacota o worker e devolve a URL certa.
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -53,7 +56,12 @@ const el = {
   territorios: document.getElementById('territorios'),
   previsao: document.getElementById('previsao'),
   resultado: document.getElementById('resultado'),
+  validacao: document.getElementById('validacao'),
 }
+
+const textoValidacao = textoDaValidacao(calibracao)
+if (textoValidacao) el.validacao.textContent = textoValidacao
+else el.validacao.hidden = true
 
 const mapa = new maplibregl.Map({
   container: 'mapa',
@@ -184,7 +192,7 @@ function classeDaIgnicao(classes, n, celulas, climas) {
     const classe = classes[lin * n + col]
     contagem.set(classe, (contagem.get(classe) ?? 0) + 1)
   }
-  const queima = (classe) => climas.some((c) => comportamento(classe, c).cabeca > 0)
+  const queima = (classe) => climas.some((c) => comportamento(classe, c, calibracao.ajustes).cabeca > 0)
   const ordenadas = [...contagem.entries()].sort((a, b) => b[1] - a[1])
   return (ordenadas.find(([classe]) => queima(classe)) ?? ordenadas[0])?.[0] ?? CLASSE.NAO_QUEIMA
 }
@@ -224,7 +232,7 @@ function blocoDeImpacto({ itens, vegetacao }) {
 
 function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos, impacto, piorCasoHa }) {
   // a maior taxa da cabeça ao longo da previsão
-  const cabeca = Math.max(...climas.map((c) => comportamento(classe, c).cabeca))
+  const cabeca = Math.max(...climas.map((c) => comportamento(classe, c, calibracao.ajustes).cabeca))
   if (!(cabeca > 0)) {
     const motivo =
       classe === CLASSE.FLORESTA

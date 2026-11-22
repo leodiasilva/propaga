@@ -36,4 +36,62 @@ Avaliar todos os casos leva 81 segundos em 14 núcleos.
 
 ## Calibração
 
-Seção preenchida quando a otimização terminar.
+Rodada em 21/11/2026 por `scripts/calibracao/calibrar.mjs`:
+
+- **Otimização:** Nelder–Mead em escala log, com a derrubada datada (cada caso só vê cortes anteriores à própria data) e o relevo.
+- **Treino:** 1.401 pares de até 3 h antes de 01/07/2025.
+- **Teste:** 1.206 pares a partir dessa data, que o otimizador nunca viu. Em 871 deles o evento cresceu.
+- **Erro:** média do erro logarítmico do avanço, limitado a 3.
+
+### Duas variantes
+
+| | Sem ajuste | A: tudo livre | B: vento e elipse da literatura (adotada) |
+|---|---|---|---|
+| Erro no treino | 1,29 | 0,59 | 0,65 |
+| Erro no teste | 1,25 | 0,60 | 0,65 |
+| Avanço entre a metade e o dobro do observado (teste) | 28% | 64% | 62% |
+| Razão mediana simulado/observado (teste) | 1,86 | 1,20 | 1,21 |
+| Erro de direção mediano (teste) | 68° | 92° | 80° |
+
+Na variante A, três parâmetros pararam no limite: vento ×0,20, elipse ×0,37 e mata ×12. O otimizador "aprendeu" a desligar o vento e a deixar o fogo redondo. O motivo é a observação: a direção do crescimento visto pelo satélite é quase aleatória (item 4 acima), então o fogo redondo erra menos na média. Só que isso é fisicamente errado para o capim, em que o vento é o principal motor do fogo, e o erro de direção piorou (de 68° para 92°).
+
+Por isso adotamos a **variante B**:
+- vento e elipse ficam no valor da literatura (`--fixos vento,elipse`);
+- só a velocidade de cada classe é calibrada;
+- ela perde 2 pontos de acerto em relação à A, mas mantém a física e acerta melhor a direção.
+
+### Multiplicadores adotados (variante B)
+
+| Classe | Multiplicador | O que significa |
+|---|---|---|
+| Lavrado | ×0,28 | o modelo australiano de capim anda cerca de 3,5 vezes o fogo observado no lavrado, que é ralo, entremeado de solo exposto e, muitas vezes, combatido |
+| Pasto e lavoura | ×0,29 | o mesmo padrão |
+| Campo úmido | ×0,35 | o mesmo padrão |
+| Floresta (com a mata seca) | ×12, no limite | de 2,4 a 6 m/min: o que o satélite vê "na floresta" é sobretudo borda, capoeira e corte pequeno que o DETER e o PRODES não mapeiam; não é fogo de sub-bosque em mata fechada |
+| Derrubada recente | ×3,8 | só 8 casos com crescimento no teste; número frágil |
+
+Na tela, a mata só queima quando o usuário escolhe "mata seca". Com a mata úmida (padrão), ela continua barrando o fogo, como na literatura.
+
+### Acerto por classe no teste (variante B)
+
+| Classe | Casos com crescimento | Dentro do dobro, calibrado | Dentro do dobro, sem ajuste | Razão mediana, calibrado |
+|---|---|---|---|---|
+| Lavrado | 416 | 60% | 23% | 1,15 |
+| Floresta | 266 | 65% | 29% | 1,41 |
+| Pasto | 138 | 67% | 43% | 1,12 |
+| Campo úmido | 37 | 46% | 32% | 1,24 |
+| Derrubada | 8 | 25% | 25% | 4,07 |
+
+### Como ler esses números
+
+- **O ajuste descreve o fogo como o satélite o vê,** com combate e manejo incluídos (item 6 acima). Para o fogo livre num dia de vento forte, a projeção calibrada tende a ser otimista. Por isso o pior caso fica sempre na tela.
+- **A tela mostra o número do teste:** "Testado em 871 avanços reais de fogo vistos por satélite em Roraima desde 07/2025, que a calibração não viu. Em 62% deles, o avanço simulado ficou entre a metade e o dobro do observado (sem calibração: 28%)."
+- **Arquivos:**
+  - relatórios completos em `dados/trabalho/calibracao_A_livre.json` e `calibracao_B_fixos.json`, fora do git;
+  - ajustes em uso em `src/motor/calibracao.json`.
+
+### Pendências
+
+- Ajustar as amplitudes dos cenários pelo espalhamento medido: a razão simulado/observado tem quartis largos.
+- Separar a derrubada com mais casos: estender o período ou aceitar pares de até 6 h só para essa classe.
+- Conferir a extensão total com as cicatrizes do MapBiomas e do SIGGARR.

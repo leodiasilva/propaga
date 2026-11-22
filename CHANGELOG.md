@@ -2,6 +2,10 @@
 
 ## 21/11/2026
 
+- Motor calibrado com incêndios reais de Roraima. Nos 871 avanços de teste (de julho de 2025 em diante, nunca vistos na calibração), o avanço simulado fica entre a metade e o dobro do observado em 62% dos casos, contra 28% sem ajuste. A tela mostra esse número. O vento e a forma da elipse ficaram no valor da literatura, e só a velocidade de cada vegetação foi calibrada: lavrado ×0,28, pasto ×0,29, campo úmido ×0,35, mata seca ×12 e derrubada ×3,8. A variante com tudo livre acertava 2 pontos a mais, mas desligava o vento. Detalhes em `docs/pesquisa/calibracao.md`.
+- A taxa da cabeça mostrada no painel passa a usar os mesmos ajustes calibrados da simulação.
+- `calibrar.mjs`: opção `--fixos` para manter parâmetros no valor da literatura; o relatório mostra os multiplicadores efetivos e os que bateram no limite, e o resumo de validação vai junto com os ajustes.
+
 - Avaliação dos dados do Ibama (SISFOGO ROI e painéis do Prevfogo) em `docs/pesquisa/ibama-sisfogo.md`. Em Roraima, 79% dos incêndios registrados pelas brigadas federais foram apagados por combate direto, com mediana de 8 ha. Isso explica parte da lentidão observada pelo satélite. Os dados não entram na calibração: o ROI público vai só até 2021, e as queimas prescritas são totais anuais por brigada, sem posição.
 
 - Derrubada recente: `scripts/preparar_desmatamento.py` junta o corte raso do DETER e do PRODES (INPE, TerraBrasilis) num mapa datado. Floresta cortada nos últimos 24 meses vira a classe "derrubada recente", que queima como capim baixo, com velocidade calibrada à parte. Na calibração, cada caso só vê cortes anteriores à própria data.

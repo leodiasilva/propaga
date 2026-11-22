@@ -1,9 +1,24 @@
 {
-  "origem": "neutro: coeficientes da literatura, antes da calibração",
-  "data": null,
+  "origem": "scripts/calibracao/calibrar.mjs",
+  "data": "2026-11-22T00:06:33.246Z",
   "ajustes": {
-    "velocidade": { "1": 1, "2": 1, "3": 1, "4": 1 },
+    "velocidade": {
+      "1": 0.2797092900451377,
+      "2": 12.182493960703473,
+      "3": 0.28712885195360843,
+      "4": 0.34893400337774083,
+      "5": 3.75721242251445
+    },
     "vento": 1,
     "elipse": 1
+  },
+  "umidadeSerrapilheira": 15,
+  "validacao": {
+    "desde": "2025-07-01",
+    "maxHoras": 3,
+    "casos": 871,
+    "dentroDoDobro": 0.6153846153846154,
+    "dentroDoDobroSemAjuste": 0.2835820895522388,
+    "razaoMediana": 1.2071068286895752
   }
 }
