@@ -1,6 +1,8 @@
 // Previsão do tempo por hora (Open-Meteo) convertida no clima que o motor usa.
 
 const API = 'https://api.open-meteo.com/v1/forecast'
+// sem resposta nesse tempo, a busca desiste e quem chamou segue sem a previsão
+const TEMPO_LIMITE_MS = 12_000
 export const HORAS_DE_PREVISAO = 13 // a hora atual e as 12 seguintes
 
 /**
@@ -120,7 +122,7 @@ export async function buscarChuvaRecente({ lon, lat }) {
     forecast_days: '1',
     timezone: 'America/Boa_Vista',
   })
-  const resposta = await fetch(`${API}?${parametros}`)
+  const resposta = await fetch(`${API}?${parametros}`, { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
   if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
   const { daily } = await resposta.json()
   // o último valor é hoje, ainda incompleto
@@ -143,7 +145,7 @@ export async function buscarPrevisao({ lon, lat }) {
     wind_speed_unit: 'kmh',
     timezone: 'America/Boa_Vista',
   })
-  const resposta = await fetch(`${API}?${parametros}`)
+  const resposta = await fetch(`${API}?${parametros}`, { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
   if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
   return resposta.json()
 }

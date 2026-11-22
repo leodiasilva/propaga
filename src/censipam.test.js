@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { CAMADA, frentesDoEvento, limpar, urlDaCamada } from './censipam.js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { buscarPainel, CAMADA, frentesDoEvento, limpar, urlDaCamada } from './censipam.js'
 
 describe('endereço da consulta', () => {
   it('pede GeoJSON da camada dentro da caixa', () => {
@@ -53,5 +53,59 @@ describe('frentes de ignição de um evento', () => {
 
   it('evento sem frente nenhuma', () => {
     expect(frentesDoEvento(frentes, 99)).toEqual({ frentes: [], recentes: false, horas: null })
+  })
+})
+
+describe('tempo-limite do Censipam', () => {
+  const CAIXA = [-64.9, -1.7, -58.8, 5.4]
+  const vazio = { type: 'FeatureCollection', features: [] }
+  const COPIA = { eventos: vazio, frentes: vazio, alertas: vazio, quando: '2026-11-22T12:00:00.000Z' }
+  let controles
+
+  beforeEach(() => {
+    controles = []
+    // no lugar do relógio: o teste dispara o estouro quando quiser
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      const controle = new AbortController()
+      controles.push(controle)
+      return controle.signal
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  /** Servidor que nunca responde: só o sinal encerra a espera. */
+  const semResposta = (url, { signal } = {}) =>
+    new Promise((_, rejeitar) => signal?.addEventListener('abort', () => rejeitar(signal.reason)))
+  const estourar = () => controles.forEach((c) => c.abort(new DOMException('signal timed out', 'TimeoutError')))
+
+  it('sem resposta em 15 s, devolve a cópia guardada no navegador', async () => {
+    vi.stubGlobal('fetch', vi.fn(semResposta))
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(COPIA), setItem() {} })
+    const promessa = buscarPainel(CAIXA)
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(15_000)
+    estourar()
+    expect(await promessa).toEqual({ ...COPIA, doCache: true })
+  })
+
+  it('sem resposta e sem cópia, o erro chega a quem chamou', async () => {
+    vi.stubGlobal('fetch', vi.fn(semResposta))
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })
+    const promessa = buscarPainel(CAIXA)
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(15_000)
+    estourar()
+    await expect(promessa).rejects.toMatchObject({ name: 'TimeoutError' })
+  })
+
+  it('com a rede funcionando, devolve as três camadas e guarda a cópia', async () => {
+    const guardar = vi.fn()
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(vazio)))
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: guardar })
+    const painel = await buscarPainel(CAIXA)
+    expect(painel).toMatchObject({ eventos: vazio, frentes: vazio, alertas: vazio, doCache: false })
+    expect(guardar).toHaveBeenCalledOnce()
   })
 })

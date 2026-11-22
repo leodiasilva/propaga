@@ -3,6 +3,8 @@
 
 const WFS = 'https://panorama.sipam.gov.br/geoserver/painel_do_fogo/ows'
 const CHAVE_DO_CACHE = 'propaga:painel-do-fogo'
+// a carga dos eventos pesa cerca de 800 kB; sem resposta nesse tempo, vale a cópia guardada
+const TEMPO_LIMITE_MS = 15_000
 
 export const CAMADA = Object.freeze({
   EVENTOS: 'mv_evento_filtro', // eventos ativos e em observação
@@ -71,7 +73,7 @@ export function frentesDoEvento(frentes, idEvento) {
 }
 
 async function buscarCamada(camada, caixa) {
-  const resposta = await fetch(urlDaCamada(camada, caixa))
+  const resposta = await fetch(urlDaCamada(camada, caixa), { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
   if (!resposta.ok) throw new Error(`Censipam respondeu ${resposta.status}`)
   return limpar(await resposta.json())
 }

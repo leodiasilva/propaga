@@ -6,6 +6,7 @@ import { passagensDoGeoJSON } from './observacoes.js'
 
 const WFS = 'https://panorama.sipam.gov.br/geoserver/painel_do_fogo/ows'
 const CAMPOS = 'id_evento,dt_passagem,q_focos,area_acumulada_ha,geom_acumulada'
+const TEMPO_LIMITE_MS = 12_000
 
 /** Endereço da consulta das passagens de um evento. O ID só pode ser um número inteiro. */
 export function urlDasPassagens(idEvento) {
@@ -30,9 +31,15 @@ export function urlDasPassagens(idEvento) {
  * @param {typeof fetch} [buscar] para teste
  */
 export async function buscarPassagens(idEvento, buscar = fetch) {
-  const resposta = await buscar(urlDasPassagens(idEvento))
-  if (!resposta.ok) throw new Error(`Painel do Fogo respondeu ${resposta.status}`)
-  const passagens = passagensDoGeoJSON(await resposta.json())
-  if (passagens.length === 0) throw new Error(`Evento ${idEvento} não encontrado no Painel do Fogo`)
-  return passagens
+  try {
+    const resposta = await buscar(urlDasPassagens(idEvento), { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
+    if (!resposta.ok) throw new Error(`Painel do Fogo respondeu ${resposta.status}`)
+    const passagens = passagensDoGeoJSON(await resposta.json())
+    if (passagens.length === 0) throw new Error(`Evento ${idEvento} não encontrado no Painel do Fogo`)
+    return passagens
+  } catch (erro) {
+    // estouro do tempo-limite: a tela mostra a mensagem do erro, então ela vai em português
+    if (erro?.name === 'TimeoutError') throw new Error('O Painel do Fogo demorou demais para responder. Tente de novo.')
+    throw erro
+  }
 }

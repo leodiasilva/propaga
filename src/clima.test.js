@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  buscarChuvaRecente,
+  buscarPrevisao,
   climasDaPrevisao,
   curaPeloVerdor,
   deficitDePressaoDeVapor,
@@ -116,5 +118,48 @@ describe('cura do capim pelo verdor relativo do NDVI', () => {
     expect(curaPeloVerdor(0.9, 0.3, 0.8)).toBe(0)
     expect(curaPeloVerdor(0.5, 0.5, 0.5)).toBeNull()
     expect(curaPeloVerdor(Number.NaN, 0.3, 0.8)).toBeNull()
+  })
+})
+
+describe('tempo-limite do Open-Meteo', () => {
+  const PONTO = { lon: -60.67, lat: 2.82 }
+  let controles
+
+  beforeEach(() => {
+    controles = []
+    // no lugar do relógio: o teste dispara o estouro quando quiser
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      const controle = new AbortController()
+      controles.push(controle)
+      return controle.signal
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  /** Servidor que nunca responde: só o sinal encerra a espera. */
+  const semResposta = (url, { signal } = {}) =>
+    new Promise((_, rejeitar) => signal?.addEventListener('abort', () => rejeitar(signal.reason)))
+  const estourar = () => controles.forEach((c) => c.abort(new DOMException('signal timed out', 'TimeoutError')))
+
+  it.each([
+    ['a previsão', buscarPrevisao],
+    ['a chuva recente', buscarChuvaRecente],
+  ])('%s desiste depois de 12 s sem resposta', async (_, buscar) => {
+    vi.stubGlobal('fetch', vi.fn(semResposta))
+    const promessa = buscar(PONTO)
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(12_000)
+    estourar()
+    await expect(promessa).rejects.toMatchObject({ name: 'TimeoutError' })
+  })
+
+  it('com a rede funcionando, devolve o mesmo de antes', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ daily: { precipitation_sum: [0, null, 4.2, 9] } })))
+    expect(await buscarChuvaRecente(PONTO)).toEqual([0, 0, 4.2])
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ hourly: { time: [] } })))
+    expect(await buscarPrevisao(PONTO)).toEqual({ hourly: { time: [] } })
   })
 })
