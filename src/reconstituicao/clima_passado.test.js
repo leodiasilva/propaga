@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { climasAPartirDe, climasDoPassado, urlDaChuvaAntesDe, urlDoClimaPassado } from './clima_passado.js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  buscarClimaPassado,
+  buscarMataNaData,
+  climasAPartirDe,
+  climasDoPassado,
+  urlDaChuvaAntesDe,
+  urlDoClimaPassado,
+} from './clima_passado.js'
 
 const DIA = 86400000
 const agora = Date.UTC(2026, 10, 22, 12)
@@ -72,5 +79,62 @@ describe('climasAPartirDe', () => {
   it('devolve lista vazia se o instante é depois do último dado', () => {
     const climas = climasDoPassado(resposta(), {})
     expect(climasAPartirDe(climas, Date.UTC(2026, 1, 17))).toEqual([])
+  })
+})
+
+describe('tempo-limite do clima passado', () => {
+  const periodo = { ...ponto, inicio: agora - 40 * DIA, fim: agora - 39 * DIA }
+  let controles
+
+  beforeEach(() => {
+    controles = []
+    // no lugar do relógio: o teste dispara o estouro quando quiser
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      const controle = new AbortController()
+      controles.push(controle)
+      return controle.signal
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  /** Servidor que nunca responde: só o sinal encerra a espera. */
+  const semResposta = (url, { signal } = {}) =>
+    new Promise((_, rejeitar) => signal?.addEventListener('abort', () => rejeitar(signal.reason)))
+  const estourar = () => controles.forEach((c) => c.abort(new DOMException('signal timed out', 'TimeoutError')))
+
+  it.each([
+    ['o clima da época', () => buscarClimaPassado(periodo)],
+    ['a chuva antes da data', () => buscarMataNaData({ ...ponto, data: agora - 40 * DIA })],
+  ])('%s desiste depois de 12 s sem resposta e avisa em português', async (_, buscar) => {
+    vi.stubGlobal('fetch', vi.fn(semResposta))
+    const promessa = buscar()
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(12_000)
+    estourar()
+    await expect(promessa).rejects.toThrow('O serviço de clima demorou demais para responder. Tente de novo.')
+  })
+
+  it('o estouro durante a leitura do corpo dá o mesmo aviso', async () => {
+    const lento = async (url, { signal } = {}) => ({ ok: true, status: 200, json: () => semResposta(url, { signal }) })
+    vi.stubGlobal('fetch', vi.fn(lento))
+    const promessa = buscarClimaPassado(periodo)
+    await Promise.resolve() // deixa a resposta chegar; o corpo fica preso
+    estourar()
+    await expect(promessa).rejects.toThrow(/demorou demais/)
+  })
+
+  it('erro de rede e resposta de erro passam como antes', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(buscarClimaPassado(periodo)).rejects.toBeInstanceOf(TypeError)
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })))
+    await expect(buscarClimaPassado(periodo)).rejects.toThrow('Open-Meteo respondeu 503')
+  })
+
+  it('com a rede funcionando, devolve o mesmo de antes', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ daily: { precipitation_sum: [20, 0, null, 0] } })))
+    expect((await buscarMataNaData({ ...ponto, data: agora - 40 * DIA })).dias).toBe(3)
   })
 })

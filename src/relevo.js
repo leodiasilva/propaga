@@ -35,6 +35,8 @@ export function montarAltitude(meta, col0, lin0, n, blocos) {
   return saida
 }
 
+// sem resposta nesse tempo, a busca do bloco desiste (e não fica guardada)
+const TEMPO_LIMITE_MS = 20_000
 const cache = new Map()
 
 async function carregarBloco(base, bloco) {
@@ -43,10 +45,13 @@ async function carregarBloco(base, bloco) {
     cache.set(
       chave,
       (async () => {
-        const resposta = await fetch(`${base}${chave}.png`)
+        const resposta = await fetch(`${base}${chave}.png`, { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
         // bloco fora do Brasil: sem altitude (404, ou o index.html que alguns
         // servidores devolvem com status 200)
-        if (!resposta.ok || !(resposta.headers.get('content-type') ?? '').startsWith('image/')) return null
+        if (resposta.status === 404) return null
+        // outro status de erro (5xx, 429) é falha de rede: lança e não fica guardado
+        if (!resposta.ok) throw new Error(`O servidor respondeu ${resposta.status} ao bloco ${chave} do relevo`)
+        if (!(resposta.headers.get('content-type') ?? '').startsWith('image/')) return null
         const imagem = await createImageBitmap(await resposta.blob(), {
           colorSpaceConversion: 'none',
           premultiplyAlpha: 'none',
@@ -58,7 +63,10 @@ async function carregarBloco(base, bloco) {
         const ctx = canvas.getContext('2d', { willReadFrequently: true })
         ctx.drawImage(imagem, 0, 0)
         return decodificarAltitude(ctx.getImageData(0, 0, imagem.width, imagem.height).data)
-      })(),
+      })().catch((erro) => {
+        // estouro do tempo-limite: a tela dos incêndios passados mostra a mensagem do erro, então ela vai em português
+        throw erro?.name === 'TimeoutError' ? new Error('O relevo demorou demais para carregar. Tente de novo.') : erro
+      }),
     )
     // erro de rede não fica guardado: a próxima simulação busca o bloco de novo
     cache.get(chave).catch(() => cache.delete(chave))

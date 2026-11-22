@@ -9,6 +9,7 @@ const PREVISAO = 'https://api.open-meteo.com/v1/forecast'
 const DIA = 86400000
 const DIAS_DE_ATRASO_DO_ARQUIVO = 7
 const HORARIAS = 'wind_speed_10m,wind_direction_10m,relative_humidity_2m,temperature_2m'
+const TEMPO_LIMITE_MS = 12_000
 
 const dia = (ms) => new Date(ms).toISOString().slice(0, 10)
 const recente = (ate, agora) => agora - ate < DIAS_DE_ATRASO_DO_ARQUIVO * DIA
@@ -67,9 +68,15 @@ export function climasAPartirDe(climas, tempo) {
 }
 
 async function pedir(url) {
-  const resposta = await fetch(url)
-  if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
-  return resposta.json()
+  try {
+    const resposta = await fetch(url, { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
+    if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
+    return await resposta.json()
+  } catch (erro) {
+    // estouro do tempo-limite: a tela mostra a mensagem do erro, então ela vai em português
+    if (erro?.name === 'TimeoutError') throw new Error('O serviço de clima demorou demais para responder. Tente de novo.')
+    throw erro
+  }
 }
 
 /** Clima horário de `inicio` a `fim` (ms), em UTC, para o ponto. */

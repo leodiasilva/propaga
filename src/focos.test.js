@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { arquivoDoDia, descreverSatelite, focosParaGeoJSON, lerFocosCsv, sensorDoSatelite } from './focos.js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { arquivoDoDia, buscarFocos, descreverSatelite, focosParaGeoJSON, lerFocosCsv, sensorDoSatelite } from './focos.js'
 
 // trecho real do formato publicado pelo INPE (valores de exemplo)
 const CSV = `id,lat,lon,data_hora_gmt,satelite,municipio,estado,pais,municipio_id,estado_id,pais_id,numero_dias_sem_chuva,precipitacao,risco_fogo,bioma,frp
@@ -70,5 +70,50 @@ describe('sensor e resolução de cada satélite', () => {
     expect(descreverSatelite('GOES-19')).toBe('GOES-19 (ABI, 2 km)')
     expect(descreverSatelite('METOP-B')).toBe('METOP-B (AVHRR, 1,1 km)')
     expect(descreverSatelite('XYZ')).toBe('XYZ')
+  })
+})
+
+describe('tempo-limite dos focos do INPE', () => {
+  let controles
+
+  beforeEach(() => {
+    controles = []
+    // no lugar do relógio: o teste dispara o estouro quando quiser
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      const controle = new AbortController()
+      controles.push(controle)
+      return controle.signal
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  /** Servidor que nunca responde: só o sinal encerra a espera. */
+  const semResposta = (url, { signal } = {}) =>
+    new Promise((_, rejeitar) => signal?.addEventListener('abort', () => rejeitar(signal.reason)))
+  const estourar = () => controles.forEach((c) => c.abort(new DOMException('signal timed out', 'TimeoutError')))
+
+  it('sem resposta em 12 s nos dois dias, desiste com o erro de sempre', async () => {
+    vi.stubGlobal('fetch', vi.fn(semResposta))
+    const promessa = buscarFocos()
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(12_000)
+    estourar()
+    await expect(promessa).rejects.toThrow('Não foi possível buscar os focos do INPE')
+  })
+
+  it('um dia sem resposta é ignorado, como o dia que falha', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(CSV)).mockImplementation(semResposta))
+    const promessa = buscarFocos()
+    await Promise.resolve()
+    estourar()
+    expect(await promessa).toEqual(lerFocosCsv(CSV))
+  })
+
+  it('com a rede funcionando, junta os focos dos dois dias', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(CSV)))
+    expect(await buscarFocos()).toHaveLength(2 * lerFocosCsv(CSV).length)
   })
 })

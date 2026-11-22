@@ -1,6 +1,8 @@
 // Focos de calor do Programa Queimadas do INPE: CSV diário, aberto e sem chave.
 
 const BASE = 'https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/'
+// sem resposta nesse tempo, o dia conta como falho
+const TEMPO_LIMITE_MS = 12_000
 
 /**
  * Lê o CSV diário do INPE e devolve os focos de um estado.
@@ -95,7 +97,7 @@ export async function buscarFocos(agora = new Date()) {
   const dias = [agora, new Date(agora.getTime() - 24 * 3600 * 1000)]
   const resultados = await Promise.allSettled(
     dias.map(async (dia) => {
-      const resposta = await fetch(BASE + arquivoDoDia(dia))
+      const resposta = await fetch(BASE + arquivoDoDia(dia), { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
       if (!resposta.ok) throw new Error(`INPE respondeu ${resposta.status}`)
       return lerFocosCsv(await resposta.text())
     }),

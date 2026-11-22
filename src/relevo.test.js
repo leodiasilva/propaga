@@ -44,7 +44,14 @@ describe('carga dos blocos de altitude pela rede', () => {
     })
   })
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  /** Servidor que nunca responde: só o sinal encerra a espera. */
+  const semResposta = (url, { signal } = {}) =>
+    new Promise((_, rejeitar) => signal?.addEventListener('abort', () => rejeitar(signal.reason)))
 
   it('depois de uma falha de rede, a simulação seguinte busca o bloco de novo', async () => {
     const buscar = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockImplementation(async () => png())
@@ -77,5 +84,30 @@ describe('carga dos blocos de altitude pela rede', () => {
     expect(semAltitude(await carregarAltitude(META_REDE, 'dados/', 0, 0, 2))).toBe(true)
     await carregarAltitude(META_REDE, 'dados/', 0, 0, 2)
     expect(buscar).toHaveBeenCalledOnce()
+  })
+
+  it.each([500, 503, 429])('resposta %i é erro de rede: lança e a simulação seguinte busca de novo', async (status) => {
+    const buscar = vi.fn().mockResolvedValueOnce(new Response('', { status })).mockImplementation(async () => png())
+    vi.stubGlobal('fetch', buscar)
+    await expect(carregarAltitude(META_REDE, 'dados/', 0, 0, 2)).rejects.toThrow(String(status))
+    expect([...(await carregarAltitude(META_REDE, 'dados/', 0, 0, 2))]).toEqual([85, 85, 85, 85])
+    expect(buscar).toHaveBeenCalledTimes(2)
+  })
+
+  it('sem resposta em 20 s, desiste, avisa em português e não guarda a falha', async () => {
+    const controles = []
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      controles.push(new AbortController())
+      return controles.at(-1).signal
+    })
+    const buscar = vi.fn(semResposta)
+    vi.stubGlobal('fetch', buscar)
+    const promessa = carregarAltitude(META_REDE, 'dados/', 0, 0, 2)
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(20_000)
+    controles.forEach((c) => c.abort(new DOMException('signal timed out', 'TimeoutError')))
+    await expect(promessa).rejects.toThrow('O relevo demorou demais para carregar. Tente de novo.')
+    buscar.mockImplementation(async () => png())
+    expect([...(await carregarAltitude(META_REDE, 'dados/', 0, 0, 2))]).toEqual([85, 85, 85, 85])
+    expect(buscar).toHaveBeenCalledTimes(2)
   })
 })
