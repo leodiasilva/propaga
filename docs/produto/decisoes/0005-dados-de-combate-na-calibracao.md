@@ -1,6 +1,6 @@
 # ADR 0005: usar pontos de combate do CBMRR só para rotular casos da calibração
 
-**Data:** 21/11/2026 · **Situação:** não adotada em 21/11/2026: o dono decidiu seguir sem os dados de combate nesta competição. Fica como registro e como próximo passo do produto · Altera a regra 2 do `CLAUDE.md` deste projeto
+**Data:** 21/11/2026 · **Situação:** não adotada em 21/11/2026: o dono decidiu seguir sem os dados de combate nesta competição. Em 22/11/2026 o dono extraiu os registros de combate e o teste de valor deu **negativo** (seção "Resultado do teste"); a decisão se mantém · Altera a regra 2 do `CLAUDE.md` deste projeto (alteração não aplicada)
 
 ## Contexto
 
@@ -41,3 +41,25 @@ O que continua proibido: qualquer código do IGNIS ou de outro sistema da casa (
 
 - **Spark** é um sistema do CBMRR. Vale para ele o mesmo que para o IGNIS: dado só nas condições acima, código nunca.
 - **A camada pública de notificações de combate do Painel do Fogo não existe** no serviço do Censipam. Não há fonte pública para esse dado; o único caminho é a extração autorizada.
+
+## Resultado do teste (22/11/2026)
+
+O dono extraiu os registros de combate do IGNIS (as duas temporadas, 11/2024 a 04/2026), com posição e hora de início, para `dados/brutos/combate/`, que o git ignora. Nada desse arquivo está no repositório. O teste é `scripts/calibracao/rotular_combate.mjs`, com os critérios escritos antes de rodar:
+
+1. pelo menos 80 casos combatidos com avanço observado, no capim (lavrado, pasto e campo úmido), entre os pares de até 3 h;
+2. diferença de erro entre casos combatidos e não combatidos **do mesmo evento** de pelo menos 0,40 no log (fator 1,5), com intervalo de confiança de 95% acima de zero.
+
+A comparação dentro do mesmo evento é a que vale: o combate se concentra em eventos grandes e longos, que já erram diferente, e a comparação geral fica inflada.
+
+**Resultado: os dois critérios falharam.**
+
+- **Casos de menos.** Na configuração fixada antes (combate a até 3 km do evento, durando 6 h), só 15 casos combatidos com avanço entraram na conta. Aumentando raio e duração, 54. Com pares de até 12 h, 126.
+- **Efeito pequeno.** No cenário mais generoso (5 km, 12 h, pares de até 12 h, 34 eventos pareados), a diferença dentro do evento foi de +0,16 no log, ou fator 1,2, com intervalo de −0,24 a +0,56. A direção é a esperada (o motor superestima mais onde houve combate), mas não se distingue de zero. A diferença geral, inflada pelo tamanho do evento, ficou entre +0,28 e +0,56.
+- **Por que há tão poucos casos.** A maior parte dos combates registrados não coincide, no espaço e no tempo, com nenhum evento do Censipam: são fogos pequenos ou que o satélite não registra como evento. O cruzamento em si é real: com as datas de combate deslocadas de 7 e de 14 dias, ele cai para 0 ou 1 caso, e a hora do arquivo está em UTC (o pico de coincidência é em zero).
+
+**Consequências**
+
+- A ADR continua **não adotada** e a regra 2 do `CLAUDE.md` não muda. A calibração segue sem rótulo de combate, e a ressalva de que o ajuste descreve "o fogo como o satélite o vê, com combate incluído" continua valendo ([calibracao.md](../../pesquisa/calibracao.md)).
+- O combate explica, no máximo, uma parte pequena do erro do motor no lavrado. O multiplicador de 0,28 do lavrado vem sobretudo do modelo de capim, não do combate.
+- O teste fica reproduzível para quem tiver o arquivo: `node scripts/calibracao/rotular_combate.mjs --combate dados/brutos/combate/combate.csv`, com colunas `lat,lon,inicio,fim`.
+- **Publicação como dado aberto** pelo CBMRR é decisão à parte e não depende do Propaga. Se acontecer, só as ações de combate (e, se quiser, queima prescrita e aceiro), com posição e hora. As colunas de usuário, foto, instituição e as visitas a propriedades, que expõem moradores, ficam de fora.
