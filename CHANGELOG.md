@@ -2,6 +2,7 @@
 
 ## 22/11/2026
 
+- Pior caso sem o enfraquecimento: só o cenário provável (o fogo típico) leva a meia-vida, e as cinco variações do pior caso são fogo livre. A cobertura do pior caso voltou a 81% no treino e 87% no teste (com o enfraquecimento nas variações de vento, tinha caído para 76% e 82%).
 - README atualizado com a validação nova: até 3 h, 65% dentro do dobro (lavrado 61%, floresta 71%, pasto 72%); de 6 a 12 h, 27%; o pior caso cobre 82%. O README também explica a meia-vida e diz que, sem o Censipam, só tem cópia dos eventos quem já abriu a demo naquele navegador. **Nota sobre a entrada da validação com o GOES, mais abaixo:** os 1.679 casos, 6% e 6,8 vêm de uma amostra de 70 dias de 09/2023 a 11/2026, com treino e teste. A tela e o README usam todos os pares de 6 a 12 h do período de teste (1.870 casos), que davam 7,5% e 6,65 antes do enfraquecimento. A diferença está explicada em `docs/pesquisa/satelites-de-fogo.md`.
 - `scripts/baixar_camadas_base.py` baixa as camadas do SIGGARR (localidades e rodovias) e a hidrografia da ANA (pelo BDQueimadas), que o preparo do território e o estudo de barreiras leem de `dados/brutos/`. O passo a passo está em `docs/dados/fontes.md`.
 - Correções de documentação: o regulamento não veda dado real de incidente (`docs/pesquisa/painel-do-fogo-censipam.md`), e o padrão da tela é a mata automática (`docs/pesquisa/calibracao.md`).

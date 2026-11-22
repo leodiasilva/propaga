@@ -63,10 +63,9 @@ describe('estradas e rios no pior caso', () => {
 })
 
 describe('enfraquecimento no pior caso', () => {
-  it('o cenário de fogo mais rápido tira o enfraquecimento: o fogo livre segue forte', () => {
+  it('só o provável enfraquece; todas as variações do pior caso são fogo livre', () => {
     const ajustes = { velocidade: {}, decaimento: { meiaVidaHoras: 4 } }
-    const rapido = VARIACOES.find((v) => v.velocidade === 2)
-    expect(ajustesDaVariacao(ajustes, rapido).decaimento).toBeUndefined()
-    expect(ajustesDaVariacao(ajustes, VARIACOES[1]).decaimento).toEqual({ meiaVidaHoras: 4 })
+    expect(ajustesDaVariacao(ajustes, VARIACOES[0]).decaimento).toEqual({ meiaVidaHoras: 4 })
+    for (const v of VARIACOES.slice(1)) expect(ajustesDaVariacao(ajustes, v).decaimento).toBeUndefined()
   })
 })

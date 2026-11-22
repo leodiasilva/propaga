@@ -8,13 +8,17 @@
 // do motor é maior que o da previsão. Com ×2 e a mata queimando pela borda,
 // o pior caso alcança o avanço observado em 81% dos casos de treino e 87% dos
 // de teste, com a mata automática pelos dias sem chuva (o padrão da tela).
+// Medido de novo em 22/11, depois da meia-vida: o provável é o fogo típico,
+// que enfraquece com as horas; as cinco variações do pior caso são fogo livre,
+// sem enfraquecimento, e a cobertura ficou nos mesmos 81% e 87%.
 // Aumentar só o vento e a umidade, mesmo com o triplo das amplitudes, cobria
 // 75% do treino e quase nada mudava na mata.
 
 import { CLASSE } from './motor/parametros.js'
 
 export const VARIACOES = Object.freeze([
-  { nome: 'provável', vento: 1, giro: 0, umidade: 1 },
+  // o provável é o fogo típico: o único cenário com o enfraquecimento (meia-vida)
+  { nome: 'provável', vento: 1, giro: 0, umidade: 1, tipico: true },
   { nome: 'vento mais forte e ar mais seco', vento: 1.25, giro: 0, umidade: 0.85 },
   { nome: 'vento girando à esquerda', vento: 1.1, giro: -20, umidade: 0.9 },
   { nome: 'vento girando à direita', vento: 1.1, giro: 20, umidade: 0.9 },
@@ -31,10 +35,15 @@ export const VARIACOES = Object.freeze([
  */
 export function ajustesDaVariacao(ajustes = {}, variacao) {
   const fator = variacao.velocidade ?? 1
-  // no pior caso, estradas e rios não seguram: o fogo pode saltar
-  if (variacao.linhasNaoSeguram && (ajustes.linhas || ajustes.decaimento)) {
-    // no pior caso também não há enfraquecimento: o fogo livre segue forte
-    const { linhas, decaimento, ...resto } = ajustes
+  // só o provável é o fogo típico, que enfraquece com as horas; as variações
+  // que formam o pior caso são fogo livre e seguem fortes
+  if (!variacao.tipico && ajustes.decaimento) {
+    const { decaimento, ...resto } = ajustes
+    return ajustesDaVariacao(resto, variacao)
+  }
+  // no fogo mais rápido, estradas e rios não seguram: o fogo pode saltar
+  if (variacao.linhasNaoSeguram && ajustes.linhas) {
+    const { linhas, ...resto } = ajustes
     return ajustesDaVariacao(resto, { ...variacao, linhasNaoSeguram: false })
   }
   if (fator === 1) return ajustes

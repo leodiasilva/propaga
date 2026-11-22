@@ -285,6 +285,8 @@ A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos
 - (b) curtos de 61,5% para 64,6%, subiram ✓;
 - (c) o pior caso, com a mata automática, cobre 82,3% dos avanços curtos no teste (era 87%; no treino, 76%) ✓.
 
+**Correção do pior caso (passo 0, 22/11):** na primeira versão, só a variação de fogo duas vezes mais rápido ficava sem o enfraquecimento; as quatro variações de vento enfraqueciam, e o envelope encolheu (76% no treino, abaixo da meta de 80%). Pelo desenho, o provável é o fogo típico e o pior caso é o fogo livre. Por isso só o provável leva a meia-vida. Medido de novo (`espalhamento.mjs --mata auto --mata-seca-no-rapido 15`): o pior caso cobre **81,3% no treino e 86,7% no teste**, os mesmos valores de antes da meia-vida.
+
 **O que muda:**
 - O cenário provável descreve o fogo típico, com noite e combate.
 - O cenário de fogo mais rápido não tem enfraquecimento nem atrito de linhas: cobre o fogo livre.
