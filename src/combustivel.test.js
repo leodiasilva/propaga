@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { blocosDaJanela, chaveDoBloco, montarJanela } from './combustivel.js'
 
 // grade pequena: 8 x 8 células em blocos de 4 x 4
@@ -52,5 +52,64 @@ describe('montagem da janela', () => {
     semUm.delete('c1_l0')
     const janela = montarJanela(META, 2, 0, 4, semUm)
     expect([...janela.subarray(0, 4)]).toEqual([12, 13, 0, 0])
+  })
+})
+
+describe('carga dos blocos pela rede', () => {
+  // um bloco só, de 4 x 4 células; cada pixel cinza 30 vale a classe 3
+  const META_REDE = { colunas: 4, linhas: 4, bloco: 4, passoCinza: 10 }
+  const png = () => new Response('png', { headers: { 'content-type': 'image/png' } })
+  const html = () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })
+  let carregarJanela
+
+  beforeEach(async () => {
+    vi.resetModules() // cada teste começa com o cache de blocos vazio
+    ;({ carregarJanela } = await import('./combustivel.js'))
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 4, height: 4 })))
+    vi.stubGlobal('document', {
+      createElement: () => ({
+        getContext: () => ({
+          drawImage() {},
+          getImageData: () => ({ data: new Uint8ClampedArray(4 * 4 * 4).fill(30) }),
+        }),
+      }),
+    })
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('depois de uma falha de rede, a simulação seguinte busca o bloco de novo', async () => {
+    const buscar = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockImplementation(async () => png())
+    vi.stubGlobal('fetch', buscar)
+    await expect(carregarJanela(META_REDE, 'dados/', 0, 0, 4)).rejects.toThrow('Failed to fetch')
+    const classes = await carregarJanela(META_REDE, 'dados/', 0, 0, 4)
+    expect([...classes]).toEqual(new Array(16).fill(3))
+    expect(buscar).toHaveBeenCalledTimes(2)
+  })
+
+  it('bloco que volta como HTML com status 200 conta como ausente', async () => {
+    const buscar = vi.fn(async () => html())
+    vi.stubGlobal('fetch', buscar)
+    const classes = await carregarJanela(META_REDE, 'dados/', 0, 0, 4)
+    expect([...classes]).toEqual(new Array(16).fill(0))
+    expect(createImageBitmap).not.toHaveBeenCalled()
+    // ausente de verdade: fica guardado, sem nova busca
+    await carregarJanela(META_REDE, 'dados/', 0, 0, 4)
+    expect(buscar).toHaveBeenCalledOnce()
+  })
+
+  it('imagem que não decodifica conta como ausente', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => png()))
+    createImageBitmap.mockRejectedValue(new DOMException('The source image could not be decoded.', 'InvalidStateError'))
+    const classes = await carregarJanela(META_REDE, 'dados/', 0, 0, 4)
+    expect([...classes]).toEqual(new Array(16).fill(0))
+  })
+
+  it('bloco que o servidor não tem (404) segue como ausente e fica guardado', async () => {
+    const buscar = vi.fn(async () => new Response('', { status: 404 }))
+    vi.stubGlobal('fetch', buscar)
+    expect([...(await carregarJanela(META_REDE, 'dados/', 0, 0, 4))]).toEqual(new Array(16).fill(0))
+    await carregarJanela(META_REDE, 'dados/', 0, 0, 4)
+    expect(buscar).toHaveBeenCalledOnce()
   })
 })

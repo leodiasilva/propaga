@@ -49,8 +49,10 @@ async function carregarBloco(meta, base, bloco) {
       chave,
       (async () => {
         const resposta = await fetch(`${base}${chave}.png`)
-        if (!resposta.ok) return null
-        const imagem = await createImageBitmap(await resposta.blob(), { colorSpaceConversion: 'none' })
+        // bloco ausente: 404, ou o index.html que alguns servidores devolvem com status 200
+        if (!resposta.ok || !(resposta.headers.get('content-type') ?? '').startsWith('image/')) return null
+        const imagem = await createImageBitmap(await resposta.blob(), { colorSpaceConversion: 'none' }).catch(() => null)
+        if (!imagem) return null // não decodificou: também conta como ausente
         const canvas = document.createElement('canvas')
         canvas.width = imagem.width
         canvas.height = imagem.height
@@ -62,6 +64,8 @@ async function carregarBloco(meta, base, bloco) {
         return classes
       })(),
     )
+    // erro de rede não fica guardado: a próxima simulação busca o bloco de novo
+    cache.get(chave).catch(() => cache.delete(chave))
   }
   return cache.get(chave)
 }
