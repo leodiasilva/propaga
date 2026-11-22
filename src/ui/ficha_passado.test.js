@@ -168,8 +168,9 @@ describe('htmlAgregada', () => {
     expect(html).toContain('300 eventos sorteados')
     expect(html).toContain('0,32×')
     expect(html).toContain('0,51×')
-    expect(html).toContain('mais devagar que o fogo real')
     expect(html).toContain('11%')
+    expect(html).toContain('área nova simulada ÷ observada')
+    expect(html).not.toMatch(/devagar|lento/)
   })
 
   it('sem o arquivo da amostra, não escreve nada', () => {

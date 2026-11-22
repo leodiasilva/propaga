@@ -92,8 +92,8 @@ export function htmlMedidas({ tipico, livre }) {
       <tbody>
         ${linha('Erro de hora (mediana)', horas, 'erroDeHoraMedianaHoras')}
         ${linha('Ordem de chegada (0 a 1)', indice, 'acertoDaOrdem')}
-        ${linha('Velocidade, simulado ÷ real', razao, 'razaoDeVelocidade')}
-        ${linha('Chegou a tempo', porcento, 'alcance')}
+        ${linha('Área nova simulada ÷ observada', razao, 'razaoDeVelocidade')}
+        ${linha('Área nova observada coberta a tempo', porcento, 'alcance')}
       </tbody>
     </table>
     <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.
@@ -135,8 +135,8 @@ export function htmlAgregada(agregada) {
   const l = agregada?.medidas?.livre?.razaoDeVelocidade?.mediana
   const entre = agregada?.entreAsDuas
   if (![t, l].every(valido) || !entre?.n) return ''
-  const sentido = l < 1 ? 'o modelo tende a andar mais devagar que o fogo real' : 'o modelo tende a acompanhar ou passar do fogo real'
-  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a velocidade simulada ÷ real teve mediana de
-    ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre: ${sentido}.
-    O fogo real ficou entre os dois em ${inteiro.format(100 * entre.fracao)}% dos eventos.</p>`
+  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a área nova simulada ÷ observada teve mediana de
+    ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre; o fogo real ficou entre os dois em
+    ${inteiro.format(100 * entre.fracao)}% dos eventos. Essa medida compara a área nova coberta no intervalo, e não o avanço da
+    cabeça do fogo; o diagnóstico de como ler essa diferença está em andamento.</p>`
 }
