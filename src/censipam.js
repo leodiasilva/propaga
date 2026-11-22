@@ -160,3 +160,110 @@ export async function buscarPassagensSentinel(lugar) {
   if (!resposta.ok) throw new Error(`Censipam respondeu ${resposta.status}`)
   return passagensDaGrade(await resposta.json())
 }
+
+// Focos brutos que o painel recebe (camada `tb_firms`): cada detecção do VIIRS
+// e do MODIS, antes de virar evento. Não passam pelo corte de 1 km² nem pela
+// máscara de áreas urbanas, e por isso servem para achar os fogos pequenos
+// (src/fogos_pequenos.js, docs/pesquisa/fogos-pequenos-e-urbanos.md).
+const CAMADA_DETECCOES = 'tb_firms'
+// a versão rápida e a definitiva da mesma detecção vêm com a hora a 1 ou 2
+// minutos e a posição a até 100 m; dois pixels vizinhos do VIIRS distam 375 m
+const MESMA_PASSAGEM_MS = 3 * 60_000
+const MESMO_FOCO_M = 150
+
+/**
+ * Endereço da consulta às detecções de uma caixa [oeste, sul, leste, norte]
+ * a partir de um instante. WFS 1.0.0: no filtro, a longitude vem primeiro.
+ */
+export function urlDasDeteccoes(caixa, desde) {
+  const parametros = new URLSearchParams({
+    service: 'WFS',
+    version: '1.0.0',
+    request: 'GetFeature',
+    typeName: `painel_do_fogo:${CAMADA_DETECCOES}`,
+    outputFormat: 'application/json',
+    propertyName: 'dt_aquisicao,dt_insercao,satelite,confidence,frp,version,geom',
+    cql_filter: `BBOX(geom,${caixa.join(',')}) AND dt_aquisicao>='${desde.toISOString().slice(0, 19)}Z'`,
+  })
+  return `${WFS}?${parametros}`
+}
+
+/**
+ * Confiança da detecção em três níveis. O VIIRS informa letra ou palavra
+ * (low, nominal, high); o MODIS, porcentagem (abaixo de 30 é baixa, de 80 em
+ * diante é alta, como no FIRMS).
+ * @returns {'baixa'|'normal'|'alta'|null}
+ */
+export function confiancaDaDeteccao(valor) {
+  const texto = String(valor ?? '').trim().toLowerCase()
+  if (texto === '') return null
+  if (/^\d+$/.test(texto)) return Number(texto) < 30 ? 'baixa' : Number(texto) >= 80 ? 'alta' : 'normal'
+  if (texto.startsWith('l')) return 'baixa'
+  if (texto.startsWith('n')) return 'normal'
+  if (texto.startsWith('h')) return 'alta'
+  return null
+}
+
+// metros do pixel no nadir: VIIRS (NOAA-20, NOAA-21 e Suomi-NPP) 375 m; MODIS (Aqua e Terra) 1 km
+const resolucaoDoSatelite = (nome) => (/^(AQUA|TERRA)/i.test(nome) ? 1000 : /NPP|^NOAA-2\d/i.test(nome) ? 375 : null)
+
+/**
+ * Focos da resposta do `tb_firms`, no mesmo formato de `src/focos.js`
+ * (`lon`, `lat`, `hora`, `satelite`, `resolucao`, `frp`), mais `confianca` e
+ * `rapida` (verdadeiro enquanto só existe a versão de baixa latência). A
+ * versão rápida sai quando a definitiva da mesma detecção já chegou.
+ */
+export function limparDeteccoes(geojson) {
+  const focos = (geojson.features ?? [])
+    .filter((f) => f.geometry?.type === 'Point')
+    .map(({ geometry, properties: p }) => ({
+      lon: geometry.coordinates[0],
+      lat: geometry.coordinates[1],
+      hora: p.dt_aquisicao,
+      satelite: p.satelite,
+      resolucao: resolucaoDoSatelite(p.satelite ?? ''),
+      frp: Number.isFinite(p.frp) ? p.frp : null,
+      confianca: confiancaDaDeteccao(p.confidence),
+      rapida: /URT/i.test(p.version ?? ''),
+    }))
+    // as definitivas primeiro: a rápida só entra se não repetir nenhuma delas
+    .sort((a, b) => a.rapida - b.rapida || a.hora.localeCompare(b.hora))
+
+  const LADO = 0.002 // quadras de cerca de 220 m
+  const quadras = new Map()
+  const unicos = []
+  for (const foco of focos) {
+    const instante = Date.parse(foco.hora)
+    const cx = Math.floor(foco.lon / LADO)
+    const cy = Math.floor(foco.lat / LADO)
+    let repetido = false
+    for (let dx = -1; dx <= 1 && !repetido; dx++) {
+      for (let dy = -1; dy <= 1 && !repetido; dy++) {
+        for (const outro of quadras.get(`${cx + dx}:${cy + dy}`) ?? []) {
+          const metros = Math.hypot((outro.foco.lon - foco.lon) * 111_320, (outro.foco.lat - foco.lat) * 110_574)
+          if (outro.foco.satelite === foco.satelite && Math.abs(outro.instante - instante) <= MESMA_PASSAGEM_MS && metros <= MESMO_FOCO_M) {
+            repetido = true
+            break
+          }
+        }
+      }
+    }
+    if (repetido) continue
+    const chave = `${cx}:${cy}`
+    if (!quadras.has(chave)) quadras.set(chave, [])
+    quadras.get(chave).push({ foco, instante })
+    unicos.push(foco)
+  }
+  return unicos
+}
+
+/**
+ * Detecções das últimas `horas` dentro da caixa, já limpas. Em Roraima, 48 h
+ * pesam cerca de 300 kB na estação seca; falha de rede ou do serviço lança erro.
+ */
+export async function buscarDeteccoes(caixa, { horas = 48, agora = new Date() } = {}) {
+  const desde = new Date(agora.getTime() - horas * 3_600_000)
+  const resposta = await fetch(urlDasDeteccoes(caixa, desde), { signal: AbortSignal.timeout(TEMPO_LIMITE_MS) })
+  if (!resposta.ok) throw new Error(`Censipam respondeu ${resposta.status}`)
+  return limparDeteccoes(await resposta.json())
+}
