@@ -1,0 +1,34 @@
+// Os eventos de vitrine da reconstituição: os que passaram na regra da ADR 0006
+// (imagem de satélite limpa antes e depois do fogo) e têm a cicatriz derivada
+// publicada em `public/dados/reconstituicao/cicatrizes/` (scripts/reconstituicao/montar_vitrine.py).
+
+const PASTA = 'dados/reconstituicao/'
+
+async function lerJson(url, buscar, quando) {
+  const resposta = await buscar(url)
+  if (!resposta.ok) throw new Error(`Não foi possível carregar ${quando} (${resposta.status})`)
+  return resposta.json()
+}
+
+/**
+ * @param {string} base prefixo do site, com barra no fim (`import.meta.env.BASE_URL`)
+ * @param {typeof fetch} [buscar] para teste
+ * @returns {Promise<{eventos: object[], ids: Set<number>}>}
+ */
+export async function buscarVitrine(base, buscar = fetch) {
+  const vitrine = await lerJson(`${base}${PASTA}vitrine.json`, buscar, 'a vitrine de eventos')
+  if (!Array.isArray(vitrine?.eventos)) throw new Error('O arquivo não é uma vitrine de eventos')
+  return { eventos: vitrine.eventos, ids: new Set(vitrine.eventos.map((e) => e.id)) }
+}
+
+/**
+ * A cicatriz de um evento da vitrine.
+ * @returns {Promise<{geometrias: object[], propriedades: object}>}
+ */
+export async function buscarCicatriz(base, id, buscar = fetch) {
+  if (!/^\d{1,12}$/.test(String(id))) throw new Error('ID de evento inválido')
+  const geojson = await lerJson(`${base}${PASTA}cicatrizes/${id}.geojson`, buscar, 'a cicatriz do evento')
+  const feicoes = (geojson?.features ?? []).filter((f) => f.geometry)
+  if (feicoes.length === 0) throw new Error('O pacote não traz a cicatriz do evento')
+  return { geometrias: feicoes.map((f) => f.geometry), propriedades: feicoes[0].properties ?? {} }
+}

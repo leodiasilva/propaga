@@ -77,6 +77,13 @@ describe('htmlFonte', () => {
     expect(html).toContain('não é a área queimada')
   })
 
+  it('com cicatriz de imagem, diz as datas das cenas', () => {
+    const html = htmlFonte('Cicatriz de satélite (Sentinel-2)', { antes: '2026-02-03', depois: '2026-02-28' })
+    expect(html).toContain('03/02')
+    expect(html).toContain('28/02')
+    expect(html).toContain('Sentinel-2')
+  })
+
   it('com cicatriz de imagem não repete o aviso', () => {
     const html = htmlFonte('Cicatriz de satélite (Sentinel-2)')
     expect(html).toContain('Cicatriz de satélite (Sentinel-2)')

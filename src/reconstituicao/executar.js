@@ -5,6 +5,7 @@
 import { carregarJanela } from '../combustivel.js'
 import { carregarAltitude } from '../relevo.js'
 import { buscarClimaPassado, buscarMataNaData } from './clima_passado.js'
+import { FONTES } from './dominio.js'
 import { escolherJanela } from './janela.js'
 import { agruparObservacoes } from './observacoes.js'
 import { buscarPassagens } from './passagens.js'
@@ -23,6 +24,8 @@ const HORA = 3600000
  * @param {(entrada: object, etapas: {aoContinua: (parcial: object) => void}) => Promise<object>} d.calcular
  *   roda o cálculo e chama `aoContinua` assim que a corrida contínua (a animação) fica pronta
  * @param {(texto: string) => void} [d.aoProgresso] avisa cada etapa
+ * @param {(id: number|string) => Promise<{geometrias: object[], propriedades: object}|null>} [d.buscarCicatriz]
+ *   a cicatriz de imagem do evento, se ele é da vitrine; se falhar ou vier vazia, vale a área de influência
  * @param {(parcial: object) => void} [d.aoContinua] a animação já pode aparecer: recebe o que há até aqui, com
  *   `resultado` só com a fonte e a corrida contínua; as medidas vêm no valor devolvido
  * @returns {Promise<{id: number, observacoes: object[], janela: object, climas: object[],
@@ -58,10 +61,25 @@ export async function prepararReconstituicao(id, d) {
   // o motor corre até o dobro do intervalo depois de cada observação
   const climas = await clima({ lat, lon, inicio, fim: fim + 24 * HORA }, { curaCapim: CURA_DO_CAPIM, umidadeSerrapilheira: mata.umidade })
 
+  let cicatriz = null
+  try {
+    cicatriz = (await d.buscarCicatriz?.(id)) ?? null
+  } catch {
+    cicatriz = null // sem o pacote, a reconstituição segue com a área de influência
+  }
+
   aviso('Calculando como o fogo andou…')
-  const base = { id: Number(id), observacoes, janela, climas, mata, semRelevo: !elevacao }
+  const base = { id: Number(id), observacoes, janela, climas, mata, semRelevo: !elevacao, cicatriz: cicatriz?.propriedades ?? null, cicatrizGeometrias: cicatriz?.geometrias ?? null }
   const resultado = await d.calcular(
-    { observacoes, janela, classes, elevacao: elevacao ?? undefined, climas, ajustes: d.ajustes },
+    {
+      observacoes,
+      janela,
+      classes,
+      elevacao: elevacao ?? undefined,
+      climas,
+      ajustes: d.ajustes,
+      ...(cicatriz ? { cicatriz: cicatriz.geometrias, fonteDaCicatriz: FONTES.SENTINEL2 } : {}),
+    },
     { aoContinua: (parcial) => d.aoContinua?.({ ...base, resultado: parcial }) },
   )
   return { ...base, resultado }

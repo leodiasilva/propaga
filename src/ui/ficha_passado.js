@@ -64,12 +64,22 @@ export function htmlTitulo({ id, inicio, fim, observacoes }) {
     <p class="nota">${rotuloDoDia(inicio)} a ${rotuloDoDia(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>`
 }
 
-/** De onde vem a forma do fogo; a área de influência avisa que não é a área queimada. */
-export function htmlFonte(fonte) {
+const diaEMes = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+
+/**
+ * De onde vem a forma do fogo. A área de influência avisa que não é a área
+ * queimada; a cicatriz de satélite diz as datas das cenas.
+ * @param {string} fonte
+ * @param {{antes: string, depois: string}|null} [cicatriz] propriedades do pacote da cicatriz
+ */
+export function htmlFonte(fonte, cicatriz = null) {
   const aviso = fonte.startsWith('Área de influência')
     ? ' A área de influência cobre o fogo e mais um pouco: não é a área queimada.'
     : ''
-  return `<p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}</p>`
+  const imagens = cicatriz?.antes
+    ? ` Cenas do Sentinel-2 de ${diaEMes(cicatriz.antes)} e ${diaEMes(cicatriz.depois)}: a cicatriz é a queda do NBR, e o que ficou sob nuvem entra nela.`
+    : ''
+  return `<p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}${imagens}</p>`
 }
 
 const horas = (x) => (valido(x) ? `${umaCasa.format(x)} h` : TRACO)

@@ -63,6 +63,25 @@ describe('prepararReconstituicao', () => {
     ])
   })
 
+  it('com cicatriz de imagem no pacote, entrega ao cálculo como domínio, com a fonte', async () => {
+    const poligono = { type: 'Polygon', coordinates: [[[0.19, 0.19], [0.21, 0.19], [0.21, 0.21], [0.19, 0.21], [0.19, 0.19]]] }
+    const calcular = vi.fn(async (entrada) => ({ cicatriz: entrada.cicatriz, fonte: entrada.fonteDaCicatriz }))
+    const r = await prepararReconstituicao(
+      123,
+      dependencias({ calcular, buscarCicatriz: async () => ({ geometrias: [poligono], propriedades: { antes: '2026-02-03', depois: '2026-02-28' } }) }),
+    )
+    expect(r.resultado.cicatriz).toEqual([poligono])
+    expect(r.resultado.fonte.id).toBe('sentinel-2')
+    expect(r.cicatriz).toEqual({ antes: '2026-02-03', depois: '2026-02-28' })
+  })
+
+  it('se o pacote da cicatriz falha, segue com a área de influência', async () => {
+    const calcular = vi.fn(async (entrada) => ({ cicatriz: entrada.cicatriz ?? null }))
+    const r = await prepararReconstituicao(123, dependencias({ calcular, buscarCicatriz: async () => { throw new Error('404') } }))
+    expect(r.resultado.cicatriz).toBeNull()
+    expect(r.cicatriz).toBeNull()
+  })
+
   it('com relevo, carrega a altitude da janela', async () => {
     const altitude = vi.fn(async (_meta, _base, _c, _l, n) => new Float32Array(n * n))
     const r = await prepararReconstituicao(123, dependencias({ metaRelevo: { teste: true }, carregarAltitude: altitude }))

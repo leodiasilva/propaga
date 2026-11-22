@@ -6,6 +6,7 @@
 import { buscarCatalogo, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
+import { buscarCicatriz, buscarVitrine } from '../reconstituicao/vitrine.js'
 import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
 import {
@@ -22,7 +23,7 @@ import {
 import { criarRegua } from './regua.js'
 
 const ID_DA_ANIMACAO = 'mancha-passada'
-const CAMADAS = ['passado-perimetros', 'passado-atual']
+const CAMADAS = ['passado-cicatriz-area', 'passado-cicatriz-borda', 'passado-perimetros', 'passado-atual']
 const COR_DO_PERIMETRO = '#1f2a2e'
 const COR_DO_ATUAL = '#b3261e'
 const DURACAO_DA_REPRODUCAO_MS = 14000
@@ -75,6 +76,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     data: $('passado-data'),
     lista: $('passado-lista'),
     exemplos: $('passado-exemplos'),
+    destaques: $('passado-destaques'),
+    destaquesArea: $('passado-destaques-area'),
     exemplosArea: $('passado-exemplos-area'),
     estado: $('passado-estado'),
     resultado: $('passado-resultado'),
@@ -138,6 +141,26 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
 
   const dizer = (texto) => (el.estado.textContent = texto)
 
+  // os eventos de vitrine, com cicatriz de imagem (public/dados/reconstituicao/vitrine.json)
+  const BASE = import.meta.env.BASE_URL
+  let vitrine = null
+  const obterVitrine = () => {
+    vitrine ??= buscarVitrine(BASE).catch((erro) => {
+      vitrine = null
+      throw erro
+    })
+    return vitrine
+  }
+  /** A cicatriz do evento, se ele é da vitrine; sem ela (ou sem rede), a área de influência. */
+  const cicatrizDoEvento = async (id) => {
+    try {
+      const { ids } = await obterVitrine()
+      return ids.has(Number(id)) ? await buscarCicatriz(BASE, id) : null
+    } catch {
+      return null
+    }
+  }
+
   // o catálogo (todos os eventos reconstituíveis) só é baixado na primeira busca por data
   let catalogo = null
   const obterCatalogo = () => {
@@ -153,6 +176,19 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   function garantirCamadas() {
     if (mapa.getSource('passado-perimetros')) return
     mapa.addSource('passado-perimetros', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+    mapa.addSource('passado-cicatriz', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+    mapa.addLayer({
+      id: 'passado-cicatriz-area',
+      type: 'fill',
+      source: 'passado-cicatriz',
+      paint: { 'fill-color': COR_DO_PERIMETRO, 'fill-opacity': 0.07 },
+    })
+    mapa.addLayer({
+      id: 'passado-cicatriz-borda',
+      type: 'line',
+      source: 'passado-cicatriz',
+      paint: { 'line-color': COR_DO_PERIMETRO, 'line-width': 1.4, 'line-dasharray': [3, 2] },
+    })
     mapa.addLayer({
       id: 'passado-perimetros',
       type: 'line',
@@ -218,7 +254,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     }
 
     el.titulo.innerHTML = htmlTitulo({ id: r.id, inicio, fim: observacoes.at(-1).tempo, observacoes: observacoes.length })
-    el.fonte.innerHTML = htmlFonte(resultado.fonte)
+    el.fonte.innerHTML = htmlFonte(resultado.fonte, r.cicatriz)
     el.medidas.innerHTML = '<p class="passado-calculando" role="status">Calculando as medidas…</p>'
     if (ultimo.leituras) mostrarMedidas(r.id, ultimo.leituras, ultimo.semRelevo)
     el.resultado.hidden = false
@@ -231,6 +267,10 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       features: observacoes
         .map((o, k) => (o.geometria ? { type: 'Feature', geometry: o.geometria, properties: { k, t: instantes[k] } } : null))
         .filter(Boolean),
+    })
+    mapa.getSource('passado-cicatriz').setData({
+      type: 'FeatureCollection',
+      features: (r.cicatrizGeometrias ?? []).map((geometry) => ({ type: 'Feature', geometry, properties: {} })),
     })
     for (const camada of CAMADAS) mapa.setLayoutProperty(camada, 'visibility', 'visible')
 
@@ -306,6 +346,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
         baseRelevo: bases.relevo,
         ajustes,
         calcular,
+        buscarCicatriz: cicatrizDoEvento,
         aoProgresso: (texto) => minha === rodada && dizer(texto),
         aoContinua: (parcial) => {
           if (minha !== rodada) return
@@ -375,7 +416,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       dizer(mensagemDeErro(erro))
     }
   })
-  for (const lista of [el.lista, el.exemplos]) {
+  for (const lista of [el.lista, el.exemplos, el.destaques]) {
     lista.addEventListener('click', (evento) => {
       const botao = evento.target.closest('button[data-id]')
       if (botao) carregar(botao.dataset.id)
@@ -387,6 +428,16 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   function mostrarExemplos() {
     if (exemplosPedidos) return
     exemplosPedidos = true
+    obterVitrine()
+      .then(({ eventos }) => {
+        if (eventos.length === 0) return
+        el.destaques.innerHTML = htmlListaDeEventos(
+          eventos.map((e) => ({ id: e.id, inicio: Date.parse(`${e.inicio}T12:00:00Z`), fim: Date.parse(`${e.fim}T12:00:00Z`), observacoes: e.passagens, areaHa: e.ha })),
+          eventos.length,
+        )
+        el.destaquesArea.hidden = false
+      })
+      .catch(() => {}) // sem a vitrine, ficam os exemplos
     obterCatalogo()
       .then((c) => {
         const lista = exemplosDoCatalogo(c)
