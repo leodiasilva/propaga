@@ -2,6 +2,9 @@
 
 ## 22/11/2026
 
+- Interface nova (`docs/produto/design.md`): mapa em tela cheia, ficha do fogo à direita com o primeiro item no caminho e a hora em que o fogo chega, e três abas (Projeção, No caminho e Confiança). As camadas foram para um painel sobre o mapa e os créditos para "Sobre os dados". Paleta fria e clara, com a cor quente só no fogo; fontes Atkinson Hyperlegible Next e Barlow Semi Condensed. No celular, a ficha vira uma folha que sobe de baixo.
+- Régua do tempo e animação: depois de cada simulação, o fogo anda pelo mapa de agora até 12 h, com chamas na frente inclinadas pelo vento de cada hora; o queimado escurece atrás. A régua pode ser arrastada e a barra de espaço toca e pausa. O que o fogo alcança acende na lista e no mapa. Com o pedido de menos movimento no sistema, nada toca sozinho.
+- Eventos de fogo marcados por um ponto no centro, visíveis com o estado inteiro na tela; a ficha vazia mostra o acerto medido do modelo.
 - Se algum dado do mapa não carregar, a tela avisa em vez de ficar presa em "Calculando…".
 - O painel "No caminho do fogo" mostra quantas pessoas estão na área projetada em 3, 6 e 12 h e no pior caso (Grade Estatística do Censo 2022, IBGE). A lista passa a incluir escolas (CNEFE 2022, IBGE), unidades de saúde (CNES) e linhas de transmissão (EPE), com a hora estimada de chegada. Novas camadas no mapa: escolas, saúde e linhas de transmissão (ligadas) e mapa de calor da população (desligado). Detalhes em `docs/pesquisa/infraestrutura-no-caminho.md`.
 - Focos do INPE com sensor e resolução: a janela do foco diz o satélite (por exemplo, "NOAA-21 (VIIRS, 375 m)") e os focos do VIIRS de 375 m ficam por cima no mapa.

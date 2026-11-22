@@ -118,7 +118,8 @@ export function impactoDosPontos(sim, feicoes, raioM = 500) {
   for (const feicao of feicoes) {
     const [lon, lat] = feicao.geometry.coordinates
     const minutos = chegadaPerto(sim, lon, lat, raio)
-    if (minutos <= sim.horizonte) itens.push({ ...feicao.properties, minutos })
+    // a coordenada vai junto, para o marcador acender quando o fogo chegar
+    if (minutos <= sim.horizonte) itens.push({ ...feicao.properties, minutos, ponto: [lon, lat] })
   }
   return itens
 }

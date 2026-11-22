@@ -54,7 +54,11 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `src/rasterizar.js` | Converte os polígonos das frentes em células da grade |
 | `src/focos.js` | Busca e lê o CSV de focos de calor do INPE (camada opcional) |
 | `scripts/preparar_combustivel.py` | Gera a grade de combustível a partir do MapBiomas (Brasil) e do ESA WorldCover (fora), rodando fora da demo |
-| `src/mancha.js` | Pinta as faixas de 3, 6 e 12 h para o mapa, com o pior caso listrado |
+| `src/mancha.js` | Cores das faixas de 3, 6 e 12 h e do pior caso |
+| `src/ui/chamas.js` | Contas da animação: cor de cada célula num instante e células da frente (funções puras, testadas) |
+| `src/ui/animacao.js` | Desenha o fogo andando: a mancha numa camada de canvas do MapLibre e as chamas num canvas por cima do mapa |
+| `src/ui/regua.js` | Régua do tempo: toca uma vez depois de cada simulação, pode ser arrastada; respeita o pedido de menos movimento |
+| `src/ui/ficha.js` | Textos da ficha do fogo: o primeiro no caminho, as faixas e a lista em ordem de chegada (funções puras, testadas) |
 | `src/cenarios.js` | Os seis cenários (vento, umidade e fogo mais rápido) e o envelope do pior caso |
 | `src/simulador.worker.js` | Roda os cenários num Web Worker, sem travar a tela |
 | `src/impacto.js` | O que está no caminho do fogo: localidades, terras indígenas, unidades de conservação, rodovias, e o carbono do lavrado em risco |

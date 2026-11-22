@@ -2,108 +2,78 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Propaga: para onde o fogo vai em 3, 6 e 12 horas em Roraima." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Propaga: para onde o fogo vai nas próximas 12 horas em Roraima, e quem está no caminho." />
+    <meta name="theme-color" content="#EEF1EF" />
     <title>Propaga</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <header class="topo">
-      <h1>Propaga</h1>
-      <p>Para onde o fogo vai em 3, 6 e 12 horas · Roraima</p>
+      <div class="marca">
+        <h1>Propaga</h1>
+        <p>Para onde o fogo vai nas próximas 12 horas em Roraima</p>
+      </div>
+      <p id="eventos-info" class="situacao">Carregando os eventos de fogo…</p>
+      <nav class="acoes" aria-label="Opções do mapa">
+        <button id="abrir-camadas" class="botao" type="button" aria-expanded="false" aria-controls="camadas">Camadas</button>
+        <button id="abrir-sobre" class="botao botao-leve" type="button">Sobre os dados</button>
+      </nav>
     </header>
+
     <div class="palco">
-      <main id="mapa" aria-label="Mapa de Roraima"></main>
-      <aside class="painel" aria-label="Simulação">
-        <form class="campos" onsubmit="return false">
-          <label>
-            Clima
-            <select id="modo">
-              <option value="real" selected>Previsão real, hora a hora</option>
-              <option value="manual">Informar à mão</option>
-            </select>
-          </label>
-          <fieldset id="manual" class="campos">
-            <label>
-              Vento (km/h)
-              <input id="vento" type="number" min="0" max="80" step="1" value="15" />
-            </label>
-            <label>
-              Vento vem de
-              <select id="vento-de">
-                <option value="0">Norte</option>
-                <option value="45" selected>Nordeste</option>
-                <option value="90">Leste</option>
-                <option value="135">Sudeste</option>
-                <option value="180">Sul</option>
-                <option value="225">Sudoeste</option>
-                <option value="270">Oeste</option>
-                <option value="315">Noroeste</option>
-              </select>
-            </label>
-            <label>
-              Umidade do capim (%)
-              <input id="umidade" type="number" min="2" max="30" step="1" value="8" />
-            </label>
-          </fieldset>
-          <label>
-            Condição da mata
-            <select id="mata">
-              <option value="auto" selected>Automática: pelos dias sem chuva</option>
-              <option value="30">Úmida: segura o fogo</option>
-              <option value="12">Seca: queima devagar</option>
-            </select>
-          </label>
-        </form>
+      <div class="area-do-mapa">
+        <main id="mapa" aria-label="Mapa de Roraima. Clique num fogo ou num ponto para simular."></main>
 
-        <div id="previsao" class="previsao" aria-live="polite"></div>
-
-        <div id="resultado" class="resultado" aria-live="polite">
-          Clique num evento de fogo para simular a partir da frente dele, ou em qualquer ponto do mapa.
-        </div>
-
-        <div class="camadas">
+        <section id="camadas" class="camadas" aria-label="Camadas do mapa" hidden>
+          <div class="camadas-topo">
+            <h2>Camadas</h2>
+            <button id="fechar-camadas" class="fechar" type="button" aria-label="Fechar as camadas">×</button>
+          </div>
           <label class="chave">
             <input id="eventos" type="checkbox" checked />
             Eventos de fogo (Censipam)
           </label>
           <ul class="legenda" aria-label="Legenda dos eventos de fogo">
-            <li><span class="amostra" style="background: #ff1f1f"></span>Frente de fogo (24 h)</li>
-            <li><span class="amostra" style="background: #d7263d; opacity: 0.55"></span>Evento ativo</li>
-            <li><span class="amostra" style="background: #f29f05; opacity: 0.55"></span>Em observação</li>
+            <li><span class="amostra" style="background: #b3261e"></span>Frente de fogo nas últimas 24 h</li>
+            <li><span class="amostra" style="background: #b3261e; opacity: 0.4"></span>Evento ativo</li>
+            <li><span class="amostra" style="background: #e0662a; opacity: 0.35"></span>Em observação</li>
           </ul>
-          <p id="eventos-info" class="nota">Carregando os eventos de fogo…</p>
           <label class="chave">
             <input id="alertas" type="checkbox" checked />
-            <span class="amostra" style="background: #8338ec"></span>
             Alertas de possível novo evento
           </label>
+          <ul class="legenda"><li><span class="amostra traco" style="border-color: #6b4fa0"></span>Visto pelo GOES, ainda sem evento</li></ul>
           <label class="chave">
             <input id="focos" type="checkbox" />
-            <span class="amostra redonda" style="background: #111"></span>
             Focos de calor (INPE)
           </label>
           <p id="focos-info" class="nota"></p>
-          <label class="chave">
-            <input id="territorios" type="checkbox" checked />
-            Terras indígenas, unidades de conservação e localidades
-          </label>
-          <ul class="legenda" aria-label="Legenda dos territórios">
-            <li><span class="amostra traco" style="border-color: #7b2cbf"></span>Terra indígena</li>
-            <li><span class="amostra traco" style="border-color: #1b7f3b"></span>Unidade de conservação</li>
-          </ul>
           <label class="chave">
             <input id="infraestrutura" type="checkbox" checked />
             Escolas, saúde e linhas de transmissão
           </label>
           <ul class="legenda" aria-label="Legenda da infraestrutura">
-            <li><span class="amostra redonda" style="background: #1d4ed8"></span>Escola</li>
-            <li><span class="amostra redonda" style="background: #be185d"></span>Unidade de saúde</li>
-            <li><span class="amostra" style="background: #0b7285; height: 3px"></span>Linha de transmissão</li>
+            <li><span class="amostra redonda" style="background: #3f5ba8"></span>Escola</li>
+            <li><span class="amostra anel"></span>Unidade de saúde</li>
+            <li><span class="amostra" style="background: #4a6670; height: 3px"></span>Linha de transmissão</li>
+          </ul>
+          <label class="chave">
+            <input id="territorios" type="checkbox" checked />
+            Terras indígenas, unidades de conservação e localidades
+          </label>
+          <ul class="legenda" aria-label="Legenda dos territórios">
+            <li><span class="amostra traco" style="border-color: #6b4fa0"></span>Terra indígena</li>
+            <li><span class="amostra traco" style="border-color: #3e7a4f"></span>Unidade de conservação</li>
           </ul>
           <label class="chave">
             <input id="populacao" type="checkbox" />
-            <span class="amostra" style="background: #1e3a8a; opacity: 0.6"></span>
-            População (Censo 2022)
+            Onde as pessoas moram (Censo 2022)
           </label>
           <label class="chave">
             <input id="uso-do-solo" type="checkbox" checked />
@@ -117,16 +87,119 @@
             <li><span class="amostra" style="background: #b5651d"></span>Derrubada recente</li>
             <li><span class="amostra" style="background: #5f96d2"></span>Água</li>
           </ul>
-        </div>
+        </section>
 
-        <p class="aviso">Apoio à decisão. Não é previsão exata.</p>
-        <p id="validacao" class="nota validacao"></p>
-        <p class="nota">
-          Dados: eventos de fogo do Painel do Fogo do Censipam; cobertura do solo do Projeto MapBiomas (coleção 11, 2025) no Brasil
-          e © ESA WorldCover 2021 (CC BY 4.0) fora dele; focos de calor do Programa Queimadas do INPE; previsão do tempo do Open-Meteo; terras indígenas (Funai) e unidades de conservação (ICMBio e MMA) pelo Painel do Fogo; localidades e rodovias do SIGGARR (FEMARH); população da Grade Estatística do Censo 2022 e escolas do CNEFE 2022 (IBGE); unidades de saúde do CNES (Ministério da Saúde); linhas de transmissão do Webmap da EPE; limite estadual do IBGE. Carbono do lavrado: Barbosa e Fearnside (2005).
-        </p>
+        <div id="regua" class="regua" hidden></div>
+      </div>
+
+      <aside id="ficha" class="ficha" aria-label="Ficha do fogo">
+        <button id="alca" class="alca" type="button" aria-expanded="false" aria-controls="ficha-corpo">
+          <span class="visualmente-oculto">Abrir ou fechar a ficha do fogo</span>
+        </button>
+        <div id="origem" class="origem">
+          <p class="convite">Clique num fogo no mapa para ver para onde ele vai e quem está no caminho.</p>
+          <p class="nota">Também dá para clicar em qualquer ponto de Roraima para simular uma ignição ali.</p>
+          <div id="apresentacao" class="apresentacao" hidden></div>
+        </div>
+        <section id="destaque" class="destaque" aria-live="polite" hidden></section>
+
+        <div id="ficha-corpo" class="ficha-corpo" hidden>
+          <div class="abas" role="tablist" aria-label="Detalhes da projeção">
+            <button id="tab-projecao" role="tab" aria-selected="true" aria-controls="aba-projecao" type="button">Projeção</button>
+            <button id="tab-caminho" role="tab" aria-selected="false" aria-controls="aba-caminho" tabindex="-1" type="button">No caminho</button>
+            <button id="tab-confianca" role="tab" aria-selected="false" aria-controls="aba-confianca" tabindex="-1" type="button">Confiança</button>
+          </div>
+
+          <div id="aba-projecao" class="aba" role="tabpanel" aria-labelledby="tab-projecao">
+            <div id="resultado" class="resultado" aria-live="polite"></div>
+            <div id="previsao" class="previsao" aria-live="polite"></div>
+            <details class="ajustes">
+              <summary>Clima e condição da mata</summary>
+              <form class="campos" onsubmit="return false">
+                <label>
+                  Clima
+                  <select id="modo">
+                    <option value="real" selected>Previsão real, hora a hora</option>
+                    <option value="manual">Informar à mão</option>
+                  </select>
+                </label>
+                <fieldset id="manual" class="campos">
+                  <label>
+                    Vento (km/h)
+                    <input id="vento" type="number" min="0" max="80" step="1" value="15" />
+                  </label>
+                  <label>
+                    Vento vem de
+                    <select id="vento-de">
+                      <option value="0">Norte</option>
+                      <option value="45" selected>Nordeste</option>
+                      <option value="90">Leste</option>
+                      <option value="135">Sudeste</option>
+                      <option value="180">Sul</option>
+                      <option value="225">Sudoeste</option>
+                      <option value="270">Oeste</option>
+                      <option value="315">Noroeste</option>
+                    </select>
+                  </label>
+                  <label>
+                    Umidade do capim (%)
+                    <input id="umidade" type="number" min="2" max="30" step="1" value="8" />
+                  </label>
+                </fieldset>
+                <label>
+                  Condição da mata
+                  <select id="mata">
+                    <option value="auto" selected>Automática, pelos dias sem chuva</option>
+                    <option value="30">Úmida: segura o fogo</option>
+                    <option value="12">Seca: queima devagar</option>
+                  </select>
+                </label>
+              </form>
+            </details>
+          </div>
+
+          <div id="aba-caminho" class="aba" role="tabpanel" aria-labelledby="tab-caminho" hidden>
+            <div id="caminho"><p class="vazio">Simule um fogo para ver o que está no caminho.</p></div>
+          </div>
+
+          <div id="aba-confianca" class="aba" role="tabpanel" aria-labelledby="tab-confianca" hidden>
+            <p class="aviso">Apoio à decisão. A projeção não é uma previsão exata.</p>
+            <p id="validacao" class="validacao"></p>
+            <p id="cenarios" class="validacao"></p>
+            <h3>O que o modelo não vê</h3>
+            <ul class="limites">
+              <li>O combate: a calibração usa incêndios reais, muitos deles combatidos, então o fogo livre tende a andar mais que o provável.</li>
+              <li>O vento de cada lugar: a previsão é a do ponto de ignição para toda a área.</li>
+              <li>O fogo de madrugada quase para em Roraima, e a projeção de 12 h ainda o deixa andar devagar.</li>
+            </ul>
+          </div>
+        </div>
       </aside>
     </div>
+
+    <dialog id="sobre" class="sobre" aria-labelledby="sobre-titulo">
+      <h2 id="sobre-titulo">Sobre os dados</h2>
+      <p>O Propaga calcula a hora de chegada do fogo em cada ponto, com o vento e a umidade previstos hora a hora, o tipo de vegetação e o relevo, e compara o resultado com incêndios reais vistos por satélite em Roraima.</p>
+      <h3>De onde vêm os dados</h3>
+      <ul>
+        <li>Eventos e frentes de fogo: Painel do Fogo, Censipam.</li>
+        <li>Focos de calor, dias sem chuva e Risco de Fogo: Programa Queimadas, INPE.</li>
+        <li>Previsão do tempo e chuva recente: Open-Meteo.</li>
+        <li>Cobertura do solo: Projeto MapBiomas (coleção 11, 2025) no Brasil e © ESA WorldCover 2021 (CC BY 4.0) fora dele.</li>
+        <li>Desmatamento recente: DETER e PRODES, INPE.</li>
+        <li>Relevo: TOPODATA, INPE.</li>
+        <li>Terras indígenas (Funai) e unidades de conservação (ICMBio e MMA), pelo Painel do Fogo.</li>
+        <li>Localidades e rodovias, inclusive vicinais: SIGGARR, FEMARH.</li>
+        <li>População: Grade Estatística do Censo 2022, IBGE. Escolas: CNEFE 2022, IBGE.</li>
+        <li>Unidades de saúde: CNES, Ministério da Saúde.</li>
+        <li>Linhas de transmissão: Webmap da EPE.</li>
+        <li>Limite estadual: IBGE. Carbono do lavrado: Barbosa e Fearnside (2005).</li>
+        <li>Mapa-base: OpenFreeMap, com dados do OpenStreetMap.</li>
+      </ul>
+      <p class="nota">Código aberto, licença MIT. Feito para o Hack Brasil 2026.</p>
+      <form method="dialog"><button class="botao" type="submit">Fechar</button></form>
+    </dialog>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

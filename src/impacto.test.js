@@ -125,8 +125,8 @@ describe('escolas, saúde e linhas de transmissão no caminho do fogo', () => {
       saude: [ponto(0.065, 0.105, 'UBS Teste', 'Unidade básica de saúde'), ponto(3, 3, 'Longe', 'Hospital geral')],
     })
     expect(itens).toEqual([
-      { nome: 'UBS Teste', tipo: 'Unidade básica de saúde', minutos: 50 },
-      { nome: 'Escola Estadual Teste', tipo: 'Escola', minutos: 90 },
+      { nome: 'UBS Teste', tipo: 'Unidade básica de saúde', minutos: 50, ponto: [0.065, 0.105] },
+      { nome: 'Escola Estadual Teste', tipo: 'Escola', minutos: 90, ponto: [0.105, 0.105] },
     ])
   })
 

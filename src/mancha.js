@@ -1,12 +1,12 @@
 // Faixas de tempo da projeção: da mais próxima (mais escura) à mais distante.
 export const FAIXAS = [
-  { horas: 3, cor: [179, 0, 27] },
-  { horas: 6, cor: [232, 89, 12] },
-  { horas: 12, cor: [255, 194, 51] },
+  { horas: 3, cor: [179, 38, 30] },
+  { horas: 6, cor: [224, 102, 42] },
+  { horas: 12, cor: [242, 184, 75] },
 ]
 
-// Área que só o pior caso alcança: listras na cor da faixa de 12 h
-export const COR_PIOR_CASO = [255, 194, 51]
+// Área que só o pior caso alcança: listras em cinza de fumaça
+export const COR_PIOR_CASO = [124, 138, 143]
 
 const OPACIDADE = 150 // de 0 a 255
 const OPACIDADE_PIOR_CASO = 120
