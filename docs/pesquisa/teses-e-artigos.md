@@ -22,15 +22,85 @@ Regra mantida: fonte que não abriu não sustenta recomendação. Elas estão na
 
 ---
 
+## Ano de El Niño forte: o que muda na leitura deste documento
+
+Revisão de 22/11/2026, a pedido do dono: "estamos em um ano de El Niño forte… então cuidado com a literatura". Esta seção vale mais que as outras onde houver conflito.
+
+**O estado do ENOS, em fonte oficial.** Boletim do Centro de Previsão Climática da NOAA de 12/11/2026 (acesso em 22/11/2026): alerta de El Niño em vigor; índice Niño-3.4 em +2,5 °C; El Niño "forte a muito forte" provável até janeiro a março de 2027, com mais de 79% de chance; cerca de 60% de chance de um evento que supere todos desde 1950. O boletim diz "forte a muito forte", um grau acima do que o dono afirmou. A estação seca de Roraima, de outubro a abril, cai inteira nesse período. INPE/CPTEC e INMET não foram abertos.
+
+### Em que ano e em que seca cada número foi medido
+
+| Número usado neste documento | Fonte | Quando e onde | Ano de El Niño? |
+|---|---|---|---|
+| Sub-bosque: 0,25, 0,33 e 0,52 m/min | Cochrane et al. 1999, tab. 1 | Dezembro de 1997, Tailândia (PA), incêndios acidentais | **Sim, 1997-98** |
+| Sub-bosque: 0,13 a 0,26 m/min | Brando et al. 2014, tab. 1 | 2004, Tanguro (MT), queima experimental | Não: ano sem seca |
+| Sub-bosque: 0,31 a 1,01 m/min (o "teto de campo") | idem | 2007, Tanguro: a menor chuva de 2000 a 2010 no Xingu | Seca forte; a fonte não a chama de El Niño |
+| Mata de contato: 0,95 ± 0,46 km por dia | Fearnside et al. 2013, p. 107 | 2003, Roraima | **Sim, 2003** |
+| Linha de fogo "entre 100 e 150 m/dia" | Cochrane 2000, p. 28 | Descrição geral, sem ano | Não diz |
+| Clareira 6 dias, clareira média 15 dias, primária a 18% no 16º dia | Holdsworth e Uhl 1997, p. 720 | Paragominas (PA), estiagem curta de estação seca; ano da medida não identificado na leitura | **Não: seca comum.** O incêndio da parcela do mesmo estudo foi em 1992, ano de El Niño, depois de 21 dias sem chuva (métodos do artigo; Nepstad et al. 1999, p. 109) |
+| Floresta intacta: menos de 5% suscetível depois de 16 dias | Cochrane 2000, p. 29 | Tailândia (PA), estação seca | Não diz; condição de seca comum |
+| Floresta primária sem exploração queimou | Peres 1999 | Novembro e dezembro de 1997, Arapiuns (PA), depois de 110 dias ou mais sem chuva | **Sim, 1997-98** |
+| Fogo de sub-bosque apaga à noite | Brando et al. 2014, p. 6349 | 2004 a 2010, anos sem seca. Em 2007 não apagou | Não: anos normais |
+| Atividade de 6 a 7 h por dia; pico e largura do ciclo diurno | Santos et al. 2021; Giglio 2006; Andela et al. 2015 | Médias de vários anos (2001 a 2013; 1998 a 2005; 2010 a 2012) | Mistura de anos; nenhuma separa El Niño |
+| Fogo de savana dura 4,6 dias | Andela et al. 2019, tab. 2 | Média global de 2003 a 2016 | Mistura de anos |
+| Lavrado: 3,2 t/ha, 84% morta | Costa et al. 2010, tab. 1 | Junho a agosto de 2009, Boa Vista, começo das chuvas | A fonte não classifica |
+| Lavrado: rebrota em 65 dias | Costa et al. 2012 | Dezembro de 2009 a fevereiro de 2010, Boa Vista, com 48,6 mm de chuva | A fonte não classifica |
+| Campo sujo: 56% a 81% morto; 4 a 10 m/min | Rodrigues et al. 2021 | Julho de 2017, Serra do Tombador | A fonte não classifica |
+| Emissão imediata: 7,7 a 8,2 t C/ha | Fearnside et al. 2013, p. 107 | 2003, Roraima | **Sim, 2003** |
+| Emissão: cerca de 10 t C/ha; 126 t de CO2/ha em 30 anos | Withey et al. 2018; Silva et al. 2020 | Santarém (PA), 2015-16, e parcelas queimadas em vários anos | **Sim, 2015-16**, a imediata |
+| Limiar de 4 dias sem chuva do motor | `calibracao.md` | Roraima, 08/2023 a 03/2026 | Inclui a seca de 2023-24, que Barni et al. (2025) tratam como El Niño |
+
+Leitura: as taxas de fogo de sub-bosque já vêm, quase todas, de anos de El Niño ou de seca forte. O que vem de ano normal são os limiares de secagem, o fogo que dorme à noite e as horas de queima por dia. São justamente os que não valem agora.
+
+### O que muda em El Niño forte
+
+| Achado | Número ou regra | Fonte e onde | Leitura |
+|---|---|---|---|
+| **A floresta primária passa a queimar** | Em Paragominas, na seca de 1992, agravada pelo El Niño, a água do solo se esgotou até 8 m de profundidade, as árvores perderam folhas e a serrapilheira secou. O que manda é o déficit acumulado, não os dias desde a última chuva | Nepstad et al. 1999, p. 46 (fig. 6) | S ✔ |
+| Quase todo o fogo florestal é de ano de El Niño | 90% da floresta queimada no leste do Pará queimou em anos de El Niño (1983, 1992 e 1997) | Cochrane et al. 1999, p. 1834 e notas da tab. 2 | TI ✔ |
+| Na floresta densa, o fogo acompanha o ENOS | A maior parte da variação entre anos está ligada às secas de El Niño | Alencar et al. 2015, resumo | S ✔ |
+| Mata sem exploração nem fogo anterior queimou | Arapiuns, 1997: pelo menos 400 km² de sub-bosque, depois de 110 dias ou mais sem chuva, em floresta antes tida como imune. A exploração madeireira não é condição necessária em ano de El Niño | Peres 1999 | TI ✔ |
+| **Roraima, 1998** | De setembro de 1997 a março de 1998 choveu 30,6 mm em Boa Vista, 8,7% da média. Queimaram de 11.394 a 13.928 km² de floresta primária: de 2,5% a 3,1% da densa e de 17,5% a 21,4% da não densa. Combustível abaixo de 10% e umidade relativa abaixo de 60% | Barbosa e Fearnside 2000, p. 35 a 37; Fearnside et al. 2013, p. 106 | S ✔ |
+| De onde veio o fogo de 1998 | A maioria dos incêndios florestais partiu das áreas de colonização do centro-oeste do estado; uma parcela pequena veio de queimadas nas savanas, pelas áreas de contato | Barbosa e Fearnside 2000, p. 35 a 37 | S ✔ |
+| Dentro da mata, em anos de El Niño | Umidade relativa de 35% a 45% e 34 a 39 °C no sub-bosque da floresta primária, em 1998 e 2003, contra 66% a 70% da média histórica de Boa Vista | Fearnside et al. 2013, p. 106 | S ✔ |
+| **Duração** | O incêndio de 1998 "só mudou com a chegada das chuvas", em 31/03/1998. Em janeiro de 2016, focos em floresta por mais de 15 dias | Barbosa e Fearnside 2000, p. 35 a 37; Xaud e Xaud 2016 | S ✔; TI |
+| O fogo não dorme | Na seca de 2007 os fogos experimentais não se apagaram à noite. No Arapiuns, enfraqueciam à noite sem apagar. A seca, e não a amplitude entre dia e noite, é o que sustenta a queima noturna | Brando et al. 2014, p. 6349; Peres 1999; Luo et al. 2023 | S ✔; TI; S |
+| **Reignição** | As árvores atingidas começam a soltar folhas em 2 dias; troncos em brasa reacendem a serrapilheira nova, e a mesma mata queima mais de uma vez na mesma estação | Cochrane et al. 1999, nota 14 | TI |
+| Requeima entre eventos | De 25% a 30% da floresta queimada em 1998 queimou de novo em 2003 | Fearnside et al. 2013, p. 107 | S ✔ |
+| O fogo chega aonde nunca chegou | Em 2015-16, cerca de 2.000 km² de incêndio florestal no sul de Roraima, a parte mais úmida do estado, onde não havia registro de fogo de sub-bosque | Barni et al. 2025, p. 3 | S ✔ |
+| Lavrado | Em 1997-98 queimaram 53% das savanas, contra 36% num ano normal | Barbosa e Fearnside 2005a (já lido em `artigos-cientificos.md`) | |
+| Nos nossos próprios casos | O pior caso cobre menos no treino (80%) que no teste (88%), e a explicação registrada é a seca do começo de 2024, "com fogo mais rápido que o típico" | `calibracao.md:109` | |
+
+### O que a literatura de ano normal diz e não vale agora
+
+- **"A floresta primária não cruza o limiar em 16 dias."** É medida de estiagem curta em seca comum. Em El Niño forte a primária queima, e o que conta é o déficit de meses.
+- **"O fogo de sub-bosque apaga à noite."** Vale para ano sem seca. Em seca forte ele atravessa a noite e dura semanas, até a chuva.
+- **"Menos de 5% da floresta intacta fica suscetível."** Em Roraima, em 1998, queimou de 2,5% a 3,1% de toda a floresta densa do estado e um quinto da não densa.
+- **"A linha de fogo avança 100 a 150 m por dia."** Em Roraima, em 2003, mediu-se perto de 1 km por dia.
+- **"A mata úmida barra o fogo depois de uma chuva."** Com a água do solo esgotada, uma chuva isolada não devolve a barreira. A contagem de dias sem chuva do motor volta a zero com 3 mm.
+- **Horas de queima por dia e ciclo diurno estreito.** São médias de muitos anos. Nenhuma fonte aberta os mede em ano de El Niño, e a barreira noturna enfraquece com a seca.
+- **Rebrota verde em dois meses no lavrado.** Foi medida com 48,6 mm de chuva na seca. Com a chuva de um El Niño forte pode não acontecer; a cura fixa de 95% fica do lado seguro.
+
+O que continua valendo: a floresta densa queima menos que a aberta e a de transição mesmo em El Niño (em 1998, cerca de sete vezes menos); o fogo entra pela borda e pelas áreas abertas; mata já queimada queima de novo com mais facilidade.
+
+### O que isso muda nas recomendações
+
+- **A3 e A4 foram reescritas** (seção 3): nenhum teto ou limiar de ano normal limita o pior caso, e nenhum texto de tela diz que a floresta primária não queima.
+- **Duas recomendações novas, A8 e A9:** critério de seca acumulada para a mata e medida do acerto só nos casos da seca de 2023-24.
+- **A meia-vida (A2 e A5) pesa mais.** Um provável que para em cerca de 5 h é o oposto do que os anos de El Niño mostram na mata. Na tela, o pior caso precisa ser lido como o cenário de referência deste ano.
+- **C2 (mata em classes) continua válida como ordem de suscetibilidade,** e não como barreira: os limiares de dias que ela traz são de ano normal.
+
+---
+
 ## 1. Resumo: o que muda no nosso trabalho
 
 1. **A meia-vida não tem precedente publicado, e a de 1,2 h fica abaixo do que a literatura mede.** Nenhum sistema aberto nesta pesquisa reduz a taxa com as horas decorridas. Eles limitam as horas de queima por dia, os dias em que o fogo anda, ou apagam a célula pela umidade. A meia-vida de 4 h, que valia quando a pesquisa começou, equivale a 5 h de fogo em plena velocidade em 12 h, dentro das 4 a 7 h de queima por dia da literatura. A de 1,2 h, adotada na noite de 22/11 (variante I), equivale a 1,7 h: depois de umas 5 h o cenário provável praticamente para, e as curvas de 6 e de 12 h ficam quase iguais (contas nossas). Em qualquer das duas, o defeito é a referência: conta do início da simulação, e não da hora do relógio, e nunca religa no dia seguinte.
 2. **O avanço observado nos nossos pares pode ser, em boa parte, erro de posição do satélite.** O perímetro derivado do VIIRS tem incerteza de cerca de 500 m, e a taxa calculada só por satélite fica abaixo da real quando o intervalo é longo. Na nossa linha de base, o avanço observado é quase o mesmo nos pares de até 2 h e nos de 8 a 13 h, em todas as classes: algumas centenas de metros. É a assinatura de um piso de medida. Uma meia-vida de 1,2 h é exatamente o ajuste que um piso produz: avanço fixo, qualquer que seja o intervalo. Se o teste da [recomendação A1](#antes-de-2411) confirmar, o multiplicador ×12 da mata, a meia-vida curta e parte do acerto "dentro do dobro" estão medindo ruído.
-3. **Na mata, a literatura contradiz dois pontos do motor.** O limiar de 4 dias sem chuva vale para borda, clareira e mata explorada ou já queimada; a floresta primária fechada não cruzou o limiar em 16 dias. E nenhuma medida de campo de fogo de sub-bosque passa de 1,0 m/min; em Roraima, a frente andou 0,95 ± 0,46 km por dia em 2003. O pior caso do motor leva o fogo de mata a vários quilômetros em 12 h.
+3. **Na mata, a literatura de ano normal e a de El Niño dizem coisas diferentes, e este é um ano de El Niño forte.** Em seca comum, o limiar de 4 dias sem chuva só vale para borda, clareira e mata explorada ou já queimada; a floresta primária fechada não cruzou o limiar em 16 dias. Em El Niño, a primária queima: mais de 11 mil km² em Roraima em 1998. As medidas de campo de fogo de sub-bosque, quase todas de anos de El Niño ou de seca forte, vão de 0,13 a 1,0 m/min, e em Roraima a frente fez 0,95 ± 0,46 km por dia em 2003, por semanas. O pior caso do motor anda mais que isso; o provável, com a meia-vida curta, anda menos e para.
 4. **Quase todo o fogo florestal fica perto da borda.** 97% da área a até 1 ou 2 km de áreas abertas. A distância da borda é a variável que falta na classe "floresta".
 5. **Não existe taxa de propagação medida em campo no lavrado de Roraima.** A calibração por satélite é a única evidência local. O que há de novo é carga e fração morta: 3,2 t/ha, 84% morta, numa pastagem nativa sem queima. Essa carga fica perto do mínimo que sustenta fogo em savanas africanas (2 a 2,4 t/ha), o que dá base física ao multiplicador baixo do lavrado.
 6. **A nossa métrica é mais larga que a da literatura.** "Entre a metade e o dobro" equivale a erro de −50% a +100%. O padrão proposto para pesquisa é ±35%, e em incêndios reais os modelos erram de 33% a 59% em média. Vale publicar também o erro percentual médio e o viés.
-7. **O fogo de sub-bosque dorme à noite em ano normal e não dorme em seca forte.** Isso sustenta o pior caso sem enfraquecimento e sugere um gatilho: umidade relativa noturna abaixo de 60%.
+7. **O fogo de sub-bosque dorme à noite em ano normal e não dorme em seca forte.** Neste ano vale a segunda metade da frase: o pior caso sem enfraquecimento é o cenário de referência para a mata, e o provável da mata não deveria levar a meia-vida.
 8. **Quem já fez isto no Brasil filtrou o combate.** O FISC-Cerrado validou só com incêndios não combatidos. O nosso cenário provável é o fogo como aconteceu, com combate; dois documentos do projeto ainda dizem coisas diferentes sobre isso. E em incêndios reais de capim o modelo de Cheney errou para menos na frente: o ×0,28 vem do que o satélite mede, não de o modelo ser rápido demais.
 9. **Barreira se decide por largura contra chama.** A regra publicada é o aceiro ter de 1 a 1,5 vez o comprimento da chama, e a equação de probabilidade existe (Wilson 1988), mas os coeficientes são pagos. Em savana tropical, nenhuma barreira estreita segura mais da metade dos fogos no fim da seca. O pior caso sem barreiras está certo.
 10. **O painel de impacto pode ganhar a mata:** cerca de 8 t de carbono por hectare na hora, medidas em Roraima, e 126 t de CO2 por hectare em 30 anos. E o carbono do lavrado, que a ficha mostra como liberado, volta com a rebrota.
@@ -153,9 +223,9 @@ Regra mantida: fonte que não abriu não sustenta recomendação. Elas estão na
 
 **Leitura para o motor**
 
-- **"Cerca de 4 dias sem chuva" não vale para todas as matas.** Vale para clareira, borda e mata explorada (5 a 6 dias). A primária fechada não cruzou o limiar em 16 dias e só queimou em estiagens de meses. O limiar que tiramos dos incêndios de Roraima (`calibracao.md`) é o do que o satélite vê queimar "na floresta", que é justamente borda e mata degradada.
+- **"Cerca de 4 dias sem chuva" não vale para todas as matas em seca comum,** e vale menos ainda como garantia em El Niño. Em seca comum, serve para clareira, borda e mata explorada (5 a 6 dias); a primária fechada não cruzou o limiar em 16 dias. Em El Niño forte ela queima, por déficit de meses (ver a seção de El Niño). Para a tela, o limiar único de 4 dias erra para o lado seguro e deve ficar. O limiar que tiramos dos incêndios de Roraima (`calibracao.md`) é o do que o satélite vê queimar "na floresta", que é justamente borda e mata degradada.
 - **A taxa de base de 0,2 a 0,5 m/min está certa. O ×12 não é sub-bosque.** De 2,4 a 6 m/min é de 2 a 46 vezes as medidas de campo (0,13 a 1,01 m/min). Em 12 h, o provável leva a mata de 0,25 a 0,6 km com a meia-vida de 1,2 h (era de 0,7 a 1,8 km com a de 4 h); o pior caso (×2, sem meia-vida), de 3,5 a 8,6 km (contas nossas). Em Roraima se mediu cerca de 1 km por dia.
-- **A distância da borda é a variável que falta.** Aplicar o multiplicador calibrado só perto de área aberta e deixar o interior na taxa de campo é o que a literatura sustenta.
+- **A distância da borda é a variável que falta,** como ordem de suscetibilidade. Em ano normal, quase todo o fogo fica a até 2 km da borda; em 24 anos chegou a 5 e 8 km, e em 2015-16 a uma região de Roraima sem registro anterior. Não usar a distância como barreira no pior caso.
 - **Histórico de queima na mata tem sinal oposto ao do capim:** queimou há poucos anos, queima mais. O nosso teste de "tempo desde a última queima" foi feito no capim.
 
 **Lacuna que sobra**
@@ -402,11 +472,13 @@ Ajuste de parâmetro ou de texto com base firme, e os dois testes que decidem se
 |---|---|---|---|---|
 | A1 | **Testar o piso de medida.** (a) Mediana do avanço observado por faixa de intervalo (1 a 2, 2 a 3, 3 a 6, 6 a 12 h): se não cresce com o intervalo, é piso. (b) Caso nulo: pares de mata de 1 a 2 h, em que a medida de campo permite no máximo 60 a 120 m (1,0 m/min). O que passar disso é piso ou não é fogo de sub-bosque. (c) O mesmo por tamanho do pixel. Se confirmar: tirar da calibração os pares com avanço abaixo do piso e recalibrar | Chen et al. 2022, p. 12; Schroeder et al. 2014, p. 86; Benali et al. 2023, p. 3801 | Diz se o ×12 da mata e parte dos 65% medem fogo ou ruído. É o que mais pesa no congelamento | 1 a 2 h de script sobre os casos já em disco; a recalibração leva minutos |
 | A2 | **Teste que separa meia-vida de horas de queima.** Nos eventos com passagens a 12 e a 24 h, a razão entre o avanço de 24 h e o de 12 h. A meia-vida prevê 1,0 (a de 1,2 h) ou 1,1 (a de 4 h); horas de queima por dia preveem 2. Vale o mesmo entre 6 e 12 h: a de 1,2 h prevê 1,03 | BurnP3+; Ziel et al. 2015; Andela et al. 2019, tab. 2; Santos et al. 2021, p. 8 | Decide se a meia-vida de 1,2 h descreve o fogo ou só o piso da medida, e se pode ir além de 12 h. Se a razão for perto de 2, a reconstituição de vários dias não pode usá-la contada do início | 1 a 2 h |
-| A3 | **Se A1 confirmar o piso: mata com teto de campo.** Taxa da mata limitada a 1,0 m/min em todos os cenários | Brando et al. 2014, tab. 1 (máximo medido); Cochrane et al. 1999, tab. 1; Fearnside et al. 2013, p. 107 | O pior caso da mata sai de 3,5 a 8,6 km em 12 h para até 0,7 km, na ordem do medido em Roraima | Um parâmetro e nova medida da cobertura do pior caso |
-| A4 | **Texto do limiar da mata** (`README.md:36` e a nota da tela): "borda de mata, mata explorada ou já queimada passam a queimar com cerca de 4 dias sem chuva; a floresta fechada precisa de semanas" | Holdsworth e Uhl 1997, p. 713 e 720; Cochrane 2000, p. 29 | Tira uma afirmação que a literatura contradiz | Minutos |
+| A3 | **Reescrita pela lente do El Niño. Nenhum teto na mata; e mata sem meia-vida em seca.** O teto de 1,0 m/min foi retirado: vem de poucas medidas (44 pontos num incêndio, 200 numa queima experimental e um número de Roraima sem método descrito) e não pode limitar o pior caso num ano em que a mata queima por semanas. O que se sustenta: (a) o pior caso da mata fica como está; (b) no provável, a mata não leva a meia-vida quando está em condição de queimar, porque em seca forte o fogo de sub-bosque não apaga à noite; (c) se A1 confirmar o piso, o ×12 é revisto pelos dados, e não por um teto da literatura | Brando et al. 2014, p. 6349; Peres 1999; Barbosa e Fearnside 2000, p. 35 a 37; Fearnside et al. 2013, p. 107 | Com a meia-vida de 1,2 h, o provável leva a mata a 0,25 a 0,6 km e para; em Roraima, em 2003, a frente fez cerca de 1 km por dia, por semanas | Um parâmetro por classe e nova medida do acerto |
+| A4 | **Reescrita pela lente do El Niño. Texto do limiar da mata** (`README.md:36` e a nota da tela): manter o limiar de cerca de 4 dias para toda mata, que erra para o lado seguro, e acrescentar: "em ano de El Niño forte, a floresta fechada também queima; em 1998 queimaram mais de 11 mil km² de floresta primária em Roraima". Não escrever em lugar nenhum que a floresta primária não queima ou que precisa de semanas | Barbosa e Fearnside 2000, p. 35 a 37; Peres 1999; Nepstad et al. 1999, p. 46; boletim da NOAA de 12/11/2026 | A tela diz o que vale neste ano, e não o que vale em seca comum | Minutos |
 | A5 | **Texto da meia-vida** (`README.md:54` e `calibracao.md`): dizer que é empírica, que nenhum sistema publicado usa essa forma, que a de 1,2 h equivale a 1,7 h de fogo em plena velocidade e faz o provável parar em cerca de 5 h, e que a literatura mede de 4 a 7 h de atividade por dia. Na tela, avisar que as curvas de 6 e 12 h do provável quase coincidem e que o fogo que segue no dia seguinte está no pior caso | Santos et al. 2021, p. 8; Giglio 2006, tab. 5.2; Andela et al. 2019, tab. 2; Oliveira et al. 2023, p. 2 | Quem decide não lê "parou" onde o modelo só deixou de projetar | Minutos |
 | A6 | **Publicar erro percentual médio e viés** ao lado de "dentro do dobro", e dizer que metade a dobro é mais largo que ±35% | Cruz e Alexander 2014, p. 469 a 474 | Deixa a validação comparável com a literatura | 1 h (os pares já estão calculados) |
 | A7 | **Um só texto sobre o combate.** `ibama-sisfogo.md:33` diz que o motor simula o fogo livre; desde a meia-vida, o provável é o fogo típico, com o combate que houve, e o pior caso é o fogo livre | Oliveira et al. 2023, p. 8 (o FISC validou só com incêndios não combatidos) | Coerência entre documentos | Minutos |
+| A8 | **Seca acumulada na mata.** Hoje uma chuva de 3 mm zera os dias sem chuva e devolve a barreira por 4 dias. Em El Niño forte a mata está seca por déficit de meses. Regra: com a chuva dos últimos 30 dias (que a demo já busca) abaixo de um corte, a mata segue em condição de queimar mesmo depois de uma chuva isolada. Não há corte publicado para Roraima; escolher no treino, nos casos da seca de 2023-24 | Nepstad et al. 1999, p. 46; Barbosa e Fearnside 2000, p. 35 a 37; Fearnside et al. 2013, p. 106 | Tira o caso mais perigoso deste ano: a tela dizer "a mata segura o fogo" depois de uma pancada de chuva | Meio dia, com nova medida |
+| A9 | **Medir o acerto e a cobertura do pior caso só nos casos da seca de 2023-24** (dezembro de 2023 a abril de 2024), o análogo de El Niño que temos, antes de congelar. Se o pior caso cobrir menos de 80% ali, subir o fator do fogo mais rápido; se a meia-vida de 1,2 h errar mais ali, é sinal de que ela descreve ano comum | `calibracao.md:109`; Barni et al. 2025, p. 3; Cochrane et al. 1999, p. 1834 | Os números publicados passam a valer para o ano em que a demo será usada | 1 a 2 h de script |
 
 ### Antes de 27/11
 
@@ -444,10 +516,10 @@ Não mexem nos números do motor.
 
 | Onde | O que diz | O que a literatura diz | Fonte |
 |---|---|---|---|
-| `README.md:36` | A mata "só passa a queimar depois de cerca de 4 dias seguidos sem chuva" | Vale para borda, clareira e mata explorada (5 a 6 dias). Floresta primária fechada: 18% de umidade no 16º dia, sem cruzar o limiar | Holdsworth e Uhl 1997, p. 713 e 720 |
+| `README.md:36` | A mata "só passa a queimar depois de cerca de 4 dias seguidos sem chuva" | Em seca comum, isso vale para borda, clareira e mata explorada; a primária fechada ficou em 18% no 16º dia. Em El Niño forte a primária queima. O limiar único erra para o lado seguro: manter, e acrescentar a frase do El Niño (A4) | Holdsworth e Uhl 1997, p. 713 e 720; Barbosa e Fearnside 2000, p. 35 a 37 |
 | `docs/pesquisa/calibracao.md:142` e `src/clima.js:113` | Umidade da serrapilheira em linha reta de 30% a 8% em 12 dias, igual para toda mata | A secagem depende da abertura do dossel: 6 dias em clareira grande, 15 em clareira média, mais de 16 em floresta primária | idem |
 | `docs/pesquisa/calibracao.md:70` e `src/motor/calibracao.json` (`velocidade."2"`) | Floresta ×12: "de 2,4 a 6 m/min" | Máximo medido em campo: 1,01 m/min, na borda, em seca. Roraima, 2003: 0,95 ± 0,46 km por dia | Brando et al. 2014, tab. 1; Fearnside et al. 2013, p. 107 |
-| `src/cenarios.js:30` | No fogo mais rápido, a mata anda ×2 sobre o ×12, sem meia-vida | De 3,5 a 8,6 km em 12 h (conta nossa), várias vezes o medido | idem |
+| `src/cenarios.js:30` | No fogo mais rápido, a mata anda ×2 sobre o ×12, sem meia-vida | De 3,5 a 8,6 km em 12 h (conta nossa), várias vezes o medido em campo. Em ano de El Niño forte isso não é motivo para limitar o pior caso (A3) | idem |
 | `docs/pesquisa/calibracao.md:30` | O avanço menor nos pares longos é porque o fogo "apaga, ou para à noite" | Também é o esperado de um piso de medida: o perímetro VIIRS tem incerteza de cerca de 500 m, e o avanço observado é quase igual nos pares curtos e longos | Chen et al. 2022, p. 12 |
 | `docs/pesquisa/calibracao.md:32` | O fogo "de floresta" a 4,4 m/min seria queima de derrubada | Explicação mais simples: 4,4 m/min em 1 a 2 h são 260 a 530 m, o tamanho do erro de posição | idem |
 | `docs/pesquisa/calibracao.md:265` contra `docs/pesquisa/ibama-sisfogo.md:33` | Um diz que o provável inclui o combate; o outro, que o motor simula o fogo livre | O FISC-Cerrado separou os casos: validou só com incêndios não combatidos | Oliveira et al. 2023, p. 8 |
@@ -464,6 +536,10 @@ Não mexem nos números do motor.
 ## 5. Referências conferidas
 
 Acesso em 22/11/2026 em todas. O nível de leitura está entre colchetes.
+
+**Estado do ENOS**
+
+- NOAA, Climate Prediction Center (2026). El Niño/Southern Oscillation (ENSO) Diagnostic Discussion, emitido em 12/11/2026. Boletim oficial. https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml [TI]
 
 **Pergunta 1**
 
