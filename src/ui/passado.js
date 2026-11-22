@@ -86,17 +86,26 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   let ativo = false
   let ultimo = null // o que está na tela: { dados, inicio, climas, instantes }
 
-  /** Roda o cálculo no processo separado. */
-  const calcular = (entrada) =>
+  /**
+   * Roda o cálculo no processo separado, que responde em duas etapas: a corrida
+   * contínua (`aoContinua`, a animação) e depois as medidas.
+   */
+  const calcular = (entrada, { aoContinua } = {}) =>
     new Promise((ok, falha) => {
       const meu = ++pedidoDoCalculo
+      let parcial = null
       const ouvir = ({ data }) => {
         if (data.pedido !== meu) return
-        worker.removeEventListener('message', ouvir)
-        if (data.erro) falha(new Error(data.erro))
-        else {
-          if (import.meta.env.DEV) console.info(`Reconstituição calculada em ${Math.round(data.milissegundos)} ms`)
-          ok(data.resultado)
+        if (data.erro) {
+          worker.removeEventListener('message', ouvir)
+          falha(new Error(data.erro))
+        } else if (data.etapa === 'continua') {
+          parcial = data.resultado
+          aoContinua?.(parcial)
+        } else {
+          worker.removeEventListener('message', ouvir)
+          if (import.meta.env.DEV) console.info(`Medidas calculadas em ${Math.round(data.milissegundos)} ms`)
+          ok({ ...parcial, leituras: data.leituras })
         }
       }
       worker.addEventListener('message', ouvir)

@@ -20,8 +20,11 @@ const HORA = 3600000
  * @param {string} d.baseCombustivel
  * @param {string} d.baseRelevo
  * @param {object} d.ajustes os de `src/motor/calibracao.json`
- * @param {(entrada: object) => Promise<object>} d.calcular roda `reconstituirCompleto`
+ * @param {(entrada: object, etapas: {aoContinua: (parcial: object) => void}) => Promise<object>} d.calcular
+ *   roda o cálculo e chama `aoContinua` assim que a corrida contínua (a animação) fica pronta
  * @param {(texto: string) => void} [d.aoProgresso] avisa cada etapa
+ * @param {(parcial: object) => void} [d.aoContinua] a animação já pode aparecer: recebe o que há até aqui, com
+ *   `resultado` só com a fonte e a corrida contínua; as medidas vêm no valor devolvido
  * @returns {Promise<{id: number, observacoes: object[], janela: object, climas: object[],
  *   semRelevo: boolean, resultado: object}>}
  */
@@ -56,6 +59,10 @@ export async function prepararReconstituicao(id, d) {
   const climas = await clima({ lat, lon, inicio, fim: fim + 24 * HORA }, { curaCapim: CURA_DO_CAPIM, umidadeSerrapilheira: mata.umidade })
 
   aviso('Calculando como o fogo andou…')
-  const resultado = await d.calcular({ observacoes, janela, classes, elevacao: elevacao ?? undefined, climas, ajustes: d.ajustes })
-  return { id: Number(id), observacoes, janela, climas, mata, semRelevo: !elevacao, resultado }
+  const base = { id: Number(id), observacoes, janela, climas, mata, semRelevo: !elevacao }
+  const resultado = await d.calcular(
+    { observacoes, janela, classes, elevacao: elevacao ?? undefined, climas, ajustes: d.ajustes },
+    { aoContinua: (parcial) => d.aoContinua?.({ ...base, resultado: parcial }) },
+  )
+  return { ...base, resultado }
 }

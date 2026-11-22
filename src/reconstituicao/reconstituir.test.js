@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSE } from '../motor/parametros.js'
 import { FONTES } from './dominio.js'
-import { reconstituir, reconstituirCompleto, resumirLeitura, semDecaimento } from './reconstituir.js'
+import { reconstituir, reconstituirCompleto, reconstituirContinua, reconstituirMedidas, resumirLeitura, semDecaimento } from './reconstituir.js'
 
 const HORA = 3600000
 const N = 40
@@ -97,5 +97,25 @@ describe('reconstituirCompleto', () => {
     const com = reconstituirCompleto({ observacoes, janela, classes: classes(), climas, ajustes: { decaimento: { meiaVidaHoras: 1 } } })
     const sem = reconstituirCompleto({ observacoes, janela, classes: classes(), climas, ajustes: {} })
     expect([...com.continua.chegada]).toEqual([...sem.continua.chegada])
+  })
+})
+
+describe('as duas partes, em separado', () => {
+  const entrada = () => ({ observacoes, janela, classes: classes(), climas, ajustes: { decaimento: { meiaVidaHoras: 4 } } })
+
+  it('a contínua vem sem as medidas, e as medidas sem a contínua', () => {
+    const c = reconstituirContinua(entrada())
+    expect(c.continua.horizonteMin).toBe(360)
+    expect(c.leituras).toBeUndefined()
+    const m = reconstituirMedidas(entrada())
+    expect(m.tipico.rotulo).toBe('Fogo típico')
+    expect(m.livre.rotulo).toBe('Fogo livre')
+    expect(m.continua).toBeUndefined()
+  })
+
+  it('juntas, dão o mesmo que o cálculo completo', () => {
+    const completo = reconstituirCompleto(entrada())
+    expect([...reconstituirContinua(entrada()).continua.chegada]).toEqual([...completo.continua.chegada])
+    expect(reconstituirMedidas(entrada())).toEqual(completo.leituras)
   })
 })

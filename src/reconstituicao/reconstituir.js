@@ -75,24 +75,22 @@ export function resumirLeitura({ rotulo, medidas, segmentos }) {
 }
 
 /**
- * Tudo o que a tela mostra de um incêndio passado: as duas leituras a cada
- * passagem, resumidas, e a corrida contínua para a animação. A contínua roda
- * sem a meia-vida (o ritmo vem das passagens; com ela a corrida morre no
- * primeiro dia e não preenche o domínio) e o tempo do motor é trocado pelo
- * das passagens. Mesmos parâmetros de `reconstituir`.
- * @returns {{fonte: string, leituras: {tipico: object, livre: object},
- *   continua: {chegada: Float64Array, extras: object[], inicio: number, horizonteMin: number}}}
+ * A parte da tela que aparece primeiro: a corrida contínua para a animação.
+ * Roda sem a meia-vida (o ritmo vem das passagens; com ela a corrida morre no
+ * primeiro dia e não preenche o domínio) e o tempo do motor é trocado pelo das
+ * passagens. Mesmos parâmetros de `reconstituir`.
+ * @returns {{fonte: string, continua: {chegada: Float64Array, extras: object[], inicio: number, horizonteMin: number}}}
  *   `continua.chegada` em minutos desde `continua.inicio` (ms, a primeira observação)
  */
-export function reconstituirCompleto(entrada) {
-  const { dominio, observada, leituras } = reconstituir(entrada)
-  const { observacoes, janela, classes, elevacao, climas, ajustes = {} } = entrada
+export function reconstituirContinua(entrada) {
+  const { observacoes, janela, classes, elevacao, climas, ajustes = {}, cicatriz = null, fonteDaCicatriz = null } = entrada
+  const dominio = dominioDoEvento({ observacoes, janela, cicatriz, fonteDaCicatriz })
+  const observada = observacaoDeCadaCelula(observacoes, janela, dominio)
   const bruta = corridaContinua({ observacoes, janela, classes, elevacao, climas, dominio, ajustes: semDecaimento(ajustes) })
   const chegada = reescalarNoTempo({ chegada: bruta.chegada, observacoes, observada, dominio })
   const primeira = observacoes.find((o) => o.geometria)
   return {
     fonte: dominio.fonte.rotulo,
-    leituras: { tipico: resumirLeitura(leituras.tipico), livre: resumirLeitura(leituras.livre) },
     continua: {
       chegada,
       extras: bruta.extras,
@@ -100,4 +98,19 @@ export function reconstituirCompleto(entrada) {
       horizonteMin: (observacoes.at(-1).tempo - primeira.tempo) / 60000,
     },
   }
+}
+
+/**
+ * As medidas: as duas leituras a cada passagem, resumidas. É a parte pesada
+ * (uma corrida por passagem, duas vezes), por isso vem depois da animação.
+ * @returns {{tipico: object, livre: object}}
+ */
+export function reconstituirMedidas(entrada) {
+  const { leituras } = reconstituir(entrada)
+  return { tipico: resumirLeitura(leituras.tipico), livre: resumirLeitura(leituras.livre) }
+}
+
+/** Tudo de uma vez: a corrida contínua e as medidas. */
+export function reconstituirCompleto(entrada) {
+  return { ...reconstituirContinua(entrada), leituras: reconstituirMedidas(entrada) }
 }

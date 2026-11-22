@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSE } from '../motor/parametros.js'
-import { corridaContinua, corridaPorPassagem, reescalarNoTempo } from './corrida.js'
+import { simular } from '../motor/propagacao.js'
+import { corridaContinua, corridaPorPassagem, FOLGA_DE_TEMPO, reescalarNoTempo } from './corrida.js'
+import { climasAPartirDe } from './clima_passado.js'
 import { dominioDoEvento, FONTES } from './dominio.js'
 import { observacaoDeCadaCelula } from './observado.js'
 
@@ -41,6 +43,27 @@ describe('corridaPorPassagem', () => {
     expect(segmentos[0].de).toBe(0)
     expect(segmentos[0].ate).toBe(3 * HORA)
     expect(original.every((c) => c === CLASSE.LAVRADO)).toBe(true)
+  })
+
+  it('entrega ao motor só as horas de que o segmento precisa, sem mudar o resultado', () => {
+    // muitas horas de clima, com o vento girando: o segmento 1 usa só as primeiras
+    const longas = Array.from({ length: 300 }, (_, i) => ({ ...clima(i), ventoDe: (90 + 7 * i) % 360 }))
+    const dominio = dominioDoEvento({ observacoes: crescente, janela })
+    const [s1] = corridaPorPassagem({ observacoes: crescente, janela, classes: classes(), climas: longas, dominio })
+    // o mesmo segmento, rodado direto com todas as horas restantes
+    const obsDe = observacaoDeCadaCelula(crescente, janela, dominio)
+    const frente = []
+    for (let i = 0; i < obsDe.length; i++) if (obsDe[i] === 0) frente.push({ col: i % N, lin: Math.floor(i / N) })
+    const base = new Uint8Array(N * N).fill(CLASSE.NAO_QUEIMA)
+    for (const i of dominio.celulas) base[i] = CLASSE.LAVRADO
+    for (let i = 0; i < obsDe.length; i++) if (obsDe[i] === 0 && !frente.some((f) => f.lin * N + f.col === i)) base[i] = CLASSE.NAO_QUEIMA
+    const completo = simular(
+      { nx: N, ny: N, celula: 111, classes: base },
+      climasAPartirDe(longas, 0),
+      frente,
+      { tempoMaximo: (FOLGA_DE_TEMPO * 3 * 60) },
+    ).chegada
+    expect([...s1.chegada]).toEqual([...completo])
   })
 
   it('sem crescimento entre duas observações, a frente é tudo o que já queimou', () => {

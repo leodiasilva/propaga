@@ -28,7 +28,10 @@ const dependencias = (extra = {}) => ({
     return horas
   },
   mata: async () => ({ dias: 12, umidade: 15 }),
-  calcular: async (entrada) => ({ chamado: true, observacoes: entrada.observacoes.length, ajustes: entrada.ajustes }),
+  calcular: async (entrada, { aoContinua } = {}) => {
+    aoContinua?.({ fonte: 'Área de influência (Censipam)', continua: { chegada: new Float64Array(1) } })
+    return { chamado: true, observacoes: entrada.observacoes.length, ajustes: entrada.ajustes }
+  },
   aoProgresso: vi.fn(),
   ...extra,
 })
@@ -45,6 +48,19 @@ describe('prepararReconstituicao', () => {
     const etapas = d.aoProgresso.mock.calls.map(([texto]) => texto)
     expect(etapas.length).toBeGreaterThanOrEqual(3)
     expect(etapas[0]).toMatch(/Painel do Fogo/)
+  })
+
+  it('avisa assim que a parte da animação fica pronta, antes de as medidas chegarem', async () => {
+    const ordem = []
+    const d = dependencias({
+      aoContinua: (parcial) => ordem.push(['animação', parcial.id, parcial.resultado.fonte, parcial.observacoes.length]),
+    })
+    const r = await prepararReconstituicao(123, d)
+    ordem.push(['medidas', r.id])
+    expect(ordem).toEqual([
+      ['animação', 123, 'Área de influência (Censipam)', 4],
+      ['medidas', 123],
+    ])
   })
 
   it('com relevo, carrega a altitude da janela', async () => {

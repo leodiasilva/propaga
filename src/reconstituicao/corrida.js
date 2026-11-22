@@ -16,6 +16,14 @@ const MIN = 60000
 /** Quantas vezes o intervalo entre observações o motor corre em cada segmento. */
 export const FOLGA_DE_TEMPO = 2
 
+/**
+ * O clima a partir de `de`, só até a hora em que a corrida acaba: o motor
+ * calcula a taxa de cada hora da lista antes de rodar, e um evento de dias
+ * teria centenas de horas que o segmento nunca usa.
+ */
+const climasDoTrecho = (climas, de, minutosMaximos) =>
+  climasAPartirDe(climas, de).slice(0, Math.ceil(minutosMaximos / 60) + 1)
+
 const grade = (janela, classes, elevacao) => ({
   nx: janela.n,
   ny: janela.n,
@@ -67,12 +75,13 @@ export function corridaPorPassagem({ observacoes, janela, classes, elevacao, cli
     for (let i = 0; i < obsDe.length; i++) {
       if (obsDe[i] !== -1 && obsDe[i] <= k - 1 && !naFrente.has(i)) classesDoSegmento[i] = CLASSE.NAO_QUEIMA
     }
+    // corre além do intervalo para medir o atraso das células que chegam depois da passagem
+    const tempoMaximo = (FOLGA_DE_TEMPO * (ate - de)) / MIN
     const { chegada } = simular(
       grade(janela, classesDoSegmento, elevacao),
-      climasAPartirDe(climas, de),
+      climasDoTrecho(climas, de, tempoMaximo),
       emCelulas(frente, n),
-      // corre além do intervalo para medir o atraso das células que chegam depois da passagem
-      { tempoMaximo: (FOLGA_DE_TEMPO * (ate - de)) / MIN, ajustes },
+      { tempoMaximo, ajustes },
     )
     segmentos.push({ k, de, ate, chegada, frente, novas: onde(obsDe, (o) => o === k) })
   }
