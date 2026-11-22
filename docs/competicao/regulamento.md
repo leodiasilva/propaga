@@ -58,7 +58,7 @@ O júri dá de 0 a 10 em quatro critérios, todos com o mesmo peso:
 | Critério | Como o Propaga pontua |
 |---|---|
 | Execução técnica | Fluxo completo funcionando de ponta a ponta, com a demo no ar |
-| Implementação técnica | Arquitetura e código: autômato celular, duas regras de fogo, testes |
+| Implementação técnica | Arquitetura e código: motor de taxa de propagação com hora de chegada por caminho mínimo e conjunto de cenários ([ADR 0003](../produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)), dois regimes de fogo, calibração e validação com incêndios reais, tudo no navegador, com testes automatizados |
 | Impacto | Vegetação protegida, biodiversidade, emissões evitadas e o que está no caminho do fogo |
 | Comunicação | Vídeo de até 3 minutos e apresentação |
 
