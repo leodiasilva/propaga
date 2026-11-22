@@ -485,6 +485,8 @@ async function simularOrigemSemProtecao() {
       }
     : null
   itensComPonto = itens.filter((item) => item.ponto && !item.soNoPiorCaso)
+  // só no desenvolvimento: a última simulação no console, para conferir casos reais
+  if (import.meta.env.DEV) window.ultimaSimulacao = { chegada, piorCaso, janela, inicio, origem }
   acesos = -1
 
   mostrarResultado({
@@ -845,6 +847,22 @@ async function carregarInfraestrutura() {
   }
 }
 
+/**
+ * O Positron desenha água e estradas em cinza claro, que some sobre o uso do
+ * solo: rios e igarapés passam a azul e as estradas ganham contraste.
+ */
+function realcarMapaBase() {
+  const pintar = (id, propriedade, valor) => {
+    if (mapa.getLayer(id)) mapa.setPaintProperty(id, propriedade, valor)
+  }
+  pintar('water', 'fill-color', '#8fb8d8')
+  pintar('waterway', 'line-color', '#4f8fc0')
+  pintar('waterway', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.4, 14, 3])
+  for (const id of ['highway_minor', 'highway_path']) pintar(id, 'line-color', '#7a7a7a')
+  for (const id of ['highway_major_casing', 'highway_motorway_casing', 'tunnel_motorway_casing']) pintar(id, 'line-color', '#5a5a5a')
+  for (const id of ['highway_major_subtle', 'highway_motorway_subtle']) pintar(id, 'line-color', 'rgba(70, 70, 70, 0.85)')
+}
+
 // 'style.load' chega antes de 'load', que espera todos os blocos do mapa-base
 mapa.once('style.load', async () => {
   mapa.addSource('roraima', {
@@ -900,12 +918,14 @@ mapa.once('style.load', async () => {
       [meta.oeste, meta.visao.sul],
     ],
   })
-  // o uso do solo fica por baixo de tudo o que já estiver no mapa
-  const porCima = ['territorio-ti', 'territorio-uc', 'populacao', 'infra-linhas', 'mancha', 'roraima-contorno']
+  // o uso do solo fica logo acima do fundo do mapa-base: rios, igarapés,
+  // estradas e nomes do mapa-base continuam visíveis por cima dele
+  const porCima = ['water', 'territorio-ti', 'territorio-uc', 'populacao', 'infra-linhas', 'mancha', 'roraima-contorno']
   mapa.addLayer(
     { id: 'uso-do-solo', type: 'raster', source: 'uso-do-solo', paint: { 'raster-opacity': 0.5 } },
     porCima.find((id) => mapa.getLayer(id)),
   )
+  realcarMapaBase()
 
   mapa.on('click', (evento) => {
     const escolhida = escolherOrigem(evento)
