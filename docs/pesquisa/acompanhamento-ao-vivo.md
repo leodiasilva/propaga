@@ -28,6 +28,19 @@ Os dados ficam em `dados/acompanhamento/`, fora do git.
 - À noite só o GOES (2 km) e as passagens do VIIRS da madrugada enxergam o fogo. Fogo pequeno à noite pode passar sem detecção.
 - As projeções seguem os ajustes em uso no momento. Se a calibração mudar, a rodada registra a versão dos ajustes (`versaoDosAjustes`).
 
+## Caso ilustrativo: evento 7227805, 22/11/2026
+
+O dono simulou o evento 7227805, a leste de Boa Vista, e viu a projeção cobrir, nas faixas de 3 e 6 h, um alerta de possível novo evento do GOES.
+
+| Hora (Boa Vista) | O que aconteceu |
+|---|---|
+| 21/11, 13h00 | Início do evento |
+| 22/11, 12h41 | Nova frente detectada |
+| 22/11, 13h00 | Primeira detecção do alerta do GOES, a 0,7 km do evento (0,43 km²) |
+| 22/11, 15h10 | O alerta soma 9 detecções, com 49% de chance de virar evento |
+
+**Ressalva:** a frente de 12h41 leva algumas horas para entrar no painel do Censipam, e o alerta já existia quando a projeção foi feita. O caso mostra que a projeção **concorda** com o fogo novo visto pelo satélite. Não prova que ela o **anteviu**. A prova de antecipação vem do registro automático, que grava a projeção antes das detecções.
+
 ## Situação
 
 - 22/11, 15h43 (Boa Vista): primeira rodada, com 18 projeções de 33 eventos ativos (os outros 15 não tinham frente nas últimas 24 h) e 753 detecções guardadas.
