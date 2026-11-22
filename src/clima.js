@@ -31,6 +31,20 @@ export function diasSemChuva(chuvasDiarias, limiar = 1) {
   return dias
 }
 
+/**
+ * Cura do capim (%) pelo verdor relativo do NDVI (Burgan e Hartford, 1993;
+ * aplicado à cura do capim por Newnham e outros, 2011): o NDVI do momento é
+ * posto entre o mais seco (`minimo`) e o mais verde (`maximo`) já vistos no
+ * mesmo pixel. Verdor relativo 1 = capim todo verde (cura 0%); 0 = todo seco
+ * (cura 100%). Sem a regressão de campo de Newnham, que não existe para o
+ * lavrado, a cura é 100 menos o verdor relativo em porcentagem.
+ */
+export function curaPeloVerdor(ndvi, minimo, maximo) {
+  if (![ndvi, minimo, maximo].every(Number.isFinite) || !(maximo > minimo)) return null
+  const verdor = Math.min(1, Math.max(0, (ndvi - minimo) / (maximo - minimo)))
+  return 100 * (1 - verdor)
+}
+
 /** Déficit de pressão de vapor (kPa), pela fórmula de Tetens. */
 export function deficitDePressaoDeVapor(temperatura, umidadeRelativa) {
   const saturacao = 0.6108 * Math.exp((17.27 * temperatura) / (temperatura + 237.3))

@@ -49,4 +49,4 @@ Em 9 dias, o MVP entrega um fluxo completo e funcionando: escolher um ponto de i
 | 8 | Briefing em português gerado por IA a partir do resultado | Extra |
 | 9 | Alertas por Telegram ou WhatsApp | Fora do MVP |
 
-**Regra de corte:** o que não estiver funcionando na quarta (25/11) sai do escopo. Validação e demo no ar valem mais que qualquer recurso extra.
+**Regra de corte:** o que não estiver funcionando na sexta (27/11) sai do escopo (movida de 25/11 em 22/11). Validação e demo no ar valem mais que qualquer recurso extra.

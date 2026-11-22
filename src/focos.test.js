@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arquivoDoDia, focosParaGeoJSON, lerFocosCsv } from './focos.js'
+import { arquivoDoDia, descreverSatelite, focosParaGeoJSON, lerFocosCsv, sensorDoSatelite } from './focos.js'
 
 // trecho real do formato publicado pelo INPE (valores de exemplo)
 const CSV = `id,lat,lon,data_hora_gmt,satelite,municipio,estado,pais,municipio_id,estado_id,pais_id,numero_dias_sem_chuva,precipitacao,risco_fogo,bioma,frp
@@ -45,5 +45,30 @@ describe('GeoJSON e nome do arquivo', () => {
     expect(arquivoDoDia(new Date('2026-11-21T23:30:00Z'))).toBe('focos_diario_br_20261121.csv')
     // 22h em Boa Vista já é o dia seguinte em GMT
     expect(arquivoDoDia(new Date('2026-11-21T22:00:00-04:00'))).toBe('focos_diario_br_20261122.csv')
+  })
+})
+
+describe('sensor e resolução de cada satélite', () => {
+  it('reconhece o VIIRS de 375 m no Suomi-NPP, no NOAA-20 e no NOAA-21', () => {
+    for (const nome of ['NPP-375', 'NOAA-20', 'NOAA-21']) {
+      expect(sensorDoSatelite(nome)).toEqual({ sensor: 'VIIRS', resolucao: 375 })
+    }
+  })
+
+  it('separa o AVHRR dos NOAA antigos, o MODIS e o GOES', () => {
+    expect(sensorDoSatelite('NOAA-19').sensor).toBe('AVHRR')
+    expect(sensorDoSatelite('METOP-B').sensor).toBe('AVHRR')
+    expect(sensorDoSatelite('AQUA_M-T')).toEqual({ sensor: 'MODIS', resolucao: 1000 })
+    expect(sensorDoSatelite('GOES-19')).toEqual({ sensor: 'ABI', resolucao: 2000 })
+    expect(sensorDoSatelite('XYZ')).toBeNull()
+  })
+
+  it('leva a resolução para cada foco e descreve o satélite para a tela', () => {
+    const focos = lerFocosCsv(CSV)
+    expect(focos.map((f) => f.resolucao)).toEqual([1100, 375])
+    expect(descreverSatelite('NOAA-21')).toBe('NOAA-21 (VIIRS, 375 m)')
+    expect(descreverSatelite('GOES-19')).toBe('GOES-19 (ABI, 2 km)')
+    expect(descreverSatelite('METOP-B')).toBe('METOP-B (AVHRR, 1,1 km)')
+    expect(descreverSatelite('XYZ')).toBe('XYZ')
   })
 })

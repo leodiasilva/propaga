@@ -9,7 +9,8 @@
 //   node scripts/calibracao/calibrar.mjs [--treino-ate 2025-07-01]
 //        [--fracao-treino 0.3] [--max-horas 12] [--avaliacoes 120]
 //        [--fixos vento,elipse] [--umidade-capim mcarthur|dpv]
-//        [--mata fixa|dias-sem-chuva] [--nome variante] [--adotar sim]
+//        [--mata fixa|dias-sem-chuva] [--queima sim] [--cura fixa|ndvi|climatologia]
+//        [--nome variante] [--adotar sim]
 //
 // --fixos mantém os parâmetros citados no valor da literatura.
 // --umidade-capim escolhe a fórmula da umidade do capim morto.
@@ -17,6 +18,12 @@
 //   chuva do INPE (scripts/calibracao/dias_sem_chuva.py) e otimiza quantos
 //   dias a mata leva para secar (--dias-para-secar N dá o ponto de partida;
 //   com --fixos ...,diasParaSecar ele fica fixo).
+// --queima sim liga a recuperação da carga do capim depois de uma queima
+//   (MapBiomas Fogo, scripts/preparar_queimadas.py) e otimiza a carga logo
+//   depois da queima e os meses até ela voltar ao teto.
+// --cura ndvi usa a cura do capim pelo NDVI do MODIS no local e na data de
+//   cada caso; --cura climatologia, a média do mês no local
+//   (scripts/calibracao/cura_ndvi.mjs). O padrão é a cura fixa de 95%.
 //
 // Saída: dados/trabalho/calibracao_<nome>.json. Só com --adotar sim grava
 // src/motor/calibracao.json (os ajustes que a demo passa a usar).
@@ -47,12 +54,20 @@ const UMIDADE_CAPIM = args['umidade-capim'] ?? 'mcarthur'
 const MATA = args.mata ?? 'fixa'
 const NOME = args.nome ?? 'variante'
 const ADOTAR = args.adotar === 'sim'
-const FIXOS = [...(args.fixos ?? '').split(',').filter(Boolean), ...(MATA === 'fixa' ? ['diasParaSecar'] : [])]
+const QUEIMA = args.queima === 'sim'
+const CURA = args.cura ?? 'fixa'
+const FIXOS = [
+  ...(args.fixos ?? '').split(',').filter(Boolean),
+  ...(MATA === 'fixa' ? ['diasParaSecar'] : []),
+  ...(QUEIMA ? [] : ['cargaInicial', 'mesesParaRecuperar']),
+]
 
 // Parâmetros otimizados, todos multiplicadores em escala log (0 = valor da literatura)
 // diasParaSecar: dias sem chuva até a serrapilheira chegar ao valor seco
 // (só com --mata dias-sem-chuva; 0 em log = 20 dias)
-const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse', 'diasParaSecar']
+// cargaInicial e mesesParaRecuperar: recuperação do capim depois da queima
+// (só com --queima sim; 0 em log = 50% da carga e 24 meses)
+const NOMES = ['lavrado', 'pasto', 'floresta', 'campoUmido', 'derrubada', 'vento', 'elipse', 'diasParaSecar', 'cargaInicial', 'mesesParaRecuperar']
 const LIMITES = {
   lavrado: [-3, 1.5],
   pasto: [-3, 1.5],
@@ -62,7 +77,11 @@ const LIMITES = {
   vento: [-1.6, 0.4],
   elipse: [-1, 0.7],
   diasParaSecar: [-2, 2],
+  cargaInicial: [-3, 0.69],
+  mesesParaRecuperar: [-2.5, 1.4],
 }
+const CARGA_INICIAL = 0.5
+const MESES_PARA_RECUPERAR = 24
 // base de dias para secar; com 12, a mata passa do limiar de queima (23%) com 4 dias sem chuva
 const DIAS_PARA_SECAR = Number(args['dias-para-secar'] ?? 20)
 
@@ -86,6 +105,9 @@ function paraParametros(x) {
       },
       vento: v.vento,
       elipse: v.elipse,
+      ...(QUEIMA
+        ? { queima: { cargaInicial: Math.min(1, CARGA_INICIAL * v.cargaInicial), mesesParaRecuperar: MESES_PARA_RECUPERAR * v.mesesParaRecuperar } }
+        : {}),
     },
     // fixa: a mata conta como seca o bastante para queimar, porque os casos
     // são de fogo real; dias-sem-chuva: seca com os dias sem chuva do INPE
@@ -94,7 +116,15 @@ function paraParametros(x) {
         ? 15
         : { porDiasSemChuva: { umida: 30, seca: 8, dias: DIAS_PARA_SECAR * v.diasParaSecar }, semDado: 15 },
     umidadeCapim: UMIDADE_CAPIM,
+    ...(CURA === 'fixa' ? {} : { curaCapim: CURA, curaSemDado: 95 }),
   }
+}
+
+/** Parâmetros sem ajuste: multiplicadores da literatura e sem a recuperação da queima. */
+function parametrosNeutros() {
+  const p = paraParametros(NOMES.map(() => 0))
+  delete p.ajustes.queima
+  return p
 }
 
 /**
@@ -194,21 +224,22 @@ const objetivo = async (x) => {
 }
 
 const neutro = NOMES.map(() => 0)
-const erroNeutroTreino = await objetivo(neutro)
+const erroNeutroTreino = erro(await treino.avaliar(parametrosNeutros()))
+await objetivo(neutro)
 // o otimizador só anda nos parâmetros livres; os fixos ficam em 0 (literatura)
 const livres = NOMES.map((nome, i) => i).filter((i) => !FIXOS.includes(NOMES[i]))
 const completar = (parcial) => NOMES.map((_, i) => (livres.includes(i) ? parcial[livres.indexOf(i)] : 0))
 const parcial = await nelderMead((xl) => objetivo(completar(xl)), livres.map(() => 0), 0.5, AVALIACOES)
 const otimo = { ...parcial, x: completar(parcial.x) }
 const resumoTreino = {
-  neutro: resumir(await treino.avaliar(paraParametros(neutro))),
+  neutro: resumir(await treino.avaliar(parametrosNeutros())),
   calibrado: resumir(await treino.avaliar(paraParametros(otimo.x))),
 }
 await treino.encerrar()
 
 const teste = await montarEquipe({ de: TREINO_ATE, maxHoras: MAX_HORAS })
 console.log(`teste: ${teste.total} casos a partir de ${TREINO_ATE} (${segundos()} s)`)
-const resultadosNeutro = await teste.avaliar(paraParametros(neutro))
+const resultadosNeutro = await teste.avaliar(parametrosNeutros())
 const resultadosCalibrado = await teste.avaliar(paraParametros(otimo.x))
 await teste.encerrar()
 
@@ -229,6 +260,8 @@ const relatorio = {
     FIXOS,
     UMIDADE_CAPIM,
     MATA,
+    QUEIMA,
+    CURA,
     avaliacoesFeitas: otimo.avaliacoes + 1,
   },
   multiplicadores: multiplicadores(otimo.x),

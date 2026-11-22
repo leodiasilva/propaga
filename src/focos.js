@@ -29,17 +29,45 @@ export function lerFocosCsv(texto, estado = 'RORAIMA') {
     const lon = Number(campos[iLon])
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue
     const frp = Number(campos[iFrp])
+    const satelite = campos[iSat].trim()
     focos.push({
       lon,
       lat,
       // o INPE informa a hora em GMT, sem fuso
       hora: `${campos[iHora].trim().replace(' ', 'T')}Z`,
-      satelite: campos[iSat].trim(),
+      satelite,
+      // metros do pixel; o mapa desenha os focos mais finos por cima
+      resolucao: sensorDoSatelite(satelite)?.resolucao ?? null,
       municipio: campos[iMun].trim(),
       frp: campos[iFrp].trim() !== '' && Number.isFinite(frp) ? frp : null,
     })
   }
   return focos
+}
+
+/**
+ * Sensor e resolução (pixel no nadir, em metros) de cada satélite do CSV do
+ * INPE, pela tabela da FAQ do Programa Queimadas. O VIIRS (Suomi-NPP, NOAA-20
+ * e NOAA-21) vê focos de 375 m; o MODIS, de 1 km; o GOES, de 2 km.
+ * Devolve null para um nome desconhecido.
+ */
+export function sensorDoSatelite(nome) {
+  const n = String(nome ?? '').toUpperCase()
+  // NOAA-20 e posteriores levam o VIIRS; NOAA-15 a 19, o AVHRR
+  if (/^NPP|^SUOMI|^NOAA-2\d|^JPSS/.test(n)) return { sensor: 'VIIRS', resolucao: 375 }
+  if (/^AQUA|^TERRA/.test(n)) return { sensor: 'MODIS', resolucao: 1000 }
+  if (/^GOES/.test(n)) return { sensor: 'ABI', resolucao: 2000 }
+  if (/^METOP|^NOAA-1\d/.test(n)) return { sensor: 'AVHRR', resolucao: 1100 }
+  if (/^MSG/.test(n)) return { sensor: 'SEVIRI', resolucao: 4800 }
+  return null
+}
+
+/** Texto curto do satélite com sensor e resolução, para a tela. */
+export function descreverSatelite(nome) {
+  const s = sensorDoSatelite(nome)
+  if (!s) return nome
+  const res = s.resolucao < 1000 ? `${s.resolucao} m` : `${String(s.resolucao / 1000).replace('.', ',')} km`
+  return `${nome} (${s.sensor}, ${res})`
 }
 
 export function focosParaGeoJSON(focos) {

@@ -1,6 +1,6 @@
 # Cronograma acelerado
 
-A primeira demo pública sobe na segunda (23/11) e a submissão é feita no sábado (28/11), dois dias antes do prazo de 30/11, 23h59. Como vale a última versão enviada dentro do prazo, dá para reenviar se algo melhorar.
+**Ajustado em 22/11:** o motor e os dados andaram mais rápido que o previsto, e o dono deixa a máquina no projeto pelo menos 16 h por dia, com a GPU (RTX A4000) disponível. O congelamento passa de 25/11 para 27/11, para caber a calibração na GPU e o mapa de probabilidade. A demo pública deve subir assim que o dono autorizar o repositório, sem esperar o congelamento: vale a última versão enviada ao GitHub até 30/11, 23h59, e publicar cedo protege contra imprevistos.
 
 | Quando | Entrega | Pronto quando | Situação |
 |---|---|---|---|
@@ -11,11 +11,12 @@ A primeira demo pública sobe na segunda (23/11) e a submissão é feita no sáb
 | Dom 22/11 | Vento e umidade reais por hora (Open-Meteo), declividade do relevo, regras distintas para lavrado e floresta; API de simulação | Uma chamada à API devolve a projeção de 3, 6 e 12 horas | feito: vento e umidade reais por hora, regras de lavrado e floresta e declividade (21/11); em 22/11, a secura da mata pelos dias sem chuva. Não há API: o motor roda no navegador (ADR 0002) |
 | Seg 23/11 | Interface: clique no mapa, escolha de foco real, projeção animada; **primeira demo pública no ar** | O link abre sem login em outro dispositivo | interface adiantada em 21/11: clique no mapa e escolha de evento de fogo real (Censipam) feitos; faltam a animação e a publicação |
 | Ter 24/11 | Validação contra um evento passado real e calibração dos parâmetros | Métrica de acerto calculada e exibida na tela | feito em 21/11: 62% dentro do dobro no teste, contra 28% sem ajuste |
-| Qua 25/11 | Camada do que está no caminho do fogo (comunidades, estradas, terras indígenas) e faixas de incerteza. **Congelar funcionalidades ao fim do dia** | A lista de itens em risco aparece após cada simulação | feito: lista de itens em risco (21/11) e faixas de incerteza com o pior caso medido nos incêndios reais (22/11: 87% de cobertura no teste) |
-| Qui 26/11 | Briefing por IA, só se estiver tudo pronto; senão, polimento, testes e README completo. Primeira gravação do vídeo | Vídeo v1 gravado e demo estável | pendente |
-| Sex 27/11 | Vídeo final (até 3 minutos), teste da demo em janela anônima e em outro aparelho | Vídeo acessível sem login | pendente |
-| Sáb 28/11 | **Submissão no painel do time** | Confirmação de envio recebida | pendente |
-| Dom 29 e seg 30/11 | Reserva: só correções de bug e reenvio, se necessário, antes das 23h59 de 30/11 | Nada novo entra | pendente |
+| Qua 25/11 | Camada do que está no caminho do fogo (comunidades, estradas, terras indígenas) e faixas de incerteza | A lista de itens em risco aparece após cada simulação | feito: lista de itens em risco (21/11) e faixas de incerteza com o pior caso medido nos incêndios reais (22/11: 87% de cobertura no teste) |
+| Dom 22 a qui 26/11 | Dados novos (população, escolas, saúde, linhas de transmissão, última queima, cura por NDVI, GOES), correção do viés do vento e experimentos na GPU: motor em PyTorch provado igual ao do navegador, calibração rica, mapa de probabilidade e correção aprendida. Só entra o que baixar o erro de teste | Cada experimento com resultado documentado em `docs/pesquisa/` | em andamento |
+| Sex 27/11 | Integração final, README completo, polimento. **Congelar funcionalidades ao fim do dia** | Demo estável, testes e build passando | pendente |
+| Sáb 28/11 | Vídeo (até 3 minutos), teste da demo em janela anônima e em outro aparelho | Vídeo acessível sem login | pendente |
+| Dom 29/11 | **Submissão no painel do time** | Confirmação de envio recebida | pendente |
+| Seg 30/11 | Reserva: só correções de bug e reenvio, se necessário, antes das 23h59 | Nada novo entra | pendente |
 
 ## Dados reais
 
@@ -24,6 +25,6 @@ No ambiente de nuvem do claude.ai, Open-Meteo e FIRMS não responderam e o MapBi
 ## Para ir mais rápido
 
 - Faça commits pequenos e frequentes: o histórico é parte do que o júri vê.
-- Publique a demo já na segunda.
+- Publique a demo assim que o repositório for autorizado, sem esperar o congelamento.
 - Use o Claude Code em paralelo, com um agente nos dados e outro no motor de simulação.
-- **Regra de corte:** o que não estiver funcionando na quarta (25/11) sai do escopo. Validação e demo no ar valem mais que qualquer recurso extra.
+- **Regra de corte:** o que não estiver funcionando na sexta (27/11) sai do escopo. Validação e demo no ar valem mais que qualquer recurso extra.

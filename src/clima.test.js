@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   climasDaPrevisao,
+  curaPeloVerdor,
   deficitDePressaoDeVapor,
   diasSemChuva,
   mataPelaChuva,
@@ -99,5 +100,20 @@ describe('secura da mata e déficit de pressão de vapor', () => {
     expect(deficitDePressaoDeVapor(25, 100)).toBe(0)
     expect(deficitDePressaoDeVapor(35, 30)).toBeCloseTo(3.93, 1)
     expect(umidadeDoCapimPorDpv(35, 30)).toBeLessThan(umidadeDoCapimPorDpv(22, 90))
+  })
+})
+
+describe('cura do capim pelo verdor relativo do NDVI', () => {
+  it('vai de 0% no mais verde a 100% no mais seco do pixel', () => {
+    expect(curaPeloVerdor(0.8, 0.3, 0.8)).toBe(0)
+    expect(curaPeloVerdor(0.3, 0.3, 0.8)).toBe(100)
+    expect(curaPeloVerdor(0.55, 0.3, 0.8)).toBeCloseTo(50, 9)
+  })
+
+  it('limita fora dos extremos e recusa dado ruim', () => {
+    expect(curaPeloVerdor(0.1, 0.3, 0.8)).toBe(100)
+    expect(curaPeloVerdor(0.9, 0.3, 0.8)).toBe(0)
+    expect(curaPeloVerdor(0.5, 0.5, 0.5)).toBeNull()
+    expect(curaPeloVerdor(Number.NaN, 0.3, 0.8)).toBeNull()
   })
 })

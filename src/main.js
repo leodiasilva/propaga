@@ -14,11 +14,11 @@ import {
   pontoCardeal,
   ventoMedioDe,
 } from './clima.js'
-import { buscarFocos, focosParaGeoJSON } from './focos.js'
+import { buscarFocos, descreverSatelite, focosParaGeoJSON } from './focos.js'
 import { buscarPainel, CLASSE_FRENTE_24H, frentesDoEvento, STATUS } from './censipam.js'
 import { celulasDasGeometrias, centroDasGeometrias } from './rasterizar.js'
 import { FAIXAS, pintarMancha } from './mancha.js'
-import { carbonoDoLavrado, noCaminhoDoFogo } from './impacto.js'
+import { arredondarPessoas, carbonoDoLavrado, noCaminhoDoFogo, pessoasNaArea } from './impacto.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE, FLORESTA } from './motor/parametros.js'
@@ -35,6 +35,7 @@ const [oeste, sul, leste, norte] = CAIXA_RORAIMA
 const HORIZONTE_MIN = FAIXAS.at(-1).horas * 60
 const BASE_COMBUSTIVEL = `${import.meta.env.BASE_URL}dados/combustivel/`
 const BASE_TERRITORIO = `${import.meta.env.BASE_URL}dados/territorio/`
+const BASE_INFRAESTRUTURA = `${import.meta.env.BASE_URL}dados/infraestrutura/`
 const BASE_RELEVO = `${import.meta.env.BASE_URL}dados/relevo/`
 const FUSO = 'America/Boa_Vista'
 const CURA_DO_CAPIM = 95 // % de capim seco; estação seca
@@ -62,6 +63,8 @@ const el = {
   focosInfo: document.getElementById('focos-info'),
   usoDoSolo: document.getElementById('uso-do-solo'),
   territorios: document.getElementById('territorios'),
+  infraestrutura: document.getElementById('infraestrutura'),
+  populacao: document.getElementById('populacao'),
   previsao: document.getElementById('previsao'),
   resultado: document.getElementById('resultado'),
   validacao: document.getElementById('validacao'),
@@ -92,8 +95,19 @@ let meta = null
 // grade de altitude; sem ela o terreno é tratado como plano
 let metaRelevo = null
 let painel = null
-// terras indígenas, unidades de conservação, localidades e rodovias
-const territorio = { terrasIndigenas: [], unidadesConservacao: [], localidades: [], rodovias: [] }
+// terras indígenas, unidades de conservação, localidades e rodovias; escolas,
+// unidades de saúde e linhas de transmissão
+const territorio = {
+  terrasIndigenas: [],
+  unidadesConservacao: [],
+  localidades: [],
+  rodovias: [],
+  escolas: [],
+  saude: [],
+  linhasTransmissao: [],
+}
+// células da Grade Estatística do Censo 2022: longitude, latitude, lado, pessoas
+let populacao = null
 // De onde a simulação parte: { tipo: 'ponto' | 'foco' | 'evento' | 'alerta', ... }
 let origem = null
 let rodada = 0
@@ -208,7 +222,7 @@ function prepararOrigem() {
     return {
       geometrias: [],
       ponto: origem.ponto,
-      texto: `<p>Foco do satélite ${p.satelite}, detectado em ${horaLocal(p.hora, DIA_E_HORA)}, em ${p.municipio}.</p>`,
+      texto: `<p>Foco do satélite ${descreverSatelite(p.satelite)}, detectado em ${horaLocal(p.hora, DIA_E_HORA)}, em ${p.municipio}.</p>`,
     }
   }
   return { geometrias: [], ponto: origem.ponto, texto: '' }
@@ -235,18 +249,58 @@ function quando(minutos) {
 
 const MAX_ITENS = 8
 
+/** Os nomes vêm de cadastros públicos; escapados antes de entrar no HTML. */
+const escapar = (texto) =>
+  String(texto ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+// grupo de cada item, para o resumo "ao todo" (singular e plural)
+const GRUPOS = [
+  ['escola', 'escola', 'escolas'],
+  ['saude', 'unidade de saúde', 'unidades de saúde'],
+  ['energia', 'linha de transmissão', 'linhas de transmissão'],
+  ['Localidade', 'localidade', 'localidades'],
+  ['Terra indígena', 'terra indígena', 'terras indígenas'],
+  ['Unidade de conservação', 'unidade de conservação', 'unidades de conservação'],
+  ['Rodovia', 'rodovia', 'rodovias'],
+]
+const grupoDe = (item) => GRUPOS.find(([chave]) => (item.grupo ?? item.tipo ?? '').startsWith(chave))
+
+/** "ao todo: 3 escolas, 1 unidade de saúde…", quando a lista não cabe inteira. */
+function resumoDosItens(itens) {
+  const contagem = new Map()
+  for (const item of itens) {
+    const grupo = grupoDe(item)
+    if (grupo) contagem.set(grupo, (contagem.get(grupo) ?? 0) + 1)
+  }
+  return GRUPOS.filter((g) => contagem.has(g))
+    .map((g) => `${inteiro.format(contagem.get(g))} ${contagem.get(g) === 1 ? g[1] : g[2]}`)
+    .join(', ')
+}
+
+/** "Cerca de N pessoas na área projetada…", pela Grade Estatística do Censo 2022. */
+function linhaDaPopulacao(pessoas) {
+  if (!pessoas) return ''
+  const porFaixa = FAIXAS.map(({ horas }, i) => ({ horas, n: arredondarPessoas(pessoas.provavel[i]) }))
+  const em12 = porFaixa.at(-1).n
+  const amais = arredondarPessoas(pessoas.piorCaso - pessoas.provavel.at(-1))
+  const pior = amais >= 1 ? `; no pior caso, cerca de ${inteiro.format(amais)} a mais` : ''
+  if (em12 < 1 && amais < 1) return '<p class="nota">Nenhuma pessoa recenseada na área projetada (Censo 2022).</p>'
+  const faixas = porFaixa.map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`).join(', ')
+  return `<p><strong>Cerca de ${inteiro.format(em12)} pessoas</strong> na área projetada (${faixas})${pior}. <span class="nota">Censo 2022, IBGE.</span></p>`
+}
+
 /** Bloco "no caminho do fogo": o que o fogo alcança até o horizonte e o carbono em jogo. */
-function blocoDeImpacto({ itens, vegetacao }) {
+function blocoDeImpacto({ itens, vegetacao, pessoas }) {
   const lista = itens.length
     ? `<ul class="impacto">${itens
         .slice(0, MAX_ITENS)
         .map((item) => {
           const area = item.areaHa ? `, ${inteiro.format(item.areaHa)} ha` : ''
           const tempo = item.soNoPiorCaso ? `só no pior caso, ${quando(item.minutos)}` : quando(item.minutos)
-          return `<li${item.soNoPiorCaso ? ' class="pior-caso"' : ''}><strong>${item.nome}</strong> <span class="nota">${item.tipo}${area}</span><br><span class="quando">${tempo}</span></li>`
+          return `<li${item.soNoPiorCaso ? ' class="pior-caso"' : ''}><strong>${escapar(item.nome)}</strong> <span class="nota">${escapar(item.tipo)}${area}</span><br><span class="quando">${tempo}</span></li>`
         })
-        .join('')}</ul>${itens.length > MAX_ITENS ? `<p class="nota">e mais ${itens.length - MAX_ITENS} itens.</p>` : ''}`
-    : '<p class="nota">Nenhuma localidade, terra indígena, unidade de conservação ou rodovia mapeada na área projetada.</p>'
+        .join('')}</ul>${itens.length > MAX_ITENS ? `<p class="nota">e mais ${itens.length - MAX_ITENS} itens. Ao todo: ${resumoDosItens(itens)}.</p>` : ''}`
+    : '<p class="nota">Nenhuma localidade, escola, unidade de saúde, terra indígena, unidade de conservação, rodovia ou linha de transmissão mapeada na área projetada.</p>'
   const carbono = carbonoDoLavrado(vegetacao.lavradoHa)
   const partes = []
   if (vegetacao.lavradoHa >= 1) {
@@ -256,7 +310,7 @@ function blocoDeImpacto({ itens, vegetacao }) {
   }
   if (vegetacao.florestaHa >= 1) partes.push(`${inteiro.format(vegetacao.florestaHa)} ha de floresta`)
   const emJogo = partes.length ? `<p class="nota">Vegetação em risco em 12 h: ${partes.join('; ')}.</p>` : ''
-  return `<p class="rotulo">No caminho do fogo, em 12 h</p>${lista}${emJogo}`
+  return `<p class="rotulo">No caminho do fogo, em 12 h</p>${linhaDaPopulacao(pessoas)}${lista}${emJogo}`
 }
 
 function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundos, impacto, piorCasoHa }) {
@@ -313,7 +367,23 @@ function simularCenarios(grade, climas, ignicao) {
   })
 }
 
+/**
+ * Roda a simulação e, se algum dado do mapa não carregar (sem conexão, bloco
+ * fora do ar), avisa em vez de deixar a tela presa em "Calculando…".
+ */
 async function simularOrigem() {
+  const minhaRodada = rodada + 1
+  try {
+    await simularOrigemSemProtecao()
+  } catch (erro) {
+    console.error(erro)
+    if (rodada !== minhaRodada) return // já há outra simulação na frente
+    el.resultado.innerHTML =
+      '<p class="alerta">Não foi possível calcular agora: algum dado do mapa não carregou. Confira a conexão e clique de novo.</p>'
+  }
+}
+
+async function simularOrigemSemProtecao() {
   if (!origem || !meta) return
   const estaRodada = ++rodada
   el.resultado.textContent = 'Calculando…'
@@ -378,6 +448,13 @@ async function simularOrigem() {
   const itens = noCaminhoDoFogo({ ...baseDaJanela, chegada: piorCaso }, territorio)
     .map((item) => provaveis.get(`${item.tipo}|${item.nome}`) ?? { ...item, soNoPiorCaso: true })
     .sort((a, b) => (a.soNoPiorCaso === b.soNoPiorCaso ? a.minutos - b.minutos : a.soNoPiorCaso ? 1 : -1))
+  // pessoas na área: cenário provável em 3, 6 e 12 h e o pior caso em 12 h
+  const pessoas = populacao
+    ? {
+        provavel: pessoasNaArea({ ...baseDaJanela, chegada }, populacao, FAIXAS.map(({ horas }) => horas * 60)),
+        piorCaso: pessoasNaArea({ ...baseDaJanela, chegada: piorCaso }, populacao, [HORIZONTE_MIN])[0],
+      }
+    : null
 
   mostrarResultado({
     chegada,
@@ -386,7 +463,7 @@ async function simularOrigem() {
     classe: classeDaOrigem,
     texto,
     milissegundos,
-    impacto: { itens, vegetacao },
+    impacto: { itens, vegetacao, pessoas },
     piorCasoHa: areaQueimadaHa(piorCaso, HORIZONTE_MIN, grade.celula) - areaQueimadaHa(piorCaso, 0, grade.celula),
   })
   enquadrar(chegada, grade, janela.cantos)
@@ -505,7 +582,8 @@ async function carregarFocos() {
       id: 'focos',
       type: 'circle',
       source: 'focos',
-      layout: { visibility: visibilidade(el.focos) },
+      // o foco mais fino (VIIRS, 375 m) fica por cima do mais grosseiro
+      layout: { visibility: visibilidade(el.focos), 'circle-sort-key': ['-', ['coalesce', ['get', 'resolucao'], 9999]] },
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 6],
         'circle-color': '#111111',
@@ -513,7 +591,8 @@ async function carregarFocos() {
         'circle-stroke-width': 1,
       },
     })
-    el.focosInfo.textContent = `${inteiro.format(focos.length)} focos em Roraima desde ontem.`
+    const viirs = focos.filter((f) => f.resolucao === 375).length
+    el.focosInfo.textContent = `${inteiro.format(focos.length)} focos em Roraima desde ontem, ${inteiro.format(viirs)} do VIIRS (375 m).`
   } catch {
     focosCarregados = false
     el.focosInfo.textContent = 'Não foi possível carregar os focos do INPE agora.'
@@ -611,6 +690,100 @@ async function carregarTerritorio() {
   }
 }
 
+/**
+ * Escolas, unidades de saúde, linhas de transmissão e a população do Censo
+ * 2022: para o mapa e para o cálculo do que está no caminho.
+ */
+async function carregarInfraestrutura() {
+  const arquivos = {
+    escolas: ['escolas', 'escola'],
+    saude: ['saude', 'saude'],
+    linhasTransmissao: ['linhas_transmissao', 'energia'],
+  }
+  await Promise.all([
+    ...Object.entries(arquivos).map(async ([chave, [nome, grupo]]) => {
+      try {
+        const geo = await (await fetch(`${BASE_INFRAESTRUTURA}${nome}.geojson`)).json()
+        for (const f of geo.features) f.properties.grupo = grupo
+        territorio[chave] = geo.features
+        mapa.addSource(`infra-${nome}`, { type: 'geojson', data: geo })
+      } catch {
+        // sem a camada, o painel de impacto segue com as demais
+      }
+    }),
+    (async () => {
+      try {
+        const { celulas } = await (await fetch(`${BASE_INFRAESTRUTURA}populacao.json`)).json()
+        populacao = Float64Array.from(celulas)
+        const pontos = []
+        for (let k = 0; k + 3 < celulas.length; k += 4) {
+          pontos.push({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [celulas[k], celulas[k + 1]] },
+            properties: { pessoas: celulas[k + 3] },
+          })
+        }
+        mapa.addSource('populacao', { type: 'geojson', data: { type: 'FeatureCollection', features: pontos } })
+      } catch {
+        // sem a grade, o painel não mostra a população
+      }
+    })(),
+  ])
+  const antesDe = mapa.getLayer('mancha') ? 'mancha' : 'roraima-contorno'
+  if (mapa.getSource('populacao')) {
+    mapa.addLayer(
+      {
+        id: 'populacao',
+        type: 'heatmap',
+        source: 'populacao',
+        layout: { visibility: visibilidade(el.populacao) },
+        paint: {
+          'heatmap-weight': ['interpolate', ['linear'], ['get', 'pessoas'], 0, 0, 200, 1],
+          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 18],
+          'heatmap-opacity': 0.7,
+          'heatmap-color': [
+            'interpolate',
+            ['linear'],
+            ['heatmap-density'],
+            0,
+            'rgba(37, 99, 235, 0)',
+            0.3,
+            '#93c5fd',
+            1,
+            '#1e3a8a',
+          ],
+        },
+      },
+      antesDe,
+    )
+  }
+  const visivel = visibilidade(el.infraestrutura)
+  if (mapa.getSource('infra-linhas_transmissao')) {
+    mapa.addLayer(
+      {
+        id: 'infra-linhas',
+        type: 'line',
+        source: 'infra-linhas_transmissao',
+        layout: { visibility: visivel },
+        paint: { 'line-color': '#0b7285', 'line-width': 1.6 },
+      },
+      antesDe,
+    )
+  }
+  const pontos = { escolas: '#1d4ed8', saude: '#be185d' }
+  for (const [nome, cor] of Object.entries(pontos)) {
+    if (!mapa.getSource(`infra-${nome}`)) continue
+    mapa.addLayer({
+      id: `infra-${nome}`,
+      type: 'circle',
+      source: `infra-${nome}`,
+      minzoom: 8,
+      layout: { visibility: visivel },
+      paint: { 'circle-radius': 3, 'circle-color': cor, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 },
+    })
+  }
+}
+
 // 'style.load' chega antes de 'load, que espera todos os blocos do mapa-base
 mapa.once('style.load', async () => {
   mapa.addSource('roraima', {
@@ -627,6 +800,7 @@ mapa.once('style.load', async () => {
 
   carregarPainel()
   carregarTerritorio()
+  carregarInfraestrutura()
   fetch(`${BASE_RELEVO}meta.json`)
     .then((r) => (r.ok ? r.json() : null))
     .then((m) => (metaRelevo = m))
@@ -689,6 +863,8 @@ ligarChave(el.eventos, ['eventos-area', 'eventos-borda', 'frentes'])
 ligarChave(el.alertas, ['alertas-area', 'alertas-borda'])
 ligarChave(el.usoDoSolo, ['uso-do-solo'])
 ligarChave(el.territorios, ['territorio-ti', 'territorio-uc', 'territorio-localidades'])
+ligarChave(el.infraestrutura, ['infra-linhas', 'infra-escolas', 'infra-saude'])
+ligarChave(el.populacao, ['populacao'])
 ligarChave(el.focos, ['focos'])
 el.focos.addEventListener('change', () => {
   if (el.focos.checked) carregarFocos()

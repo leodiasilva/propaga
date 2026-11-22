@@ -157,8 +157,91 @@ O "sempre seca" sai melhor nesses números por viés de amostra: todos os casos 
 
 Variante C (`--umidade-capim dpv`): a umidade do capim morto pelo déficit de pressão de vapor, na forma exponencial de Resco de Dios e outros (2015), recalibrada do zero. Errou mais que McArthur no teste: erro 0,81 contra 0,65 e 55% dentro do dobro contra 62%. No lavrado, caiu de 60% para 46%. Fica a relação de McArthur.
 
-### Pendências
+## Tempo desde a última queima (MapBiomas Fogo)
+
+Hipótese: o lavrado queimado há pouco tem pouco capim, e o fogo seguinte anda mais devagar. Testada em 22/11/2026.
+
+**O dado.** As cicatrizes mensais do Monitor do Fogo (MapBiomas, Sentinel-2, 30 m), de janeiro de 2020 a outubro de 2026, exportadas do Earth Engine por `scripts/gee/exportar_fogo_mensal.js`. O `scripts/preparar_queimadas.py` leva as cicatrizes à grade de combustível (0,001 grau), com a mesma amostragem de 9 pontos por célula: a célula queimou no mês em que a maioria dos pontos queimou. Para cada célula ficam os 10 meses de queima mais recentes, e não só o último. Assim cada caso da calibração vê só as queimas de meses anteriores ao seu, como na derrubada datada. 2,9 milhões de células queimaram ao menos uma vez desde 2020; só 2.336 queimaram mais de 10 vezes e perdem as queimas mais antigas.
+
+**1. Há sinal?** (`scripts/calibracao/analise_fatores.mjs`). Os ajustes da variante B foram rodados nos pares de até 3 h, de treino e de teste, em que o evento cresceu. Cada caso foi separado pela mediana dos meses desde a última queima no capim logo à frente do fogo: as células de capim de 1 a 6 células fora do perímetro inicial. O "log médio" é a média do logaritmo de simulado ÷ observado; acima de 0, o motor anda mais que o fogo real. Se a hipótese valesse, ele seria alto logo depois da queima e cairia com o tempo.
+
+| Meses desde a última queima | Lavrado: casos | Lavrado: log médio | Lavrado: dentro do dobro | Pasto: casos | Pasto: log médio | Pasto: dentro do dobro |
+|---|---|---|---|---|---|---|
+| 1 a 6 | 6 | +0,34 | 17% | 8 | +0,42 | 63% |
+| 7 a 12 | 71 | −0,05 | 56% | 10 | +0,19 | 60% |
+| 13 a 24 | 150 | +0,02 | 61% | 22 | +0,13 | 68% |
+| 25 a 48 | 133 | +0,14 | 62% | 44 | +0,05 | 59% |
+| mais de 48 | 21 | −0,15 | 52% | 10 | +0,17 | 80% |
+| nenhuma queima vista desde 2020 | 417 | 0,00 | 61% | 260 | −0,14 | 63% |
+
+No lavrado não há tendência: o motor erra igual com o capim queimado há 1 ano ou nunca queimado. No pasto a tendência aparece, mas com poucos casos (40 até 24 meses). Os casos logo depois de uma queima são raros: 14 dos 1.152 de lavrado e pasto. Isso também é um efeito da carga: onde o capim queimou há pouco, o fogo quase não acontece, e o que nunca existiu não vira caso.
+
+**2. O fator calibrável.** A carga do capim (lavrado, pasto e campo úmido) cresce em linha reta, de uma fração logo depois da queima até o teto em N meses (`fatorDaCarga` em `src/motor/taxa.js`). A faixa de tempo desde a queima vai nos bits de cima do código da célula, e o motor não ficou mais lento. A variante E (`--fixos vento,elipse --queima sim`) otimiza a fração inicial e N junto com as velocidades.
+
+| | B (adotada) | E: com a última queima |
+|---|---|---|
+| Erro no treino | 0,6453 | 0,6441 |
+| Erro no teste | 0,6458 | 0,6392 |
+| Dentro do dobro, treino | 64,5% | 63,4% |
+| Dentro do dobro, teste | 61,5% | 62,0% |
+| Lavrado, dentro do dobro (teste) | 60% | 59% |
+| Pasto, dentro do dobro (teste) | 67% | 65% |
+| Carga logo depois da queima | – | 51% |
+| Meses até o teto | – | 24 |
+
+A fração inicial e N terminaram praticamente onde o otimizador começou (50% e 24 meses). É o sinal de que o erro quase não muda com eles. Para separar o efeito do fator do efeito de o otimizador ter parado noutro ponto, `scripts/calibracao/sensibilidade_queima.mjs` rodou os mesmos multiplicadores com e sem o fator:
+
+| Multiplicadores | Fator | Erro no treino | Erro no teste | Dentro do dobro, teste |
+|---|---|---|---|---|
+| B | sem | 0,6453 | 0,6458 | 61,5% |
+| B | carga 50%, 24 meses | 0,6454 | 0,6410 | 61,7% |
+| B | carga 20%, 12 meses | 0,6447 | 0,6435 | 61,7% |
+| B | carga 50%, 48 meses | 0,6493 | 0,6421 | 62,1% |
+| E | sem | 0,6477 | 0,6425 | 62,0% |
+| E | carga 50%, 24 meses (a calibrada) | 0,6435 | 0,6392 | 62,0% |
+
+**Decisão: não adotado.** O erro no teste caiu 0,0066, mas metade disso vem só de as outras velocidades terem parado noutro ponto (E sem o fator: 0,6425). O fator sozinho tira de 0,002 a 0,005 do erro no teste, não melhora o treino de forma consistente e não muda a fração dentro do dobro (62,0% com e sem ele). É uma queda do tamanho do ruído da otimização, num ajuste cujos parâmetros os dados não conseguem fixar. Adotá-lo traria mais uma grade para a demo, que envelhece a cada mês sem nova exportação do Earth Engine. O motor e a calibração ficam prontos para ele: `ajustes.queima` é opcional e, sem ele, nada muda. Se a exportação passar a cobrir mais anos, ou se houver mais casos de pasto, vale repetir a rodada E.
+
+## Cura do capim pelo NDVI (MODIS)
+
+A cura fixa em 95% é provisória. Testada em 22/11/2026 a cura medida por satélite.
+
+**O dado.** NDVI do MODIS Terra (MOD13Q1 v6.1, 250 m, composições de 16 dias), pelo serviço WTSS do Brazil Data Cube (INPE), aberto e sem chave: uma série de 2015 a 2026 no centro de cada caso (`scripts/calibracao/baixar_ndvi.mjs`). Foram 2.425 pixels, 1 falha. Ficaram só os valores de qualidade boa ou marginal.
+
+**A relação.** Verdor relativo (Burgan e Hartford, 1993), a forma que Newnham e outros (2011) avaliaram para a cura de pastagens com o MODIS. O NDVI do momento é posto entre o mais seco e o mais verde do mesmo pixel, os percentis 5 e 95 de 2015 a 2022, antes de todos os casos. A cura é 100 menos o verdor relativo (`curaPeloVerdor` em `src/clima.js`). Sem a regressão de campo de Newnham, que não existe para o lavrado, a cura é tomada direto do verdor relativo. Duas curas por caso (`scripts/calibracao/cura_ndvi.mjs`):
+- **a do dia:** a composição mais recente que terminou ao menos 16 dias antes do caso, para a cicatriz do próprio evento não aparecer como capim seco;
+- **a do mês:** a média do mesmo mês do ano de 2015 a 2022, que é o que a demo usaria sem dado ao vivo.
+
+**1. O que o NDVI diz dos casos.** A cura do dia saiu em 2.138 dos 2.612 casos, com mediana de 47% (de 13% a 100% entre os percentis 10 e 90). A do mês teve mediana de 38%. São valores impossíveis para capim que está queimando. Na curva de cura do modelo da CSIRO, o capim com 50% de cura quase não propaga. O pixel de 250 m do lavrado mistura capim, arbustos, buritis, mata de galeria e solo. O verdor do pixel acompanha as plantas lenhosas, que ficam verdes na seca, e não o capim.
+
+Os casos foram separados pela cura do dia, com a cura fixa de 95% no motor. Se o NDVI medisse a cura, o motor andaria demais onde ela é baixa:
+
+| Cura pelo NDVI | Lavrado: casos | Lavrado: log médio | Pasto: casos | Pasto: log médio |
+|---|---|---|---|---|
+| abaixo de 60% | 548 | −0,06 | 147 | −0,24 |
+| 60 a 75% | 53 | −0,07 | 34 | +0,16 |
+| 75 a 90% | 22 | +0,19 | 26 | −0,08 |
+| 90% ou mais | 29 | +0,13 | 109 | −0,04 |
+| sem composição boa | 146 | +0,30 | 38 | +0,32 |
+
+Não há relação: no lavrado, o motor anda até um pouco menos onde a cura pelo NDVI é baixa. O único sinal está na última linha. Quando falta composição boa, que é o caso do tempo nublado ou chuvoso, o motor anda cerca de 35% mais que o fogo real. É o efeito da chuva, e não do verdor do capim.
+
+**2. A calibração.** Variante F (`--fixos vento,elipse --cura ndvi`), recalibrada do zero:
+
+| | B (adotada, cura fixa de 95%) | F: cura do dia pelo NDVI |
+|---|---|---|
+| Erro no treino | 0,6453 | 1,0257 |
+| Erro no teste | 0,6458 | 1,1608 |
+| Dentro do dobro, treino | 64,5% | 50,0% |
+| Dentro do dobro, teste | 61,5% | 41,4% |
+| Lavrado, dentro do dobro (teste) | 60% | 24% |
+| Pasto, dentro do dobro (teste) | 67% | 57% |
+
+**Decisão: não adotado.** A cura pelo NDVI errou quase o dobro no teste. A climatologia mensal não foi calibrada: a cura dela é ainda mais baixa (mediana de 38%) e não muda de um caso para outro no mesmo mês, então não pode explicar o que a do dia não explicou. Por isso também não se montaram os blocos de climatologia para a demo. Fica a cura fixa de 95%, que no fim da seca descreve bem o capim do lavrado, e o multiplicador de cada classe absorve a diferença. Para a cura do capim vir de satélite seria preciso separar o capim das plantas lenhosas (por exemplo, com o NDVI do Sentinel-2 a 10 m só nas manchas de campo limpo) e calibrar com medidas de campo em Roraima.
+
+## Pendências
 
 - Recalibrar invalida a cobertura do pior caso: depois de cada nova calibração, rodar de novo `espalhamento.mjs` e atualizar `piorCasoCobre` em `src/motor/calibracao.json`.
 - Separar a derrubada com mais casos: estender o período ou aceitar pares de até 6 h só para essa classe.
 - Conferir a extensão total com as cicatrizes do MapBiomas e do SIGGARR.
+- Os casos sem composição boa do MODIS (tempo nublado) são aqueles em que o motor mais anda além do real: vale testar a chuva das últimas horas ou dias como freio do capim.

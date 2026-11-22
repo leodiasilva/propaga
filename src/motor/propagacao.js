@@ -59,6 +59,9 @@ const VIZINHOS = (() => {
 
 const N_VIZ = VIZINHOS.length
 
+// a cópia do motor em GPU (scripts/gpu/) usa a mesma vizinhança
+export { VIZINHOS }
+
 /** Fila de prioridade mínima (heap binário) de pares (tempo, célula). */
 class Fila {
   constructor() {

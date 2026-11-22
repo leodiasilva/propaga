@@ -1,4 +1,4 @@
-import { CAPIM, CLASSE, ELIPSE, FLORESTA } from './parametros.js'
+import { CAPIM, CLASSE, classeBase, ELIPSE, FLORESTA, faixaDaQueima, mesesDaFaixa } from './parametros.js'
 
 /**
  * Ajustes de calibração: multiplicadores aplicados sobre as fórmulas da
@@ -6,6 +6,8 @@ import { CAPIM, CLASSE, ELIPSE, FLORESTA } from './parametros.js'
  *   velocidade: multiplicador da taxa da cabeça, por classe de combustível
  *   vento:      fração do vento a 10 m que age sobre o fogo
  *   elipse:     multiplicador da razão comprimento/largura
+ *   queima:     (opcional) recuperação da carga do capim depois de uma queima,
+ *               {cargaInicial, mesesParaRecuperar}; ver fatorDaCarga
  */
 export const AJUSTES_NEUTROS = Object.freeze({
   velocidade: Object.freeze({
@@ -20,6 +22,9 @@ export const AJUSTES_NEUTROS = Object.freeze({
 })
 
 const KMH_PARA_M_MIN = 1000 / 60
+
+// classes de capim cuja carga se recupera depois de uma queima
+const CAPIM_QUE_RECUPERA = new Set([CLASSE.LAVRADO, CLASSE.PASTO, CLASSE.CAMPO_UMIDO])
 
 /** Efeito da umidade do combustível morto no capim (Cheney et al., 1998). */
 function fatorUmidadeCapim(umidade, ventoKmh) {
@@ -59,13 +64,32 @@ function excentricidadeCapim(ventoKmh, fatorElipse = 1) {
 }
 
 /**
- * Comportamento do fogo numa classe de combustível, para um clima.
+ * Fração da carga de capim (e, por ela, da velocidade) numa célula que queimou
+ * há `meses` meses: cresce em linha reta de `cargaInicial`, logo depois da
+ * queima, até 1 em `mesesParaRecuperar`, e fica no teto daí em diante.
+ * Sem `queima` nos ajustes, ou sem queima vista (meses ausente), vale 1.
+ */
+export function fatorDaCarga(meses, queima) {
+  if (!queima || !(meses > 0)) return 1
+  const inicial = Math.min(1, Math.max(0, queima.cargaInicial))
+  const n = queima.mesesParaRecuperar
+  if (!(n > 0) || meses >= n) return 1
+  return inicial + ((1 - inicial) * meses) / n
+}
+
+/**
+ * Comportamento do fogo numa classe de combustível, para um clima. O código
+ * da classe pode levar a faixa de tempo desde a última queima (ver QUEIMA em
+ * parametros.js); ela só pesa com `ajustes.queima` e só no capim.
  * @param {object} [ajustes] multiplicadores de calibração (ver AJUSTES_NEUTROS)
  * @returns {{cabeca: number, excentricidade: number}} taxa da cabeça em m/min
  *   e excentricidade da elipse (0 = círculo).
  */
-export function comportamento(classe, clima, ajustes = AJUSTES_NEUTROS) {
-  const velocidade = ajustes.velocidade?.[classe] ?? 1
+export function comportamento(codigo, clima, ajustes = AJUSTES_NEUTROS) {
+  const classe = classeBase(codigo)
+  const faixa = faixaDaQueima(codigo)
+  const carga = faixa ? fatorDaCarga(mesesDaFaixa(faixa), ajustes.queima) : 1
+  const velocidade = (ajustes.velocidade?.[classe] ?? 1) * (CAPIM_QUE_RECUPERA.has(classe) ? carga : 1)
   // o vento que age no fogo é uma fração do medido a 10 m
   const noFogo = { ...clima, ventoKmh: Math.max(0, clima.ventoKmh) * (ajustes.vento ?? 1) }
   const excentricidade = excentricidadeCapim(noFogo.ventoKmh, ajustes.elipse ?? 1)

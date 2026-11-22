@@ -1,6 +1,7 @@
 // O que está no caminho do fogo: cruza a hora de chegada simulada com as
 // camadas de território (terras indígenas, unidades de conservação,
-// localidades e rodovias) e estima o carbono do lavrado em risco.
+// localidades e rodovias) e de infraestrutura (escolas, unidades de saúde e
+// linhas de transmissão), estima as pessoas na área e o carbono do lavrado.
 
 import { dentroDoPoligono, poligonosDe } from './rasterizar.js'
 
@@ -152,6 +153,66 @@ export function impactoDasLinhas(sim, feicoes) {
   return [...porNome.values()]
 }
 
+const METROS_POR_GRAU = 111320
+
+/**
+ * Pessoas na área que o fogo alcança até cada horizonte, pela Grade
+ * Estatística do Censo 2022 (IBGE). Cada célula da grade (200 m ou 1 km)
+ * conta na proporção da sua área alcançada: a fração das células da
+ * simulação, com centro dentro dela, a que o fogo chega.
+ * @param {Simulacao} sim
+ * @param {ArrayLike<number>} celulas lista plana: longitude, latitude, lado em metros, pessoas
+ * @param {number[]} horizontes minutos
+ * @returns {number[]} pessoas em cada horizonte (não arredondado)
+ */
+export function pessoasNaArea(sim, celulas, horizontes = [sim.horizonte]) {
+  const pessoas = horizontes.map(() => 0)
+  const g = sim.celulaGraus
+  const leste = sim.oeste + sim.n * g
+  const sul = sim.norte - sim.n * g
+  const alcancadas = horizontes.map(() => 0)
+  for (let k = 0; k + 3 < celulas.length; k += 4) {
+    const lon = celulas[k]
+    const lat = celulas[k + 1]
+    const meioLat = celulas[k + 2] / 2 / METROS_POR_GRAU
+    const meioLon = meioLat / Math.cos((lat * Math.PI) / 180)
+    if (lon + meioLon < sim.oeste || lon - meioLon > leste || lat + meioLat < sul || lat - meioLat > sim.norte) continue
+    // células da simulação com o centro dentro da célula do IBGE; a parte que
+    // cai fora da janela conta como não alcançada
+    const c0 = Math.ceil((lon - meioLon - sim.oeste) / g - 0.5)
+    const c1 = Math.floor((lon + meioLon - sim.oeste) / g - 0.5)
+    const l0 = Math.ceil((sim.norte - (lat + meioLat)) / g - 0.5)
+    const l1 = Math.floor((sim.norte - (lat - meioLat)) / g - 0.5)
+    let base = Math.max(0, c1 - c0 + 1) * Math.max(0, l1 - l0 + 1)
+    alcancadas.fill(0)
+    if (base > 0) {
+      for (let l = Math.max(0, l0); l <= Math.min(sim.n - 1, l1); l++) {
+        for (let c = Math.max(0, c0); c <= Math.min(sim.n - 1, c1); c++) {
+          const t = sim.chegada[l * sim.n + c]
+          for (let h = 0; h < horizontes.length; h++) if (t <= horizontes[h]) alcancadas[h]++
+        }
+      }
+    } else {
+      // célula do IBGE menor que a da simulação: vale a célula que contém o centro
+      const c = colunaDe(sim, lon)
+      const l = linhaDe(sim, lat)
+      if (c < 0 || c >= sim.n || l < 0 || l >= sim.n) continue
+      base = 1
+      for (let h = 0; h < horizontes.length; h++) alcancadas[h] = sim.chegada[l * sim.n + c] <= horizontes[h] ? 1 : 0
+    }
+    for (let h = 0; h < horizontes.length; h++) pessoas[h] += (celulas[k + 3] * alcancadas[h]) / base
+  }
+  return pessoas
+}
+
+/** "cerca de N pessoas": arredonda para não sugerir uma precisão que o dado não tem. */
+export function arredondarPessoas(n) {
+  if (n < 1) return 0
+  if (n < 20) return Math.round(n)
+  if (n < 1000) return Math.round(n / 10) * 10
+  return Math.round(n / 100) * 100
+}
+
 /** Carbono liberado pela queima de uma área de lavrado, em toneladas. */
 export function carbonoDoLavrado(areaHa) {
   return {
@@ -164,14 +225,20 @@ export function carbonoDoLavrado(areaHa) {
  * Tudo o que o fogo alcança até o horizonte, do mais próximo no tempo ao
  * mais distante.
  * @param {Simulacao} sim
- * @param {{terrasIndigenas?: object[], unidadesConservacao?: object[], localidades?: object[], rodovias?: object[]}} camadas
+ * Escolas e unidades de saúde contam como as localidades (fogo a 500 m);
+ * linhas de transmissão, como as rodovias (primeira célula do traçado).
+ * @param {{terrasIndigenas?: object[], unidadesConservacao?: object[], localidades?: object[], rodovias?: object[],
+ *   escolas?: object[], saude?: object[], linhasTransmissao?: object[]}} camadas
  */
 export function noCaminhoDoFogo(sim, camadas) {
   const queimado = atingidas(sim)
   return [
     ...impactoDosPontos(sim, camadas.localidades ?? []),
+    ...impactoDosPontos(sim, camadas.escolas ?? []),
+    ...impactoDosPontos(sim, camadas.saude ?? []),
     ...impactoDosPoligonos(sim, camadas.terrasIndigenas ?? [], queimado),
     ...impactoDosPoligonos(sim, camadas.unidadesConservacao ?? [], queimado),
     ...impactoDasLinhas(sim, camadas.rodovias ?? []),
+    ...impactoDasLinhas(sim, camadas.linhasTransmissao ?? []),
   ].sort((a, b) => a.minutos - b.minutos)
 }

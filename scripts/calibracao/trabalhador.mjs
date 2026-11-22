@@ -13,12 +13,17 @@ const combustivel = {
   grade: new Uint8Array(workerData.grade),
   altitude: workerData.altitude ? new Float32Array(workerData.altitude) : null,
   derrubada: workerData.derrubada ? new Uint16Array(workerData.derrubada) : null,
+  queimadas: workerData.queimadas ? new Uint8Array(workerData.queimadas) : null,
+  camadasQueimadas: workerData.camadasQueimadas ?? 0,
 }
 const casos = []
 
 // dias sem chuva do INPE no local e no dia de cada caso (scripts/calibracao/dias_sem_chuva.py)
 const TABELA = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dados', 'trabalho', 'dias_sem_chuva_casos.json')
 const DIAS_SEM_CHUVA = existsSync(TABELA) ? JSON.parse(readFileSync(TABELA, 'utf8')) : null
+// cura do capim pelo NDVI do MODIS no local de cada caso (scripts/calibracao/cura_ndvi.mjs)
+const TABELA_CURA = join(dirname(TABELA), 'cura_casos.json')
+const CURA = existsSync(TABELA_CURA) ? JSON.parse(readFileSync(TABELA_CURA, 'utf8')) : null
 
 parentPort.on('message', (mensagem) => {
   if (mensagem.tipo === 'casos') {
@@ -43,6 +48,7 @@ parentPort.on('message', (mensagem) => {
           horas: caso.horas,
           crescimentoHa: caso.crescimentoHa,
           diasSemChuva: DIAS_SEM_CHUVA?.[caso.id] ?? null,
+          cura: CURA?.[caso.id] ?? null,
         },
         preparo,
         clima,
@@ -57,6 +63,8 @@ parentPort.on('message', (mensagem) => {
       inicio: caso.inicio,
       horas: caso.horas,
       classe,
+      queima: preparo.queimaAoRedor,
+      cura: caso.cura,
       ...avaliar(preparo, clima, caso, mensagem.parametros),
     }))
     parentPort.postMessage({ tipo: 'resultado', pedido: mensagem.pedido, resultados })

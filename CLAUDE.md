@@ -14,7 +14,7 @@ Este repositório será **público**. Tudo o que entra aqui o júri e qualquer p
 
 ## Como trabalhar
 
-- **Regra de corte:** o escopo do MVP está em `docs/produto/visao.md`. O que não estiver funcionando na quarta (25/11) sai do escopo.
+- **Regra de corte:** o escopo do MVP está em `docs/produto/visao.md`. O que não estiver funcionando na sexta (27/11) sai do escopo (data movida pelo dono em 22/11; a máquina fica no projeto pelo menos 16 h por dia).
 - Commits pequenos e frequentes, com mensagem em português: o histórico faz parte do que o júri vê.
 - Sempre que possível, mantenha a demo pública no ar a partir de 23/11. Antes de cada envio, teste em janela anônima.
 - Toda decisão de stack, de métrica ou de fonte de dados vai para `docs/arquitetura.md`, com o motivo.

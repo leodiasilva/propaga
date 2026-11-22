@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CLASSE } from './parametros.js'
-import { AJUSTES_NEUTROS, comportamento, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
+import { CLASSE, classeBase, faixaDaQueima, faixaDeMeses, mesesDaFaixa, QUEIMA } from './parametros.js'
+import { AJUSTES_NEUTROS, comportamento, fatorDaCarga, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
 
 const clima = (extra = {}) => ({
   ventoKmh: 20,
@@ -146,5 +146,49 @@ describe('derrubada recente', () => {
     expect(derrubada).toEqual(comportamento(CLASSE.PASTO, clima()))
     expect(derrubada.excentricidade).toBeGreaterThan(0)
     expect(derrubada.cabeca).toBeGreaterThan(comportamento(CLASSE.FLORESTA, clima()).cabeca * 5)
+  })
+})
+
+describe('tempo desde a última queima', () => {
+  const queima = { cargaInicial: 0.2, mesesParaRecuperar: 24 }
+
+  it('a carga cresce em linha reta até o teto', () => {
+    expect(fatorDaCarga(0.0001, queima)).toBeCloseTo(0.2, 3)
+    expect(fatorDaCarga(12, queima)).toBeCloseTo(0.6, 6)
+    expect(fatorDaCarga(24, queima)).toBe(1)
+    expect(fatorDaCarga(60, queima)).toBe(1)
+  })
+
+  it('sem ajuste ou sem queima vista, não muda nada', () => {
+    expect(fatorDaCarga(3, undefined)).toBe(1)
+    expect(fatorDaCarga(0, queima)).toBe(1)
+  })
+
+  it('a faixa no código da célula freia o capim só com o ajuste ligado', () => {
+    const recente = CLASSE.LAVRADO | (faixaDeMeses(2) << QUEIMA.BITS_DA_CLASSE)
+    const base = comportamento(CLASSE.LAVRADO, clima()).cabeca
+    expect(comportamento(recente, clima()).cabeca).toBeCloseTo(base, 9)
+    const comAjuste = { ...AJUSTES_NEUTROS, queima }
+    expect(comportamento(recente, clima(), comAjuste).cabeca).toBeCloseTo(base * fatorDaCarga(2, queima), 9)
+    expect(comportamento(CLASSE.LAVRADO, clima(), comAjuste).cabeca).toBeCloseTo(base, 9)
+  })
+
+  it('não freia a mata nem a derrubada', () => {
+    const comAjuste = { ...AJUSTES_NEUTROS, queima }
+    for (const classe of [CLASSE.FLORESTA, CLASSE.DERRUBADA]) {
+      const codigo = classe | (faixaDeMeses(2) << QUEIMA.BITS_DA_CLASSE)
+      expect(comportamento(codigo, clima(), comAjuste).cabeca).toBeCloseTo(comportamento(classe, clima()).cabeca, 9)
+    }
+  })
+
+  it('faixas de 3 meses, com teto', () => {
+    expect(faixaDeMeses(0)).toBe(0)
+    expect(faixaDeMeses(1)).toBe(1)
+    expect(faixaDeMeses(3)).toBe(1)
+    expect(faixaDeMeses(4)).toBe(2)
+    expect(faixaDeMeses(500)).toBe(QUEIMA.FAIXA_MAXIMA)
+    expect(mesesDaFaixa(1)).toBe(2)
+    expect(classeBase(CLASSE.PASTO | (5 << QUEIMA.BITS_DA_CLASSE))).toBe(CLASSE.PASTO)
+    expect(faixaDaQueima(CLASSE.PASTO | (5 << QUEIMA.BITS_DA_CLASSE))).toBe(5)
   })
 })

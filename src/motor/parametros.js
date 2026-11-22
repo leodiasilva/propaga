@@ -42,3 +42,29 @@ export const ELIPSE = Object.freeze({
   EXPOENTE: 0.464,
   RAZAO_MAXIMA: 8,
 })
+
+// Tempo desde a última queima (cicatrizes mensais do MapBiomas Fogo). O capim
+// queimado há pouco tem pouca carga e o fogo seguinte anda mais devagar. A
+// classe da célula passa a levar, nos bits de cima, a faixa de tempo desde a
+// última queima: código = classe + 8 * faixa. Faixa 0 = nenhuma queima vista;
+// faixa f >= 1 = de 3(f-1)+1 a 3f meses desde a queima.
+export const QUEIMA = Object.freeze({
+  BITS_DA_CLASSE: 3,
+  MESES_POR_FAIXA: 3,
+  FAIXA_MAXIMA: 31,
+})
+
+/** Classe de combustível de um código que pode levar a faixa da queima. */
+export const classeBase = (codigo) => codigo & 7
+
+/** Faixa de tempo desde a última queima guardada num código de célula. */
+export const faixaDaQueima = (codigo) => codigo >> QUEIMA.BITS_DA_CLASSE
+
+/** Faixa de um número de meses desde a última queima (0 ou ausente = nenhuma). */
+export function faixaDeMeses(meses) {
+  if (!(meses > 0)) return 0
+  return Math.min(QUEIMA.FAIXA_MAXIMA, 1 + Math.floor((meses - 1) / QUEIMA.MESES_POR_FAIXA))
+}
+
+/** Meses no meio de uma faixa (o valor usado no cálculo da carga). */
+export const mesesDaFaixa = (faixa) => (faixa - 1) * QUEIMA.MESES_POR_FAIXA + (QUEIMA.MESES_POR_FAIXA + 1) / 2

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ajustesDaVariacao, aplicarVariacao, envelope } from '../../src/cenarios.js'
 import { umidadeDaMata, umidadeDoCapim, umidadeDoCapimPorDpv } from '../../src/clima.js'
-import { CLASSE } from '../../src/motor/parametros.js'
+import { CLASSE, faixaDeMeses, QUEIMA } from '../../src/motor/parametros.js'
 import { simular } from '../../src/motor/propagacao.js'
 import { celulasDasGeometrias } from '../../src/rasterizar.js'
 import { arquivoDoClima, mesesDoIntervalo } from './baixar_clima.mjs'
@@ -27,8 +27,27 @@ export function carregarCombustivel() {
   const arquivoDerrubada = join(TRABALHO, 'derrubada.bin')
   const brutoD = existsSync(arquivoDerrubada) ? readFileSync(arquivoDerrubada) : null
   const derrubada = brutoD ? new Uint16Array(brutoD.buffer, brutoD.byteOffset, brutoD.length / 2) : null
-  return { meta, grade, altitude, derrubada }
+  // queimas datadas do MapBiomas Fogo (scripts/preparar_queimadas.py)
+  const arquivoQueimadas = join(TRABALHO, 'queimadas.bin')
+  const queimadas = existsSync(arquivoQueimadas) ? new Uint8Array(readFileSync(arquivoQueimadas).buffer) : null
+  const metaQueimadas = queimadas ? JSON.parse(readFileSync(join(TRABALHO, 'queimadas.meta.json'), 'utf8')) : null
+  return { meta, grade, altitude, derrubada, queimadas, camadasQueimadas: metaQueimadas?.camadas ?? 0 }
 }
+
+/** Mês de uma data ISO no índice das queimadas (1 = janeiro de 2020). */
+export const mesDaQueima = (iso) => (Number(iso.slice(0, 4)) - 2020) * 12 + Number(iso.slice(5, 7))
+
+/**
+ * Meses desde a última queima vista ANTES do mês do caso, a partir das camadas
+ * de queimas (a camada 0 é a mais recente). 0 = nenhuma queima anterior vista.
+ */
+export function mesesDesdeQueima(camadas, mesDoCaso) {
+  for (const mes of camadas) if (mes > 0 && mes < mesDoCaso) return Math.min(255, mesDoCaso - mes)
+  return 0
+}
+
+// classes de capim que levam a faixa da última queima no código da célula
+const CAPIM = new Set([CLASSE.LAVRADO, CLASSE.PASTO, CLASSE.CAMPO_UMIDO])
 
 export function lerCasos() {
   return readFileSync(join(TRABALHO, 'casos.ndjson'), 'utf8')
@@ -82,7 +101,7 @@ export function climaDoCaso(caso) {
 // mata cortada há até este número de meses vira derrubada recente
 export const MESES_DE_DERRUBADA = 24
 
-export function prepararCaso(caso, { meta, grade, altitude, derrubada }) {
+export function prepararCaso(caso, { meta, grade, altitude, derrubada, queimadas, camadasQueimadas }) {
   const g = meta.celulaGraus
   const n = N_JANELA
   const meio = (n - 1) / 2
@@ -112,6 +131,23 @@ export function prepararCaso(caso, { meta, grade, altitude, derrubada }) {
 
   const indices = (geometria) =>
     new Set(celulasDasGeometrias([geometria], janela).map(({ col, lin }) => lin * n + col))
+  // meses desde a última queima de cada célula, só com queimas de meses
+  // anteriores ao do caso: nada de informação do futuro
+  let queima = null
+  if (queimadas) {
+    queima = new Uint8Array(n * n)
+    const mesDoCaso = mesDaQueima(caso.inicio)
+    const total = meta.linhas * meta.colunas
+    const camadas = new Array(camadasQueimadas)
+    for (let lin = 0; lin < n; lin++) {
+      const origem = (lin0 + lin) * meta.colunas + col0
+      for (let col = 0; col < n; col++) {
+        for (let k = 0; k < camadasQueimadas; k++) camadas[k] = queimadas[k * total + origem + col]
+        queima[lin * n + col] = mesesDesdeQueima(camadas, mesDoCaso)
+      }
+    }
+  }
+
   const inicio = indices(caso.geometriaInicio)
   const fim = indices(caso.geometriaFim)
   const antes = caso.antes ? indices(caso.antes) : new Set()
@@ -135,7 +171,41 @@ export function prepararCaso(caso, { meta, grade, altitude, derrubada }) {
   const celula = (M_POR_GRAU * g + M_POR_GRAU * g * Math.cos((caso.centro.lat * Math.PI) / 180)) / 2
   const distancias = mapaDeDistancias(inicio, n)
   const avancoObs = avanco(observado, distancias) * celula
-  return { n, celula, classes, elevacao, inicio, frente, observado, distancias, avancoObs }
+  const classesComQueima = queima ? comporQueima(classes, queima) : null
+  const queimaAoRedor = queima ? resumirQueima(classes, queima, distancias) : null
+  return { n, celula, classes, classesComQueima, queimaAoRedor, elevacao, inicio, frente, observado, distancias, avancoObs }
+}
+
+/** Códigos das células com a faixa da última queima no capim (ver QUEIMA). */
+export function comporQueima(classes, queima) {
+  const saida = new Uint8Array(classes)
+  for (let i = 0; i < saida.length; i++) {
+    if (queima[i] && CAPIM.has(saida[i])) saida[i] |= faixaDeMeses(queima[i]) << QUEIMA.BITS_DA_CLASSE
+  }
+  return saida
+}
+
+/**
+ * Tempo desde a última queima no capim à frente do fogo: células de capim de
+ * 1 a 6 células (até ~670 m) fora do perímetro inicial, sem olhar o que o fogo
+ * fez depois. Devolve a mediana dos meses (null = maioria sem queima vista) e
+ * as frações queimadas nos últimos 12 e 36 meses.
+ */
+export function resumirQueima(classes, queima, distancias) {
+  const meses = []
+  for (let i = 0; i < classes.length; i++) {
+    const d = distancias[i]
+    if (d >= 1 && d <= 6 && CAPIM.has(classes[i])) meses.push(queima[i] || Infinity)
+  }
+  if (meses.length === 0) return null
+  meses.sort((a, b) => a - b)
+  const mediana = meses[Math.floor(meses.length / 2)]
+  return {
+    celulas: meses.length,
+    mediana: Number.isFinite(mediana) ? mediana : null,
+    fracao12: meses.filter((m) => m <= 12).length / meses.length,
+    fracao36: meses.filter((m) => m <= 36).length / meses.length,
+  }
 }
 
 /**
@@ -219,8 +289,16 @@ function dilatar(celulas, n, raio) {
  * @param {{ajustes?: object, curaCapim?: number, umidadeSerrapilheira?: number}} parametros
  */
 export function avaliar(preparo, clima, caso, parametros = {}) {
-  const { n, celula, classes, elevacao, inicio, frente, observado, distancias, avancoObs } = preparo
-  const { ajustes, curaCapim = 95, umidadeSerrapilheira = 30, umidadeCapim = 'mcarthur' } = parametros
+  const { n, celula, elevacao, inicio, frente, observado, distancias, avancoObs } = preparo
+  const { ajustes, umidadeSerrapilheira = 30, umidadeCapim = 'mcarthur' } = parametros
+  // com o ajuste da última queima, as células de capim levam a faixa da queima
+  const classes = ajustes?.queima && preparo.classesComQueima ? preparo.classesComQueima : preparo.classes
+  // a cura pode vir do NDVI no local e na data do caso ('ndvi') ou da
+  // climatologia mensal do local ('climatologia'); sem o dado, `curaSemDado`
+  const curaCapim =
+    parametros.curaCapim === 'ndvi' || parametros.curaCapim === 'climatologia'
+      ? ((parametros.curaCapim === 'ndvi' ? caso.cura?.dia : caso.cura?.clima) ?? parametros.curaSemDado ?? 95)
+      : (parametros.curaCapim ?? 95)
   const formula = umidadeCapim === 'dpv' ? umidadeDoCapimPorDpv : umidadeDoCapim
   // a umidade da mata pode vir dos dias sem chuva do INPE no local e no dia do caso
   // (sem o dado do INPE para o dia, usa `semDado`)
