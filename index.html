@@ -111,6 +111,14 @@
               <button class="botao" type="submit">Reconstituir</button>
             </div>
           </form>
+          <form id="passado-data-form" class="busca" role="search">
+            <label for="passado-data">Ou escolha um dia, para ver os eventos dele</label>
+            <div class="busca-linha">
+              <input id="passado-data" type="date" min="2023-06-01" />
+              <button class="botao botao-leve" type="submit">Ver eventos</button>
+            </div>
+          </form>
+          <ul id="passado-lista" class="eventos-do-dia"></ul>
           <p id="passado-estado" class="nota" role="status" aria-live="polite"></p>
           <div id="passado-resultado" hidden>
             <div id="passado-titulo" class="passado-titulo"></div>

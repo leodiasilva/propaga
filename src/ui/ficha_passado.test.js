@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlAgora, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+import { htmlAgora, htmlListaDeEventos, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
 
 // 16/02/2026, 01h22 em Boa Vista (UTC-4)
 const inicio = Date.UTC(2026, 1, 16, 5, 22)
@@ -114,5 +114,32 @@ describe('htmlAgora', () => {
 
   it('sem clima, texto vazio', () => {
     expect(htmlAgora(undefined)).toBe('')
+  })
+})
+
+describe('htmlListaDeEventos', () => {
+  const evento = (id, areaHa) => ({ id, inicio, fim: inicio + 6 * 86400000, observacoes: 36, areaHa, lon: -60.2, lat: 2.7 })
+
+  it('cada evento é um botão com o número, a área e as passagens', () => {
+    const html = htmlListaDeEventos([evento(6486251, 2579)])
+    expect(html).toContain('data-id="6486251"')
+    expect(html).toContain('Evento 6486251')
+    expect(html).toContain('2.579 ha')
+    expect(html).toContain('36 passagens')
+    expect(html).toContain('16/02 a 22/02')
+  })
+
+  it('mostra os maiores e conta os que ficaram de fora', () => {
+    const muitos = Array.from({ length: 15 }, (_, i) => evento(100 + i, 1000 - i))
+    const html = htmlListaDeEventos(muitos, 12)
+    expect(html.match(/<button/g)).toHaveLength(12)
+    expect(html).toContain('mais 3 eventos menores')
+    expect(htmlListaDeEventos(muitos.slice(0, 13), 12)).toContain('mais 1 evento menor')
+  })
+
+  it('dia sem eventos: avisa, sem botão', () => {
+    const html = htmlListaDeEventos([])
+    expect(html).toContain('Nenhum evento')
+    expect(html).not.toContain('<button')
   })
 })

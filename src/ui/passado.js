@@ -3,11 +3,20 @@
 // que ele realmente tomou, com o vento e a umidade da época. Só desenha e
 // liga as partes; as contas estão em src/reconstituicao/.
 
+import { buscarCatalogo, eventosNaData } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
 import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
-import { htmlAgora, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+import {
+  htmlAgora,
+  htmlListaDeEventos,
+  htmlMedidas,
+  htmlTitulo,
+  marcasDoEvento,
+  rotuloDoDia,
+  rotuloDoInstante,
+} from './ficha_passado.js'
 import { criarRegua } from './regua.js'
 
 const ID_DA_ANIMACAO = 'mancha-passada'
@@ -60,6 +69,9 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     painel: $('passado'),
     busca: $('passado-busca'),
     campo: $('passado-id'),
+    buscaData: $('passado-data-form'),
+    data: $('passado-data'),
+    lista: $('passado-lista'),
     estado: $('passado-estado'),
     resultado: $('passado-resultado'),
     titulo: $('passado-titulo'),
@@ -110,6 +122,17 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   )
 
   const dizer = (texto) => (el.estado.textContent = texto)
+
+  // o catálogo (todos os eventos reconstituíveis) só é baixado na primeira busca por data
+  let catalogo = null
+  const obterCatalogo = () => {
+    catalogo ??= buscarCatalogo(`${import.meta.env.BASE_URL}dados/reconstituicao/catalogo.json`).catch((erro) => {
+      catalogo = null
+      throw erro
+    })
+    return catalogo
+  }
+  el.data.max = new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10) // hoje em Boa Vista
   const visibilidade = (visivel) => (visivel ? 'visible' : 'none')
 
   function garantirCamadas() {
@@ -220,6 +243,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       return
     }
     const minha = ++rodada
+    el.campo.value = id
+    el.lista.innerHTML = ''
     el.busca.setAttribute('aria-busy', 'true')
     try {
       const r = await prepararReconstituicao(id, {
@@ -272,6 +297,25 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   el.busca.addEventListener('submit', (evento) => {
     evento.preventDefault()
     carregar(el.campo.value)
+  })
+  el.buscaData.addEventListener('submit', async (evento) => {
+    evento.preventDefault()
+    if (!el.data.value) {
+      dizer('Escolha um dia.')
+      return
+    }
+    dizer('Procurando os eventos do dia…')
+    try {
+      el.lista.innerHTML = htmlListaDeEventos(eventosNaData(await obterCatalogo(), el.data.value))
+      dizer('')
+    } catch (erro) {
+      console.error(erro)
+      dizer(mensagemDeErro(erro))
+    }
+  })
+  el.lista.addEventListener('click', (evento) => {
+    const botao = evento.target.closest('button[data-id]')
+    if (botao) carregar(botao.dataset.id)
   })
 
   return {

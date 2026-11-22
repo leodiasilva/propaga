@@ -68,3 +68,16 @@ export function eventosNaData(catalogo, data) {
     .filter((e) => e.inicio < fimDoDia && e.fim >= inicioDoDia)
     .sort((x, y) => y.areaHa - x.areaHa)
 }
+
+/**
+ * Lê o catálogo gerado por `montarCatalogo` (public/dados/reconstituicao/catalogo.json).
+ * @param {string} url
+ * @param {typeof fetch} [buscar] para teste
+ */
+export async function buscarCatalogo(url, buscar = fetch) {
+  const resposta = await buscar(url)
+  if (!resposta.ok) throw new Error(`Não foi possível carregar o catálogo de eventos (${resposta.status})`)
+  const catalogo = await resposta.json()
+  if (!Array.isArray(catalogo?.eventos)) throw new Error('O arquivo não é um catálogo de eventos')
+  return catalogo
+}

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { eventoPorId, eventosNaData, montarCatalogo } from './catalogo.js'
+import { describe, expect, it, vi } from 'vitest'
+import { buscarCatalogo, eventoPorId, eventosNaData, montarCatalogo } from './catalogo.js'
 
 const MIN = 60000
 const min = (iso) => Date.parse(iso) / MIN
@@ -76,5 +76,23 @@ describe('montarCatalogo', () => {
   it('ignora evento sem nenhuma geometria', () => {
     const vazio = evento(-60.6, 2.9, 3).map((o) => ({ ...o, geometria: null }))
     expect(montarCatalogo(new Map([[20, vazio]])).eventos).toEqual([])
+  })
+})
+
+describe('buscarCatalogo', () => {
+  const resposta = (corpo, ok = true, status = 200) => ({ ok, status, json: async () => corpo })
+
+  it('lê o catálogo do endereço dado', async () => {
+    const buscar = vi.fn(async () => resposta(catalogo))
+    expect(await buscarCatalogo('/catalogo.json', buscar)).toEqual(catalogo)
+    expect(buscar).toHaveBeenCalledWith('/catalogo.json')
+  })
+
+  it('avisa quando o arquivo não vem', async () => {
+    await expect(buscarCatalogo('/x.json', async () => resposta({}, false, 404))).rejects.toThrow(/404/)
+  })
+
+  it('recusa um arquivo que não é um catálogo', async () => {
+    await expect(buscarCatalogo('/x.json', async () => resposta({ coisa: 1 }))).rejects.toThrow(/catálogo/)
   })
 })

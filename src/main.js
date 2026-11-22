@@ -952,7 +952,12 @@ mapa.once('style.load', async () => {
   realcarMapaBase()
 
   mapa.on('click', (evento) => {
-    if (passado.ativo) return
+    if (passado.ativo) {
+      // no modo dos incêndios passados, clicar num evento do mapa abre a reconstituição dele
+      const noEvento = feicaoSob(evento.point, ['frentes', 'eventos-area']) ?? feicaoSob(evento.point, ['eventos-pontos'], 8)
+      if (noEvento) passado.carregar(String(noEvento.properties.id_evento))
+      return
+    }
     const escolhida = escolherOrigem(evento)
     if (!escolhida) {
       el.origem.innerHTML = '<p class="convite">Escolha um ponto dentro de Roraima.</p>'

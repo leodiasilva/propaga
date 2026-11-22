@@ -1114,3 +1114,34 @@ body[data-modo='passado'] #regua {
     padding: 4px 16px 24px;
   }
 }
+
+.eventos-do-dia {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evento-da-lista {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.evento-da-lista:hover {
+  border-color: var(--tinta);
+}
+
+.evento-da-lista span,
+.eventos-do-dia .mais,
+.eventos-do-dia .vazio {
+  color: var(--suave);
+  font-size: 0.84rem;
+}
