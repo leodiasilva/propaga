@@ -30,7 +30,7 @@ Inventário de 22/11/2026, para a limpeza antes da publicação. Nada foi movido
 | `dias_sem_chuva.py` | Junta a cada caso os dias sem chuva e o Risco de Fogo do INPE | **em uso na demo**: base do limiar da mata automática ([secura da mata](../../docs/pesquisa/calibracao.md#secura-da-mata-dias-sem-chuva-do-inpe)) |
 | `secura.mjs`, `secura_fundo.py` | Velocidade e ocorrência do fogo por dias sem chuva, contra o fundo | **em uso na demo**: o limiar de 4 dias da mata ([secura da mata](../../docs/pesquisa/calibracao.md#secura-da-mata-dias-sem-chuva-do-inpe)) |
 | `modos_da_mata.mjs` | Compara mata sempre úmida, automática e sempre seca | **em uso na demo**: justificou o padrão automático |
-| `decaimento.mjs` | Testa a meia-vida da taxa de propagação (fogo típico) | **em uso na demo**: meia-vida de 4 h ([6 e 12 h](../../docs/pesquisa/calibracao.md#projeção-de-6-e-12-h-o-fogo-típico-enfraquece-22112026)) |
+| `decaimento.mjs` | Testa a meia-vida da taxa de propagação (fogo típico) sobre os ajustes em uso | ferramenta: mostrou o efeito da meia-vida; a adotada saiu de `calibrar.mjs --decaimento sim` (variante I, meia-vida de 1,2 h) ([6 e 12 h](../../docs/pesquisa/calibracao.md#projeção-de-6-e-12-h-o-fogo-típico-enfraquece-22112026)) |
 | `comparar_ciclo.mjs` | Compara variantes em pares curtos e longos, separados | ferramenta; mediu a validação de 6 a 12 h da tela |
 | `validar_longos.mjs`, `goes_atividade.mjs` (e teste) | Validação de 6 e 12 h com a atividade do GOES em cada par longo | ferramenta ([satélites de fogo](../../docs/pesquisa/satelites-de-fogo.md)) |
 | `conferir_direcao.mjs` | Confere se o crescimento observado vai a favor do vento | ferramenta: confirmou a convenção de direção do motor |

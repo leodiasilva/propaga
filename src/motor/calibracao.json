@@ -1,18 +1,18 @@
 {
-  "origem": "scripts/calibracao/calibrar.mjs",
-  "data": "2026-11-22T00:06:33.246Z",
+  "origem": "scripts/calibracao/calibrar.mjs --fixos vento,elipse --max-horas 12 --decaimento sim --equilibrado sim --inicio B_fixos (variante I)",
+  "data": "2026-11-22T22:17:48.718Z",
   "ajustes": {
     "velocidade": {
-      "1": 0.2797092900451377,
-      "2": 12.182493960703473,
-      "3": 0.28712885195360843,
-      "4": 0.34893400337774083,
-      "5": 3.75721242251445
+      "1": 0.332,
+      "2": 12.1825,
+      "3": 0.3463,
+      "4": 0.38,
+      "5": 4.4817
     },
     "vento": 1,
     "elipse": 1,
     "decaimento": {
-      "meiaVidaHoras": 4
+      "meiaVidaHoras": 1.2
     }
   },
   "umidadeSerrapilheira": 15,
@@ -20,19 +20,19 @@
     "desde": "2025-07-01",
     "maxHoras": 3,
     "casos": 871,
-    "dentroDoDobro": 0.6464,
+    "dentroDoDobro": 0.6452,
     "dentroDoDobroSemAjuste": 0.2835820895522388,
-    "razaoMediana": 1.061,
-    "piorCasoCobre": 0.8669,
-    "piorCasoCobreTreino": 0.8129,
+    "razaoMediana": 0.828,
+    "piorCasoCobre": 0.9032,
+    "piorCasoCobreTreino": 0.8359,
     "piorCasoCasos": 496,
     "condicaoDaMata": "seca",
     "longos": {
       "horas": "6 a 12",
       "casos": 1870,
-      "dentroDoDobro": 0.2727,
-      "razaoMediana": 2.871
+      "dentroDoDobro": 0.593,
+      "razaoMediana": 1.094
     },
-    "decaimento": "meia-vida de 4 h, escolhida no treino (scripts/calibracao/decaimento.mjs)"
+    "decaimento": "meia-vida de 1,2 h e velocidades calibradas juntas no treino, com erro equilibrado entre pares curtos e longos (variante I)"
   }
 }

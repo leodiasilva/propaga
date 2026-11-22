@@ -10,7 +10,9 @@
 // de teste, com a mata automática pelos dias sem chuva (o padrão da tela).
 // Medido de novo em 22/11, depois da meia-vida: o provável é o fogo típico,
 // que enfraquece com as horas; as cinco variações do pior caso são fogo livre,
-// sem enfraquecimento, e a cobertura ficou nos mesmos 81% e 87%.
+// sem enfraquecimento, e a cobertura ficou nos mesmos 81% e 87%. Com a
+// variante I (meia-vida de 1,2 h e velocidades calibradas juntas), 84% no
+// treino e 90% no teste.
 // Aumentar só o vento e a umidade, mesmo com o triplo das amplitudes, cobria
 // 75% do treino e quase nada mudava na mata.
 

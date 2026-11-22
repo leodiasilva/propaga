@@ -47,13 +47,13 @@ A calibração usou só os pares de até 3 horas anteriores a julho de 2025 (1.4
 
 | Horizonte | Casos de teste | Dentro do dobro | Simulado ÷ observado (mediana) |
 |---|---|---|---|
-| **Até 3 h** | 871 | **65%** (sem calibração: 28%) | 1,06 |
-| **De 6 a 12 h** | 1.870 | **27%** (sem o enfraquecimento: 7%) | 2,9 |
+| **Até 3 h** | 871 | **65%** (sem calibração: 28%) | 0,83 |
+| **De 6 a 12 h** | 1.870 | **59%** (sem o enfraquecimento: 7%) | 1,09 |
 
-- **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 61%, floresta 71%, pasto 72%.
-- **O fogo típico enfraquece com as horas.** No cenário provável, a velocidade cai à metade a cada 4 horas: é o fogo como os satélites o veem, com a noite, o combate e o fim do capim dentro. A meia-vida foi escolhida nos casos de calibração e levou o acerto de 6 a 12 h de 7% para 27%, sem piorar o de 3 h. O pior caso não tem esse enfraquecimento: mostra até onde o fogo livre pode chegar.
-- **O pior caso alcança o avanço real em 87% dos casos de teste** (81% nos de calibração). A meta de 80% foi fixada antes de medir.
-- **Limite conhecido, em 6 e 12 horas: a projeção provável ainda exagera.** Na mediana, ela anda 2,9 vezes o que o fogo andou. O fogo real para por horas à noite e muitas vezes é apagado; a meia-vida captura a média disso, não cada caso. A tela diz esse limite na aba Confiança.
+- **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 59%, floresta 76%, pasto 64%.
+- **O fogo típico enfraquece com as horas.** No cenário provável, a velocidade cai à metade a cada 1,2 hora: é o fogo como os satélites o veem, com a noite, o combate e o fim do capim dentro. A meia-vida foi calibrada nos casos de calibração junto com a velocidade de cada vegetação, com peso igual para as projeções curtas e longas. Levou o acerto de 6 a 12 h de 7% para 59%, sem piorar o de 3 h. O pior caso não tem esse enfraquecimento: mostra até onde o fogo livre pode chegar.
+- **O pior caso alcança o avanço real em 90% dos casos de teste** (84% nos de calibração). A meta de 80% foi fixada antes de medir.
+- **Limite conhecido: a projeção provável descreve a média, não cada fogo.** Num incêndio grande que segue ativo por muitas horas, ela tende a ficar curta; é para isso que o pior caso fica sempre na tela. A aba Confiança diz o acerto de cada horizonte.
 - **O que a calibração não separa:** os satélites veem o fogo com combate e manejo incluídos. Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista. Por isso o pior caso fica sempre na tela.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área) e o carbono da floresta (só o do lavrado é estimado).
 

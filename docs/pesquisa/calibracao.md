@@ -293,6 +293,33 @@ A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos
 - A aba Confiança mostra o acerto por horizonte.
 - A projeção de 12 h ainda exagera: 2,9 vezes o observado, na mediana.
 
+### Velocidades e meia-vida calibradas juntas (variante I, adotada em 22/11)
+
+Experimento 1 aprovado pela orquestradora, com a regra de adoção fixada antes de medir. No teste:
+- os longos sobem pelo menos 5 pontos sobre os 27,3%;
+- os curtos ficam em 62% ou mais;
+- o pior caso tem 80% ou mais no treino e no teste.
+
+A calibração (`calibrar.mjs --fixos vento,elipse --max-horas 12 --decaimento sim --equilibrado sim --inicio B_fixos`, 80 avaliações) ajustou juntas a velocidade de cada vegetação e a meia-vida, no treino, com o erro médio entre pares curtos e longos.
+
+| | Em uso (B + meia-vida de 4 h) | Variante I |
+|---|---|---|
+| Meia-vida | 4 h | **1,2 h** |
+| Lavrado / pasto / campo úmido | ×0,28 / ×0,29 / ×0,35 | ×0,33 / ×0,35 / ×0,38 |
+| Floresta / derrubada | ×12 / ×3,8 | ×12 (no limite) / ×4,5 (no limite) |
+| Teste, curtos: dentro do dobro e razão | 64,6% e 1,06 | **64,5% e 0,83** ✓ |
+| Teste, longos: dentro do dobro e razão | 27,3% e 2,87 | **59,3% e 1,09** ✓ (+32 pontos) |
+| Pior caso, treino e teste | 81% e 87% | **84% e 90%** ✓ |
+
+O fogo começa um pouco mais rápido e enfraquece bem mais cedo: na primeira hora, a taxa fica perto da do motor anterior; depois de 3 h, cai a menos de um sexto. É o retrato do fogo que o satélite vê, em que a maior parte do avanço acontece nas primeiras horas.
+
+Por vegetação, curtos no teste: lavrado 59%, floresta 76%, pasto 64%, campo úmido 51%.
+
+**Ressalvas:**
+- floresta e derrubada pararam no limite do otimizador;
+- a razão de 0,83 nos curtos mostra que o provável agora fica um pouco curto na primeira hora, e o pior caso cobre esse lado;
+- em eventos grandes que seguem ativos por muitas horas, o provável fica curto (como no evento 6484309, na seção seguinte).
+
 ### A meia-vida subestima os eventos grandes? (22/11, só no treino)
 
 A frente da reconstituição achou um evento grande (6484309, 2.042 ha, 23 observações) em que a meia-vida de 4 h faz o motor subestimar: razão de 0,57. A hipótese era de seleção: a meia-vida descreve o fogo típico, que inclui os que apagam, e um evento grande e longo é justamente o que não apagou. Conferido nos pares de 6 a 12 h do **treino**, por faixa de área do evento no início do par:
@@ -312,16 +339,16 @@ Os números publicados são do conjunto de teste (casos de 07/2025 em diante), q
 
 | Consulta ao teste | Variantes medidas |
 |---|---|
-| Configurações do motor (sem ajuste, A, B, C com DPV, D com a mata pelos dias sem chuva, E com a última queima, F com a cura por NDVI, G e G2 com o ciclo dia e noite, H com o atrito de estradas e rios) | 10 |
+| Configurações do motor (sem ajuste, A, B, C com DPV, D com a mata pelos dias sem chuva, E com a última queima, F com a cura por NDVI, G e G2 com o ciclo dia e noite, H com o atrito de estradas e rios, I com velocidades e meia-vida juntas) | 11 |
 | Meia-vida do enfraquecimento (sem, 2, 3, 4, 6, 8, 12 e 24 h) | 8 |
 | Modos da mata na tela (sempre úmida, automática, sempre seca) | 3 |
-| Pior caso (escalas do tempo, fogo mais rápido de ×1,5 a ×2,5, mata automática com e sem a borda, meia-vida nas variações e só no provável) | 15 |
-| **Total** | **36** |
+| Pior caso (escalas do tempo, fogo mais rápido de ×1,5 a ×2,5, mata automática com e sem a borda, meia-vida nas variações e só no provável, variante I) | 16 |
+| **Total** | **38** |
 
 **O que foi escolhido olhando o teste, e o que não:**
 - Os parâmetros de cada variante e a meia-vida de 4 h saíram do treino.
 - A escolha entre variantes usou o teste como desempate, sempre com uma regra escrita antes de medir (por exemplo, a regra de adoção da meia-vida).
 - O fator ×2 do pior caso e a meta de 80% foram fixados no treino.
 
-O número de 3 h subiu de 61,5% para 64,6% ao longo dessas escolhas. Um conjunto de teste nunca consultado é a próxima validação: o **acompanhamento ao vivo** (`docs/pesquisa/acompanhamento-ao-vivo.md`) mede o motor em incêndios que ainda não aconteceram quando a projeção é gravada.
+O número de 3 h subiu de 61,5% para 64,5% ao longo dessas escolhas, e o de 6 a 12 h, de 7,5% para 59,3%. Um conjunto de teste nunca consultado é a próxima validação: o **acompanhamento ao vivo** (`docs/pesquisa/acompanhamento-ao-vivo.md`) mede o motor em incêndios que ainda não aconteceram quando a projeção é gravada.
 
