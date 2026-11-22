@@ -115,3 +115,19 @@ Treino e teste dão o mesmo resultado: o grupo "ativo até o fim" fica com 12% d
 - Mongabay, [novos satélites de fogo e a Amazônia](https://news.mongabay.com/2026/07/new-fire-satellites-offer-hope-for-amazon-and-other-biomes-but-local-barriers-remain/), 07/2026 (FireSat).
 - Earth Search (Element 84), [STAC do Sentinel-2 e Landsat](https://earth-search.aws.element84.com/v1); Microsoft [Planetary Computer](https://planetarycomputer.microsoft.com/).
 - Censipam, [FAQ do Painel do Fogo](https://panorama.sipam.gov.br/painel-do-fogo/perguntas_frequentes.html), perguntas 13, 17, 18 e 20.
+
+
+## Ideia para depois do concurso: alertas próprios de fogo novo
+
+Discutida com o dono em 22/11. O Censipam publica alertas de possível novo evento a partir do GOES, com a chance de virar evento em 12 h. O Propaga poderia fazer o mesmo com o leitor do FDC (`scripts/goes/`) e um modelo de "chance de virar incêndio" treinado com:
+- as detecções do GOES;
+- se elas viraram evento do Censipam;
+- os dias sem chuva e o Risco de Fogo do INPE, a vegetação e o FRP;
+- a distância de trilhas e carreadores, onde o fogo nasce (`docs/pesquisa/barreiras.md`).
+
+Não entra antes da competição, por três motivos:
+- precisa de um processo agendado fora do navegador, o que pede ADR por causa da ADR 0002;
+- o Censipam já entrega a camada pública e validada;
+- o diferencial do Propaga é o que vem depois do alerta.
+
+Até lá, o acompanhamento ao vivo projeta os alertas do Censipam e mede a antecipação a partir deles.

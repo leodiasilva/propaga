@@ -70,7 +70,9 @@ function chegadaPerto(grade, n, col, lin) {
   return menor
 }
 
-const totais = Object.fromEntries(HORIZONTES.map((h) => [h, { deteccoes: 0, provavel: 0, pior: 0, projecoes: 0 }]))
+// resultados separados para eventos e para alertas de possível novo evento
+const novo = () => Object.fromEntries(HORIZONTES.map((h) => [h, { deteccoes: 0, provavel: 0, pior: 0, projecoes: 0 }]))
+const porTipo = { evento: novo(), alerta: novo() }
 const exemplos = []
 let projecoesConferidas = 0
 for (const r of rodadas) {
@@ -85,6 +87,7 @@ for (const r of rodadas) {
     const pior = lerEsparso(join(r.pasta, `${nome}.pior.bin`), n)
     const jaQueimado = new Set(celulasDasGeometrias([p.geometria], p.janela).map(({ col, lin }) => lin * n + col))
     projecoesConferidas++
+    const totais = porTipo[p.tipo ?? 'evento']
     for (const h of HORIZONTES) {
       if (t0 + h * 3600000 > ultimaRodada) continue
       totais[h].projecoes++
@@ -100,16 +103,20 @@ for (const r of rodadas) {
         const noPior = chegadaPerto(pior, n, col, lin) <= h * 60
         if (noProvavel) totais[h].provavel++
         if (noPior) totais[h].pior++
-        if (noProvavel && km >= 1) exemplos.push({ evento: p.id, projecao: r.instante, deteccao: new Date(d.quando).toISOString(), fonte: d.fonte, km: +km.toFixed(2), horizonte: h })
+        if (noProvavel && km >= 1) exemplos.push({ tipo: p.tipo ?? 'evento', origem: p.id, projecao: r.instante, deteccao: new Date(d.quando).toISOString(), fonte: d.fonte, km: +km.toFixed(2), horizonte: h })
       }
     }
   }
 }
 
 console.log(`${rodadas.length} rodadas, ${projecoesConferidas} projeções, ${lista.length} detecções guardadas`)
-for (const h of HORIZONTES) {
-  const t = totais[h]
-  const pct = (x) => (t.deteccoes ? `${Math.round((100 * x) / t.deteccoes)}%` : '-')
-  console.log(`em ${h} h: ${t.projecoes} projeções com o horizonte vencido; ${t.deteccoes} detecções novas perto da frente; dentro do provável ${pct(t.provavel)}, dentro do pior caso ${pct(t.pior)}`)
+for (const [tipo, totais] of Object.entries(porTipo)) {
+  for (const h of HORIZONTES) {
+    const t = totais[h]
+    const pct = (x) => (t.deteccoes ? `${Math.round((100 * x) / t.deteccoes)}%` : '-')
+    console.log(
+      `${tipo}s, em ${h} h: ${t.projecoes} projeções com o horizonte vencido; ${t.deteccoes} detecções novas perto; dentro do provável ${pct(t.provavel)}, dentro do pior caso ${pct(t.pior)}`,
+    )
+  }
 }
-writeFileSync(join(PASTA, 'conferencia.json'), JSON.stringify({ quando: new Date().toISOString(), rodadas: rodadas.length, totais, exemplos: exemplos.slice(0, 200) }, null, 1))
+writeFileSync(join(PASTA, 'conferencia.json'), JSON.stringify({ quando: new Date().toISOString(), rodadas: rodadas.length, porTipo, exemplos: exemplos.slice(0, 200) }, null, 1))

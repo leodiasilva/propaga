@@ -2,6 +2,7 @@
 
 ## 22/11/2026
 
+- Acompanhamento ao vivo também projeta, a cada hora, os alertas de possível novo evento do GOES (Censipam), para medir a antecipação no estágio mais cedo; a conferência separa eventos e alertas. Ideia registrada para depois do concurso: alertas próprios de fogo novo pelo GOES, com modelo de chance de virar incêndio (`docs/pesquisa/satelites-de-fogo.md`).
 - O uso do solo (MapBiomas) passa a ficar por baixo da água, das estradas e dos nomes do mapa-base: rios e igarapés aparecem em azul e as estradas em cinza escuro por cima dele.
 - Acompanhamento ao vivo (`docs/pesquisa/acompanhamento-ao-vivo.md`): a cada hora, `scripts/acompanhamento/registrar.mjs` grava a projeção de todos os eventos ativos do Censipam e as detecções do momento (atividade do GOES, alertas e focos do INPE); `conferir.mjs` mede, depois, quantas detecções novas caíram dentro da faixa projetada. Primeira rodada em 22/11: 18 projeções.
 - Estudo de barreiras (`docs/pesquisa/barreiras.md`): em 5.130 eventos de fogo do Censipam, rios médios e grandes quase nunca aparecem dentro da área queimada do lavrado (razão de 0,07 a 0,20), rodovias federais seguram bastante (0,34), vicinais seguram em parte (0,55) e igarapés pequenos pouco (0,72). Rodovias estaduais aparecem mais dentro que fora (1,30): fogo que começa na beira da estrada.

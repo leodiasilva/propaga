@@ -8,6 +8,8 @@ Validação para a frente, começada em 22/11/2026: a projeção é gravada **an
 - simula como a demo: mesmo motor, mesmos seis cenários, mesma previsão do Open-Meteo e mesma regra da mata pelos dias sem chuva;
 - grava a hora de chegada do cenário provável e do pior caso.
 
+Desde 22/11, a cada hora ele projeta também os **alertas de possível novo evento do GOES**: o fogo mais novo, que ainda não virou evento. A ignição é o próprio polígono do alerta. Assim a antecipação fica medida no estágio mais cedo possível. A conferência separa os resultados de eventos e de alertas.
+
 Na mesma rodada, ele guarda as detecções do momento:
 - a atividade do GOES nos eventos na última hora (`mv_alertas_goes_atividade_eventos`, Censipam);
 - os alertas de possível novo evento (`mv_alertas_goes_novos_eventos`, Censipam);

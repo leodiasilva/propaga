@@ -32,3 +32,6 @@ MAPBIOMAS-EXPORT/
 
 # Arquivos intermediários da calibração (gerados por scripts)
 dados/trabalho/
+
+# registro do acompanhamento ao vivo (scripts/acompanhamento/)
+dados/acompanhamento/

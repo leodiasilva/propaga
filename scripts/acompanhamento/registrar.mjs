@@ -69,11 +69,27 @@ function esparso(chegada) {
   return { indices: Uint32Array.from(indices), minutos: Float32Array.from(minutos) }
 }
 
-async function projetar(evento, painel, pasta) {
-  const p = evento.properties
-  const { frentes, recentes } = frentesDoEvento(painel.frentes, p.id_evento)
-  if (!recentes || !frentes.length) return null
-  const geometrias = frentes.map((f) => f.geometry)
+/**
+ * Projeta a partir de um evento (pela frente das últimas 24 h, com a área do
+ * evento como já queimada) ou de um alerta de possível novo evento do GOES
+ * (pelo próprio polígono do alerta).
+ */
+async function projetar(origem, painel, pasta) {
+  const p = origem.properties
+  let geometrias
+  let jaQueimada = null
+  let id
+  if (origem.tipo === 'alerta') {
+    geometrias = [origem.geometry]
+    const c = centroDasGeometrias(geometrias)
+    id = `alerta_${p.dt_minima.replace(/\D/g, '').slice(0, 12)}_${c.lon.toFixed(3)}_${c.lat.toFixed(3)}`
+  } else {
+    const { frentes, recentes } = frentesDoEvento(painel.frentes, p.id_evento)
+    if (!recentes || !frentes.length) return null
+    geometrias = frentes.map((f) => f.geometry)
+    jaQueimada = origem.geometry
+    id = p.id_evento
+  }
   const ponto = centroDasGeometrias(geometrias)
   let umidadeSerrapilheira = MATA_PELA_CHUVA.umida
   let diasSemChuva = null
@@ -89,11 +105,14 @@ async function projetar(evento, painel, pasta) {
   const { classes, elevacao } = recortar(janela)
   const ignicao = celulasDasGeometrias(geometrias, janela)
   // a área que o evento já atingiu não queima de novo
-  const naFrente = new Set(ignicao.map(({ col, lin }) => lin * janela.n + col))
-  for (const { col, lin } of celulasDasGeometrias([evento.geometry], janela)) {
-    const i = lin * janela.n + col
-    if (!naFrente.has(i)) classes[i] = CLASSE.NAO_QUEIMA
+  if (jaQueimada) {
+    const naFrente = new Set(ignicao.map(({ col, lin }) => lin * janela.n + col))
+    for (const { col, lin } of celulasDasGeometrias([jaQueimada], janela)) {
+      const i = lin * janela.n + col
+      if (!naFrente.has(i)) classes[i] = CLASSE.NAO_QUEIMA
+    }
   }
+  if (!ignicao.length) return null
   const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes, ...(elevacao ? { elevacao } : {}) }
   const ajustes = calibracao.ajustes
   const chegadas = VARIACOES.map(
@@ -103,18 +122,21 @@ async function projetar(evento, painel, pasta) {
   )
   const provavel = esparso(chegadas[0])
   const pior = esparso(envelope(chegadas))
-  const nome = `evento_${p.id_evento}`
+  const nome = `evento_${id}`
   writeFileSync(join(pasta, `${nome}.provavel.bin`), Buffer.concat([Buffer.from(provavel.indices.buffer), Buffer.from(provavel.minutos.buffer)]))
   writeFileSync(join(pasta, `${nome}.pior.bin`), Buffer.concat([Buffer.from(pior.indices.buffer), Buffer.from(pior.minutos.buffer)]))
   return {
-    id: p.id_evento,
+    id,
+    tipo: origem.tipo,
     ponto,
     janela: { oeste: janela.oeste, norte: janela.norte, celulaGraus: janela.celulaGraus, n: janela.n, celula: janela.celula },
     celulasProvavel: provavel.indices.length,
     celulasPior: pior.indices.length,
     ultimaDeteccao: p.dt_maxima,
     diasSemChuva,
-    geometria: evento.geometry,
+    // o que já queimava no instante da projeção: o evento, ou o próprio alerta
+    geometria: jaQueimada ?? origem.geometry,
+    ...(origem.tipo === 'alerta' ? { chanceDeVirarEvento: p.acuracia, recorrencia: p.n_recorrencia } : {}),
   }
 }
 
@@ -160,21 +182,29 @@ async function rodada() {
     return
   }
   const ativos = painel.eventos.features.filter((f) => f.properties.id_status_evento === STATUS.ATIVO)
+  // eventos ativos e alertas de possível novo evento do GOES (o fogo mais novo)
+  const origens = [
+    ...ativos.map((f) => ({ ...f, tipo: 'evento' })),
+    ...painel.alertas.features.map((f) => ({ ...f, tipo: 'alerta' })),
+  ]
   const projecoes = []
-  for (const evento of ativos) {
+  for (const origem of origens) {
     try {
-      const projecao = await projetar(evento, painel, pasta)
+      const projecao = await projetar(origem, painel, pasta)
       if (projecao) projecoes.push(projecao)
     } catch (erro) {
-      console.log(`evento ${evento.properties.id_evento}: ${erro.message}`)
+      console.log(`${origem.tipo} ${origem.properties.id_evento ?? origem.properties.dt_minima}: ${erro.message}`)
     }
     await espera(300) // sem pressa com o Open-Meteo
   }
   writeFileSync(
     join(pasta, 'rodada.json'),
-    JSON.stringify({ instante, versaoDosAjustes: calibracao.data, ativos: ativos.length, deteccoes, projecoes }, null, 1),
+    JSON.stringify({ instante, versaoDosAjustes: calibracao.data, ativos: ativos.length, alertas: painel.alertas.features.length, deteccoes, projecoes }, null, 1),
   )
-  console.log(`${instante.toISOString()}: ${projecoes.length} projeções de ${ativos.length} eventos ativos; detecções ${JSON.stringify(deteccoes)}`)
+  const deAlertas = projecoes.filter((p) => p.tipo === 'alerta').length
+  console.log(
+    `${instante.toISOString()}: ${projecoes.length - deAlertas} projeções de ${ativos.length} eventos ativos e ${deAlertas} de ${painel.alertas.features.length} alertas; detecções ${JSON.stringify(deteccoes)}`,
+  )
 }
 
 await rodada()
