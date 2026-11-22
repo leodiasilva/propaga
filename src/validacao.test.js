@@ -11,6 +11,11 @@ describe('textoDaValidacao', () => {
     expect(texto).toContain('até 3 h')
     expect(texto).toContain('Em 64%')
     expect(texto).toContain('sem calibração: 28%')
+    expect(texto).toMatch(/28%\)\.$/)
+    const comMata = textoDaValidacao({
+      validacao: { desde: '2025-07-01', maxHoras: 3, casos: 871, dentroDoDobro: 0.6, dentroDoDobroSemAjuste: 0.3, condicaoDaMata: 'seca' },
+    })
+    expect(comMata).toContain('com a mata em condição de queimar.')
   })
 
   it('a nota dos cenários diz quanto o pior caso cobriu nos testes', () => {

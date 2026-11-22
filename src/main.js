@@ -5,7 +5,15 @@ import { CAIXA_RORAIMA, dentroDaCaixa } from './regiao.js'
 import { janelaEmTornoDe } from './grade.js'
 import { carregarJanela } from './combustivel.js'
 import { carregarAltitude } from './relevo.js'
-import { buscarPrevisao, climasDaPrevisao, pontoCardeal, ventoMedioDe } from './clima.js'
+import {
+  buscarChuvaRecente,
+  buscarPrevisao,
+  climasDaPrevisao,
+  MATA_PELA_CHUVA,
+  mataPelaChuva,
+  pontoCardeal,
+  ventoMedioDe,
+} from './clima.js'
 import { buscarFocos, focosParaGeoJSON } from './focos.js'
 import { buscarPainel, CLASSE_FRENTE_24H, frentesDoEvento, STATUS } from './censipam.js'
 import { celulasDasGeometrias, centroDasGeometrias } from './rasterizar.js'
@@ -13,7 +21,7 @@ import { FAIXAS, pintarMancha } from './mancha.js'
 import { carbonoDoLavrado, noCaminhoDoFogo } from './impacto.js'
 import { comportamento } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
-import { CLASSE } from './motor/parametros.js'
+import { CLASSE, FLORESTA } from './motor/parametros.js'
 import { textoDaValidacao, textoDosCenarios } from './validacao.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
@@ -97,34 +105,55 @@ const horaLocal = (iso, opcoes) => new Date(iso).toLocaleString('pt-BR', { timeZ
 const DIA_E_HORA = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }
 const SO_HORA = { hour: '2-digit', minute: '2-digit' }
 
-function climaManual() {
+function climaManual(umidadeSerrapilheira) {
   return {
     ventoKmh: Number(el.vento.value),
     ventoDe: Number(el.ventoDe.value),
     umidadeCapim: Number(el.umidade.value),
     curaCapim: CURA_DO_CAPIM,
-    umidadeSerrapilheira: Number(el.mata.value),
+    umidadeSerrapilheira,
+  }
+}
+
+/**
+ * Umidade da mata: a escolhida na tela ou, no modo automático, a dos dias sem
+ * chuva no ponto. Sem acesso à chuva, a mata conta como úmida.
+ */
+async function obterMata(ponto) {
+  if (el.mata.value !== 'auto') return { umidade: Number(el.mata.value), nota: '' }
+  try {
+    const { dias, umidade } = mataPelaChuva(await buscarChuvaRecente(ponto))
+    const estado = umidade < FLORESTA.LIMIAR_UMIDADE ? 'seca o bastante para queimar' : 'úmida, segura o fogo'
+    const quantos = dias >= 30 ? '30 dias ou mais' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`
+    return { umidade, nota: `<p class="nota">Mata: ${quantos} sem chuva aqui (Open-Meteo), ${estado}.</p>` }
+  } catch {
+    return {
+      umidade: MATA_PELA_CHUVA.umida,
+      nota: '<p class="alerta">Sem acesso à chuva recente: a mata foi considerada úmida.</p>',
+    }
   }
 }
 
 /** Clima da simulação: a previsão real hora a hora, ou os valores digitados. */
 async function obterClimas(ponto) {
+  const mata = await obterMata(ponto)
   if (el.modo.value === 'manual') {
-    el.previsao.textContent = ''
-    return [climaManual()]
+    el.previsao.innerHTML = mata.nota
+    return [climaManual(mata.umidade)]
   }
   try {
     const resposta = await buscarPrevisao(ponto)
     const climas = climasDaPrevisao(resposta, {
       curaCapim: CURA_DO_CAPIM,
-      umidadeSerrapilheira: Number(el.mata.value),
+      umidadeSerrapilheira: mata.umidade,
     })
     mostrarPrevisao(climas)
+    el.previsao.insertAdjacentHTML('beforeend', mata.nota)
     return climas
   } catch {
     el.previsao.innerHTML =
-      '<p class="alerta">Sem acesso à previsão do tempo agora. Usando os valores manuais.</p>'
-    return [climaManual()]
+      '<p class="alerta">Sem acesso à previsão do tempo agora. Usando os valores manuais.</p>' + mata.nota
+    return [climaManual(mata.umidade)]
   }
 }
 
@@ -238,7 +267,12 @@ function mostrarResultado({ chegada, celula, climas, classe, texto, milissegundo
       classe === CLASSE.FLORESTA
         ? 'A mata está úmida demais para o fogo se propagar.'
         : 'Aqui não há combustível.'
-    el.resultado.innerHTML = `${texto}<p><strong>Ignição em ${NOME_DA_CLASSE[classe]}.</strong> ${motivo}</p>`
+    // o pior caso pode queimar assim mesmo (a mata pela borda)
+    const pior =
+      piorCasoHa >= 1
+        ? `<ul class="faixas"><li><span class="amostra listrada"></span><strong>12 h</strong> até + ${inteiro.format(piorCasoHa)} ha no pior caso, com a mata queimando pela borda</li></ul>`
+        : ''
+    el.resultado.innerHTML = `${texto}<p><strong>Ignição em ${NOME_DA_CLASSE[classe]}.</strong> ${motivo}</p>${pior}`
     return
   }
   const jaQueimando = areaQueimadaHa(chegada, 0, celula)

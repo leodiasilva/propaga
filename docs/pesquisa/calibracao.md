@@ -111,6 +111,52 @@ O que isso ensinou:
 
 A tela mostra a cobertura do teste na nota dos cenários.
 
+### Com a mata pelos dias sem chuva (padrão da tela desde 22/11)
+
+Com a mata automática (seção seguinte), o cenário ×2 sozinho cobria 71% do treino e 76% do teste, porque a mata úmida barrava o fogo de borda. O sexto cenário passou a considerar também a mata queimando pela borda (serrapilheira em no máximo 15%, o valor da calibração). Nos casos com o dado do INPE:
+
+| Pior caso, com a mata automática | Treino (1.176) | Teste (496) | Mata, no teste |
+|---|---|---|---|
+| Fogo ×2 sem mexer na mata | 71% | 76% | 67% |
+| **Fogo ×2 e mata queimando pela borda (adotado)** | **81%** | **87%** | **94%** |
+
+## Secura da mata: dias sem chuva do INPE
+
+Até 21/11, a condição da mata era uma escolha manual ("úmida" barra o fogo, "seca" deixa queimar). Para tirar essa escolha do usuário, foram baixados os dias seguidos sem chuva do INPE (Programa Queimadas, grade de 11 km, de 08/2023 a 03/2026) e juntados a cada caso, no dia anterior ao início (`scripts/calibracao/dias_sem_chuva.py`).
+
+**1. Quando o fogo em mata aparece.** Comparando os dias sem chuva no dia dos casos com o fundo (os mesmos locais em todos os 938 dias com dado; `secura_fundo.py`):
+
+| Dias sem chuva | Floresta: casos | Fundo | Razão | Pasto: razão | Lavrado: razão |
+|---|---|---|---|---|---|
+| 0 | 11% | 38% | 0,29 | 0,23 | 0,49 |
+| 1 a 3 | 17% | 28% | 0,63 | 0,78 | 0,82 |
+| 4 a 7 | 29% | 20% | 1,45 | 1,58 | 1,40 |
+| 8 a 15 | 28% | 11% | 2,56 | 2,25 | 1,38 |
+| 16 a 30 | 12% | 3% | 3,74 | 3,74 | 1,88 |
+| mais de 30 | 3% | 1% | 6,1 | 4,54 | 2,81 |
+
+O fogo em mata é 3,4 vezes menos frequente que o esperado em dia de chuva, passa do esperado entre 4 e 7 dias sem chuva e chega a 6 vezes depois de um mês. A razão mistura duas coisas, a mata mais inflamável e as pessoas queimando mais nos dias secos, mas as duas apontam o mesmo limiar. Na mata o efeito é o mais forte; no lavrado, o mais fraco, porque o capim fino seca em horas.
+
+**2. Quanto o fogo anda, uma vez aceso** (`secura.mjs`). Na mata, a fração dos fogos que avançaram sobe de 72% (dia de chuva) para 88% (8 a 30 dias), e a velocidade observada vai de 4,6 para 6,6 m/min. No lavrado não há tendência.
+
+**3. O modelo adotado:** a umidade da serrapilheira cai em linha reta de 30% (dia de chuva) a 8% (12 dias sem chuva). Passa do limiar de queima (23%) com cerca de 4 dias, onde a razão do item 1 passa de 1.
+
+**4. Os modos da tela nos mesmos casos** (`modos_da_mata.mjs`, ajustes da variante B):
+
+| Modo da mata | Erro no teste | Dentro do dobro, teste | Mata: dentro do dobro | Mata: avanço falso onde o fogo parou (treino) |
+|---|---|---|---|---|
+| Sempre úmida (padrão até 21/11) | 0,89 | 49% | 31% | 0 m |
+| **Automática pelos dias sem chuva (padrão)** | 0,74 | 57% | 51% | 267 m |
+| Sempre seca | 0,59 | 66% | 72% | 442 m |
+
+O "sempre seca" sai melhor nesses números por viés de amostra: todos os casos são fogos que existiram, e a métrica não vê a mata que não pegou fogo depois de chuva (item 1). Ele também inventa mais avanço onde o fogo parou. O automático corrige a maior parte do erro do padrão antigo sem perder a barreira da mata úmida. Uma calibração com a mata automática (variante D) chegou a erro 0,70 no teste, contra 0,65 da B, pelo mesmo viés; os multiplicadores da B ficam.
+
+**5. Os dias sem chuva no navegador.** A demo não lê o NetCDF do INPE; conta os dias sem chuva na chuva diária do Open-Meteo. Com o limiar de 1 mm do INPE, a contagem do ERA5 concordava pouco com a do INPE (correlação de 0,21), porque a reanálise tem garoa demais. Com 3 mm, as duas concordam em 85% dos casos quanto a passar ou não dos 4 dias (78 pontos sorteados entre os casos). A tela mostra o número de dias e a condição da mata a cada simulação.
+
+## Umidade do capim: McArthur contra o déficit de pressão de vapor
+
+Variante C (`--umidade-capim dpv`): a umidade do capim morto pelo déficit de pressão de vapor, na forma exponencial de Resco de Dios e outros (2015), recalibrada do zero. Errou mais que McArthur no teste: erro 0,81 contra 0,65 e 55% dentro do dobro contra 62%. No lavrado, caiu de 60% para 46%. Fica a relação de McArthur.
+
 ### Pendências
 
 - Recalibrar invalida a cobertura do pior caso: depois de cada nova calibração, rodar de novo `espalhamento.mjs` e atualizar `piorCasoCobre` em `src/motor/calibracao.json`.

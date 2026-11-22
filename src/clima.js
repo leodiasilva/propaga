@@ -84,6 +84,39 @@ export function pontoCardeal(graus) {
   return PONTOS_CARDEAIS[Math.round((((graus % 360) + 360) % 360) / 45) % 8]
 }
 
+/**
+ * Secura da mata pelos dias sem chuva. A mata passa do limiar de queima (23%)
+ * com cerca de 4 dias sem chuva: é onde o fogo em floresta começa a aparecer
+ * mais do que o esperado nos incêndios de Roraima (docs/pesquisa/calibracao.md).
+ * No navegador, a chuva vem do Open-Meteo, e um dia só conta como chuvoso
+ * acima de 3 mm: com esse limiar, a contagem concorda com a do INPE em 85% dos
+ * casos quanto a passar ou não dos 4 dias.
+ */
+export const MATA_PELA_CHUVA = Object.freeze({ umida: 30, seca: 8, dias: 12, limiarChuva: 3 })
+
+/** Chuva diária (mm) dos últimos 30 dias, sem o dia de hoje. */
+export async function buscarChuvaRecente({ lon, lat }) {
+  const parametros = new URLSearchParams({
+    latitude: lat.toFixed(3),
+    longitude: lon.toFixed(3),
+    daily: 'precipitation_sum',
+    past_days: '30',
+    forecast_days: '1',
+    timezone: 'America/Boa_Vista',
+  })
+  const resposta = await fetch(`${API}?${parametros}`)
+  if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
+  const { daily } = await resposta.json()
+  // o último valor é hoje, ainda incompleto
+  return daily.precipitation_sum.slice(0, -1).map((v) => v ?? 0)
+}
+
+/** Umidade da serrapilheira e dias sem chuva a partir da chuva diária. */
+export function mataPelaChuva(chuvasDiarias) {
+  const dias = diasSemChuva(chuvasDiarias, MATA_PELA_CHUVA.limiarChuva)
+  return { dias, umidade: umidadeDaMata(dias, MATA_PELA_CHUVA) }
+}
+
 /** Busca no Open-Meteo a previsão horária para um ponto. */
 export async function buscarPrevisao({ lon, lat }) {
   const parametros = new URLSearchParams({

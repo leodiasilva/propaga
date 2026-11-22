@@ -38,6 +38,14 @@ describe('cenários da projeção', () => {
     expect(comportamento(CLASSE.FLORESTA, umida, rapido).cabeca).toBe(0)
   })
 
+  it('com mataSeca, a serrapilheira fica no máximo nesse valor', () => {
+    const umida = [{ ...climas[0], umidadeSerrapilheira: 30 }]
+    expect(aplicarVariacao(umida, { vento: 1, giro: 0, umidade: 1, mataSeca: 15 })[0].umidadeSerrapilheira).toBe(15)
+    const seca = [{ ...climas[0], umidadeSerrapilheira: 10 }]
+    expect(aplicarVariacao(seca, { vento: 1, giro: 0, umidade: 1, mataSeca: 15 })[0].umidadeSerrapilheira).toBe(10)
+    expect(aplicarVariacao(umida, VARIACOES[0])[0].umidadeSerrapilheira).toBe(30)
+  })
+
   it('o envelope fica com a menor hora de chegada de cada célula', () => {
     const a = Float64Array.from([0, 10, Infinity, 50])
     const b = Float64Array.from([5, 3, 40, Infinity])

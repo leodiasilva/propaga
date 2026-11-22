@@ -8,7 +8,7 @@
 //
 // Uso:
 //   node scripts/calibracao/espalhamento.mjs [--escalas 1,1.5,2,2.5,3] [--meta 0.8]
-//        [--velocidades 1.5,2,2.5]
+//        [--velocidades 1.5,2,2.5] [--mata auto] [--mata-seca-no-rapido 15] [--nome x]
 //
 // --velocidades testa, além dos cenários do tempo, um cenário de fogo mais
 // rápido que o típico calibrado, com cada multiplicador citado.
@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { VARIACOES } from '../../src/cenarios.js'
+import { MATA_PELA_CHUVA } from '../../src/clima.js'
 import { CLASSE } from '../../src/motor/parametros.js'
 import { montarEquipe } from './equipe.mjs'
 
@@ -32,9 +33,14 @@ const args = Object.fromEntries(
     return pares
   }, []),
 )
-const ESCALAS = (args.escalas ?? '1,1.5,2,2.5,3').split(',').map(Number)
+const ESCALAS = (args.escalas ?? '1,1.5,2,2.5,3').split(',').filter(Boolean).map(Number)
 const META = Number(args.meta ?? 0.8)
 const VELOCIDADES = (args.velocidades ?? '').split(',').filter(Boolean).map(Number)
+// --mata auto: a mata pelos dias sem chuva (o padrão da tela), só nos casos com o dado do INPE
+const MATA_AUTO = args.mata === 'auto'
+// --mata-seca-no-rapido 15: no cenário de fogo mais rápido, a mata queima pela borda
+const MATA_SECA_NO_RAPIDO = args['mata-seca-no-rapido'] != null ? Number(args['mata-seca-no-rapido']) : null
+const DIAS = MATA_AUTO ? JSON.parse(readFileSync(join(TRABALHO, 'dias_sem_chuva_casos.json'), 'utf8')) : null
 const { desde, maxHoras } = calibracao.validacao
 const CELULA = 111
 
@@ -55,7 +61,8 @@ const quantil = (valores, q) => {
 const nomesDasClasses = Object.fromEntries(Object.entries(CLASSE).map(([nome, codigo]) => [codigo, nome]))
 
 /** Cobertura: fração dos casos com crescimento em que o simulado alcança o observado. */
-function cobertura(resultados) {
+function cobertura(todos) {
+  const resultados = DIAS ? todos.filter((r) => r.id in DIAS) : todos
   const cresceu = resultados.filter((r) => r.avancoObs >= CELULA)
   const cobre = (lista) => (lista.length ? lista.filter((r) => r.avancoSim >= r.avancoObs).length / lista.length : null)
   const porClasse = {}
@@ -76,7 +83,9 @@ const relogio = Date.now()
 const segundos = () => ((Date.now() - relogio) / 1000).toFixed(0)
 const parametros = (variacoes) => ({
   ajustes: calibracao.ajustes,
-  umidadeSerrapilheira: calibracao.umidadeSerrapilheira,
+  umidadeSerrapilheira: MATA_AUTO
+    ? { porDiasSemChuva: MATA_PELA_CHUVA, semDado: MATA_PELA_CHUVA.umida }
+    : calibracao.umidadeSerrapilheira,
   ...(variacoes ? { variacoes } : {}),
 })
 
@@ -87,7 +96,7 @@ for (const [nome, filtro] of [
 ]) {
   const equipe = await montarEquipe({ ...filtro, maxHoras })
   console.log(`${nome}: ${equipe.total} casos (${segundos()} s)`)
-  const provavel = await equipe.avaliar(parametros())
+  const provavel = (await equipe.avaliar(parametros())).filter((r) => !DIAS || r.id in DIAS)
   const cresceu = provavel.filter((r) => r.avancoObs >= CELULA)
   // quanto seria preciso multiplicar o avanço provável para alcançar o observado
   const falta = cresceu.map((r) => r.avancoObs / Math.max(r.avancoSim, CELULA / 2))
@@ -103,7 +112,14 @@ for (const [nome, filtro] of [
   // os cenários do tempo mais um "fogo mais rápido que o típico", com o clima provável
   periodo.velocidades = {}
   for (const k of VELOCIDADES) {
-    const extra = { nome: 'fogo mais rápido', vento: 1, giro: 0, umidade: 1, velocidade: k }
+    const extra = {
+      nome: 'fogo mais rápido',
+      vento: 1,
+      giro: 0,
+      umidade: 1,
+      velocidade: k,
+      ...(MATA_SECA_NO_RAPIDO != null ? { mataSeca: MATA_SECA_NO_RAPIDO } : {}),
+    }
     periodo.velocidades[k] = cobertura(await equipe.avaliar(parametros([...VARIACOES.filter((v) => !v.velocidade), extra])))
     console.log(`${nome}, velocidade ×${k}: cobertura ${periodo.velocidades[k].cobertura.toFixed(3)} (${segundos()} s)`)
   }
@@ -112,6 +128,6 @@ for (const [nome, filtro] of [
 }
 saida.escalaEscolhida = ESCALAS.find((s) => saida.periodos.treino.escalas[s].cobertura >= META) ?? null
 saida.velocidadeEscolhida = VELOCIDADES.find((k) => saida.periodos.treino.velocidades[k].cobertura >= META) ?? null
-writeFileSync(join(TRABALHO, 'espalhamento.json'), JSON.stringify(saida, null, 1))
+writeFileSync(join(TRABALHO, `espalhamento${args.nome ? `_${args.nome}` : ''}.json`), JSON.stringify(saida, null, 1))
 console.log(JSON.stringify(saida, null, 1))
 console.log(`pronto em ${segundos()} s`)

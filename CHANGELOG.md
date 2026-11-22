@@ -1,5 +1,13 @@
 # Changelog
 
+## 22/11/2026
+
+- Condição da mata automática, como novo padrão da tela. A mata seca com os dias sem chuva e passa a queimar com cerca de 4 dias, limiar tirado dos incêndios de Roraima comparados com os dias sem chuva do INPE. No navegador, os dias vêm da chuva do Open-Meteo, e a tela diz quantos são e se a mata segura o fogo. Nos casos de teste, o erro cai de 0,89 (mata sempre úmida, o padrão antigo) para 0,74.
+- O cenário de fogo mais rápido considera a mata queimando pela borda. Com a mata automática, o pior caso cobre 81% dos avanços observados no treino e 87% no teste. Quando a mata segura o fogo no cenário provável, a tela mostra o pior caso assim mesmo.
+- O texto de validação diz que os 62% foram medidos com a mata em condição de queimar.
+- Testada e descartada a umidade do capim pelo déficit de pressão de vapor: errou mais que a relação de McArthur (0,81 contra 0,65).
+- Novos scripts de análise: `secura.mjs`, `secura_fundo.py` e `modos_da_mata.mjs`.
+
 ## 21/11/2026
 
 - Pior caso medido nos incêndios reais (`scripts/calibracao/espalhamento.mjs`). Variar só o vento e a umidade cobria 59% dos avanços observados no treino, e nem o triplo da amplitude chegava à meta de 80%. A projeção ganhou um sexto cenário, o fogo duas vezes mais rápido que o típico, e o pior caso passou a cobrir 80% do treino e 88% do teste. A nota dos cenários na tela mostra a cobertura. Detalhes em `docs/pesquisa/calibracao.md`.

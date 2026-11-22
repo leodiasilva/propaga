@@ -3,6 +3,7 @@ import {
   climasDaPrevisao,
   deficitDePressaoDeVapor,
   diasSemChuva,
+  mataPelaChuva,
   pontoCardeal,
   umidadeDaMata,
   umidadeDoCapim,
@@ -85,6 +86,13 @@ describe('secura da mata e déficit de pressão de vapor', () => {
     expect(umidadeDaMata(10, p)).toBe(20)
     expect(umidadeDaMata(60, p)).toBe(10)
     expect(umidadeDaMata(null, p)).toBe(30)
+  })
+
+  it('a mata passa do limiar de queima com cerca de 4 dias sem chuva acima de 3 mm', () => {
+    expect(mataPelaChuva([10, 2, 2, 2]).dias).toBe(3)
+    expect(mataPelaChuva([10, 2, 2, 2]).umidade).toBeGreaterThan(23)
+    expect(mataPelaChuva([10, 0, 0, 0, 0]).umidade).toBeLessThan(23)
+    expect(mataPelaChuva([0, 0, 0, 20]).umidade).toBe(30)
   })
 
   it('o DPV cresce com o calor e o ar seco, e o capim seca junto', () => {

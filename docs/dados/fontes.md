@@ -18,6 +18,8 @@ Só dados **públicos ou sintéticos**. Nenhum dado de incidente real de órgão
 | Queimas prescritas e controladas por brigada e por ano | Ibama, Prevfogo: serviços ArcGIS em `sisfogo.ibama.gov.br/server/rest/services/` | público; totais anuais, sem posição de cada queima | avaliado em 21/11: só contexto ([pesquisa](../pesquisa/ibama-sisfogo.md)) |
 | Terras indígenas e unidades de conservação (`public/dados/territorio/`) | Funai, ICMBio e MMA/CNUC, pelo serviço WFS do Painel do Fogo (Censipam) | dados públicos; citar as fontes | em uso desde 21/11 |
 | Localidades e rodovias, inclusive vicinais (`public/dados/territorio/`) | SIGGARR (FEMARH); localidades com fonte IBGE e FAB | portal público com download; confirmar a licença com a FEMARH | em uso desde 21/11 |
+| Dias seguidos sem chuva e Risco de Fogo, diários | INPE, Programa Queimadas: NetCDF em `dataserver-coids.inpe.br/queimadas/queimadas/riscofogo_meteorologia/observado/`, recortado para Roraima por `scripts/baixar_risco_fogo.py`, fora do git | dado público do INPE; citar a fonte | em uso desde 22/11 na calibração e na escolha do limiar da mata (baixados de 08/2023 a 03/2026; o servidor parou de responder em 21/11) |
+| Chuva diária dos últimos 30 dias, para os dias sem chuva no navegador | Open-Meteo, API de previsão (`past_days`) | os mesmos termos da previsão | em uso desde 22/11 |
 | Evento passado real para a validação | a definir | a confirmar | previsto |
 
 ## Eventos de fogo do Censipam

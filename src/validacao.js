@@ -18,7 +18,7 @@ export function textoDosCenarios(calibracao) {
   const n = VARIACOES.length
   const cobre = calibracao?.validacao?.piorCasoCobre
   return (
-    `${n} cenários: o provável, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico.` +
+    `${n} cenários: o provável, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico, com a mata queimando pela borda.` +
     (cobre ? ` Nos testes, o pior caso alcançou o avanço real em ${pct(cobre)} dos casos.` : '')
   )
 }
@@ -35,6 +35,7 @@ export function textoDaValidacao(calibracao) {
     `Testado em ${v.casos.toLocaleString('pt-BR')} avanços reais de fogo vistos por satélite em Roraima ` +
     `desde ${mesAno(v.desde)}, que a calibração não viu (intervalos de até ${v.maxHoras} h). ` +
     `Em ${pct(v.dentroDoDobro)} deles, o avanço simulado ficou entre a metade e o dobro do observado ` +
-    `(sem calibração: ${pct(v.dentroDoDobroSemAjuste)}).`
+    `(sem calibração: ${pct(v.dentroDoDobroSemAjuste)})` +
+    (v.condicaoDaMata === 'seca' ? ', com a mata em condição de queimar.' : '.')
   )
 }

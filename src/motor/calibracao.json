@@ -20,7 +20,9 @@
     "dentroDoDobro": 0.6153846153846154,
     "dentroDoDobroSemAjuste": 0.2835820895522388,
     "razaoMediana": 1.2071068286895752,
-    "piorCasoCobre": 0.8783,
-    "piorCasoCobreTreino": 0.7986
+    "piorCasoCobre": 0.8669,
+    "piorCasoCobreTreino": 0.8129,
+    "piorCasoCasos": 496,
+    "condicaoDaMata": "seca"
   }
 }

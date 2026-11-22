@@ -15,7 +15,8 @@
 // --umidade-capim escolhe a fórmula da umidade do capim morto.
 // --mata dias-sem-chuva calcula a umidade da serrapilheira pelos dias sem
 //   chuva do INPE (scripts/calibracao/dias_sem_chuva.py) e otimiza quantos
-//   dias a mata leva para secar.
+//   dias a mata leva para secar (--dias-para-secar N dá o ponto de partida;
+//   com --fixos ...,diasParaSecar ele fica fixo).
 //
 // Saída: dados/trabalho/calibracao_<nome>.json. Só com --adotar sim grava
 // src/motor/calibracao.json (os ajustes que a demo passa a usar).
@@ -62,7 +63,8 @@ const LIMITES = {
   elipse: [-1, 0.7],
   diasParaSecar: [-2, 2],
 }
-const DIAS_PARA_SECAR = 20
+// base de dias para secar; com 12, a mata passa do limiar de queima (23%) com 4 dias sem chuva
+const DIAS_PARA_SECAR = Number(args['dias-para-secar'] ?? 20)
 
 // valor efetivo de cada multiplicador: dentro dos limites, e 1 para os fixos
 function multiplicadores(x) {
