@@ -79,7 +79,10 @@ O SIGGARR informa o revestimento de cada trecho: pavimentado (229 trechos), reve
   - asfaltada: 1.298 km;
   - só implantada, de terra: 383 km;
   - só planejada, que não existe no chão: 308 km, sendo 214 km da BR-210 e 79 km da BR-431.
-- Trechos só planejados não podem segurar fogo. Fica pendente usar o SNV para tirar esses trechos das bases que os desenham.
+- Trechos só planejados não podem segurar fogo. **Verificado em 22/11, e não é preciso tirá-los:**
+  - o SIGGARR marca todos os seus 1.295 trechos como construídos e em operação;
+  - só 25 km do SIGGARR e 77 km do OpenStreetMap ficam a menos de 330 m de algum trecho planejado do DNIT;
+  - onde há estrada desenhada sobre um trecho planejado, o mais provável é existir uma estrada de fato, aberta antes da oficial.
 
 ## Limitações
 
