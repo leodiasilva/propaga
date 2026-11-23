@@ -18,7 +18,9 @@
 import { CLASSE } from './motor/parametros.js'
 
 export const VARIACOES = Object.freeze([
-  // o provável é o fogo típico: o único cenário com o enfraquecimento (meia-vida)
+  // o provável usa os ajustes calibrados como estão. `tipico: true` marca o
+  // único cenário que levaria um enfraquecimento com as horas (`ajustes.decaimento`)
+  // se ele existisse; o motor adotado (variante B) não tem, e a marca fica sem efeito
   { nome: 'provável', vento: 1, giro: 0, umidade: 1, tipico: true },
   { nome: 'vento mais forte e ar mais seco', vento: 1.25, giro: 0, umidade: 0.85 },
   { nome: 'vento girando à esquerda', vento: 1.1, giro: -20, umidade: 0.9 },
@@ -36,8 +38,9 @@ export const VARIACOES = Object.freeze([
  */
 export function ajustesDaVariacao(ajustes = {}, variacao) {
   const fator = variacao.velocidade ?? 1
-  // só o provável é o fogo típico, que enfraquece com as horas; as variações
-  // que formam o pior caso são fogo livre e seguem fortes
+  // se os ajustes tiverem enfraquecimento com as horas (meia-vida, testada e não
+  // adotada), só o provável o leva: as variações do pior caso são fogo livre.
+  // Com o motor adotado, sem `decaimento`, este trecho não age
   if (!variacao.tipico && ajustes.decaimento) {
     const { decaimento, ...resto } = ajustes
     return ajustesDaVariacao(resto, variacao)

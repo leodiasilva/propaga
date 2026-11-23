@@ -157,10 +157,11 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes
     const azimuteCabeca = (((c.ventoDe ?? 0) + 180) * Math.PI) / 180
     for (const classe of classesPresentes) {
       const fogo = comportamento(classe, c, ajustes)
-      // o fogo típico enfraquece com as horas (combate, noite, fim do combustível):
-      // a taxa cai à metade a cada `meiaVidaHoras`, se houver o ajuste
-      // com `mataNaoEnfraquece`, a mata em condição de queimar não enfraquece:
-      // em seca forte o fogo de sub-bosque não apaga à noite
+      // opcional, para pesquisa: com `ajustes.decaimento`, a taxa cai à metade a
+      // cada `meiaVidaHoras` (o fogo enfraquecendo com as horas); com
+      // `mataNaoEnfraquece`, a mata em condição de queimar fica de fora.
+      // Testado e não adotado (docs/pesquisa/calibracao.md): o motor em uso
+      // (variante B, calibracao.json) não tem `decaimento`, e o trecho não age
       const enfraquece =
         ajustes?.decaimento && !(ajustes.decaimento.mataNaoEnfraquece && classeBase(classe) === CLASSE.FLORESTA)
       if (enfraquece) fogo.cabeca *= 0.5 ** ((hora + 0.5) / ajustes.decaimento.meiaVidaHoras)
