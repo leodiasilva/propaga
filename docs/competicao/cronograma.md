@@ -40,9 +40,9 @@ Em ordem de prioridade, em 23/11.
 
 | # | O quê | Pronto quando |
 |---|---|---|
-| 1 | Vitrine dos incêndios passados abrindo sem o Censipam | Os 8 eventos abrem com a rede do Censipam bloqueada, com o rótulo da data dos dados guardados |
+| 1 | Vitrine dos incêndios passados abrindo sem o Censipam | Os 8 eventos abrem com a rede do Censipam bloqueada, com o rótulo da data dos dados guardados. **Feito em 23/11** ([ADR 0007](../produto/decisoes/0007-vitrine-com-dados-guardados.md)): para os 8 da vitrine o pacote guardado vale antes da rede |
 | 2 | Segundo ensaio de jurado | Demo aberta do zero numa cópia isolada, nos dois modos, no computador e no celular, sem defeito que confunda |
-| 3 | Roteiro do vídeo e texto da submissão | Números iguais aos do `calibracao.json` e recursos novos citados |
+| 3 | Roteiro do vídeo e texto da submissão | Números iguais aos do `calibracao.json` e recursos novos citados. **Feito em 23/11**; falta a fonte da área queimada de 2024 |
 | 4 | Limpeza da árvore antes de publicar | Nada de rascunho, sobra ou texto interno na árvore final; histórico mantido |
 | 5 | Publicação e teste da demo hospedada | Link aberto sem login em janela anônima e no celular. Espera a ordem do dono |
 | 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado |
