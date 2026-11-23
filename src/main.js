@@ -27,6 +27,7 @@ import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './u
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
+import { margensDoMapa } from './ui/enquadro.js'
 import { pluralizar } from './ui/erros.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
@@ -216,6 +217,13 @@ const SO_HORA = { hour: '2-digit', minute: '2-digit' }
 
 // ---------- ficha: abas, folha no celular, camadas e "Sobre" ----------
 
+function abrirFolha(aberta) {
+  const mudou = el.ficha.classList.contains('aberta') !== aberta
+  el.ficha.classList.toggle('aberta', aberta)
+  el.alca.setAttribute('aria-expanded', String(aberta))
+  return mudou
+}
+
 const abas = [...document.querySelectorAll('[role="tab"]')]
 function escolherAba(aba) {
   for (const outra of abas) {
@@ -226,7 +234,10 @@ function escolherAba(aba) {
   }
 }
 for (const aba of abas) {
-  aba.addEventListener('click', () => escolherAba(aba))
+  aba.addEventListener('click', () => {
+    escolherAba(aba)
+    abrirFolha(true) // no celular, tocar numa aba da folha recolhida abre a folha
+  })
   aba.addEventListener('keydown', (evento) => {
     const passo = { ArrowRight: 1, ArrowLeft: -1 }[evento.key]
     if (!passo) return
@@ -236,12 +247,11 @@ for (const aba of abas) {
   })
 }
 
-el.alca.addEventListener('click', () => {
-  const aberta = el.ficha.classList.toggle('aberta')
-  el.alca.setAttribute('aria-expanded', String(aberta))
-})
+el.alca.addEventListener('click', () => abrirFolha(!el.ficha.classList.contains('aberta')))
 
 function mostrarCamadas(aberta) {
+  // no celular, com a folha aberta o mapa é uma faixa de poucos pixels e o painel de camadas não cabe nele
+  if (aberta) abrirFolha(false)
   el.camadas.hidden = !aberta
   el.abrirCamadas.setAttribute('aria-expanded', String(aberta))
 }
@@ -471,7 +481,11 @@ const passado = criarModoPassado({
   dadosDoMapa: () => ({ meta, metaRelevo }),
   bases: { combustivel: BASE_COMBUSTIVEL, relevo: BASE_RELEVO },
   ajustes: calibracao.ajustes,
-  aoMostrarEvento: () => imagem.atualizar(),
+  aoMostrarEvento: () => {
+    imagem.atualizar()
+    // no celular o evento aparece no mapa: a folha desce para ele ter altura
+    return abrirFolha(false)
+  },
   aoMudarModo: (ativo) => {
     // a regra da imagem muda com o modo: em Passados ela só vale depois do início do evento
     queueMicrotask(() => aplicarRegraDaImagem(imagem.estado))
@@ -636,7 +650,7 @@ function enquadrar(chegada, piorCaso, { nx, ny }, cantos) {
       [lon(c0), lat(l1 + 1)],
       [lon(c1 + 1), lat(l0)],
     ],
-    { padding: 70, maxZoom: 13, duration: 700 },
+    { padding: margensDoMapa(mapa, { top: 70, bottom: 70, left: 70, right: 70 }), maxZoom: 13, duration: 700 },
   )
 }
 

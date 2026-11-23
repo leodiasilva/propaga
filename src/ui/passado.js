@@ -20,6 +20,7 @@ import {
   rotuloDoDia,
   rotuloDoInstante,
 } from './ficha_passado.js'
+import { margensDoMapa } from './enquadro.js'
 import { mensagemDeErro } from './erros.js'
 import { criarRegua } from './regua.js'
 
@@ -55,9 +56,13 @@ function caixaDasObservacoes(observacoes) {
  * @param {{combustivel: string, relevo: string}} p.bases
  * @param {object} p.ajustes os de `src/motor/calibracao.json`
  * @param {(ativo: boolean) => void} p.aoMudarModo para a projeção sair de cena
- * @param {() => void} [p.aoMostrarEvento] chamado quando um evento passa a ser mostrado (a imagem de satélite reavalia a data)
+ * @param {() => boolean|void} [p.aoMostrarEvento] chamado quando um evento passa a ser mostrado (a imagem de satélite reavalia a data);
+ *   devolve `true` se mudou o tamanho do mapa (a folha do celular se recolheu), e o enquadramento espera a mudança terminar
  * @returns {{ativo: boolean, abrir: () => void, fechar: () => void, carregar: (id: string) => Promise<void>}}
  */
+/** A folha do celular leva 250 ms para descer (estilo.css); o mapa só tem o tamanho final depois disso. */
+const ESPERA_DA_FOLHA_MS = 300
+
 export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento }) {
   const $ = (id) => document.getElementById(id)
   const el = {
@@ -264,7 +269,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.resultado.hidden = false
     el.painel.classList.add('com-resultado')
     el.buscaArea.open = false // o resultado primeiro; a busca fica a um toque
-    aoMostrarEvento?.()
+    // no celular, a folha se recolhe para o mapa aparecer; o enquadramento espera a folha descer
+    const folhaMudou = aoMostrarEvento?.() === true
 
     garantirCamadas()
     mapa.getSource('passado-perimetros').setData({
@@ -302,13 +308,16 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     }
     mapa.once('moveend', comecar)
     setTimeout(comecar, 1200)
-    mapa.fitBounds(
-      [
-        [o, s],
-        [l, n],
-      ],
-      { padding: { top: 60, bottom: 130, left: 60, right: 60 }, maxZoom: 12, duration: 700 },
-    )
+    const enquadrarEvento = () =>
+      mapa.fitBounds(
+        [
+          [o, s],
+          [l, n],
+        ],
+        { padding: margensDoMapa(mapa, { top: 60, bottom: 130, left: 60, right: 60 }), maxZoom: 12, duration: 700 },
+      )
+    if (folhaMudou) setTimeout(enquadrarEvento, ESPERA_DA_FOLHA_MS)
+    else enquadrarEvento()
   }
 
   function esconderDoMapa() {
