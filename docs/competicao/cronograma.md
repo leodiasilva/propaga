@@ -47,7 +47,7 @@ Em ordem de prioridade, em 23/11.
 | 5 | Publicação e teste da demo hospedada | Link aberto sem login em janela anônima e no celular. Espera a ordem do dono |
 | 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado |
 | 7 | Tempo de abertura medido | Medido com a máquina quieta e anotado |
-| 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário |
+| 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário. **Feito em 23/11:** a cada 3 horas, como processo à parte ([como religar](../pesquisa/acompanhamento-ao-vivo.md#como-religar-depois-de-reiniciar-a-máquina)) |
 
 ## Dados reais
 

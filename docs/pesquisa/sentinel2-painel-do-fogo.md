@@ -91,6 +91,7 @@ Como cada passagem nova apaga a anterior, as imagens passaram a ser guardadas po
 - **Não repete download:** só baixa quando a `dt_passagem` que cobre o centro do evento ainda não está em disco, ou quando o evento cresceu além do recorte guardado. Uma pasta sem `captura.json` é captura incompleta e é refeita.
 - **Cuidado com o serviço:** uma requisição por vez, pausa de 1 s entre elas (`--pausa`), só o recorte de cada evento. Em rodada longa a grade de datas é relida a cada 25 capturas, e o resumo avisa se ela mudou no meio.
 - **Comando de rotina:** `python scripts/censipam/capturar_sentinel2.py --dias 14`. Só usa a biblioteca padrão do Python. Cada rodada acrescenta uma linha em `dados/brutos/sentinel2_painel/rodadas.ndjson`.
+- **Agendada desde 23/11:** o registrador horário do acompanhamento (`scripts/acompanhamento/registrar.mjs`) chama este comando a cada 3 horas, como processo à parte, sem cair junto se o Censipam falhar. Como religar depois de reiniciar a máquina: [acompanhamento ao vivo](acompanhamento-ao-vivo.md#como-religar-depois-de-reiniciar-a-máquina).
 
 ### Captura imediata de 22/11/2026
 
@@ -145,7 +146,7 @@ O comando com `--dias 14` é o recomendado para a rotina: um evento extinto ante
 
 | O quê | Onde mudaria | Esforço | Motivo |
 |---|---|---|---|
-| **Guardar as imagens enquanto existem** (feito em 22/11, ver "Capturas guardadas") | Rotina: `python scripts/censipam/capturar_sentinel2.py --dias 14`, chamado pelo registrador do acompanhamento | Pronto; 10 min para ligar ao registrador | A camada não guarda histórico. A passagem de 25/11 da órbita 53 entra em 26/11 e traz a cicatriz final dos eventos de 19 a 21/11 |
+| **Guardar as imagens enquanto existem** (feito em 22/11, ver "Capturas guardadas") | Rotina: `python scripts/censipam/capturar_sentinel2.py --dias 14`, chamado pelo registrador do acompanhamento | Ligado ao registrador em 23/11, a cada 3 horas | A camada não guarda histórico. A passagem de 25/11 da órbita 53 entra em 26/11 e traz a cicatriz final dos eventos de 19 a 21/11 |
 | **(a) Camada opcional na Projeção: "Imagem de satélite mais recente (Sentinel-2, Censipam)"**, desligada por padrão | `src/main.js`, `src/censipam.js`, `index.html`, "Sobre os dados", `docs/dados/fontes.md` | 2 a 3 h | Dá a quem decide o terreno, o queimado real e a frente das 10h30, a 20 m. **Decisão do dono**, por ser escopo novo perto do corte |
 | **(b) Cicatriz e frente dos eventos de novembro para a vitrine da reconstituição**, a partir das capturas | Script novo em `scripts/reconstituicao/` (da frente de reconstituição) e o pacote da vitrine | 2 a 3 h para 3 a 5 eventos, com conferência visual | É a única cicatriz de imagem já em mãos, sem processar cena. Só vale em lavrado e com imagem limpa; as mais nítidas são as de até 2 dias depois do fogo |
 | **A mesma camada de (a) no modo "Incêndios passados", só quando a imagem é posterior ao início do evento** | `src/ui/passado.js` | 1 h, depois de (a) | Mostra a cicatriz sob a animação nos eventos de novembro. Em evento antigo o interruptor não aparece |

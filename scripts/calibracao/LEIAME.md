@@ -53,7 +53,7 @@ Inventário de 22/11/2026, para a limpeza antes da publicação. Nada foi movido
 
 | Script | O que faz | Situação |
 |---|---|---|
-| `registrar.mjs` | A cada hora, grava a projeção dos eventos ativos e dos alertas do Censipam, e as detecções do GOES e do INPE | em execução desde 22/11 ([acompanhamento](../../docs/pesquisa/acompanhamento-ao-vivo.md)) |
+| `registrar.mjs` | A cada hora, grava a projeção dos eventos ativos e dos alertas do Censipam, e as detecções do GOES e do INPE; a cada 3 horas, dispara a captura do Sentinel-2 (`scripts/censipam/capturar_sentinel2.py --dias 14`) | em execução desde 22/11, com a captura desde 23/11 ([acompanhamento](../../docs/pesquisa/acompanhamento-ao-vivo.md)) |
 | `conferir.mjs` | Mede quantas detecções novas caíram dentro da faixa projetada | ferramenta da validação ao vivo |
 
 ## `scripts/goes/`

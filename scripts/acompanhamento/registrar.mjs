@@ -7,10 +7,19 @@
 //
 // Usa o mesmo motor, os mesmos cenários e os mesmos ajustes da demo.
 //
-// Uso: node scripts/acompanhamento/registrar.mjs [--uma-vez] [--intervalo-min 60]
+// A cada 3 rodadas (--sentinel2-a-cada N; 0 desliga), dispara também
+// scripts/censipam/capturar_sentinel2.py --dias 14, que guarda as imagens
+// Sentinel-2 do Painel do Fogo antes de a passagem seguinte apagá-las. A captura
+// roda como processo à parte: a rodada não espera por ela, uma falha do
+// Censipam não derruba o registrador e não começa outra captura enquanto a
+// anterior não termina. Saída em dados/brutos/sentinel2_painel/ (uma linha por
+// rodada em rodadas.ndjson e a saída do script em captura.log).
+//
+// Uso: node scripts/acompanhamento/registrar.mjs [--uma-vez] [--intervalo-min 60] [--sentinel2-a-cada 3]
 // Saída: dados/acompanhamento/<instante>/ (fora do git)
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ajustesDaVariacao, aplicarVariacao, envelope, VARIACOES } from '../../src/cenarios.js'
@@ -30,6 +39,8 @@ const calibracao = JSON.parse(readFileSync(join(RAIZ, 'src', 'motor', 'calibraca
 const args = process.argv.slice(2)
 const UMA_VEZ = args.includes('--uma-vez')
 const INTERVALO_MIN = Number(args[args.indexOf('--intervalo-min') + 1]) || 60
+const A_CADA = args.includes('--sentinel2-a-cada') ? Number(args[args.indexOf('--sentinel2-a-cada') + 1]) : 3
+const SENTINEL2 = join(RAIZ, 'dados', 'brutos', 'sentinel2_painel')
 const HORIZONTE = 720
 const CENSIPAM = 'https://panorama.sipam.gov.br/geoserver/painel_do_fogo/ows'
 const TERRABRASILIS = 'https://terrabrasilis.dpi.inpe.br/queimadas/geoserver/ows'
@@ -207,14 +218,56 @@ async function rodada() {
   )
 }
 
-await rodada()
+let captura = null // processo da captura do Sentinel-2 em andamento
+
+/** Dispara a captura do Sentinel-2 sem esperar por ela; uma por vez. */
+function capturarSentinel2() {
+  const agora = new Date().toISOString()
+  if (captura) {
+    console.log(`${agora}: sentinel2: a captura anterior ainda roda, esta fica para a próxima vez`)
+    return
+  }
+  try {
+    mkdirSync(SENTINEL2, { recursive: true })
+    const log = openSync(join(SENTINEL2, 'captura.log'), 'a')
+    writeFileSync(log, `\n${agora}: início\n`)
+    const inicio = Date.now()
+    captura = spawn('python', [join(RAIZ, 'scripts', 'censipam', 'capturar_sentinel2.py'), '--dias', '14'], {
+      cwd: RAIZ,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, // acentos certos no captura.log
+      stdio: ['ignore', log, log],
+      windowsHide: true,
+    })
+    captura.on('error', (erro) => {
+      console.log(`${new Date().toISOString()}: sentinel2: não iniciou (${erro.message})`)
+      captura = null
+    })
+    captura.on('exit', (codigo) => {
+      const segundos = Math.round((Date.now() - inicio) / 1000)
+      console.log(`${new Date().toISOString()}: sentinel2: ${codigo === 0 ? 'ok' : `saiu com código ${codigo}`} em ${segundos} s`)
+      captura = null
+    })
+  } catch (erro) {
+    console.log(`${agora}: sentinel2: não iniciou (${erro.message})`)
+    captura = null
+  }
+}
+
+let rodadas = 0
+async function rodadaCompleta() {
+  try {
+    await rodada()
+  } catch (erro) {
+    console.log(`rodada falhou: ${erro.message}`)
+  }
+  if (A_CADA > 0 && rodadas % A_CADA === 0) capturarSentinel2()
+  rodadas += 1
+}
+
+await rodadaCompleta()
 if (!UMA_VEZ) {
   for (;;) {
     await espera(INTERVALO_MIN * 60000)
-    try {
-      await rodada()
-    } catch (erro) {
-      console.log(`rodada falhou: ${erro.message}`)
-    }
+    await rodadaCompleta()
   }
 }

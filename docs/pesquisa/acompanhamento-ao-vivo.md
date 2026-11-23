@@ -24,6 +24,30 @@ Para cada uma, verifica se a projeção alcançou aquele ponto até o horizonte,
 
 Os dados ficam em `dados/acompanhamento/`, fora do git.
 
+## Captura do Sentinel-2 na mesma rotina (23/11/2026)
+
+O registrador dispara `python scripts/censipam/capturar_sentinel2.py --dias 14` na primeira rodada e depois **a cada 3 rodadas** (`--sentinel2-a-cada N`; `0` desliga). O mosaico do Painel do Fogo muda uma vez por dia, então de 3 em 3 horas basta: cerca de 8 MB por dia pedidos ao Censipam, contra 25 MB de hora em hora, e nenhuma passagem se perde, porque cada imagem fica no painel até a passagem seguinte da mesma órbita.
+
+A captura é um processo à parte:
+- a rodada do registrador não espera por ela;
+- se o Censipam falhar, o script sai com erro, o registrador anota a linha `sentinel2: saiu com código 1` e segue;
+- não começa outra captura enquanto a anterior roda (a primeira depois de uma passagem nova pode levar cerca de 45 min);
+- grava em `dados/brutos/sentinel2_painel/` (fora do git): uma linha por rodada em `rodadas.ndjson` e a saída do script em `captura.log`.
+
+## Como religar depois de reiniciar a máquina
+
+Na pasta do projeto, num terminal que fique aberto:
+
+```
+node scripts/acompanhamento/registrar.mjs --intervalo-min 60 >> dados/acompanhamento/registro.log 2>&1
+```
+
+O mesmo comando liga as projeções horárias e a captura do Sentinel-2. Para conferir que está vivo:
+- `dados/acompanhamento/registro.log` ganha uma linha por hora, e uma linha `sentinel2: ok em N s` a cada 3 horas;
+- `dados/brutos/sentinel2_painel/rodadas.ndjson` ganha uma linha a cada 3 horas.
+
+Precisa do Node e do `python` no caminho do sistema (o script de captura só usa a biblioteca padrão).
+
 ## Cuidados na leitura
 
 - Uma detecção a até 10 km da frente pode ser outro fogo, aceso depois. Nesse caso conta como erro, o que deixa a medida conservadora.
