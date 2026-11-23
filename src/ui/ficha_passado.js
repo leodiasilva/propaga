@@ -10,6 +10,7 @@ const FUSO_BOA_VISTA_MS = -4 * 3600000 // sem horário de verão
 const MAXIMO_DE_MARCAS = 8
 
 const dia_mes = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' })
+const dia_mes_ano = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit', year: 'numeric' })
 const casas = (n) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
 const umaCasa = casas(1)
 const duasCasas = casas(2)
@@ -22,6 +23,9 @@ const diaLocal = (ms) => Math.floor((ms + FUSO_BOA_VISTA_MS) / DIA)
 
 /** "16/02": o dia em Boa Vista de `minutos` depois de `inicio` (ms). */
 export const rotuloDoDia = (inicio, minutos = 0) => dia_mes.format(new Date(inicio + minutos * 60000))
+
+/** "16/02/2026": a data completa em Boa Vista, para o evento não ficar sem ano. */
+export const dataComAno = (ms) => dia_mes_ano.format(new Date(ms))
 
 /** "dia 2 · 17/02": o dia do incêndio (o primeiro é o dia 1) no instante `t` (minutos). */
 export function rotuloDoInstante(inicio, t) {
@@ -61,7 +65,7 @@ export function marcasDoEvento(horizonteMin, inicio, maximo = MAXIMO_DE_MARCAS) 
 /** Título da ficha: o evento, o período e as passagens. */
 export function htmlTitulo({ id, inicio, fim, observacoes }) {
   return `<h2 class="origem-titulo">Evento ${escapar(id)}</h2>
-    <p class="nota">${rotuloDoDia(inicio)} a ${rotuloDoDia(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>`
+    <p class="nota">${dataComAno(inicio)} a ${dataComAno(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>`
 }
 
 const diaEMes = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
@@ -101,6 +105,9 @@ export function htmlMedidas({ tipico, livre, igual = false }) {
     ? ''
     : ` <strong>Fogo típico</strong>: os ajustes do produto, com o fogo enfraquecendo com as horas.
       <strong>Fogo livre</strong>: sem esse enfraquecimento.`
+  const legenda =
+    ' Ordem de chegada: 1 quando as células queimaram na mesma ordem em que o satélite as viu, 0 quando não há relação.' +
+    ' Área nova observada coberta a tempo: a parte da área que o satélite viu crescer no intervalo e que a simulação alcançou até a passagem seguinte.'
   return `<table class="medidas">
       <caption class="visualmente-oculto">Acerto da reconstituição em ${inteiro.format(n)} passagens de satélite</caption>
       <thead><tr><th></th>${colunas.map((l) => `<th scope="col">${escapar(l.rotulo)}</th>`).join('')}</tr></thead>
@@ -111,7 +118,7 @@ export function htmlMedidas({ tipico, livre, igual = false }) {
         ${linha('Área nova observada coberta a tempo', porcento, 'alcance')}
       </tbody>
     </table>
-    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.${explicacao}</p>`
+    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.${explicacao}${legenda}</p>`
 }
 
 /** Vento e umidade da hora, para a linha que acompanha a régua. */
@@ -130,7 +137,7 @@ export function htmlListaDeEventos(eventos, maximo = 12) {
   const itens = eventos.slice(0, maximo).map(
     (e) => `<li><button type="button" class="evento-da-lista" data-id="${escapar(e.id)}">
       <b>Evento ${escapar(e.id)}</b>
-      <span>${inteiro.format(e.areaHa)} ha · ${inteiro.format(e.observacoes)} passagens · ${rotuloDoDia(e.inicio)} a ${rotuloDoDia(e.fim)}</span>
+      <span>${inteiro.format(e.areaHa)} ha · ${inteiro.format(e.observacoes)} passagens · ${dataComAno(e.inicio)} a ${dataComAno(e.fim)}</span>
     </button></li>`,
   )
   const resto = eventos.length - maximo

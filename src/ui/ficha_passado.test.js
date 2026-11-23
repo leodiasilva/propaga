@@ -64,8 +64,8 @@ describe('htmlTitulo', () => {
   it('mostra o evento, o período e as passagens', () => {
     const html = htmlTitulo({ id: 6484309, inicio, fim: inicio + 6 * 86400000, observacoes: 23 })
     expect(html).toContain('Evento 6484309')
-    expect(html).toContain('16/02')
-    expect(html).toContain('22/02')
+    expect(html).toContain('16/02/2026')
+    expect(html).toContain('22/02/2026')
     expect(html).toContain('23 passagens')
   })
 })
@@ -108,6 +108,12 @@ describe('htmlMedidas', () => {
     for (const texto of ['Fogo típico', 'Fogo livre', '3,6 h', '6,5 h', '0,77', '0,69', '0,57×', '1,00×', '24%', '34%', '23 passagens']) {
       expect(html).toContain(texto)
     }
+  })
+
+  it('explica o que são a ordem de chegada e a área coberta a tempo', () => {
+    const html = htmlMedidas(leituras)
+    expect(html).toContain('Ordem de chegada: 1 quando')
+    expect(html).toContain('coberta a tempo: a parte da área')
   })
 
   it('com uma leitura só, mostra uma coluna e não fala em fogo típico nem em fogo livre', () => {
@@ -153,7 +159,7 @@ describe('htmlListaDeEventos', () => {
     expect(html).toContain('Evento 6486251')
     expect(html).toContain('2.579 ha')
     expect(html).toContain('36 passagens')
-    expect(html).toContain('16/02 a 22/02')
+    expect(html).toContain('16/02/2026 a 22/02/2026')
   })
 
   it('mostra os maiores e conta os que ficaram de fora', () => {

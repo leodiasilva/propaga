@@ -136,11 +136,12 @@ export function htmlPopulacao(pessoas) {
   const livre = arredondarPessoas(pessoas.piorCaso)
   if (em12 < 1 && livre < 1) return '<p class="nota">Nenhuma pessoa recenseada na área (Censo 2022).</p>'
   // só os valores que mudam: sem "0 em 3 h, 0 em 6 h" nem números repetidos
-  const faixas = porFaixa
-    .filter(({ n }, i) => n > 0 && (i === 0 || n !== porFaixa[i - 1].n))
-    .map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`)
-    .join(', ')
-  const detalhe = faixas ? `(${faixas}). ` : ''
+  const mudancas = porFaixa.filter(({ n }, i) => n > 0 && (i === 0 || n !== porFaixa[i - 1].n))
+  // só o total de 12 h já está no número grande: não repete
+  const detalhe =
+    mudancas.length === 0 || (mudancas.length === 1 && mudancas[0].horas === porFaixa.at(-1).horas)
+      ? ''
+      : `(${mudancas.map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`).join(', ')}). `
   const seLivre = livre > em12 ? `No pior caso, até ${inteiro.format(livre)}. ` : ''
   return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área em 12 h, no cenário provável.
     <span class="nota">${detalhe}${seLivre}Censo 2022, IBGE.</span></p>`

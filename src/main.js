@@ -27,6 +27,7 @@ import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './u
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
+import { pluralizar } from './ui/erros.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -47,6 +48,9 @@ const BASE_TERRITORIO = `${import.meta.env.BASE_URL}dados/territorio/`
 const BASE_INFRAESTRUTURA = `${import.meta.env.BASE_URL}dados/infraestrutura/`
 const BASE_RELEVO = `${import.meta.env.BASE_URL}dados/relevo/`
 const CURA_DO_CAPIM = 95 // % de capim seco; estação seca
+
+/** `fetch` com tempo-limite: um servidor que não responde não deixa a tela esperando para sempre. */
+const buscarComLimite = (url, ms = 12_000) => fetch(url, { signal: AbortSignal.timeout(ms) })
 
 // cores do mapa, as mesmas de estilo.css
 const COR = {
@@ -78,6 +82,7 @@ const el = {
   mata: $('mata'),
   eventos: $('eventos'),
   eventosInfo: $('eventos-info'),
+  eventosInfoMovel: $('eventos-info-movel'),
   fogosPequenos: $('fogos-pequenos'),
   fogosSozinhos: $('fogos-sozinhos'),
   fogosInfo: $('fogos-info'),
@@ -113,6 +118,21 @@ const el = {
 const textoValidacao = textoDaValidacao(calibracao)
 if (textoValidacao) el.validacao.textContent = textoValidacao
 else el.validacao.hidden = true
+// a contagem de eventos fica no topo; no celular, onde o topo não tem lugar, vai para a ficha
+let situacaoBase = ''
+function definirSituacao(texto, completo = texto) {
+  el.eventosInfo.textContent = texto
+  el.eventosInfo.title = completo
+  el.eventosInfoMovel.textContent = texto
+}
+
+// em tela de toque, "toque" em vez de "clique"
+if (matchMedia('(pointer: coarse)').matches) {
+  document.querySelector('.convite').textContent = 'Toque num fogo no mapa para ver para onde ele vai e quem está no caminho.'
+  document.querySelector('.convite + .nota').textContent = 'Também dá para tocar em qualquer ponto de Roraima para simular uma ignição ali.'
+  $('mapa').setAttribute('aria-label', 'Mapa de Roraima. Toque num fogo ou num ponto para simular.')
+}
+
 el.cenarios.textContent = textoDosCenarios(calibracao)
 // frases que dependem de um ajuste ou de uma data: lidas de um lugar só (src/ui/avisos.js)
 const frase = textoMeiaVida(calibracao.ajustes?.decaimento?.meiaVidaHoras)
@@ -137,14 +157,20 @@ const mapa = new maplibregl.Map({
   container: 'mapa',
   // Mapa-base aberto (OpenFreeMap, dados OpenStreetMap), sem chave de API
   style: 'https://tiles.openfreemap.org/styles/positron',
-  bounds: [
-    [oeste, sul],
-    [leste, norte],
-  ],
-  fitBoundsOptions: { padding: 24 },
+  // o enquadramento de Roraima é feito depois, quando o mapa já tem tamanho (ver `enquadrarRoraima`)
+  center: [(oeste + leste) / 2, (sul + norte) / 2],
+  zoom: 5.4,
   // os créditos completos dos dados ficam em "Sobre os dados"
   attributionControl: { compact: true, customAttribution: 'MapBiomas · © ESA WorldCover · Censipam · INPE · IBGE · Open-Meteo' },
 })
+
+/** Enquadra Roraima inteira, mas só quando o mapa tem tamanho: com o painel oculto ou ainda sem layout, o MapLibre avisa e não enquadra. */
+function enquadrarRoraima() {
+  const { clientWidth, clientHeight } = mapa.getContainer()
+  if (clientWidth < 100 || clientHeight < 100) return
+  mapa.fitBounds([[oeste, sul], [leste, norte]], { padding: 24, duration: 0 })
+}
+mapa.once('load', enquadrarRoraima)
 
 // só no desenvolvimento: o mapa no console, para depurar
 if (import.meta.env.DEV) window.mapa = mapa
@@ -274,8 +300,10 @@ async function obterClimas(ponto) {
     el.previsao.insertAdjacentHTML('beforeend', mata.nota)
     return climas
   } catch {
+    const manual = climaManual(mata.umidade)
     el.previsao.innerHTML =
-      '<p class="alerta">Sem acesso à previsão do tempo agora. Usando os valores informados à mão.</p>' + mata.nota
+      `<p class="alerta">Sem acesso à previsão do tempo agora. Usando valores fixos: vento de ${inteiro.format(manual.ventoKmh)} km/h do ${pontoCardeal(manual.ventoDe)} e umidade do capim de ${inteiro.format(manual.umidadeCapim)}%. Dá para mudar em "Clima e condição da mata".</p>` +
+      mata.nota
     return Array.from({ length: 13 }, () => climaManual(mata.umidade))
   }
 }
@@ -317,7 +345,7 @@ function prepararOrigem() {
         <p class="nota">${decimal.format(p.area_total_evento)} km² ${
           p.persistencia_dias >= 2 ? `em ${inteiro.format(p.persistencia_dias)} dias` : p.persistencia_dias >= 1 ? 'em 1 dia' : 'em menos de 1 dia'
         },
-        ${inteiro.format(p.qtd_deteccoes)} detecções, a última em ${horaLocal(p.dt_maxima, DIA_E_HORA)}. ${ignicao}</p>`,
+        ${pluralizar(p.qtd_deteccoes, 'detecção', 'detecções')}, a última em ${horaLocal(p.dt_maxima, DIA_E_HORA)}. ${ignicao}</p>`,
     }
   }
   if (origem.tipo === 'alerta') {
@@ -472,7 +500,7 @@ async function simularOrigem() {
     console.error(erro)
     if (rodada !== minhaRodada) return // já há outra simulação na frente
     el.destaque.innerHTML =
-      '<p class="alerta">Não foi possível calcular agora: algum dado do mapa não carregou. Confira a conexão e clique de novo.</p>'
+      '<p class="alerta">Não foi possível calcular agora: algum dado do mapa não carregou. Confira a conexão e tente de novo.</p>'
   }
 }
 
@@ -697,10 +725,10 @@ async function carregarPainel() {
   const ativos = eventos.filter((f) => f.properties.id_status_evento === STATUS.ATIVO).length
   const quando = horaLocal(painel.quando, painel.doCache ? DIA_E_HORA : SO_HORA)
   const alertas = painel.alertas.features.length
-  el.eventosInfo.textContent = painel.doCache
-    ? `Servidor do Censipam fora do ar: eventos de fogo de ${quando}.`
-    : `${ativos} ${ativos === 1 ? 'evento ativo' : 'eventos ativos'} e ${eventos.length - ativos} em observação, ` +
-      `${alertas} ${alertas === 1 ? 'alerta' : 'alertas'} de possível novo evento. Censipam, às ${quando}.`
+  situacaoBase = painel.doCache
+    ? `Censipam fora do ar: eventos de ${quando}`
+    : `${ativos} ${ativos === 1 ? 'ativo' : 'ativos'} · ${eventos.length - ativos} em observação${alertas > 0 ? ` · ${pluralizar(alertas, 'alerta', 'alertas')}` : ''}`
+  definirSituacao(situacaoBase, `${ativos} eventos de fogo ativos, ${eventos.length - ativos} em observação e ${pluralizar(alertas, 'alerta', 'alertas')} de possível novo evento (Painel do Fogo, Censipam, às ${quando})`)
 }
 
 const fogos = criarCamadaDeFogos({ mapa })
@@ -734,7 +762,7 @@ async function carregarFogosPequenos() {
       comSozinhos: el.fogosSozinhos.checked,
     })
     el.fogosInfo.textContent = textoDaCamada(resumo)
-    if (painel && !painel.doCache) el.eventosInfo.textContent += ` · ${resumo.total} fogos pequenos`
+    if (painel && !painel.doCache) definirSituacao(`${situacaoBase} · ${resumo.total} fogos pequenos`, el.eventosInfo.title)
   } catch (erro) {
     console.warn(erro)
     el.fogosInfo.textContent = 'Não foi possível carregar os fogos pequenos agora.'
@@ -823,7 +851,7 @@ async function carregarTerritorio() {
   await Promise.all(
     Object.entries(arquivos).map(async ([chave, nome]) => {
       try {
-        const geo = await (await fetch(`${BASE_TERRITORIO}${nome}.geojson`)).json()
+        const geo = await (await buscarComLimite(`${BASE_TERRITORIO}${nome}.geojson`)).json()
         territorio[chave] = geo.features
         mapa.addSource(`territorio-${nome}`, { type: 'geojson', data: geo })
       } catch {
@@ -882,7 +910,7 @@ async function carregarInfraestrutura() {
   await Promise.all([
     ...Object.entries(arquivos).map(async ([chave, [nome, grupo]]) => {
       try {
-        const geo = await (await fetch(`${BASE_INFRAESTRUTURA}${nome}.geojson`)).json()
+        const geo = await (await buscarComLimite(`${BASE_INFRAESTRUTURA}${nome}.geojson`)).json()
         for (const f of geo.features) f.properties.grupo = grupo
         territorio[chave] = geo.features
         mapa.addSource(`infra-${nome}`, { type: 'geojson', data: geo })
@@ -892,7 +920,7 @@ async function carregarInfraestrutura() {
     }),
     (async () => {
       try {
-        const { celulas } = await (await fetch(`${BASE_INFRAESTRUTURA}populacao.json`)).json()
+        const { celulas } = await (await buscarComLimite(`${BASE_INFRAESTRUTURA}populacao.json`)).json()
         populacao = Float64Array.from(celulas)
         const pontos = []
         for (let k = 0; k + 3 < celulas.length; k += 4) {
@@ -1001,13 +1029,13 @@ mapa.once('style.load', async () => {
   const infraPronta = carregarInfraestrutura()
   // os fogos pequenos precisam dos eventos (para tirar os que já são evento) e da população (para marcar os urbanos)
   Promise.allSettled([painelPronto, infraPronta]).then(carregarFogosPequenos)
-  fetch(`${BASE_RELEVO}meta.json`)
+  buscarComLimite(`${BASE_RELEVO}meta.json`)
     .then((r) => (r.ok ? r.json() : null))
     .then((m) => (metaRelevo = m))
     .catch(() => {})
 
   try {
-    meta = await (await fetch(`${BASE_COMBUSTIVEL}meta.json`)).json()
+    meta = await (await buscarComLimite(`${BASE_COMBUSTIVEL}meta.json`)).json()
   } catch {
     el.origem.innerHTML = '<p class="alerta">Não foi possível carregar os dados de uso do solo. Recarregue a página.</p>'
     return

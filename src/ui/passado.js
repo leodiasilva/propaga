@@ -20,6 +20,7 @@ import {
   rotuloDoDia,
   rotuloDoInstante,
 } from './ficha_passado.js'
+import { mensagemDeErro } from './erros.js'
 import { criarRegua } from './regua.js'
 
 const ID_DA_ANIMACAO = 'mancha-passada'
@@ -27,14 +28,6 @@ const CAMADAS = ['passado-cicatriz-area', 'passado-cicatriz-borda', 'passado-per
 const COR_DO_PERIMETRO = '#1f2a2e'
 const COR_DO_ATUAL = '#b3261e'
 const DURACAO_DA_REPRODUCAO_MS = 14000
-
-/** Mensagem para a pessoa: erros de rede viram texto simples; os nossos já vêm em português. */
-function mensagemDeErro(erro) {
-  if (erro instanceof TypeError || /fetch|network|load failed/i.test(erro.message)) {
-    return 'Sem conexão com o Painel do Fogo ou com o serviço de clima agora. Confira a internet e tente de novo.'
-  }
-  return erro.message
-}
 
 /** Caixa [oeste, sul, leste, norte] das geometrias das observações. */
 function caixaDasObservacoes(observacoes) {

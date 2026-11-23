@@ -176,6 +176,16 @@ describe('lista com janela e pessoas em dupla', () => {
     expect(html).not.toMatch(/0 em 3 h|0 em 6 h/)
   })
 
+  it('pessoas: se só o total de 12 h existe, não repete o número entre parênteses', () => {
+    const html = htmlPopulacao({ provavel: [0, 0, 60], piorCaso: 120 })
+    expect(html).not.toContain('(60 em 12 h)')
+    expect(html).toContain('No pior caso, até 120')
+  })
+
+  it('pessoas: com mais de uma faixa, mostra onde o número muda', () => {
+    expect(htmlPopulacao({ provavel: [10, 10, 60], piorCaso: 60 })).toContain('(10 em 3 h, 60 em 12 h)')
+  })
+
   it('pessoas: nenhuma nos dois cenários', () => {
     expect(htmlPopulacao({ provavel: [0, 0, 0], piorCaso: 0 })).toContain('Nenhuma pessoa')
   })

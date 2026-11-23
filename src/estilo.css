@@ -1224,3 +1224,38 @@ body[data-modo='passado'] #regua {
   border-radius: 6px;
   background: #fff;
 }
+
+.situacao-movel {
+  display: none;
+}
+
+/* celular: alvos de toque de 44 px, a contagem de eventos na ficha e campos que o iOS não aproxima */
+@media (max-width: 760px) {
+  .situacao-movel {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .modos {
+    padding: 2px;
+  }
+
+  .modo,
+  .acoes .botao {
+    min-height: 44px;
+  }
+
+  .busca-linha input,
+  .campo-da-camada select,
+  .campos input,
+  .campos select {
+    font-size: 16px;
+  }
+}
+
+/* telas médias: sem a frase de apresentação, o topo tem lugar para a contagem de eventos */
+@media (max-width: 1280px) {
+  .marca p {
+    display: none;
+  }
+}
