@@ -23,7 +23,7 @@ import { comportamento, fatorDeAtividade } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE, FLORESTA } from './motor/parametros.js'
 import { blocosDaValidacaoRecente, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
-import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
+import { FUSO, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, textoDaCabeca } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
@@ -33,7 +33,7 @@ import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
 import { celulasUrbanasDe } from './fogos_pequenos.js'
-import { textoElNino, textoMeiaVida } from './ui/avisos.js'
+import { htmlNotaDaMata, htmlNotaSemChuva, textoElNino, textoMataSegura, textoMeiaVida } from './ui/avisos.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
@@ -207,6 +207,8 @@ let rodada = 0
 // itens no caminho da última simulação, para acenderem durante a reprodução
 let itensComPonto = []
 let acesos = -1
+// a última busca de chuva falhou: a mata foi tratada como úmida sem dado
+let mataSemChuva = false
 const marcador = new maplibregl.Marker({ color: COR.tinta })
 
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -282,23 +284,19 @@ function climaManual(umidadeSerrapilheira) {
  * chuva no ponto. Sem acesso à chuva, a mata conta como úmida.
  */
 async function obterMata(ponto) {
-  if (el.mata.value !== 'auto') return { umidade: Number(el.mata.value), nota: '' }
+  if (el.mata.value !== 'auto') return { umidade: Number(el.mata.value), nota: '', semChuva: false }
   try {
     const { dias, umidade } = mataPelaChuva(await buscarChuvaRecente(ponto))
-    const estado = umidade < FLORESTA.LIMIAR_UMIDADE ? 'seca o bastante para queimar' : 'úmida, segura o fogo'
-    const quantos = dias >= 30 ? '30 dias ou mais' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`
-    return { umidade, nota: `<p>Mata: ${quantos} sem chuva aqui, ${estado}.</p><p class="nota">${textoElNino()}</p>` }
+    return { umidade, nota: htmlNotaDaMata({ dias, seca: umidade < FLORESTA.LIMIAR_UMIDADE }), semChuva: false }
   } catch {
-    return {
-      umidade: MATA_PELA_CHUVA.umida,
-      nota: '<p class="alerta">Sem acesso à chuva recente: a mata foi considerada úmida.</p>',
-    }
+    return { umidade: MATA_PELA_CHUVA.umida, nota: htmlNotaSemChuva(), semChuva: true }
   }
 }
 
 /** Clima da simulação: a previsão real hora a hora, ou os valores digitados. */
 async function obterClimas(ponto) {
   const mata = await obterMata(ponto)
+  mataSemChuva = mata.semChuva
   if (el.modo.value === 'manual') {
     el.previsao.innerHTML = mata.nota
     // um clima por hora, para o enfraquecimento do fogo valer ao longo das 12 h
@@ -410,25 +408,36 @@ function classeDaIgnicao(classes, n, celulas, climas) {
 
 // ---------- resultado ----------
 
-function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa, inicio }) {
+/** A parte (0 a 1) da área nova de um cenário que é mata: de onde vem o número do pior caso. */
+function parteDeMata(chegada, classes) {
+  let total = 0
+  let mata = 0
+  for (let i = 0; i < chegada.length; i++) {
+    if (!(chegada[i] > 0 && chegada[i] <= HORIZONTE_MIN)) continue
+    total++
+    if (classes[i] === CLASSE.FLORESTA) mata++
+  }
+  return total > 0 ? mata / total : 0
+}
+
+function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa, piorCasoMataPct, inicio }) {
   // a maior taxa da cabeça ao longo da previsão
   const cabeca = Math.max(...climas.map((c) => comportamento(classe, c, calibracao.ajustes).cabeca))
   el.caminho.innerHTML = htmlCaminho(impacto, inicio)
   if (!(cabeca > 0)) {
-    const motivo =
-      classe === CLASSE.FLORESTA
-        ? 'A mata está úmida demais para o fogo se propagar no cenário provável.'
-        : 'Aqui não há combustível.'
-    el.destaque.innerHTML = htmlDestaque({ itens: [], semPropagacao: motivo, piorCasoHa })
-    el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
+    const mata = classe === CLASSE.FLORESTA
+    const motivo = mata ? textoMataSegura(mataSemChuva) : 'Aqui não há combustível.'
+    el.destaque.innerHTML = htmlDestaque({ itens: [], semPropagacao: motivo, soNoCenarioProvavel: mata, piorCasoHa })
+    el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
     return
   }
   const jaQueimando = areaQueimadaHa(chegada, 0, celula)
   const areas = FAIXAS.map(({ horas }) => areaQueimadaHa(chegada, horas * 60, celula) - jaQueimando)
   const taxa = cabeca >= 10 ? inteiro.format(cabeca) : decimal.format(cabeca)
+  const preso = fogoPresoNaOrigem(areas.at(-1), piorCasoHa)
   el.destaque.innerHTML = htmlDestaque({ itens: impacto.itens, inicio, areaHa12: areas.at(-1) })
-  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa)}
-    <p>Ignição em ${NOME_DA_CLASSE[classe]}. A cabeça do fogo chega a ${taxa} m/min.</p>`
+  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { mataPct: piorCasoMataPct })}
+    <p>${textoDaCabeca({ classe: NOME_DA_CLASSE[classe], taxa, preso, mataPct: piorCasoMataPct })}</p>`
 }
 
 /** Acende na lista e no mapa o que o fogo já alcançou no instante t. */
@@ -601,6 +610,7 @@ async function simularOrigemSemProtecao() {
     classe: classeDaOrigem,
     impacto: { itens, vegetacao, pessoas },
     piorCasoHa: areaQueimadaHa(piorCaso, HORIZONTE_MIN, grade.celula) - areaQueimadaHa(piorCaso, 0, grade.celula),
+    piorCasoMataPct: parteDeMata(piorCaso, classes),
     inicio,
   })
   animacao.mostrar({

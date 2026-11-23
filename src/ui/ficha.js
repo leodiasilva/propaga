@@ -90,9 +90,10 @@ const jaNaArea = (itens) => itens.find((item) => !item.soNoPiorCaso && !(item.mi
  * nada, o primeiro do pior caso, dito como tal; sem nada mapeado, a área que
  * o fogo toma em 12 h.
  */
-export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagacao }) {
+export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagacao, soNoCenarioProvavel = false }) {
   if (semPropagacao) {
-    return `<p class="destaque-rotulo">O fogo não se espalha aqui</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
+    const rotulo = soNoCenarioProvavel ? 'No cenário provável o fogo não se espalha aqui' : 'O fogo não se espalha aqui'
+    return `<p class="destaque-rotulo">${rotulo}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
       piorCasoHa >= 1
         ? `<p class="destaque-pior">No pior caso, que supõe a mata mais seca do que a estimada, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>`
         : ''
@@ -115,8 +116,32 @@ export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagaca
       <p class="destaque-numero"><span class="numero">+${inteiro.format(areaHa12)}</span> ha em 12 h</p>`
 }
 
+/** A parte do pior caso que é mata (0 a 1), para dizer de onde vem o número grande. */
+export const FRACAO_DE_MATA_QUE_PESA = 0.5
+
+/**
+ * O provável ficou preso perto da origem: abaixo de 10% do pior caso em 12 h.
+ * Nesse caso a velocidade da cabeça na origem e a área do provável contam
+ * histórias diferentes, e a ficha precisa dizer por quê.
+ */
+export const fogoPresoNaOrigem = (areaHa12, piorCasoHa) => piorCasoHa >= 1 && areaHa12 < 0.1 * piorCasoHa
+
+/**
+ * A frase da velocidade da cabeça. Ela é a da classe de combustível da origem;
+ * se o fogo fica preso ali, a frase diz isso, para casar com a área do provável.
+ * @param {{classe: string, taxa: string, preso: boolean, mataPct: number}} p `mataPct` de 0 a 1: a parte do pior caso que é mata
+ */
+export function textoDaCabeca({ classe, taxa, preso, mataPct = 0 }) {
+  if (!preso) return `Ignição em ${classe}. A cabeça do fogo chega a ${taxa} m/min.`
+  const motivo =
+    mataPct >= FRACAO_DE_MATA_QUE_PESA
+      ? 'a mata em volta, que o cenário provável trata como úmida, não queima'
+      : 'em volta não há combustível que o leve adiante'
+  return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário provável o fogo não vai muito além dali: ${motivo}.`
+}
+
 /** Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS. */
-export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false } = {}) {
+export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0 } = {}) {
   const linhas = (soPiorCaso ? [] : FAIXAS).map(
     ({ horas, cor }, i) => `<li><span class="amostra" style="background: rgb(${cor.join(',')})"></span>
       <span class="faixa-quando">em ${horas} h</span><span class="numero">+${inteiro.format(areas[i])}</span><span class="unidade">ha</span></li>`,
@@ -125,7 +150,11 @@ export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false } = {}) {
     piorCasoHa >= 1
       ? `<li class="pior"><span class="amostra listrada"></span><span class="faixa-quando">pior caso, 12 h</span><span class="numero">+${inteiro.format(piorCasoHa)}</span><span class="unidade">ha</span></li>`
       : ''
-  return `<ul class="faixas">${linhas}${pior}</ul>`
+  const deOndeVem =
+    piorCasoHa >= 1 && mataPct >= FRACAO_DE_MATA_QUE_PESA
+      ? `<p class="nota">No pior caso, ${inteiro.format(Math.round(100 * mataPct))}% dessa área é mata queimando: ele supõe a mata mais seca do que a estimada.</p>`
+      : ''
+  return `<ul class="faixas">${linhas}${pior}</ul>${deOndeVem}`
 }
 
 /** "Cerca de N pessoas…", pela Grade Estatística do Censo 2022. */

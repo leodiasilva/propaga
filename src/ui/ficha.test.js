@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { duracao, escapar, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaChegada } from './ficha.js'
+import { duracao, escapar, fogoPresoNaOrigem, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaCabeca, textoDaChegada } from './ficha.js'
 
 // 22/11/2026 14h00 em Boa Vista (UTC-4)
 const INICIO = Date.parse('2026-11-22T18:00:00Z')
@@ -209,5 +209,44 @@ describe('faixas e caminho', () => {
 
   it('escapa nomes', () => {
     expect(escapar('<b>"x"</b>')).toBe('&lt;b&gt;&quot;x&quot;&lt;/b&gt;')
+  })
+})
+
+describe('provável e pior caso contando a mesma história', () => {
+  it('o provável preso perto da origem: abaixo de 10% do pior caso em 12 h', () => {
+    expect(fogoPresoNaOrigem(0, 8527)).toBe(true) // evento 7211817
+    expect(fogoPresoNaOrigem(384, 7181)).toBe(true) // pasto cercado de mata
+    expect(fogoPresoNaOrigem(775, 4483)).toBe(false)
+    expect(fogoPresoNaOrigem(0, 0)).toBe(false) // sem pior caso, não há contraste
+  })
+
+  it('solto, a frase da cabeça fica como era', () => {
+    expect(textoDaCabeca({ classe: 'pasto ou lavoura', taxa: '11', preso: false })).toBe('Ignição em pasto ou lavoura. A cabeça do fogo chega a 11 m/min.')
+  })
+
+  it('preso por causa da mata, diz que a cabeça corre na origem e que o fogo não sai dali', () => {
+    const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.91 })
+    expect(t).toContain('onde a cabeça chega a 147 m/min')
+    expect(t).toContain('não vai muito além dali')
+    expect(t).toContain('mata em volta')
+    expect(t).not.toContain('A cabeça do fogo chega')
+  })
+
+  it('preso sem mata no pior caso, não culpa a mata', () => {
+    const t = textoDaCabeca({ classe: 'lavrado', taxa: '11', preso: true, mataPct: 0.1 })
+    expect(t).toContain('não há combustível')
+    expect(t).not.toContain('mata')
+  })
+
+  it('o pior caso que é quase todo mata diz isso logo abaixo dos números', () => {
+    expect(htmlFaixas([0, 0, 0], 8527, { mataPct: 0.91 })).toContain('91% dessa área é mata queimando')
+    expect(htmlFaixas([49, 198, 775], 4483, { mataPct: 0.2 })).not.toContain('mata queimando')
+    expect(htmlFaixas([49, 198, 775], 4483)).not.toContain('mata queimando')
+  })
+
+  it('floresta sem propagação no provável: o rótulo diz que é só no provável', () => {
+    const html = htmlDestaque({ itens: [], semPropagacao: 'A mata está úmida.', piorCasoHa: 7731, soNoCenarioProvavel: true })
+    expect(html).toContain('No cenário provável o fogo não se espalha aqui')
+    expect(htmlDestaque({ itens: [], semPropagacao: 'Aqui não há combustível.' })).toContain('O fogo não se espalha aqui')
   })
 })

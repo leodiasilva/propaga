@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textoElNino, textoMeiaVida } from './avisos.js'
+import { htmlNotaDaMata, htmlNotaSemChuva, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida } from './avisos.js'
 
 describe('textoElNino', () => {
   const texto = textoElNino()
@@ -36,5 +36,36 @@ describe('textoMeiaVida', () => {
     expect(textoMeiaVida(undefined)).toBe('')
     expect(textoMeiaVida(null)).toBe('')
     expect(textoMeiaVida(0)).toBe('')
+  })
+})
+
+describe('textos da mata', () => {
+  it('mata úmida: diz que é o que o cenário provável supõe e abre o El Niño com "Mas"', () => {
+    const html = htmlNotaDaMata({ dias: 2, seca: false })
+    expect(html).toContain('2 dias sem chuva')
+    expect(html).toContain('O cenário provável a trata como úmida')
+    expect(html).toContain('Mas neste período há El Niño')
+    expect(html).not.toContain('segura o fogo.</p><p class="nota">Neste')
+  })
+
+  it('mata seca: sem o "Mas", porque não há nada a contrapor', () => {
+    const html = htmlNotaDaMata({ dias: 31, seca: true })
+    expect(html).toContain('30 dias ou mais')
+    expect(html).toContain('seca o bastante para queimar')
+    expect(html).not.toContain('Mas ')
+  })
+
+  it('sem dado de chuva, não afirma que a mata está úmida: diz que não sabe e aponta o pior caso', () => {
+    const html = htmlNotaSemChuva()
+    expect(html).toContain('não dá para saber se a mata está seca')
+    expect(html).toContain('Olhe o pior caso')
+    expect(htmlNotaSemChuva()).not.toContain('foi considerada úmida')
+    expect(textoMataSegura(true)).toContain('não sabemos')
+    expect(textoMataSegura(false)).toContain('úmida o bastante')
+  })
+
+  it('o aviso da aba Confiança não muda', () => {
+    expect(textoElNino().startsWith('Neste período há El Niño forte')).toBe(true)
+    expect(textoElNinoComContraponto().startsWith('Mas neste período')).toBe(true)
   })
 })
