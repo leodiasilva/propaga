@@ -2,6 +2,7 @@
 
 ## 23/11/2026
 
+- Roteiro do vídeo: a área queimada de 2024 em Roraima ganhou fonte (2.517.096 ha, Monitor do Fogo do MapBiomas, por reportagem de 28/02/2025, anotada em `docs/dados/fontes.md`) e a narração deixou de dizer "recorde": é a maior área em seis anos de medição. Falta conferir o número na plataforma do MapBiomas.
 - Registros de combate: como o teste de 22/11 deu negativo e nada dele entrou no projeto, o script `scripts/calibracao/rotular_combate.mjs` saiu da árvore e a ADR 0005 foi reduzida à decisão (não adotada), ao motivo e ao resultado do teste exploratório. A versão completa continua no histórico.
 - Limpeza de texto antes da publicação, sem mudar código nem número: os documentos passam a dizer "o autor" e "a coordenação do projeto" no lugar dos termos internos de trabalho; saíram um caminho de pasta pessoal e uma instrução de commit do plano da reconstituição. `docs/pesquisa/fontes-locais-roraima.md` dizia que os registros de combate ainda não tinham sido usados; agora diz o que aconteceu: um teste único em 22/11, fora do repositório, com resultado negativo e sem efeito no produto (ADR 0005, mantida como está).
 - Cronograma: os defeitos do segundo ensaio de jurado foram corrigidos; falta repetir o ensaio na demo hospedada e num celular de verdade.

@@ -142,3 +142,9 @@ Alguns scripts leem arquivos de `dados/brutos/`, que não vão ao repositório. 
 | `dados/brutos/inpe/` (dias sem chuva e Risco de Fogo) | `scripts/baixar_risco_fogo.py` | Programa Queimadas, INPE |
 | `dados/brutos/inpe_focos/` (focos de todos os satélites em Roraima) | `scripts/baixar_focos_inpe.py` | BDQueimadas, INPE, pelo WFS do TerraBrasilis |
 
+## Números citados no vídeo e na submissão
+
+| Número | Fonte | Acesso | Observação |
+|---|---|---|---|
+| 2.517.096 ha queimados em Roraima em 2024, 66% acima de 2023 (1.511.154 ha), a maior área em seis anos | Portal Amazônia, "Roraima bate recorde histórico de focos de calor e área atingida pelo fogo cresce 66% em 2024", 28/02/2025, que atribui o dado ao Monitor do Fogo do MapBiomas: https://portalamazonia.com/meio-ambiente/roraima-recorde-focos-de-calor-2024/ | 23/11/2026 | Fonte secundária. A reportagem escreve "milhões de hectares" depois do número inteiro, por engano de unidade. O boletim de dezembro de 2024 do Monitor do Fogo só traz o mês (59.984 ha em Roraima), e o total anual por estado não foi conferido na plataforma |
+| 5.358 focos de calor em Roraima em 2024, o maior número desde 1998 | A mesma reportagem, que atribui o dado ao INPE | 23/11/2026 | Não usado na narração; fica como apoio |
