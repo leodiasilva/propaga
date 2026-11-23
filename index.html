@@ -49,6 +49,19 @@
             <li><span class="amostra" style="background: #e0662a; opacity: 0.35"></span>Em observação</li>
           </ul>
           <label class="chave">
+            <input id="fogos-pequenos" type="checkbox" checked />
+            Fogos pequenos e urbanos (sem o filtro do Painel do Fogo)
+          </label>
+          <ul class="legenda" aria-label="Legenda dos fogos pequenos e urbanos">
+            <li><span class="amostra anel" style="border-color: #e0662a"></span>Agrupamento de detecções fora de evento</li>
+            <li><span class="amostra anel" style="border-color: #1f2a2e"></span>O mesmo, em área urbana</li>
+          </ul>
+          <label class="chave">
+            <input id="fogos-sozinhos" type="checkbox" />
+            Incluir detecções sozinhas (1 foco)
+          </label>
+          <p id="fogos-info" class="nota"></p>
+          <label class="chave">
             <input id="alertas" type="checkbox" checked />
             Alertas de possível novo evento
           </label>

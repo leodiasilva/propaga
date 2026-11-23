@@ -27,6 +27,8 @@ import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './u
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
+import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
+import { celulasUrbanasDe } from './fogos_pequenos.js'
 import { textoElNino, textoMeiaVida } from './ui/avisos.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
@@ -74,6 +76,9 @@ const el = {
   mata: $('mata'),
   eventos: $('eventos'),
   eventosInfo: $('eventos-info'),
+  fogosPequenos: $('fogos-pequenos'),
+  fogosSozinhos: $('fogos-sozinhos'),
+  fogosInfo: $('fogos-info'),
   alertas: $('alertas'),
   focos: $('focos'),
   focosInfo: $('focos-info'),
@@ -318,6 +323,14 @@ function prepararOrigem() {
       texto: `<h2 class="origem-titulo">Alerta de possível novo evento</h2>
         <p class="nota">Visto pelo GOES ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
         ${horaLocal(p.dt_maxima, DIA_E_HORA)}. Chance de virar evento de fogo em 12 h: ${inteiro.format(p.acuracia)}%.</p>`,
+    }
+  }
+  if (origem.tipo === 'fogo-pequeno') {
+    const f = origem.fogo
+    return {
+      geometrias: [f.geometria],
+      ponto: { lon: f.lon, lat: f.lat },
+      texto: htmlOrigemFogoPequeno(f, (iso) => horaLocal(iso, DIA_E_HORA)),
     }
   }
   if (origem.tipo === 'foco') {
@@ -680,6 +693,26 @@ async function carregarPainel() {
       `${alertas} ${alertas === 1 ? 'alerta' : 'alertas'} de possível novo evento. Censipam, às ${quando}.`
 }
 
+const fogos = criarCamadaDeFogos({ mapa })
+
+/** Fogos pequenos e urbanos: as detecções dos satélites que não viraram evento no Painel do Fogo. */
+async function carregarFogosPequenos() {
+  el.fogosInfo.textContent = 'Carregando os fogos pequenos…'
+  try {
+    const resumo = await fogos.carregar({
+      eventos: painel?.eventos ?? null,
+      celulasUrbanas: celulasUrbanasDe({ celulas: populacao ?? [] }),
+      visivel: el.fogosPequenos.checked,
+      comSozinhos: el.fogosSozinhos.checked,
+    })
+    el.fogosInfo.textContent = textoDaCamada(resumo)
+    if (painel && !painel.doCache) el.eventosInfo.textContent += ` · ${resumo.total} fogos pequenos`
+  } catch (erro) {
+    console.warn(erro)
+    el.fogosInfo.textContent = 'Não foi possível carregar os fogos pequenos agora.'
+  }
+}
+
 let focosCarregados = false
 
 /** Focos de calor do INPE: só baixados se o usuário ligar a camada. */
@@ -734,6 +767,12 @@ function escolherOrigem(evento) {
   }
   const noAlerta = feicaoSob(evento.point, ['alertas-area'])
   if (noAlerta) return { tipo: 'alerta', propriedades: noAlerta.properties, geometria: noAlerta.geometry }
+
+  const noFogo = feicaoSob(evento.point, [fogos.camada], 8)
+  if (noFogo) {
+    const fogo = fogos.porId(noFogo.properties.id)
+    if (fogo) return { tipo: 'fogo-pequeno', fogo }
+  }
 
   const noFoco = feicaoSob(evento.point, ['focos'], 8)
   if (noFoco) {
@@ -929,9 +968,11 @@ mapa.once('style.load', async () => {
   // os créditos do mapa começam recolhidos (a lista completa está em "Sobre os dados")
   document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
 
-  carregarPainel()
+  const painelPronto = carregarPainel()
   carregarTerritorio()
-  carregarInfraestrutura()
+  const infraPronta = carregarInfraestrutura()
+  // os fogos pequenos precisam dos eventos (para tirar os que já são evento) e da população (para marcar os urbanos)
+  Promise.allSettled([painelPronto, infraPronta]).then(carregarFogosPequenos)
   fetch(`${BASE_RELEVO}meta.json`)
     .then((r) => (r.ok ? r.json() : null))
     .then((m) => (metaRelevo = m))
@@ -1008,6 +1049,8 @@ ligarChave(el.territorios, ['territorio-ti', 'territorio-uc', 'territorio-locali
 ligarChave(el.infraestrutura, ['infra-linhas', 'infra-escolas', 'infra-saude'])
 ligarChave(el.populacao, ['populacao'])
 ligarChave(el.focos, ['focos'])
+el.fogosPequenos.addEventListener('change', () => fogos.visivel(el.fogosPequenos.checked))
+el.fogosSozinhos.addEventListener('change', () => fogos.filtrar(el.fogosSozinhos.checked))
 el.focos.addEventListener('change', () => {
   if (el.focos.checked) carregarFocos()
 })
