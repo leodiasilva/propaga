@@ -8,11 +8,10 @@
 // do motor é maior que o da previsão. Com ×2 e a mata queimando pela borda,
 // o pior caso alcança o avanço observado em 81% dos casos de treino e 87% dos
 // de teste, com a mata automática pelos dias sem chuva (o padrão da tela).
-// Medido de novo em 22/11, depois da meia-vida: o provável é o fogo típico,
-// que enfraquece com as horas; as cinco variações do pior caso são fogo livre,
-// sem enfraquecimento, e a cobertura ficou nos mesmos 81% e 87%. Com a
-// variante I (meia-vida de 1,2 h e velocidades calibradas juntas), 84% no
-// treino e 90% no teste.
+// A meia-vida (o fogo típico enfraquecendo com as horas) foi testada e não
+// adotada na escolha final de 22/11 (docs/pesquisa/calibracao.md). Se um dia
+// voltar, só o cenário provável a leva: as variações do pior caso são fogo
+// livre. Nas secas de El Niño, o pior caso cobre 80% (2023-24) e 94% (2026).
 // Aumentar só o vento e a umidade, mesmo com o triplo das amplitudes, cobria
 // 75% do treino e quase nada mudava na mata.
 

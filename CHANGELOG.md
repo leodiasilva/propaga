@@ -1,5 +1,9 @@
 # Changelog
 
+## 23/11/2026
+
+- Motor congelado na variante B, sem meia-vida, pela escolha final fixada antes de medir: menor erro perigoso (simulado abaixo da metade do observado) nos pares longos ativos da seca de El Niño de 2023-24 (1,6%, contra 24,4% da variante I). O teste do piso mostrou que o perímetro do satélite tem um ruído de posição de cerca de 377 m (percentil 90 de 801 m) e que 82% dos pares curtos de teste ficam abaixo de dois pisos. Nos pares curtos acima do piso, o B acerta 72% dentro do dobro, com 20% de erro perigoso; na seca de agosto a novembro de 2026, 73,5% e 8,4%. A meia-vida (de 4 h e de 1,2 h, adotada em caráter provisório em 22/11) foi retirada: melhorava o número reproduzindo o ruído. O `calibracao.json` ganhou os campos do piso, do erro perigoso e da temporada atual, e o README conta o limite de 6 a 12 h como é. A seca acumulada na mata (A8) fica para depois do concurso.
+
 ## 22/11/2026
 
 - Fogos pequenos e urbanos, que o Painel do Fogo deixa de fora (`docs/pesquisa/fogos-pequenos-e-urbanos.md`): o Censipam só cria evento com 3 focos e 1 km² e mascara as áreas urbanas, e o Propaga herdava os dois cortes. `src/fogos_pequenos.js` agrupa os focos que não pertencem a nenhum evento, sem o corte de área e sem a máscara, e marca o foco isolado ("1 detecção: pode ser falso positivo"), o fogo urbano e o colado num evento; `buscarDeteccoes` em `src/censipam.js` lê os focos brutos da camada `tb_firms` (260 kB para 48 h de Roraima). Medido em Roraima: nas últimas 48 h, 106 de 508 focos (21%) estavam fora de todo evento, em 80 fogos pequenos; na semana de pico de 2026, 67 dos 79 focos em área urbana não tinham evento. **Ainda não aparece na tela:** o trecho para o mapa, a ficha e os textos está no documento. Limites: mais falso positivo, motor nunca calibrado com fogo deste tamanho, e dentro da cidade a projeção não anda (área urbana é "não queima" na grade).

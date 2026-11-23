@@ -30,6 +30,35 @@
       "dentroDoDobro": 0.0749,
       "razaoMediana": 6.651
     },
-    "escolha": "escolha final de 22/11: menor erro perigoso (simulado abaixo da metade do observado) nos pares longos ativos do El Niño de 2023-24, acima do piso de medida de 377 m (docs/pesquisa/calibracao.md)"
+    "escolha": "escolha final de 22/11: menor erro perigoso (simulado abaixo da metade do observado) nos pares longos ativos do El Niño de 2023-24, acima do piso de medida de 377 m (docs/pesquisa/calibracao.md)",
+    "erroPerigoso": 0.1286,
+    "pisoDeMedida": {
+      "metros": 377,
+      "p90Metros": 801,
+      "origem": "avanço observado em pares de mata de 1 a 2 h",
+      "fracaoCurtosAbaixoDe2Pisos": 0.82
+    },
+    "acimaDoPiso": {
+      "casos": 469,
+      "dentroDoDobro": 0.7249,
+      "razaoMediana": 0.905,
+      "erroPerigoso": 0.1962
+    },
+    "temporadaAtual": {
+      "periodo": "agosto a novembro de 2026",
+      "curtosAcimaDoPiso": {
+        "casos": 83,
+        "dentroDoDobro": 0.7349,
+        "erroPerigoso": 0.0843
+      },
+      "longosAtivos": {
+        "casos": 4,
+        "nota": "poucos pares para medir"
+      }
+    },
+    "piorCasoElNino": {
+      "2026": 0.94,
+      "2023-24": 0.8026
+    }
   }
 }

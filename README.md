@@ -33,7 +33,7 @@ Roraima tem dois fogos diferentes, e o Propaga trata cada um com seu modelo.
 | Regime | Como queima | O que manda | No Propaga |
 |---|---|---|---|
 | **Lavrado** (savana), pasto e campo úmido | Capim seco, fogo rápido | O vento, que decide a direção e alonga a mancha | Modelo de capim de Cheney, Gould e Catchpole (1998), com a velocidade calibrada para Roraima |
-| **Floresta** | Fogo rasteiro e lento sob o dossel | A umidade da serrapilheira | A mata úmida barra o fogo. Ela só passa a queimar depois de cerca de 4 dias seguidos sem chuva, limiar tirado dos incêndios de Roraima |
+| **Floresta** | Fogo rasteiro e lento sob o dossel | A umidade da serrapilheira | A mata úmida barra o fogo. Ela passa a queimar depois de cerca de 4 dias seguidos sem chuva, limiar tirado dos incêndios de Roraima e aplicado a toda mata. Em ano de El Niño forte, a floresta fechada também queima: em 1998 queimaram mais de 11 mil km² de floresta primária em Roraima (Barbosa e Fearnside, 2000) |
 
 A floresta cortada nos últimos 24 meses (DETER e PRODES) é uma classe à parte, a derrubada recente, que queima como capim baixo.
 
@@ -43,17 +43,23 @@ O motor foi calibrado e testado contra o fogo que os satélites viram em Roraima
 
 A calibração usou só os pares de até 3 horas anteriores a julho de 2025 (1.401 casos). Os números abaixo são dos casos **posteriores, que ela nunca viu**. "Dentro do dobro" quer dizer que o avanço simulado ficou entre a metade e o dobro do avanço observado.
 
-<!-- Números de 6 a 12 h: vêm de src/motor/calibracao.json (validacao.longos). Se o motor mudar, troque só os valores da segunda linha. -->
+<!-- Números de src/motor/calibracao.json (validacao) e de docs/pesquisa/calibracao.md (piso de medida e escolha final, 22/11/2026). Congelados em 23/11/2026. -->
 
-| Horizonte | Casos de teste | Dentro do dobro | Simulado ÷ observado (mediana) |
-|---|---|---|---|
-| **Até 3 h** | 871 | **65%** (sem calibração: 28%) | 0,83 |
-| **De 6 a 12 h** | 1.870 | **59%** (sem o enfraquecimento: 7%) | 1,09 |
+| Horizonte | Casos de teste | Dentro do dobro | Simulado ÷ observado (mediana) | Erro perigoso |
+|---|---|---|---|---|
+| **Até 3 h**, todos os pares | 871 | **62%** (sem calibração: 28%) | 1,21 | 13% |
+| **Até 3 h**, só os pares acima do piso de medida | 469 | **72%** | 0,91 | 20% |
+| **De 6 a 12 h** | 1.870 | 7% | 6,7 | 3% |
 
-- **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 59%, floresta 76%, pasto 64%.
-- **O fogo típico enfraquece com as horas.** No cenário provável, a velocidade cai à metade a cada 1,2 hora: é o fogo como os satélites o veem, com a noite, o combate e o fim do capim dentro. A meia-vida foi calibrada nos casos de calibração junto com a velocidade de cada vegetação, com peso igual para as projeções curtas e longas. Levou o acerto de 6 a 12 h de 7% para 59%, sem piorar o de 3 h. O pior caso não tem esse enfraquecimento: mostra até onde o fogo livre pode chegar.
-- **O pior caso alcança o avanço real em 90% dos casos de teste** (84% nos de calibração). A meta de 80% foi fixada antes de medir.
-- **Limite conhecido: a projeção provável descreve a média, não cada fogo.** Num incêndio grande que segue ativo por muitas horas, ela tende a ficar curta; é para isso que o pior caso fica sempre na tela. A aba Confiança diz o acerto de cada horizonte.
+"Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que manda a equipe tarde.
+
+- **O satélite tem um piso de medida.** O perímetro do Painel do Fogo vem de focos do VIIRS, e a posição de cada foco tem um ruído de algumas centenas de metros. Medimos esse ruído onde o fogo quase não anda, em pares de mata de 1 a 2 horas: o "avanço" observado tem mediana de 377 m e percentil 90 de 801 m, quando o fogo de sub-bosque não passa de 60 a 120 m nesse tempo. O avanço medido também quase não muda entre pares de 1 a 2 horas e de 6 a 12 horas. Nos pares curtos de teste, 82% têm avanço abaixo de dois pisos. Por isso o número que vale é o dos pares acima do piso: **72% dentro do dobro**.
+- **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 60%, floresta 65%, pasto 67%.
+- **Na temporada atual** (agosto a novembro de 2026, começo de uma seca de El Niño), nos pares curtos acima do piso: 73,5% dentro do dobro e 8,4% de erro perigoso. Os pares longos com fogo ativo nessa temporada são só 4, pouco para medir.
+- **O pior caso alcança o avanço real em 87% dos casos de teste** (81% nos de calibração; 80% e 94% nas secas de El Niño de 2023-24 e de 2026). A meta de 80% foi fixada antes de medir.
+- **Limite conhecido, em 6 e 12 horas:** a projeção provável supõe que o fogo segue ativo o tempo todo. Nos pares longos ela anda, na mediana, 6,7 vezes o observado, e boa parte do "observado" ali é o piso de medida. Em ano de El Niño forte, é a suposição prudente.
+- **Testado e não adotado:** uma meia-vida, que fazia o fogo enfraquecer com as horas, levava o acerto de 6 a 12 h a 59%. Mas melhorava o número reproduzindo o ruído do satélite e errava para menos nos incêndios que seguem ativos: na seca de 2023-24, ficava abaixo da metade do observado em 24% dos fogos longos ativos, contra 1,6% do motor adotado. A escolha seguiu uma regra fixada antes de medir.
+- **Este é um ano de El Niño forte.** O boletim da NOAA de 12/11/2026 dá o índice Niño-3.4 em +2,5 °C e um El Niño forte a muito forte até janeiro a março de 2027, e a seca de Roraima, de outubro a abril, cai inteira nesse período. Os casos de calibração misturam anos de seca comum e a seca de 2023-24. Por isso, para quem decide nesta temporada, a referência é o **pior caso**, e não o cenário provável.
 - **O que a calibração não separa:** os satélites veem o fogo com combate e manejo incluídos. Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista. Por isso o pior caso fica sempre na tela.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área) e o carbono da floresta (só o do lavrado é estimado).
 

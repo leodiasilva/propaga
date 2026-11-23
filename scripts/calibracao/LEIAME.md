@@ -30,7 +30,8 @@ Inventário de 22/11/2026, para a limpeza antes da publicação. Nada foi movido
 | `dias_sem_chuva.py` | Junta a cada caso os dias sem chuva e o Risco de Fogo do INPE | **em uso na demo**: base do limiar da mata automática ([secura da mata](../../docs/pesquisa/calibracao.md#secura-da-mata-dias-sem-chuva-do-inpe)) |
 | `secura.mjs`, `secura_fundo.py` | Velocidade e ocorrência do fogo por dias sem chuva, contra o fundo | **em uso na demo**: o limiar de 4 dias da mata ([secura da mata](../../docs/pesquisa/calibracao.md#secura-da-mata-dias-sem-chuva-do-inpe)) |
 | `modos_da_mata.mjs` | Compara mata sempre úmida, automática e sempre seca | **em uso na demo**: justificou o padrão automático |
-| `decaimento.mjs` | Testa a meia-vida da taxa de propagação (fogo típico) sobre os ajustes em uso | ferramenta: mostrou o efeito da meia-vida; a adotada saiu de `calibrar.mjs --decaimento sim` (variante I, meia-vida de 1,2 h) ([6 e 12 h](../../docs/pesquisa/calibracao.md#projeção-de-6-e-12-h-o-fogo-típico-enfraquece-22112026)) |
+| `piso_de_medida.mjs`, `piso_extra.mjs`, `piso_temporada.mjs` | Piso de medida do satélite, colapso das faixas, fogo que segue ativo e recorte por temporada | ferramenta: mostrou o piso de 377 m e decidiu a escolha final ([piso](../../docs/pesquisa/calibracao.md#o-avanço-observado-tem-um-piso-de-medida-22112026)) |
+| `escolha_final.mjs` | Escolha final do motor pela regra fixada antes de medir (erro perigoso nas secas de El Niño) | **em uso na demo**: escolheu a variante B ([escolha final](../../docs/pesquisa/calibracao.md#escolha-final-do-motor-22112026-números-congelados-em-2311)) |
 | `comparar_ciclo.mjs` | Compara variantes em pares curtos e longos, separados | ferramenta; mediu a validação de 6 a 12 h da tela |
 | `validar_longos.mjs`, `goes_atividade.mjs` (e teste) | Validação de 6 e 12 h com a atividade do GOES em cada par longo | ferramenta ([satélites de fogo](../../docs/pesquisa/satelites-de-fogo.md)) |
 | `conferir_direcao.mjs` | Confere se o crescimento observado vai a favor do vento | ferramenta: confirmou a convenção de direção do motor |
@@ -45,6 +46,7 @@ Inventário de 22/11/2026, para a limpeza antes da publicação. Nada foi movido
 | `calibrar.mjs --ciclo sim` | Ciclo dia e noite medido no GOES | Com peso igual entre curtos e longos, o otimizador desligou o ciclo ([6 e 12 h](../../docs/pesquisa/calibracao.md#projeção-de-6-e-12-h-o-fogo-típico-enfraquece-22112026)) |
 | `calibrar.mjs --linhas sim`, `barreiras.py` | Atrito de estradas e rios; estudo do fogo parando nas linhas | Nos pares curtos, atritos neutros. O estudo mostrou o efeito no perímetro final ([barreiras](../../docs/pesquisa/barreiras.md)); teste nos pares longos em andamento |
 | `calibrar.mjs --mata dias-sem-chuva` | Secura da mata calibrada pelos dias sem chuva (variante D) | Erro 0,70 contra 0,65 da B, por viés de amostra; a regra da mata entrou pela análise de ocorrência, não pela calibração |
+| `decaimento.mjs`, `calibrar.mjs --decaimento sim` | Meia-vida da taxa de propagação: de 4 h e, na variante I, de 1,2 h calibrada junto com as velocidades | Melhorava o acerto de 6 a 12 h reproduzindo o piso de medida e errava para menos nos incêndios ativos (24,4% de erro perigoso contra 1,6%) ([escolha final](../../docs/pesquisa/calibracao.md#escolha-final-do-motor-22112026-números-congelados-em-2311)) |
 | `rotular_combate.mjs` | Se o motor erra diferente onde houve combate (ADR 0005) | Teste reproduzível citado pela ADR 0005; o arquivo de combate fica fora do git |
 
 ## `scripts/acompanhamento/`

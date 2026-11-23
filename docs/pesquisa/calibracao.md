@@ -249,6 +249,8 @@ Não há relação: no lavrado, o motor anda até um pouco menos onde a cura pel
 
 ## Projeção de 6 e 12 h: o fogo típico enfraquece (22/11/2026)
 
+> **Testado e não adotado.** A meia-vida (de 4 h e depois de 1,2 h, na variante I) foi adotada em caráter provisório e retirada na escolha final, mais abaixo: melhorava o acerto reproduzindo o piso de medida do satélite e errava para menos nos incêndios que seguem ativos. O motor em uso é a variante B, sem meia-vida.
+
 A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos pares de 6 a 12 h, o motor andava 6,7 vezes o observado: só 7,5% dentro do dobro. Foram testadas três explicações.
 
 **1. Ciclo dia e noite** (`ajustes.ciclo`, curva medida em 112.894 focos do GOES em Roraima; `--ciclo sim`):
@@ -388,6 +390,42 @@ Nos pares longos a variante I fica entre 59% e 64% em todas as temporadas, contr
 
 **Leitura:** o avanço observado tem um piso de medida de algumas centenas de metros. Essa é a mesma história do documento da reconstituição: de 69% a 77% das células novas ficam num anel de até cerca de 550 m do perímetro anterior, a maior parte fora do setor do vento (`docs/pesquisa/reconstituicao-medida-agregada.md`, seção 3). A meia-vida curta da variante I encaixa nesse piso e fica curta justamente nos incêndios que andam de verdade e na seca de El Niño de 2023-24. A escolha final do motor (seção seguinte) usa só os pares acima do piso.
 
+## Escolha final do motor (22/11/2026; números congelados em 23/11)
+
+Ano de El Niño forte: o boletim da NOAA de 12/11/2026 dá o Niño-3.4 em +2,5 °C e um El Niño forte a muito forte até janeiro a março de 2027. A orquestradora fixou a regra antes de medir (`scripts/calibracao/escolha_final.mjs`):
+- **População que decide:** os pares das secas de El Niño (dezembro de 2023 a abril de 2024, no treino; agosto a novembro de 2026, no teste), só com avanço observado acima do piso de 377 m; nos longos, só os que o GOES viu ativos em pelo menos metade das horas.
+- **Critério:** vence a menor parcela de **erro perigoso** (simulado abaixo da metade do observado: manda a equipe tarde) nos longos ativos do El Niño de 2023-24.
+- **Condições:** curtos de teste com 60% ou mais dentro do dobro; pior caso com 80% ou mais nas duas secas de El Niño.
+- **Escolha e prova:** o parâmetro é escolhido só com 2023-24; agosto a novembro de 2026 é a prova.
+
+| Candidato | El Niño 23-24, longos ativos: dobro / razão / perigoso | El Niño 23-24, curtos acima do piso: dobro / perigoso | Teste, curtos: dobro | Pior caso, El Niño 23-24 e 2026 |
+|---|---|---|---|---|
+| **B, sem meia-vida (escolhido)** | 13,0% / 5,65 / **1,6%** | 64,9% / 27,4% | 61,5% | 80,3% e 94,0% |
+| B + meia-vida de 4 h | 39,0% / 2,80 / 3,3% | 58,8% / 36,2% | 64,6% | 80,3% e 94,0% |
+| B + 4 h, mata sem meia-vida | 18,7% / 4,79 / 3,3% | 64,7% / 29,1% | 63,0% | 80,3% e 94,0% |
+| Variante I (1,2 h) | 45,5% / 1,12 / **24,4%** | 44,7% / **52,6%** | 64,5% | 81,3% e 95,2% |
+| Variante I, mata sem meia-vida | 19,5% / 4,60 / 4,1% | 63,4% / 31,6% | 63,0% | 81,3% e 95,2% |
+
+Os longos ativos de 2023-24 são 123 pares; os curtos acima do piso, 481.
+
+**Prova (agosto a novembro de 2026) com o B:** curtos acima do piso com 73,5% dentro do dobro e 8,4% de erro perigoso (83 pares). Os longos ativos são só 4 pares, pouco para medir.
+
+**Teste inteiro com o B, pares curtos:**
+
+| Pares | Casos | Dentro do dobro | Razão | Erro perigoso |
+|---|---|---|---|---|
+| Todos | 871 | 61,5% | 1,21 | 12,9% |
+| Acima do piso | 469 | 72,5% | 0,91 | 19,6% |
+| Acima de 2 pisos | 157 | 62,4% | 0,65 | 37,6% |
+
+**Por que a meia-vida saiu:** ela levava os longos de 7,5% para 59,3% dentro do dobro, mas o teste do piso mostrou que isso vinha de reproduzir o ruído de posição. As faixas colapsavam: a de 12 h ficava só 18% maior que a de 3 h. Nos incêndios que andam de verdade, ela ficava curta.
+
+**O que o B diz em 6 e 12 h:** supõe que o fogo segue ativo o tempo todo, e anda 6,65 vezes o observado nos pares longos. Boa parte desse "observado" é o piso. Em ano de El Niño forte, é a suposição prudente.
+
+**Mesma história no documento da reconstituição** (`docs/pesquisa/reconstituicao-medida-agregada.md`, seção 3): de 69% a 77% das células novas entre passagens ficam a até cerca de 550 m do perímetro anterior, e a maior parte fora do setor do vento (53% a 55% de todas as novas, contra 14% a 23% a favor do vento). É um anel redondo de ruído de posição, e não uma frente puxada pelo vento, o mesmo piso que este documento mede pelo intervalo e pela mata.
+
+Próxima melhoria registrada, depois do concurso: a seca acumulada na mata (recomendação A8 de `docs/pesquisa/teses-e-artigos.md`). Uma chuva isolada não deveria devolver a barreira quando os 30 dias anteriores somam pouca chuva.
+
 ## Quantas vezes o conjunto de teste foi consultado
 
 Os números publicados são do conjunto de teste (casos de 07/2025 em diante), que nenhuma calibração usou para ajustar parâmetros. Mas ele foi **consultado** muitas vezes para comparar variantes, e cada consulta que leva a uma escolha deixa o número publicado um pouco mais otimista do que seria num conjunto nunca visto. Para o leitor julgar, a contagem até 22/11/2026:
@@ -398,12 +436,13 @@ Os números publicados são do conjunto de teste (casos de 07/2025 em diante), q
 | Meia-vida do enfraquecimento (sem, 2, 3, 4, 6, 8, 12 e 24 h) | 8 |
 | Modos da mata na tela (sempre úmida, automática, sempre seca) | 3 |
 | Pior caso (escalas do tempo, fogo mais rápido de ×1,5 a ×2,5, mata automática com e sem a borda, meia-vida nas variações e só no provável, variante I) | 16 |
-| **Total** | **38** |
+| Escolha final (5 candidatos, no teste e na seca de agosto a novembro de 2026) | 5 |
+| **Total** | **43** |
 
 **O que foi escolhido olhando o teste, e o que não:**
 - Os parâmetros de cada variante e a meia-vida de 4 h saíram do treino.
 - A escolha entre variantes usou o teste como desempate, sempre com uma regra escrita antes de medir (por exemplo, a regra de adoção da meia-vida).
 - O fator ×2 do pior caso e a meta de 80% foram fixados no treino.
 
-O número de 3 h subiu de 61,5% para 64,5% ao longo dessas escolhas, e o de 6 a 12 h, de 7,5% para 59,3%. Um conjunto de teste nunca consultado é a próxima validação: o **acompanhamento ao vivo** (`docs/pesquisa/acompanhamento-ao-vivo.md`) mede o motor em incêndios que ainda não aconteceram quando a projeção é gravada.
+Ao longo dessas escolhas, o número de 3 h chegou a 64,5% e o de 6 a 12 h, a 59,3%. A escolha final voltou ao B, com 61,5% e 7,5%, porque os números mais altos vinham em parte de reproduzir o piso de medida. Um conjunto de teste nunca consultado é a próxima validação: o **acompanhamento ao vivo** (`docs/pesquisa/acompanhamento-ao-vivo.md`) mede o motor em incêndios que ainda não aconteceram quando a projeção é gravada.
 
