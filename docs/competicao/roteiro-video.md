@@ -4,29 +4,48 @@ O vídeo mostra o produto funcionando e pesa no critério de comunicação (item
 
 **Quem narra:** o dono, em primeira pessoa, como oficial de bombeiros que combate fogo no lavrado. É o maior diferencial de comunicação do projeto. Não citar dados internos do CBMRR.
 
-**Números entre colchetes** saem da calibração e da tela no dia da gravação. Não gravar com número inventado.
+**Números da validação:** são os do motor congelado em 23/11 e estão em `src/motor/calibracao.json` (bloco `validacao`); a aba Confiança mostra os mesmos. Se o arquivo mudar por correção de defeito, este roteiro muda no mesmo commit. **Números entre colchetes** dependem do evento escolhido e saem da tela no dia da gravação. Não gravar com número inventado.
 
 | Tempo | Tela | Narração (rascunho) |
 |---|---|---|
-| 0:00 a 0:20 | Foto ou vídeo de fogo no lavrado; depois o mapa de Roraima com os eventos ativos do Censipam | "Em 2024 Roraima teve 2,5 milhões de hectares queimados, recorde. Eu sou bombeiro aqui, e quando o fogo começa a pergunta é uma só: para onde ele vai, e quem está no caminho?" |
-| 0:20 a 0:35 | Painel lateral; faixas de 3, 6 e 12 h | "O Propaga responde isso em segundos: projeta o avanço do fogo em 3, 6 e 12 horas, com dados abertos e a previsão do tempo de agora." |
-| 0:35 a 1:15 | Clique num evento ativo real do Censipam; a mancha aparece a partir da frente de fogo; mostrar o pior caso listrado | "Este é um incêndio ativo hoje, detectado por satélite. O Propaga parte da frente de fogo das últimas 24 horas, usa o vento e a umidade hora a hora, o tipo de vegetação do MapBiomas e o relevo do INPE. O sólido é o cenário provável; o listrado é o pior caso." |
-| 1:15 a 1:40 | Simular um ponto no lavrado e outro encostado na mata; trocar "mata úmida" por "mata seca" | "Roraima tem dois fogos. No lavrado, o capim queima rápido e o vento manda. Na mata, o fogo é rasteiro e lento, e só entra quando a serrapilheira seca. Veja a diferença." |
-| 1:40 a 2:10 | Lista "no caminho do fogo": localidade, terra indígena, vicinal, com horário; o carbono do lavrado | "E o mais importante para quem decide: o que está no caminho. Esta comunidade em cerca de [N] horas, esta terra indígena, esta vicinal. E [N] hectares de vegetação, o equivalente a [N] toneladas de carbono." |
-| 2:10 a 2:40 | Gráfico ou tabela da validação: casos reais, acerto antes e depois da calibração | "Não é chute. Calibramos o Propaga com incêndios reais de Roraima e testamos em 871 avanços de fogo que ele nunca tinha visto, comparando com o que os satélites viram depois. Calibrado, ele acerta o avanço dentro do dobro em 62% dos casos; sem calibrar, eram 28%. É apoio à decisão, não previsão exata, e a gente mostra o limite." |
-| 2:40 a 3:00 | Logo, link do repositório aberto, fontes | "Propaga: código aberto, dados abertos do INPE, Censipam, MapBiomas e FEMARH. O próximo passo é integrar o registro de combate dos bombeiros para o modelo aprender com cada ocorrência." |
+| 0:00 a 0:20 | Foto ou vídeo de fogo no lavrado; depois o mapa de Roraima com os eventos ativos do Censipam | "Em 2024 Roraima teve 2,5 milhões de hectares queimados, recorde. E 2026 é ano de El Niño forte de novo. Eu sou bombeiro aqui, e quando o fogo começa a pergunta é uma só: para onde ele vai, e quem está no caminho?" |
+| 0:20 a 0:35 | Painel lateral; faixas de 3, 6 e 12 h; ligar a camada Fogos pequenos e urbanos | "O Propaga responde isso em segundos: projeta o avanço do fogo em 3, 6 e 12 horas, com dados abertos e a previsão do tempo de agora. E mostra todo fogo que o satélite viu, inclusive o pequeno e o de dentro da cidade, que o painel oficial deixa de fora." |
+| 0:35 a 1:10 | Clique num evento ativo real do Censipam; a mancha aparece a partir da frente de fogo; mostrar o provável e o pior caso; ligar a imagem de satélite recente | "Este é um incêndio ativo hoje, detectado por satélite. O Propaga parte da frente de fogo das últimas 24 horas, usa o vento e a umidade hora a hora, a vegetação do MapBiomas e o relevo do INPE. O sólido é o cenário provável; o listrado é o pior caso. Por baixo, a imagem de satélite mais recente do lugar." |
+| 1:10 a 1:30 | Simular um ponto no lavrado e outro encostado na mata | "Roraima tem dois fogos. No lavrado, o capim queima rápido e o vento manda. Na mata, o fogo é rasteiro e mais lento, e entra quando a serrapilheira seca. Em ano de El Niño ela seca, e a mata queima." |
+| 1:30 a 1:55 | Lista "no caminho do fogo": localidade, terra indígena, vicinal, com a janela de chegada; pessoas e carbono | "E o mais importante para quem decide: o que está no caminho. Esta comunidade entre [hora mais cedo] e [hora provável], esta terra indígena, esta vicinal. A hora que vale para mandar a equipe é a mais cedo. E [N] hectares de vegetação, o equivalente a [N] toneladas de carbono." |
+| 1:55 a 2:15 | Modo Incêndios passados: abrir um evento da vitrine; a simulação anda ao lado dos perímetros que o satélite viu | "Dá para conferir com fogo que já aconteceu. Este incêndio é real: o Propaga anda de novo com o vento daquela época, e por cima aparece o que o satélite registrou em cada passagem." |
+| 2:15 a 2:45 | Aba Confiança: acerto antes e depois da calibração, acima do ruído do satélite, pior caso e o limite de 6 a 12 h | "Não é chute. Calibramos o Propaga com incêndios reais de Roraima e testamos em 871 avanços de fogo que ele nunca tinha visto. Até 3 horas, ele fica entre a metade e o dobro do avanço real em 62% dos casos; sem calibrar, eram 28%. Onde o avanço é maior que o erro do próprio satélite, 72%. E o pior caso alcançou o fogo real em 87% dos casos. De 6 a 12 horas o modelo exagera, e a tela diz isso. É apoio à decisão, não previsão exata." |
+| 2:45 a 3:00 | Logo, link do repositório aberto, fontes | "Propaga: código aberto, dados abertos do INPE, Censipam, MapBiomas e FEMARH. O próximo passo é o modelo aprender com o registro de combate de cada ocorrência." |
+
+## De onde vem cada número da narração
+
+| Dito no vídeo | Valor no `calibracao.json` | Observação |
+|---|---|---|
+| 871 avanços nunca vistos | `validacao.casos` | pares de satélite de até 3 h, de julho de 2025 em diante |
+| 62% entre a metade e o dobro | `validacao.dentroDoDobro` (0,6154) | |
+| 28% sem calibrar | `validacao.dentroDoDobroSemAjuste` (0,2836) | |
+| 72% acima do erro do satélite | `validacao.acimaDoPiso.dentroDoDobro` (0,7249) | 469 casos; o ruído de posição da borda é de 377 m |
+| 87% no pior caso | `validacao.piorCasoCobre` (0,8669) | 81% no treino; 94% nos casos de 2026 e 80% nos de 2023-24 |
+| De 6 a 12 h exagera | `validacao.longos` | 7% entre a metade e o dobro, razão mediana de 6,7 |
+
+Não dito, mas pronto para pergunta do júri: em 13% dos casos de até 3 h o provável ficou abaixo da metade do avanço real (`validacao.erroPerigoso`), e por isso a tela manda planejar pela hora mais cedo. O estado do El Niño tem a fonte em `docs/pesquisa/teses-e-artigos.md` (boletim da NOAA de 12/11/2026).
+
+**Pendente antes de gravar:** os "2,5 milhões de hectares queimados em 2024, recorde" ainda não têm fonte anotada no repositório. Achar a fonte aberta (por exemplo, MapBiomas Fogo ou INPE), anotar em `docs/dados/fontes.md` e acertar o número e a palavra "recorde" pelo que ela disser; sem fonte, a frase sai.
 
 ## Antes de gravar
 
-- [ ] Calibração concluída e número de acerto do teste na tela
+- [x] Calibração concluída e número de acerto do teste na tela
 - [ ] Um evento ativo real escolhido no dia, com algo no caminho do fogo
 - [ ] Um ponto de lavrado e um de borda de mata escolhidos e anotados (coordenadas)
+- [ ] Um evento da vitrine dos Incêndios passados escolhido (um dos 8 com cicatriz)
+- [ ] Animações do Windows ligadas (Configurações, Acessibilidade, Efeitos visuais, Efeitos de animação): com elas desligadas, o navegador pede movimento reduzido e a projeção não anima
 - [ ] Demo pública aberta numa janela anônima, sem erro no console
-- [ ] Fonte de cada número dito na narração anotada em `docs/`
+- [ ] Fonte de cada número dito na narração conferida na tabela acima
+- [ ] Fonte da área queimada de 2024 anotada em `docs/dados/fontes.md`, ou frase retirada
 
 ## Texto da submissão (rascunho)
 
 - **Nome:** Propaga
 - **Frase de apresentação:** Para onde o fogo vai em 3, 6 e 12 horas em Roraima, e quem está no caminho.
-- **Descrição:** O Propaga projeta o avanço de incêndios em Roraima a partir dos eventos de fogo ativos detectados por satélite (Censipam), da previsão do tempo hora a hora, do uso do solo do MapBiomas e do relevo do INPE. Trata os dois regimes de fogo do estado, o capim do lavrado e o sub-bosque da floresta, com modelos publicados e calibrados em [N] incêndios reais de 2023 a 2026. A cada simulação mostra o cenário provável e o pior caso, e lista as comunidades, terras indígenas, unidades de conservação e estradas que o fogo alcança, com a hora estimada, e a vegetação e o carbono em risco. Roda inteiro no navegador, com código e dados abertos. É apoio à decisão para brigadas, defesa civil e bombeiros.
+- **Descrição:** O Propaga projeta o avanço de incêndios em Roraima a partir dos fogos ativos detectados por satélite (Censipam), inclusive os pequenos e os urbanos que o painel oficial não mostra, da previsão do tempo hora a hora, do uso do solo do MapBiomas e do relevo do INPE. Trata os dois regimes de fogo do estado, o capim do lavrado e o sub-bosque da floresta, com modelos publicados e calibrados em 13.826 avanços de fogo medidos por satélite de 2023 a 2026. A cada simulação mostra o cenário provável e o pior caso, e lista as comunidades, terras indígenas, unidades de conservação e estradas que o fogo alcança, com a janela de chegada, e a vegetação e o carbono em risco. O modo Incêndios passados refaz um incêndio real com o tempo da época, ao lado do que o satélite registrou. A validação fica na tela: em 871 avanços nunca vistos, 62% entre a metade e o dobro do real até 3 horas (28% sem calibrar), e o pior caso alcançou o fogo em 87%; de 6 a 12 horas o modelo exagera, e a tela diz. Roda inteiro no navegador, com código e dados abertos. É apoio à decisão para brigadas, defesa civil e bombeiros.
 - **Trilha:** Meio ambiente e economia verde
