@@ -1209,3 +1209,18 @@ body[data-modo='passado'] #regua {
   color: var(--suave);
   font-size: 0.9rem;
 }
+
+.campo-da-camada {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 6px 28px;
+  color: var(--suave);
+  font-size: 0.84rem;
+}
+
+.campo-da-camada select {
+  padding: 5px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: #fff;
+}

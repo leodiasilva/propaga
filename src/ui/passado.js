@@ -62,9 +62,10 @@ function caixaDasObservacoes(observacoes) {
  * @param {{combustivel: string, relevo: string}} p.bases
  * @param {object} p.ajustes os de `src/motor/calibracao.json`
  * @param {(ativo: boolean) => void} p.aoMudarModo para a projeção sair de cena
+ * @param {() => void} [p.aoMostrarEvento] chamado quando um evento passa a ser mostrado (a imagem de satélite reavalia a data)
  * @returns {{ativo: boolean, abrir: () => void, fechar: () => void, carregar: (id: string) => Promise<void>}}
  */
-export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo }) {
+export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento }) {
   const $ = (id) => document.getElementById(id)
   const el = {
     botaoProjecao: $('modo-projecao'),
@@ -260,6 +261,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.resultado.hidden = false
     el.painel.classList.add('com-resultado')
     el.buscaArea.open = false // o resultado primeiro; a busca fica a um toque
+    aoMostrarEvento?.()
 
     garantirCamadas()
     mapa.getSource('passado-perimetros').setData({
@@ -453,6 +455,12 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   return {
     get ativo() {
       return ativo
+    },
+    /** O evento na tela: instantes (ms) da primeira e da última observação e o centro [lon, lat]; null sem evento. */
+    get evento() {
+      if (!ultimo) return null
+      const { observacoes, janela } = ultimo.dados
+      return { inicio: ultimo.inicio, fim: observacoes.at(-1).tempo, centro: [janela.centro.lon, janela.centro.lat] }
     },
     abrir,
     fechar,

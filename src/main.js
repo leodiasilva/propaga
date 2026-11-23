@@ -27,6 +27,8 @@ import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './u
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
+import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
+import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
 import { celulasUrbanasDe } from './fogos_pequenos.js'
 import { textoElNino, textoMeiaVida } from './ui/avisos.js'
@@ -79,6 +81,9 @@ const el = {
   fogosPequenos: $('fogos-pequenos'),
   fogosSozinhos: $('fogos-sozinhos'),
   fogosInfo: $('fogos-info'),
+  imagemSatelite: $('imagem-satelite'),
+  imagemComposicao: $('imagem-composicao'),
+  imagemInfo: $('imagem-info'),
   alertas: $('alertas'),
   focos: $('focos'),
   focosInfo: $('focos-info'),
@@ -434,7 +439,10 @@ const passado = criarModoPassado({
   dadosDoMapa: () => ({ meta, metaRelevo }),
   bases: { combustivel: BASE_COMBUSTIVEL, relevo: BASE_RELEVO },
   ajustes: calibracao.ajustes,
+  aoMostrarEvento: () => imagem.atualizar(),
   aoMudarModo: (ativo) => {
+    // a regra da imagem muda com o modo: em Passados ela só vale depois do início do evento
+    queueMicrotask(() => aplicarRegraDaImagem(imagem.estado))
     if (!ativo) {
       // na volta para a projeção, a ficha e o mapa refletem a origem escolhida antes
       if (origem) simularOrigem()
@@ -472,6 +480,8 @@ async function simularOrigemSemProtecao() {
   if (!origem || !meta) return
   const estaRodada = ++rodada
   const { geometrias, jaQueimado = [], ponto, texto } = prepararOrigem()
+  pontoDaOrigem = [ponto.lon, ponto.lat]
+  imagem.atualizar()
   el.origem.innerHTML = texto
   el.ficha.scrollTop = 0
   el.destaque.hidden = false
@@ -694,6 +704,24 @@ async function carregarPainel() {
 }
 
 const fogos = criarCamadaDeFogos({ mapa })
+
+// Imagem de satélite recente (Sentinel-2, Censipam): opcional, desligada por padrão, sem nenhuma
+// requisição enquanto desligada. Em Incêndios passados só aparece quando é posterior ao início do evento.
+let pontoDaOrigem = null
+function aplicarRegraDaImagem(estado) {
+  const evento = passado.evento
+  const { visivel, texto } = regraDaImagem(estado, { passado: passado.ativo, evento })
+  el.imagemInfo.textContent = texto
+  if (mapa.getLayer('imagem-satelite')) mapa.setLayoutProperty('imagem-satelite', 'visibility', visivel ? 'visible' : 'none')
+}
+const imagem = criarImagemDeSatelite({
+  mapa,
+  antesDe: () => (mapa.getLayer('eventos-area') ? 'eventos-area' : undefined),
+  lugar: () => (passado.ativo && passado.evento ? passado.evento.centro : pontoDaOrigem),
+  aoMudar: aplicarRegraDaImagem,
+})
+el.imagemSatelite.addEventListener('change', () => (el.imagemSatelite.checked ? imagem.ligar() : imagem.desligar()))
+el.imagemComposicao.addEventListener('change', () => imagem.trocar(el.imagemComposicao.value))
 
 /** Fogos pequenos e urbanos: as detecções dos satélites que não viraram evento no Painel do Fogo. */
 async function carregarFogosPequenos() {

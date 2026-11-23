@@ -93,6 +93,18 @@
             Onde as pessoas moram (Censo 2022)
           </label>
           <label class="chave">
+            <input id="imagem-satelite" type="checkbox" />
+            Imagem de satélite recente (Sentinel-2, Censipam)
+          </label>
+          <label class="campo-da-camada">
+            Composição
+            <select id="imagem-composicao">
+              <option value="sentinel_swir" selected>Fogo: queimado escuro, frente acesa (20 m)</option>
+              <option value="sentinel_tci">Cor verdadeira (10 m)</option>
+            </select>
+          </label>
+          <p id="imagem-info" class="nota"></p>
+          <label class="chave">
             <input id="uso-do-solo" type="checkbox" checked />
             Uso do solo
           </label>
@@ -253,6 +265,7 @@
         <li>Unidades de saúde: CNES, Ministério da Saúde.</li>
         <li>Linhas de transmissão: Webmap da EPE.</li>
         <li>Limite estadual: IBGE. Carbono do lavrado: Barbosa e Fearnside (2005).</li>
+        <li>Imagem de satélite recente (camada opcional): Sentinel-2, Copernicus, processada pelo Censipam (Painel do Fogo), pelo serviço WMS do painel.</li>
         <li>Mapa-base: OpenFreeMap, com dados do OpenStreetMap.</li>
       </ul>
       <p class="nota">Código aberto, licença MIT. Os dados seguem a licença de cada fonte. A grade de combustível, que inclui o PRODES e o DETER, é distribuída sob a licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener" style="color: inherit">CC BY-SA 4.0</a>. Feito para o Hack Brasil 2026.</p>
