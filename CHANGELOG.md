@@ -2,6 +2,7 @@
 
 ## 23/11/2026
 
+- Cronograma (`docs/competicao/cronograma.md`): frentes do motor, da reconstituição, do Sentinel-2 e da pesquisa de teses marcadas como encerradas, e seção nova com o que falta até o congelamento de 27/11, em ordem de prioridade.
 - Motor congelado na variante B, sem meia-vida, pela escolha final fixada antes de medir: menor erro perigoso (simulado abaixo da metade do observado) nos pares longos ativos da seca de El Niño de 2023-24 (1,6%, contra 24,4% da variante I). O teste do piso mostrou que o perímetro do satélite tem um ruído de posição de cerca de 377 m (percentil 90 de 801 m) e que 82% dos pares curtos de teste ficam abaixo de dois pisos. Nos pares curtos acima do piso, o B acerta 72% dentro do dobro, com 20% de erro perigoso; na seca de agosto a novembro de 2026, 73,5% e 8,4%. A meia-vida (de 4 h e de 1,2 h, adotada em caráter provisório em 22/11) foi retirada: melhorava o número reproduzindo o ruído. O `calibracao.json` ganhou os campos do piso, do erro perigoso e da temporada atual, e o README conta o limite de 6 a 12 h como é. A seca acumulada na mata (A8) fica para depois do concurso.
 
 ## 22/11/2026

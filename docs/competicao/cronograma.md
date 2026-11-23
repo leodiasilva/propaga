@@ -20,7 +20,7 @@
 
 ## Frentes abertas em 22/11
 
-Trabalho em paralelo, com uma sessão por frente. Situação em 22/11, 18h40.
+Trabalho em paralelo, com uma sessão por frente. Situação em 23/11, 10h. O que falta até o congelamento está na seção seguinte.
 
 | Frente | Pronto quando | Situação |
 |---|---|---|
@@ -28,11 +28,26 @@ Trabalho em paralelo, com uma sessão por frente. Situação em 22/11, 18h40.
 | Camadas do mapa-base | Rios, igarapés e estradas visíveis sobre o uso do solo | **encerrada** |
 | Registros de combate na calibração ([ADR 0005](../produto/decisoes/0005-dados-de-combate-na-calibracao.md)) | Teste de valor com critérios fixados antes | **encerrada:** resultado negativo; a ADR continua não adotada |
 | Ensaio de jurado | Demo aberta do zero, nos dois modos, no computador e no celular, com a lista de defeitos | **feito** numa cópia isolada. As três falhas de rede (bloco que falha e fica guardado, bloco ausente devolvido como página, busca sem tempo-limite) foram corrigidas com teste. Dos defeitos de tela, os cinco que confundem estão corrigidos; o polimento vai até 26/11. Falta repetir na demo hospedada |
-| Reconstituição de incêndios passados ([desenho](../produto/reconstituicao.md), [ADR 0006](../produto/decisoes/0006-reconstituicao-por-passagem.md)) | Critérios do desenho | **em andamento:** núcleo, catálogo, busca por ID e por dia, modo na tela, medida agregada em 300 eventos sorteados e 8 eventos de vitrine com cicatriz do Sentinel-2. Faltam o polimento e o recálculo das medidas com o motor congelado |
-| Motor: projeção de 6 e 12 h | Só entra o que baixar o erro de teste, pela regra fixada antes | **em andamento:** meia-vida do fogo adotada; em teste, se o avanço observado entre passagens é um piso de medida do satélite, o que decide os ajustes finais. Os números congelam em 24/11 |
-| Sentinel-2 do Painel do Fogo ([estudo](../pesquisa/sentinel2-painel-do-fogo.md)) | Dizer onde as camadas servem, com teste real | **estudo feito:** a camada só guarda a imagem mais recente; serve para o fogo de agora, não para o passado. Em andamento: a camada opcional de imagem recente no mapa |
-| Teses, dissertações e artigos ([documento](../pesquisa/teses-e-artigos.md)) | Dez perguntas respondidas com fonte conferida | **feito;** em revisão pela condição de El Niño, porque medida de ano normal não vale como teto nem como limiar |
+| Reconstituição de incêndios passados ([desenho](../produto/reconstituicao.md), [ADR 0006](../produto/decisoes/0006-reconstituicao-por-passagem.md)) | Critérios do desenho | **feito:** núcleo, catálogo, busca por ID e por dia, modo na tela, 8 eventos de vitrine com cicatriz do Sentinel-2, polimento do ensaio e medida agregada recalculada com o motor congelado. Falta a vitrine abrir sem o Censipam (ver abaixo) |
+| Motor: projeção de 6 e 12 h | Só entra o que baixar o erro de teste, pela regra fixada antes | **encerrada em 23/11:** motor congelado na variante B, sem meia-vida. O avanço observado entre passagens tem um piso de medida do satélite (377 m), e a projeção de 6 a 12 h continua exagerando; a tela e o README dizem esse limite. Só entra correção de defeito |
+| Sentinel-2 do Painel do Fogo ([estudo](../pesquisa/sentinel2-painel-do-fogo.md)) | Dizer onde as camadas servem, com teste real | **estudo feito:** a camada só guarda a imagem mais recente; serve para o fogo de agora, não para o passado. A camada de imagem recente está na tela e as imagens dos eventos ficam guardadas em disco. A mesma frente levantou os [fogos pequenos e urbanos](../pesquisa/fogos-pequenos-e-urbanos.md), que viraram camada. **Encerrada** |
+| Teses, dissertações e artigos ([documento](../pesquisa/teses-e-artigos.md)) | Dez perguntas respondidas com fonte conferida | **encerrada:** revista pela condição de El Niño (medida de ano normal não vale como teto nem como limiar) |
 | Mapa de probabilidade na GPU | Viável até 26/11 | **fica para depois do concurso:** o motor em PyTorch dá o mesmo resultado que o do navegador ([motor-gpu.md](../pesquisa/motor-gpu.md)), mas é cerca de 30 vezes mais lento por caso |
+
+## O que falta até o congelamento (27/11)
+
+Em ordem de prioridade, em 23/11.
+
+| # | O quê | Pronto quando |
+|---|---|---|
+| 1 | Vitrine dos incêndios passados abrindo sem o Censipam | Os 8 eventos abrem com a rede do Censipam bloqueada, com o rótulo da data dos dados guardados |
+| 2 | Segundo ensaio de jurado | Demo aberta do zero numa cópia isolada, nos dois modos, no computador e no celular, sem defeito que confunda |
+| 3 | Roteiro do vídeo e texto da submissão | Números iguais aos do `calibracao.json` e recursos novos citados |
+| 4 | Limpeza da árvore antes de publicar | Nada de rascunho, sobra ou texto interno na árvore final; histórico mantido |
+| 5 | Publicação e teste da demo hospedada | Link aberto sem login em janela anônima e no celular. Espera a ordem do dono |
+| 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado |
+| 7 | Tempo de abertura medido | Medido com a máquina quieta e anotado |
+| 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário |
 
 ## Dados reais
 
