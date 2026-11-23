@@ -22,7 +22,7 @@ import { noCaminhoDoFogo, pessoasNaArea } from './impacto.js'
 import { comportamento, fatorDeAtividade } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE, FLORESTA } from './motor/parametros.js'
-import { textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
+import { blocosDaValidacaoRecente, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
 import { FUSO, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
@@ -134,6 +134,10 @@ if (matchMedia('(pointer: coarse)').matches) {
 }
 
 el.cenarios.textContent = textoDosCenarios(calibracao)
+// ruído de medida do satélite, erro que manda a equipe tarde e temporada atual: tudo lido do calibracao.json
+$('validacao-recente').innerHTML = blocosDaValidacaoRecente(calibracao)
+  .map(({ titulo, texto }) => `<p class="validacao"><strong>${titulo}</strong> ${texto}</p>`)
+  .join('')
 // frases que dependem de um ajuste ou de uma data: lidas de um lugar só (src/ui/avisos.js)
 const frase = textoMeiaVida(calibracao.ajustes?.decaimento?.meiaVidaHoras)
 $('limite-meia-vida').textContent = frase

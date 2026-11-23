@@ -60,3 +60,70 @@ export function textoDosHorizontes(calibracao) {
     `De ${l.horas} h: ${pct(l.dentroDoDobro)} (${l.casos.toLocaleString('pt-BR')} casos).${exagero}`
   )
 }
+
+const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
+const quantos = (n, singular, plural) => `${numero.format(n)} ${n === 1 ? singular : plural}`
+const ok = (x) => typeof x === 'number' && Number.isFinite(x)
+
+/**
+ * O que a validação recente diz, em linguagem de quem combate o fogo: o acerto
+ * acima do ruído de medida do satélite, o erro que manda a equipe chegar tarde
+ * e o resultado da temporada atual. Tudo lido do `calibracao.json`; o que não
+ * estiver lá não aparece.
+ * @returns {{titulo: string, texto: string}[]}
+ */
+export function blocosDaValidacaoRecente(calibracao) {
+  const v = calibracao?.validacao ?? {}
+  const blocos = []
+
+  const piso = v.pisoDeMedida
+  const acima = v.acimaDoPiso
+  if (ok(piso?.metros) && ok(acima?.casos) && ok(acima?.dentroDoDobro)) {
+    const curtos = ok(piso.fracaoCurtosAbaixoDe2Pisos)
+      ? `, e ${pct(piso.fracaoCurtosAbaixoDe2Pisos)} dos avanços curtos (de 1 a 2 h) ficam abaixo do dobro desse erro`
+      : ''
+    const ate = ok(piso.p90Metros) ? ` (em 90% dos casos, até ${numero.format(piso.p90Metros)} m)` : ''
+    const razao = ok(acima.razaoMediana) ? `, com mediana de ${numero.format(acima.razaoMediana)} vez do real` : ''
+    blocos.push({
+      titulo: 'Acima do ruído do satélite.',
+      texto:
+        `O satélite mede a borda do fogo com erro da ordem de ${numero.format(piso.metros)} m${ate}: avanços menores que isso não dizem se o modelo acertou${curtos}. ` +
+        `Olhando só os ${quantos(acima.casos, 'avanço', 'avanços')} acima desse ruído, o avanço simulado ficou entre a metade e o dobro do real em ${pct(acima.dentroDoDobro)} dos casos${razao}.`,
+    })
+  }
+
+  if (ok(v.erroPerigoso)) {
+    const acimaDoRuido = ok(acima?.erroPerigoso) ? ` Acima do ruído do satélite, a parcela é de ${pct(acima.erroPerigoso)}.` : ''
+    blocos.push({
+      titulo: 'O erro que manda a equipe tarde.',
+      texto:
+        `Em ${pct(v.erroPerigoso)} dos casos o avanço provável ficou abaixo da metade do avanço real: é o erro que faz a equipe chegar tarde.${acimaDoRuido} ` +
+        'Por isso, planeje pela hora mais cedo (o pior caso), e não só pela hora provável.',
+    })
+  }
+
+  const t = v.temporadaAtual
+  if (ok(t?.curtosAcimaDoPiso?.casos)) {
+    const c = t.curtosAcimaDoPiso
+    const longos =
+      ok(t.longosAtivos?.casos)
+        ? ` Avanços longos com o fogo ativo: ${quantos(t.longosAtivos.casos, 'caso', 'casos')}${t.longosAtivos.nota ? `, ${t.longosAtivos.nota}` : ''}.`
+        : ''
+    blocos.push({
+      titulo: 'Nesta temporada.',
+      texto:
+        `${t.periodo ? `De ${t.periodo}: ` : ''}em ${quantos(c.casos, 'avanço curto', 'avanços curtos')} acima do ruído do satélite, ` +
+        `${pct(c.dentroDoDobro)} ficaram entre a metade e o dobro do real e ${pct(c.erroPerigoso)} abaixo da metade.${longos}`,
+    })
+  }
+
+  const elNino = v.piorCasoElNino
+  if (elNino && Object.keys(elNino).length > 0) {
+    const partes = Object.entries(elNino).map(([periodo, x]) => `${pct(x)} dos casos de ${periodo}`)
+    blocos.push({
+      titulo: 'El Niño.',
+      texto: `O pior caso alcançou o avanço real em ${partes.join(' e em ')}.`,
+    })
+  }
+  return blocos
+}
