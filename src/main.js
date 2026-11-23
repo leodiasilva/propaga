@@ -22,7 +22,7 @@ import { noCaminhoDoFogo, pessoasNaArea } from './impacto.js'
 import { comportamento, fatorDeAtividade } from './motor/taxa.js'
 import { areaQueimadaHa } from './motor/propagacao.js'
 import { CLASSE, FLORESTA } from './motor/parametros.js'
-import { blocosDaValidacaoRecente, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
+import { blocosDaValidacaoRecente, textoDaApresentacao, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
 import { FUSO, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, textoDaCabeca } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
@@ -151,11 +151,11 @@ if (textoHorizontes) paragrafoHorizontes.textContent = textoHorizontes
 else paragrafoHorizontes.hidden = true
 
 // antes da primeira simulação, a ficha mostra quanto o modelo acerta
-const v = calibracao.validacao
-if (v?.casos) {
-  el.apresentacao.innerHTML = `<p><span class="numero">${Math.round(100 * v.dentroDoDobro)}%</span></p>
-    <p>dos avanços simulados ficaram entre a metade e o dobro do real, em ${v.casos.toLocaleString('pt-BR')} avanços de fogo
-    vistos por satélite em Roraima que a calibração não viu. Sem a calibração, eram ${Math.round(100 * v.dentroDoDobroSemAjuste)}%.</p>`
+// o número grande é o do recorte acima do erro de posição do satélite, com o total ao lado (ver src/validacao.js)
+const apresentacao = textoDaApresentacao(calibracao)
+if (apresentacao) {
+  el.apresentacao.innerHTML = `<p><span class="numero">${apresentacao.numero}</span></p>
+    <p>${apresentacao.texto}</p>`
   el.apresentacao.hidden = false
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blocosDaValidacaoRecente, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
+import { blocosDaValidacaoRecente, textoDaApresentacao, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
 
 describe('textoDaValidacao', () => {
   it('descreve o teste com o número de casos e o acerto antes e depois', () => {
@@ -16,6 +16,74 @@ describe('textoDaValidacao', () => {
       validacao: { desde: '2025-07-01', maxHoras: 3, casos: 871, dentroDoDobro: 0.6, dentroDoDobroSemAjuste: 0.3, condicaoDaMata: 'seca' },
     })
     expect(comMata).toContain('com a mata em condição de queimar.')
+  })
+
+  describe('com o recorte acima do ruído do satélite, o número de destaque é o dele', () => {
+    // arquivo de mentira: nenhum número daqui vem do calibracao.json de verdade
+    const comRecorte = {
+      validacao: {
+        desde: '2025-07-01',
+        maxHoras: 3,
+        casos: 900,
+        dentroDoDobro: 0.61,
+        dentroDoDobroSemAjuste: 0.29,
+        condicaoDaMata: 'seca',
+        pisoDeMedida: { metros: 350 },
+        acimaDoPiso: { casos: 450, dentroDoDobro: 0.73 },
+      },
+    }
+
+    it('o texto da aba abre com o recorte e traz o total e o sem calibrar na mesma frase', () => {
+      const t = textoDaValidacao(comRecorte)
+      expect(t).toContain('Em 73% dos avanços que o satélite consegue medir')
+      expect(t).toContain('(450 casos acima do erro de posição de 350 m)')
+      expect(t).toContain('Contando todos os 900 casos, 61%; sem calibrar, 29%')
+      expect(t.indexOf('73%')).toBeLessThan(t.indexOf('61%'))
+      expect(t).toContain('mata em condição de queimar')
+    })
+
+    it('a apresentação põe o recorte no número grande e o total ao lado', () => {
+      const a = textoDaApresentacao(comRecorte)
+      expect(a.numero).toBe('73%')
+      expect(a.texto).toContain('dos avanços que o satélite consegue medir')
+      expect(a.texto).toContain('450 casos acima do erro de posição de 350 m')
+      expect(a.texto).toContain('Contando todos os 900 avanços')
+      expect(a.texto).toContain('61%')
+      expect(a.texto).toContain('sem calibrar, 29%')
+    })
+
+    it('o acerto até 3 h abre com o recorte e mantém o total ao lado', () => {
+      const t = textoDosHorizontes({
+        validacao: { ...comRecorte.validacao, longos: { horas: '6 a 12', casos: 1870, dentroDoDobro: 0.075, razaoMediana: 6.65 } },
+      })
+      expect(t).toContain('Até 3 h: 73% acima do erro de posição do satélite (61% contando todos os 900 casos)')
+      expect(t).toContain('De 6 a 12 h: 8% (1.870 casos)')
+    })
+
+    it('sem acimaDoPiso (ou sem o piso de medida), vale o comportamento antigo: o total na frente', () => {
+      for (const cortar of ['acimaDoPiso', 'pisoDeMedida']) {
+        const v = { ...comRecorte.validacao }
+        delete v[cortar]
+        const t = textoDaValidacao({ validacao: v })
+        expect(t).toContain('Em 61% deles')
+        expect(t).not.toContain('73%')
+        const a = textoDaApresentacao({ validacao: v })
+        expect(a.numero).toBe('61%')
+        expect(a.texto).toContain('Sem a calibração, eram 29%')
+        expect(textoDosHorizontes({ validacao: { ...v, longos: { horas: '6 a 12', casos: 10, dentroDoDobro: 0.1, razaoMediana: 1 } } })).toContain('Até 3 h: 61%')
+      }
+    })
+
+    it('nada de número fixo: outro arquivo, outros números', () => {
+      const outro = { validacao: { ...comRecorte.validacao, acimaDoPiso: { casos: 12, dentroDoDobro: 0.5 } } }
+      expect(textoDaApresentacao(outro).numero).toBe('50%')
+      expect(textoDaValidacao(outro)).toContain('(12 casos acima')
+    })
+
+    it('sem validação, a apresentação não aparece', () => {
+      expect(textoDaApresentacao({})).toBeNull()
+      expect(textoDaApresentacao({ validacao: {} })).toBeNull()
+    })
   })
 
   it('a nota dos cenários diz quanto o pior caso cobriu nos testes', () => {
@@ -64,13 +132,15 @@ describe('validação recente: ruído de medida, erro perigoso e temporada', () 
   const blocos = blocosDaValidacaoRecente(calibracao)
   const texto = (titulo) => blocos.find((b) => b.titulo.startsWith(titulo))?.texto ?? ''
 
-  it('explica o ruído de medida do satélite e o acerto acima dele', () => {
-    const t = texto('Acima do ruído')
+  it('explica o ruído de medida do satélite sem repetir o acerto que já está no topo', () => {
+    const t = texto('Por que o recorte')
     expect(t).toContain('400 m')
     expect(t).toContain('900 m')
     expect(t).toContain('100 avanços')
-    expect(t).toContain('70%')
     expect(t).toContain('50%') // parcela dos avanços curtos que ficam no ruído
+    expect(t).toContain('0,9 vez do real')
+    expect(t).not.toContain('70%') // o acerto acima do ruído está no destaque, não aqui
+    expect(t).not.toContain('entre a metade e o dobro')
   })
 
   it('liga o erro que manda a equipe tarde à orientação de planejar pela hora mais cedo', () => {
