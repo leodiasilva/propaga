@@ -15,6 +15,21 @@ Rodada em 22/11/2026 por `scripts/reconstituicao/medida_agregada.mjs`: **300 eve
 
 O fogo real ficou **entre o típico e o livre** (velocidade) em apenas **33 de 297 eventos (11%)**.
 
+## Atualização de 23/11/2026: motor congelado (`calibracao.json` do commit 59d6eb5)
+
+O motor foi congelado sem meia-vida (variante B). Com isso o cenário provável deixa de ser "fogo típico com noite e combate" e passa a supor o fogo ativo o tempo todo, e as duas leituras da reconstituição (fogo típico e fogo livre) viram uma só. Rodada de novo na mesma amostra (300 eventos, semente 20261122, todos reconstituídos), com o hash dos ajustes gravado no resultado.
+
+| Medida (mediana; 25% a 75%) | Antes (`cf9dc25`, meia-vida de 4 h): típico | Antes: livre | **Agora (`59d6eb5`, sem meia-vida)** |
+|---|---|---|---|
+| Erro de hora, h | 0,00 (0,00 a 4,05) | 0,09 (0,00 a 4,96) | **0,09 (0,00 a 4,96)** |
+| Ordem de chegada (tau-b) | 0,47 (0,27 a 0,62) | 0,41 (0,22 a 0,59) | **0,41 (0,22 a 0,59)** |
+| Área nova simulada ÷ observada | 0,32 (0,07 a 0,91) | 0,51 (0,17 a 1,05) | **0,51 (0,17 a 1,05)** |
+| Área nova observada coberta a tempo | 21% (7% a 47%) | 34% (14% a 61%) | **34% (14% a 61%)** |
+
+- **O resultado de agora é igual ao do antigo "fogo livre":** as velocidades por classe da variante B coincidem com as de `cf9dc25`, então tirar a meia-vida leva exatamente a essa leitura.
+- **"O fogo real ficou entre as duas leituras" deixa de existir:** com uma leitura só não há duas para comparar. O campo `entreAsDuas` do arquivo publicado (12 de 297) compara a razão com 1 e não tem esse significado; a ficha não o usa.
+- **A leitura da seção seguinte vale do mesmo jeito:** a razão mede cobertura de área dentro da área de influência, não velocidade, e o ruído de posição do perímetro continua dominando a "área nova". Os números de diagnóstico (itens 1, 1b e 2) foram medidos com `cf9dc25` e ficam como estão; sem meia-vida, o avanço da cabeça sem domínio é o do antigo "fogo livre" (5,83 a 6,04 em 6 a 12 h).
+
 ## O que cada medida mede, e por que as duas diferem
 
 A validação longa da calibração (`src/motor/calibracao.json`, `validacao.longos`) mede o **avanço da cabeça**: a maior distância que o fogo simulado anda a partir do perímetro, dividida pela observada. Sem o limite da área de influência, o motor **exagera**: 6,65 sem a meia-vida e 2,87 com ela, em pares de 6 a 12 h.

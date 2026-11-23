@@ -14,11 +14,12 @@
 // Saída: dados/trabalho/medida_agregada.json (tudo) e
 //        public/dados/reconstituicao/medida_agregada.json (só o resumo, para a tela)
 
+import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { resumirAgregada, sortear } from '../../src/reconstituicao/agregada.js'
-import { rodarEvento } from './lib.mjs'
+import { lerAjustes, rodarEvento } from './lib.mjs'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CATALOGO = join(RAIZ, 'public', 'dados', 'reconstituicao', 'catalogo.json')
@@ -35,10 +36,14 @@ globalThis.fetch = (url, opcoes) => buscarOriginal(url, { signal: AbortSignal.ti
 const catalogo = JSON.parse(readFileSync(CATALOGO, 'utf8'))
 const ids = sortear(catalogo.eventos.map((e) => e[0]), quantos, semente)
 
-let estado = { semente, quantos, resultados: [], excluidos: [] }
+// com que versão dos ajustes do motor os números saem (para não misturar com uma recalibração)
+const ajustesCommit = execSync('git log -1 --format=%h -- src/motor/calibracao.json', { cwd: RAIZ, encoding: 'utf8' }).trim()
+const meiaVidaHoras = lerAjustes().decaimento?.meiaVidaHoras ?? null
+
+let estado = { semente, quantos, ajustesCommit, resultados: [], excluidos: [] }
 if (existsSync(COMPLETO)) {
   const anterior = JSON.parse(readFileSync(COMPLETO, 'utf8'))
-  if (anterior.semente === semente && anterior.quantos === quantos) estado = anterior
+  if (anterior.semente === semente && anterior.quantos === quantos && anterior.ajustesCommit === ajustesCommit) estado = anterior
 }
 const feitos = new Set([...estado.resultados.map((r) => r.id), ...estado.excluidos.map((e) => e.id)])
 
@@ -76,6 +81,8 @@ for (const e of estado.excluidos) {
 const publico = {
   gerado: new Date().toISOString().slice(0, 10),
   semente,
+  ajustesCommit,
+  meiaVidaHoras,
   sorteados: ids.length,
   reconstituidos: estado.resultados.length,
   excluidos: motivos,
