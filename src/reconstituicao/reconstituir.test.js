@@ -69,7 +69,8 @@ describe('resumirLeitura', () => {
   it('resume cada segmento sem levar os vetores da grade', () => {
     const { leituras } = reconstituir({ observacoes, janela, classes: classes(), climas })
     const resumo = resumirLeitura(leituras.tipico)
-    expect(resumo.rotulo).toBe('Fogo típico')
+    // sem meia-vida nos ajustes, a leitura é uma só: o cenário provável
+    expect(resumo.rotulo).toBe('Provável')
     expect(resumo.medidas).toEqual(leituras.tipico.medidas)
     expect(resumo.segmentos).toHaveLength(2)
     expect(resumo.segmentos[0]).toMatchObject({ k: 1, de: 0, ate: 3 * HORA, horas: 3 })
@@ -111,6 +112,21 @@ describe('as duas partes, em separado', () => {
     expect(m.tipico.rotulo).toBe('Fogo típico')
     expect(m.livre.rotulo).toBe('Fogo livre')
     expect(m.continua).toBeUndefined()
+  })
+
+  it('sem meia-vida nos ajustes, as duas leituras são a mesma e vêm marcadas como iguais', () => {
+    const m = reconstituirMedidas({ ...entrada(), ajustes: {} })
+    expect(m.igual).toBe(true)
+    expect(m.livre).toBe(m.tipico)
+    expect(m.tipico.rotulo).toBe('Provável')
+  })
+
+  it('com meia-vida nos ajustes, são duas leituras diferentes, e o código segue preparado para elas', () => {
+    const m = reconstituirMedidas(entrada())
+    expect(m.igual).toBe(false)
+    expect(m.livre).not.toBe(m.tipico)
+    expect(m.tipico.rotulo).toBe('Fogo típico')
+    expect(m.livre.rotulo).toBe('Fogo livre')
   })
 
   it('juntas, dão o mesmo que o cálculo completo', () => {

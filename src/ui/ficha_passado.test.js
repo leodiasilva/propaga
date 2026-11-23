@@ -110,6 +110,15 @@ describe('htmlMedidas', () => {
     }
   })
 
+  it('com uma leitura só, mostra uma coluna e não fala em fogo típico nem em fogo livre', () => {
+    const unica = { rotulo: 'Provável', medidas: leituras.tipico.medidas }
+    const html = htmlMedidas({ tipico: unica, livre: unica, igual: true })
+    expect(html.match(/<td>/g)).toHaveLength(4)
+    expect(html).toContain('Provável')
+    expect(html).toContain('3,6 h')
+    expect(html).not.toMatch(/Fogo típico|Fogo livre/)
+  })
+
   it('não promete que o fogo real fica entre as duas leituras', () => {
     expect(htmlMedidas(leituras)).not.toMatch(/costuma ficar entre/)
   })
@@ -178,6 +187,13 @@ describe('htmlAgregada', () => {
     expect(html).toContain('11%')
     expect(html).toContain('área nova simulada ÷ observada')
     expect(html).not.toMatch(/devagar|lento/)
+  })
+
+  it('se as duas medianas são a mesma (uma leitura só), não fala de típico, livre nem de "entre os dois"', () => {
+    const igual = { ...agregada, medidas: { tipico: { razaoDeVelocidade: { mediana: 0.4 } }, livre: { razaoDeVelocidade: { mediana: 0.4 } } } }
+    const html = htmlAgregada(igual)
+    expect(html).toContain('0,40×')
+    expect(html).not.toMatch(/fogo típico|fogo livre|entre os dois/)
   })
 
   it('sem o arquivo da amostra, não escreve nada', () => {

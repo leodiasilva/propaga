@@ -44,7 +44,8 @@ export function reconstituir({ observacoes, janela, classes, elevacao, climas, a
     const segmentos = corridaPorPassagem({ observacoes, janela, classes, elevacao, climas, dominio, ajustes: ajustesDaLeitura })
     return { rotulo, segmentos, medidas: medir({ segmentos, observacoes, observada }) }
   }
-  const tipico = ler('Fogo típico', ajustes)
+  // com meia-vida nos ajustes há duas leituras (fogo típico e fogo livre); sem ela, é uma só, o cenário provável
+  const tipico = ler(ajustes.decaimento ? 'Fogo típico' : 'Provável', ajustes)
   const livre = ajustes.decaimento ? ler('Fogo livre', semDecaimento(ajustes)) : tipico
   return { dominio, observada, leituras: { tipico, livre } }
 }
@@ -103,11 +104,14 @@ export function reconstituirContinua(entrada) {
 /**
  * As medidas: as duas leituras a cada passagem, resumidas. É a parte pesada
  * (uma corrida por passagem, duas vezes), por isso vem depois da animação.
- * @returns {{tipico: object, livre: object}}
+ * @returns {{tipico: object, livre: object, igual: boolean}} `igual`: sem meia-vida nos ajustes, as duas leituras são a
+ *   mesma e a tela mostra uma só
  */
 export function reconstituirMedidas(entrada) {
   const { leituras } = reconstituir(entrada)
-  return { tipico: resumirLeitura(leituras.tipico), livre: resumirLeitura(leituras.livre) }
+  const tipico = resumirLeitura(leituras.tipico)
+  const igual = leituras.livre === leituras.tipico
+  return { tipico, livre: igual ? tipico : resumirLeitura(leituras.livre), igual }
 }
 
 /** Tudo de uma vez: a corrida contínua e as medidas. */

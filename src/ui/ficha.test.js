@@ -64,8 +64,8 @@ describe('destaque', () => {
     const html = htmlDestaque({ itens: lista, inicio: INICIO, areaHa12: 100 })
     expect(html).toContain('Terra Indígena X')
     expect(html).toContain('a partir de 3 h 20')
-    expect(html).toContain('se o fogo seguir livre')
-    expect(html).toContain('fora do cenário típico em 12 h')
+    expect(html).toContain('no pior caso')
+    expect(html).toContain('fora do cenário provável em 12 h')
     expect(html).not.toContain('Nada mapeado')
   })
 
@@ -85,14 +85,14 @@ describe('destaque', () => {
 describe('chegada como janela', () => {
   const item = (minutos, minutosLivre, extra = {}) => ({ nome: 'X', tipo: 'Escola', minutos, minutosLivre, ...extra })
 
-  it('dá a hora mais cedo primeiro, com o fogo livre e o fogo típico', () => {
+  it('dá a hora mais cedo primeiro, com o pior caso e o provável', () => {
     const t = textoDaChegada(item(300, 120), INICIO)
-    expect(t).toBe('entre 2 h (se o fogo seguir livre) e 5 h (fogo típico)')
+    expect(t).toBe('entre 2 h (no pior caso) e 5 h (provável)')
     expect(t.indexOf('2 h')).toBeLessThan(t.indexOf('5 h'))
   })
 
   it('na lista abreviada, a legenda vem uma vez no topo', () => {
-    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('entre 2 h (livre) e 5 h (típico)')
+    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('entre 2 h (pior) e 5 h (provável)')
   })
 
   it('se as duas horas coincidem, mostra uma só, com o relógio', () => {
@@ -100,10 +100,10 @@ describe('chegada como janela', () => {
     expect(textoDaChegada(item(300, 303), INICIO)).toBe('em 5 h, às 19h00')
   })
 
-  it('se o provável não alcança em 12 h, diz a partir de quando, se o fogo seguir livre', () => {
+  it('se o provável não alcança em 12 h, diz a partir de quando, no pior caso', () => {
     const t = textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO)
-    expect(t).toBe('a partir de 2 h, se o fogo seguir livre; fora do cenário típico em 12 h')
-    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('a partir de 2 h (livre); fora do típico em 12 h')
+    expect(t).toBe('a partir de 2 h, no pior caso; fora do cenário provável em 12 h')
+    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('a partir de 2 h (pior); fora do provável em 12 h')
   })
 
   it('o que já está na área do fogo continua assim', () => {
@@ -148,8 +148,8 @@ describe('fundirCenarios', () => {
 describe('lista com janela e pessoas em dupla', () => {
   it('a lista mostra a janela abreviada e a legenda uma vez', () => {
     const html = htmlCaminho({ itens: [{ nome: 'Vila', tipo: 'Localidade', minutos: 300, minutosLivre: 120 }], vegetacao: { lavradoHa: 0, florestaHa: 0 }, pessoas: null }, INICIO)
-    expect(html).toContain('entre 2 h (livre) e 5 h (típico)')
-    expect(html.match(/livre: se o fogo seguir livre/g)).toHaveLength(1)
+    expect(html).toContain('entre 2 h (pior) e 5 h (provável)')
+    expect(html.match(/pior: no pior caso/g)).toHaveLength(1)
   })
 
   it('o item que só o fogo livre alcança aparece pela hora dele, não como nota no fim', () => {
@@ -164,14 +164,14 @@ describe('lista com janela e pessoas em dupla', () => {
       },
       INICIO,
     )
-    expect(html).toContain('a partir de 1 h (livre); fora do típico em 12 h')
+    expect(html).toContain('a partir de 1 h (pior); fora do provável em 12 h')
   })
 
-  it('pessoas: fogo típico e fogo livre, sem zeros repetidos', () => {
+  it('pessoas: cenário provável e pior caso, sem zeros repetidos', () => {
     const html = htmlPopulacao({ provavel: [0, 0, 120], piorCaso: 900 })
     expect(html).toContain('120')
-    expect(html).toContain('fogo típico')
-    expect(html).toMatch(/se o fogo seguir livre/i)
+    expect(html).toContain('cenário provável')
+    expect(html).toContain('No pior caso')
     expect(html).toContain('900')
     expect(html).not.toMatch(/0 em 3 h|0 em 6 h/)
   })

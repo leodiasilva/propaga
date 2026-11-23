@@ -35,15 +35,15 @@ export const primeiroNoCaminho = (itens) => itens.find((item) => !item.soNoPiorC
 
 /**
  * Hora mais cedo (em minutos) em que o fogo pode chegar ao item: a menor entre
- * o fogo típico (cenário provável) e o fogo livre (pior caso, `minutosLivre`).
+ * o cenário provável (`minutos`) e o pior caso (`minutosLivre`).
  * Um item que só o pior caso alcança tem a hora dele em `minutos`.
  */
 export const maisCedo = (item) => Math.min(item.soNoPiorCaso ? Infinity : item.minutos, item.minutosLivre ?? item.minutos)
 
 /**
- * A chegada ao item como janela: a hora mais cedo primeiro. "Livre" é o pior
- * caso (se o fogo seguir livre) e "típico" é o cenário provável. Com `curto`,
- * os nomes saem abreviados (a lista traz a legenda uma vez no topo).
+ * A chegada ao item como janela: a hora mais cedo primeiro, do pior caso (fogo
+ * mais rápido e mata mais seca) e do cenário provável. Com `curto`, os nomes
+ * saem abreviados (a lista traz a legenda uma vez no topo).
  */
 export function textoDaChegada(item, inicio, { curto = false } = {}) {
   const tipico = item.soNoPiorCaso ? null : item.minutos
@@ -51,13 +51,13 @@ export function textoDaChegada(item, inicio, { curto = false } = {}) {
   if (tipico !== null && !(tipico > 0)) return 'já na área do fogo'
   if (tipico === null) {
     return curto
-      ? `a partir de ${duracao(livre)} (livre); fora do típico em 12 h`
-      : `a partir de ${duracao(livre)}, se o fogo seguir livre; fora do cenário típico em 12 h`
+      ? `a partir de ${duracao(livre)} (pior); fora do provável em 12 h`
+      : `a partir de ${duracao(livre)}, no pior caso; fora do cenário provável em 12 h`
   }
   if (duracao(livre) === duracao(tipico)) return `em ${duracao(tipico)}, às ${horaDoRelogio(inicio, tipico)}`
   return curto
-    ? `entre ${duracao(livre)} (livre) e ${duracao(tipico)} (típico)`
-    : `entre ${duracao(livre)} (se o fogo seguir livre) e ${duracao(tipico)} (fogo típico)`
+    ? `entre ${duracao(livre)} (pior) e ${duracao(tipico)} (provável)`
+    : `entre ${duracao(livre)} (no pior caso) e ${duracao(tipico)} (provável)`
 }
 
 /**
@@ -101,7 +101,7 @@ export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagaca
   const nome = (item) => `<p class="destaque-nome">${escapar(item.nome)}</p><p class="destaque-tipo">${escapar(item.tipo)}</p>`
   const ja = jaNaArea(itens)
   if (ja) return `<p class="destaque-rotulo">Já na área do fogo</p>${nome(ja)}`
-  // o primeiro pela chegada mais cedo, com a janela entre o fogo livre e o típico
+  // o primeiro pela chegada mais cedo, com a janela entre o pior caso e o provável
   const primeiro = itens.reduce((a, b) => (a && maisCedo(a) <= maisCedo(b) ? a : b), null)
   if (primeiro) {
     const cedo = maisCedo(primeiro)
@@ -141,8 +141,8 @@ export function htmlPopulacao(pessoas) {
     .map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`)
     .join(', ')
   const detalhe = faixas ? `(${faixas}). ` : ''
-  const seLivre = livre > em12 ? `Se o fogo seguir livre, até ${inteiro.format(livre)}. ` : ''
-  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área em 12 h, no fogo típico.
+  const seLivre = livre > em12 ? `No pior caso, até ${inteiro.format(livre)}. ` : ''
+  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área em 12 h, no cenário provável.
     <span class="nota">${detalhe}${seLivre}Censo 2022, IBGE.</span></p>`
 }
 
@@ -152,7 +152,7 @@ export function htmlPopulacao(pessoas) {
  */
 export function htmlCaminho({ itens, vegetacao, pessoas }, inicio) {
   const comJanela = itens.some((item) => item.soNoPiorCaso || (item.minutosLivre ?? item.minutos) !== item.minutos)
-  const legenda = comJanela ? '<p class="nota">livre: se o fogo seguir livre · típico: fogo típico</p>' : ''
+  const legenda = comJanela ? '<p class="nota">pior: no pior caso · provável: cenário provável</p>' : ''
   const lista = itens.length
     ? `${legenda}<ol class="caminho">${itens
         .map((item) => {

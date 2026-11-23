@@ -9,9 +9,9 @@ const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
  */
 export const textoElNino = () =>
   'Neste período há El Niño forte a muito forte (boletim da NOAA de 12/11/2026): em anos assim a floresta fechada também queima ' +
-  'e o fogo pode não apagar à noite. Olhe o pior caso (se o fogo seguir livre) e planeje pela hora mais cedo.'
+  'e o fogo pode não apagar à noite. Olhe o pior caso e planeje pela hora mais cedo.'
 
-/** A frase da aba Confiança sobre o enfraquecimento do fogo típico, lida dos ajustes do motor. */
+/** A frase da aba Confiança sobre o enfraquecimento do fogo, lida dos ajustes do motor (sem meia-vida, não escreve nada). */
 export function textoMeiaVida(horas) {
   if (!(horas > 0)) return ''
   return (

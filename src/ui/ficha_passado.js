@@ -92,13 +92,18 @@ const porcento = (x) => (valido(x) ? `${inteiro.format(100 * x)}%` : TRACO)
  * lado a lado.
  * @param {{tipico: {rotulo: string, medidas: object}, livre: {rotulo: string, medidas: object}}} leituras
  */
-export function htmlMedidas({ tipico, livre }) {
+export function htmlMedidas({ tipico, livre, igual = false }) {
+  const colunas = igual ? [tipico] : [tipico, livre]
   const linha = (nome, formato, chave) =>
-    `<tr><th scope="row">${nome}</th><td>${formato(tipico.medidas[chave])}</td><td>${formato(livre.medidas[chave])}</td></tr>`
+    `<tr><th scope="row">${nome}</th>${colunas.map((l) => `<td>${formato(l.medidas[chave])}</td>`).join('')}</tr>`
   const n = tipico.medidas.observacoes
+  const explicacao = igual
+    ? ''
+    : ` <strong>Fogo típico</strong>: os ajustes do produto, com o fogo enfraquecendo com as horas.
+      <strong>Fogo livre</strong>: sem esse enfraquecimento.`
   return `<table class="medidas">
       <caption class="visualmente-oculto">Acerto da reconstituição em ${inteiro.format(n)} passagens de satélite</caption>
-      <thead><tr><th></th><th scope="col">${escapar(tipico.rotulo)}</th><th scope="col">${escapar(livre.rotulo)}</th></tr></thead>
+      <thead><tr><th></th>${colunas.map((l) => `<th scope="col">${escapar(l.rotulo)}</th>`).join('')}</tr></thead>
       <tbody>
         ${linha('Erro de hora (mediana)', horas, 'erroDeHoraMedianaHoras')}
         ${linha('Ordem de chegada (0 a 1)', indice, 'acertoDaOrdem')}
@@ -106,9 +111,7 @@ export function htmlMedidas({ tipico, livre }) {
         ${linha('Área nova observada coberta a tempo', porcento, 'alcance')}
       </tbody>
     </table>
-    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.
-      <strong>Fogo típico</strong>: os ajustes do produto, com o fogo enfraquecendo com as horas.
-      <strong>Fogo livre</strong>: sem esse enfraquecimento.</p>`
+    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.${explicacao}</p>`
 }
 
 /** Vento e umidade da hora, para a linha que acompanha a régua. */
@@ -144,10 +147,13 @@ export function htmlAgregada(agregada) {
   const t = agregada?.medidas?.tipico?.razaoDeVelocidade?.mediana
   const l = agregada?.medidas?.livre?.razaoDeVelocidade?.mediana
   const entre = agregada?.entreAsDuas
-  if (![t, l].every(valido) || !entre?.n) return ''
-  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a área nova simulada ÷ observada teve mediana de
-    ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre; o fogo real ficou entre os dois em
-    ${inteiro.format(100 * entre.fracao)}% dos eventos. Essa medida compara a área nova coberta no intervalo, dentro da
+  if (![t, l].every(valido)) return ''
+  const mesma = Math.abs(t - l) < 1e-9
+  const medida = mesma
+    ? `teve mediana de ${duasCasas.format(t)}×`
+    : `teve mediana de ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre; o fogo real ficou entre os dois em ${inteiro.format(100 * (entre?.fracao ?? 0))}% dos eventos`
+  if (!mesma && !entre?.n) return ''
+  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a área nova simulada ÷ observada ${medida}. Essa medida compara a área nova coberta no intervalo, dentro da
     área de influência, e não a velocidade da cabeça do fogo: boa parte do crescimento observado são manchas novas soltas do
     perímetro anterior, que a simulação não alcança.</p>`
 }
