@@ -213,28 +213,49 @@ describe('faixas e caminho', () => {
 })
 
 describe('provável e pior caso contando a mesma história', () => {
-  it('o provável preso perto da origem: abaixo de 10% do pior caso em 12 h', () => {
+  it('o provável preso perto da origem: abaixo de 5% do pior caso em 12 h', () => {
     expect(fogoPresoNaOrigem(0, 8527)).toBe(true) // evento 7211817
-    expect(fogoPresoNaOrigem(384, 7181)).toBe(true) // pasto cercado de mata
+    expect(fogoPresoNaOrigem(284, 7386)).toBe(true) // pasto cercado de mata
     expect(fogoPresoNaOrigem(775, 4483)).toBe(false)
     expect(fogoPresoNaOrigem(0, 0)).toBe(false) // sem pior caso, não há contraste
   })
 
-  it('solto, a frase da cabeça fica como era', () => {
+  it('caso normal: a frase antiga fica intacta', () => {
     expect(textoDaCabeca({ classe: 'pasto ou lavoura', taxa: '11', preso: false })).toBe('Ignição em pasto ou lavoura. A cabeça do fogo chega a 11 m/min.')
   })
 
-  it('preso por causa da mata, diz que a cabeça corre na origem e que o fogo não sai dali', () => {
-    const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.91 })
-    expect(t).toContain('onde a cabeça chega a 147 m/min')
-    expect(t).toContain('não vai muito além dali')
-    expect(t).toContain('mata em volta')
-    expect(t).not.toContain('A cabeça do fogo chega')
+  it('preso, com dado de chuva: o fato, a incerteza e a orientação, nesta ordem (o 7211817)', () => {
+    const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.92, piorCasoHa: 8527, diasSemChuva: 2 })
+    const ordem = [
+      'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário provável mantém o fogo em derrubada recente, onde a cabeça chega a 147 m/min.',
+      'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela:'.replace(':', ''),
+      'No pior caso, +8.527 ha em 12 h, 92% em mata.',
+      'Em ano de El Niño forte, olhe o pior caso e planeje pela hora mais cedo',
+    ].map((trecho) => t.indexOf(trecho))
+    expect(ordem.every((i) => i >= 0)).toBe(true)
+    expect([...ordem].sort((x, y) => x - y)).toEqual(ordem)
   })
 
-  it('preso sem mata no pior caso, não culpa a mata', () => {
-    const t = textoDaCabeca({ classe: 'lavrado', taxa: '11', preso: true, mataPct: 0.1 })
+  it('preso, sem dado de chuva: diz que não há dado, em vez de afirmar que a mata está úmida', () => {
+    const t = textoDaCabeca({ classe: 'pasto ou lavoura', taxa: '11', preso: true, mataPct: 0.7, piorCasoHa: 7181, diasSemChuva: null })
+    expect(t).toContain('Sem dado de chuva recente, o cenário provável mantém o fogo em pasto ou lavoura')
+    expect(t).toContain('Se a mata estiver seca, o fogo entra nela.')
+    expect(t).not.toContain('ainda úmida')
+    expect(t).not.toContain('Choveu')
+  })
+
+  it('nunca diz que a mata não queima nem que o fogo fica preso, e não tranquiliza', () => {
+    for (const diasSemChuva of [null, 0, 1, 2, 40]) {
+      const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.9, piorCasoHa: 8000, diasSemChuva })
+      expect(t).not.toMatch(/não queima|fica preso|preso|não se espalha|em segurança/i)
+      expect(t).toContain('pior caso')
+    }
+  })
+
+  it('preso sem mata no pior caso, não fala da mata', () => {
+    const t = textoDaCabeca({ classe: 'lavrado', taxa: '11', preso: true, mataPct: 0.1, piorCasoHa: 500, diasSemChuva: 3 })
     expect(t).toContain('não há combustível')
+    expect(t).toContain('No pior caso, +500 ha em 12 h')
     expect(t).not.toContain('mata')
   })
 
@@ -244,9 +265,22 @@ describe('provável e pior caso contando a mesma história', () => {
     expect(htmlFaixas([49, 198, 775], 4483)).not.toContain('mata queimando')
   })
 
-  it('floresta sem propagação no provável: o rótulo diz que é só no provável', () => {
-    const html = htmlDestaque({ itens: [], semPropagacao: 'A mata está úmida.', piorCasoHa: 7731, soNoCenarioProvavel: true })
-    expect(html).toContain('No cenário provável o fogo não se espalha aqui')
+  it('origem em mata que o provável mantém parada, pior caso grande: o título fala do pior caso', () => {
+    const html = htmlDestaque({
+      itens: [],
+      semPropagacao: 'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário provável mantém o fogo parado aqui.',
+      soNoCenarioProvavel: true,
+      seAMataEstiverSeca: 'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela.',
+      piorCasoHa: 7731,
+    })
+    expect(html).toContain('No pior caso, +7.731 ha em 12 h')
+    expect(html).not.toContain('O fogo não se espalha aqui')
+    expect(html).toContain('Choveu há 2 dias aqui')
+    expect(html).toContain('Se a mata estiver mais seca')
+    expect(html).toContain('Em ano de El Niño forte')
+  })
+
+  it('sem combustível de verdade (água, cidade), o título antigo fica', () => {
     expect(htmlDestaque({ itens: [], semPropagacao: 'Aqui não há combustível.' })).toContain('O fogo não se espalha aqui')
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlNotaDaMata, htmlNotaSemChuva, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida } from './avisos.js'
+import { htmlNotaDaMata, htmlNotaSemChuva, orientacaoElNino, textoDaChuva, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './avisos.js'
 
 describe('textoElNino', () => {
   const texto = textoElNino()
@@ -60,12 +60,31 @@ describe('textos da mata', () => {
     expect(html).toContain('não dá para saber se a mata está seca')
     expect(html).toContain('Olhe o pior caso')
     expect(htmlNotaSemChuva()).not.toContain('foi considerada úmida')
-    expect(textoMataSegura(true)).toContain('não sabemos')
-    expect(textoMataSegura(false)).toContain('úmida o bastante')
+    expect(textoMataSegura(null)).toContain('Sem dado de chuva recente')
+    expect(textoMataSegura(null)).not.toContain('úmida')
+    expect(textoMataSegura(2)).toContain('Choveu há 2 dias aqui')
+    expect(textoMataSegura(2)).toContain('mantém o fogo parado')
   })
 
   it('o aviso da aba Confiança não muda', () => {
     expect(textoElNino().startsWith('Neste período há El Niño forte')).toBe(true)
     expect(textoElNinoComContraponto().startsWith('Mas neste período')).toBe(true)
+  })
+})
+
+describe('o fato medido da chuva', () => {
+  it('lê os dias sem chuva em palavras', () => {
+    expect(textoDaChuva(null)).toBe('Sem dado de chuva recente')
+    expect(textoDaChuva(0)).toBe('Choveu nas últimas 24 h aqui')
+    expect(textoDaChuva(1)).toBe('Choveu há 1 dia aqui')
+    expect(textoDaChuva(7)).toBe('Choveu há 7 dias aqui')
+    expect(textoDaChuva(45)).toBe('Não chove há 30 dias ou mais aqui')
+  })
+
+  it('a incerteza e a orientação reaproveitam o aviso de El Niño, sem inventar outro', () => {
+    expect(textoSeAMataEstiverSeca(3)).toContain('mais seca do que a chuva recente indica')
+    expect(textoSeAMataEstiverSeca(null)).toContain('Se a mata estiver seca')
+    expect(orientacaoElNino()).toContain('planeje pela hora mais cedo')
+    expect(textoElNino()).toContain('planeje pela hora mais cedo')
   })
 })

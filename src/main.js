@@ -33,7 +33,7 @@ import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
 import { celulasUrbanasDe } from './fogos_pequenos.js'
-import { htmlNotaDaMata, htmlNotaSemChuva, textoElNino, textoMataSegura, textoMeiaVida } from './ui/avisos.js'
+import { htmlNotaDaMata, htmlNotaSemChuva, textoElNino, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './ui/avisos.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
@@ -208,8 +208,8 @@ let rodada = 0
 // itens no caminho da última simulação, para acenderem durante a reprodução
 let itensComPonto = []
 let acesos = -1
-// a última busca de chuva falhou: a mata foi tratada como úmida sem dado
-let mataSemChuva = false
+// dias sem chuva da última simulação; `null` quando não há dado de chuva (busca falhou ou mata escolhida à mão)
+let diasSemChuva = null
 const marcador = new maplibregl.Marker({ color: COR.tinta })
 
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -285,19 +285,19 @@ function climaManual(umidadeSerrapilheira) {
  * chuva no ponto. Sem acesso à chuva, a mata conta como úmida.
  */
 async function obterMata(ponto) {
-  if (el.mata.value !== 'auto') return { umidade: Number(el.mata.value), nota: '', semChuva: false }
+  if (el.mata.value !== 'auto') return { umidade: Number(el.mata.value), nota: '', dias: null }
   try {
     const { dias, umidade } = mataPelaChuva(await buscarChuvaRecente(ponto))
-    return { umidade, nota: htmlNotaDaMata({ dias, seca: umidade < FLORESTA.LIMIAR_UMIDADE }), semChuva: false }
+    return { umidade, nota: htmlNotaDaMata({ dias, seca: umidade < FLORESTA.LIMIAR_UMIDADE }), dias }
   } catch {
-    return { umidade: MATA_PELA_CHUVA.umida, nota: htmlNotaSemChuva(), semChuva: true }
+    return { umidade: MATA_PELA_CHUVA.umida, nota: htmlNotaSemChuva(), dias: null }
   }
 }
 
 /** Clima da simulação: a previsão real hora a hora, ou os valores digitados. */
 async function obterClimas(ponto) {
   const mata = await obterMata(ponto)
-  mataSemChuva = mata.semChuva
+  diasSemChuva = mata.dias
   if (el.modo.value === 'manual') {
     el.previsao.innerHTML = mata.nota
     // um clima por hora, para o enfraquecimento do fogo valer ao longo das 12 h
@@ -427,8 +427,14 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   el.caminho.innerHTML = htmlCaminho(impacto, inicio)
   if (!(cabeca > 0)) {
     const mata = classe === CLASSE.FLORESTA
-    const motivo = mata ? textoMataSegura(mataSemChuva) : 'Aqui não há combustível.'
-    el.destaque.innerHTML = htmlDestaque({ itens: [], semPropagacao: motivo, soNoCenarioProvavel: mata, piorCasoHa })
+    const motivo = mata ? textoMataSegura(diasSemChuva) : 'Aqui não há combustível.'
+    el.destaque.innerHTML = htmlDestaque({
+      itens: [],
+      semPropagacao: motivo,
+      soNoCenarioProvavel: mata,
+      seAMataEstiverSeca: mata ? textoSeAMataEstiverSeca(diasSemChuva) : '',
+      piorCasoHa,
+    })
     el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
     return
   }
@@ -437,8 +443,9 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   const taxa = cabeca >= 10 ? inteiro.format(cabeca) : decimal.format(cabeca)
   const preso = fogoPresoNaOrigem(areas.at(-1), piorCasoHa)
   el.destaque.innerHTML = htmlDestaque({ itens: impacto.itens, inicio, areaHa12: areas.at(-1) })
-  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { mataPct: piorCasoMataPct })}
-    <p>${textoDaCabeca({ classe: NOME_DA_CLASSE[classe], taxa, preso, mataPct: piorCasoMataPct })}</p>`
+  // preso, a frase da cabeça já diz quanto do pior caso é mata; solto, a nota fica sob os números
+  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { mataPct: preso ? 0 : piorCasoMataPct })}
+    <p>${textoDaCabeca({ classe: NOME_DA_CLASSE[classe], taxa, preso, mataPct: piorCasoMataPct, piorCasoHa, diasSemChuva })}</p>`
 }
 
 /** Acende na lista e no mapa o que o fogo já alcançou no instante t. */

@@ -4,6 +4,7 @@
 
 import { arredondarPessoas, carbonoDoLavrado } from '../impacto.js'
 import { FAIXAS } from '../mancha.js'
+import { orientacaoElNino, textoDaChuva, textoSeAMataEstiverSeca } from './avisos.js'
 
 export const FUSO = 'America/Boa_Vista'
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -90,10 +91,14 @@ const jaNaArea = (itens) => itens.find((item) => !item.soNoPiorCaso && !(item.mi
  * nada, o primeiro do pior caso, dito como tal; sem nada mapeado, a área que
  * o fogo toma em 12 h.
  */
-export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagacao, soNoCenarioProvavel = false }) {
+export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagacao, soNoCenarioProvavel = false, seAMataEstiverSeca = '' }) {
   if (semPropagacao) {
-    const rotulo = soNoCenarioProvavel ? 'No cenário provável o fogo não se espalha aqui' : 'O fogo não se espalha aqui'
-    return `<p class="destaque-rotulo">${rotulo}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
+    // origem em mata que o provável mantém parada: o título fala do pior caso, que é o que importa se a mata estiver seca
+    if (soNoCenarioProvavel && piorCasoHa >= 1) {
+      return `<p class="destaque-rotulo">No pior caso, +${inteiro.format(piorCasoHa)} ha em 12 h</p><p class="destaque-nome">${escapar(semPropagacao)}</p>
+        <p class="destaque-pior">${escapar(seAMataEstiverSeca)} ${escapar(orientacaoElNino())}</p>`
+    }
+    return `<p class="destaque-rotulo">${soNoCenarioProvavel ? 'No cenário provável o fogo não avança aqui' : 'O fogo não se espalha aqui'}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
       piorCasoHa >= 1
         ? `<p class="destaque-pior">No pior caso, que supõe a mata mais seca do que a estimada, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>`
         : ''
@@ -120,24 +125,41 @@ export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagaca
 export const FRACAO_DE_MATA_QUE_PESA = 0.5
 
 /**
- * O provável ficou preso perto da origem: abaixo de 10% do pior caso em 12 h.
+ * O provável ficou preso perto da origem: abaixo de 5% do pior caso em 12 h.
  * Nesse caso a velocidade da cabeça na origem e a área do provável contam
  * histórias diferentes, e a ficha precisa dizer por quê.
  */
-export const fogoPresoNaOrigem = (areaHa12, piorCasoHa) => piorCasoHa >= 1 && areaHa12 < 0.1 * piorCasoHa
+// limiar de 5% do pior caso: decisão da orquestração em 23/11
+export const fogoPresoNaOrigem = (areaHa12, piorCasoHa) => piorCasoHa >= 1 && areaHa12 < 0.05 * piorCasoHa
 
 /**
  * A frase da velocidade da cabeça. Ela é a da classe de combustível da origem;
- * se o fogo fica preso ali, a frase diz isso, para casar com a área do provável.
- * @param {{classe: string, taxa: string, preso: boolean, mataPct: number}} p `mataPct` de 0 a 1: a parte do pior caso que é mata
+ * se o provável fica parado ali, a frase diz o fato medido (a chuva), a incerteza
+ * (a mata pode estar mais seca) e a orientação, sem dizer que a mata não queima
+ * nem tranquilizar: em ano de El Niño, o provável parado é a direção do erro perigoso.
+ * @param {object} p
+ * @param {string} p.classe
+ * @param {string} p.taxa m/min, já formatada
+ * @param {boolean} p.preso
+ * @param {number} [p.mataPct] de 0 a 1: a parte do pior caso que é mata
+ * @param {number} [p.piorCasoHa]
+ * @param {number|null} [p.diasSemChuva] `null`: sem dado de chuva
  */
-export function textoDaCabeca({ classe, taxa, preso, mataPct = 0 }) {
+export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0, diasSemChuva = null }) {
   if (!preso) return `Ignição em ${classe}. A cabeça do fogo chega a ${taxa} m/min.`
-  const motivo =
-    mataPct >= FRACAO_DE_MATA_QUE_PESA
-      ? 'a mata em volta, que o cenário provável trata como úmida, não queima'
-      : 'em volta não há combustível que o leve adiante'
-  return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário provável o fogo não vai muito além dali: ${motivo}.`
+  const piorCaso = `+${inteiro.format(piorCasoHa)} ha em 12 h`
+  if (mataPct < FRACAO_DE_MATA_QUE_PESA) {
+    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário provável o fogo não avança além de onde começa: em volta não há combustível que o leve adiante. No pior caso, ${piorCaso}.`
+  }
+  const fato =
+    diasSemChuva == null
+      ? 'Sem dado de chuva recente, o cenário provável mantém'
+      : `${textoDaChuva(diasSemChuva)}; com a mata ainda úmida, o cenário provável mantém`
+  return (
+    `${fato} o fogo em ${classe}, onde a cabeça chega a ${taxa} m/min. ` +
+    `${textoSeAMataEstiverSeca(diasSemChuva)} No pior caso, ${piorCaso}, ${inteiro.format(Math.round(100 * mataPct))}% em mata. ` +
+    orientacaoElNino()
+  )
 }
 
 /** Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS. */

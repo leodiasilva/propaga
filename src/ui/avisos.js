@@ -46,8 +46,28 @@ export const htmlNotaSemChuva = () =>
   'e isso pode subestimar o fogo em ano de El Niño forte. Olhe o pior caso.</p>' +
   `<p class="nota">${textoElNino()}</p>`
 
-/** O motivo, na ficha, de o cenário provável não propagar o fogo a partir de uma origem em mata. */
-export const textoMataSegura = (semChuva) =>
-  semChuva
-    ? 'Sem dado de chuva, não sabemos se a mata está seca. O cenário provável a trata como úmida e o fogo não anda.'
-    : 'A mata está úmida o bastante para segurar o fogo no cenário provável.'
+/** "Choveu há 2 dias aqui": o fato medido, lido dos dias sem chuva; `null` é sem dado de chuva. */
+export function textoDaChuva(dias) {
+  if (dias == null) return 'Sem dado de chuva recente'
+  if (dias >= 30) return 'Não chove há 30 dias ou mais aqui'
+  if (dias < 1) return 'Choveu nas últimas 24 h aqui'
+  return `Choveu há ${dias} ${dias === 1 ? 'dia' : 'dias'} aqui`
+}
+
+/**
+ * A mata úmida mantém o fogo parado no cenário provável. É o que o cenário supõe,
+ * e não que a mata não queima: a frase diz o fato medido e a incerteza.
+ */
+export const textoMataSegura = (dias) =>
+  dias == null
+    ? `${textoDaChuva(null)}: o cenário provável mantém o fogo parado aqui.`
+    : `${textoDaChuva(dias)}; com a mata ainda úmida, o cenário provável mantém o fogo parado aqui.`
+
+/** A incerteza que acompanha o provável parado: a mata pode estar mais seca do que a chuva indica. */
+export const textoSeAMataEstiverSeca = (dias) =>
+  dias == null
+    ? 'Se a mata estiver seca, o fogo entra nela.'
+    : 'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela.'
+
+/** A orientação, a mesma do aviso de El Niño que a tela já mostra mais abaixo. */
+export const orientacaoElNino = () => 'Em ano de El Niño forte, olhe o pior caso e planeje pela hora mais cedo (aviso abaixo).'
