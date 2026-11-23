@@ -1,6 +1,6 @@
 # Experimento: a mata que apaga à noite (23 a 25/11/2026)
 
-**Situação:** regra de adoção escrita em 23/11, antes de qualquer medida, e enviada à orquestradora para aprovação. O motor continua congelado na variante B; este experimento não toca em `src/motor`, `src/cenarios.js` nem em `calibracao.json`. Se passar, a adoção vira ADR nova, levada ao dono pela orquestradora. Prazo: 25/11, 18h de Boa Vista.
+**Situação:** regra de adoção escrita em 23/11, antes de qualquer medida, e aprovada pela orquestradora no mesmo dia, com os apertos anotados abaixo (também antes de medir). O motor continua congelado na variante B; este experimento não toca em `src/motor`, `src/cenarios.js` nem em `calibracao.json`. Se passar, a adoção vira ADR nova, levada ao dono pela orquestradora. Prazo: 25/11, 18h de Boa Vista.
 
 ## Por que o provável de 6 a 12 h exagera
 
@@ -52,7 +52,11 @@ Limites conhecidos: a amostra do GOES tem 70 dias, o GOES não vê 57% dos fogos
 
 **b) Uma consulta ao teste.** Ela só acontece se as condições de treino (c) passarem; se não passarem, o experimento encerra sem consultar o teste. A consulta roda o B e o candidato lado a lado com o mesmo script. A contagem de consultas ao teste vai de 43 para 44.
 
-**c) Erro perigoso nos longos ativos do El Niño de 2023-24, com avanço acima do piso de 377 m** (treino, 123 pares): **no máximo 3,3%, ou seja, 4 pares**. O B tem 1,6% (2 pares). Se a taxa verdadeira for a do B, chegar a 4 pares ou mais por acaso tem cerca de 14% de chance, e chegar a 5 ou mais, cerca de 5%. Até 4 pares é ruído amostral; 5 ou mais é piora real. Os curtos acima do piso do mesmo período também não podem passar de 27,4% de erro perigoso (o valor do B) mais 2 pontos.
+**c) Erro perigoso nos longos ativos do El Niño de 2023-24** (treino, os mesmos 123 pares da escolha final): **no máximo 3 pares (2,4%)**. O B tem 2 (1,6%).
+- **Por que não 4:** é um aperto da orquestradora. A comparação é pareada, nos mesmos pares: cada par a mais é um caso real em que o provável passaria a ficar abaixo da metade, e não sorteio. Um par a mais é aceito como preço; dois, não.
+- **Pares que entrarem:** se algum entrar, o resultado lista quais são.
+- **Curtos acima do piso no mesmo período:** o erro perigoso não pode passar de 27,4% (o valor do B) mais 2 pontos.
+- **Correção de redação:** a versão anterior dizia "com avanço acima do piso" para esses 123 pares. Na escolha final, eles são todos os longos ativos que cresceram, sem o filtro do piso. Vale a mesma população da escolha final, para comparar com o 1,6% do B.
 
 **d) Nada piora até 3 h nem no pior caso** (no teste):
 
@@ -60,11 +64,17 @@ Limites conhecidos: a amostra do GOES tem 70 dias, o GOES não vê 57% dos fogos
 |---|---|---|
 | Curtos, todos: dentro do dobro | 61,5% | pelo menos 60,5% |
 | Curtos acima do piso: dentro do dobro | 72,5% | pelo menos 71,5% |
-| Curtos, todos: erro perigoso | 12,9% | no máximo 13,9% |
-| Curtos acima do piso: erro perigoso | 19,6% | no máximo 20,6% |
+| Curtos, todos: erro perigoso | 12,9% | no máximo 13,4% |
+| Curtos acima do piso: erro perigoso | 19,6% | no máximo 20,1% |
 | Pior caso cobre: teste, 2026, El Niño 2023-24 | 86,7%, 94,0%, 80,3% | iguais (o pior caso não muda) |
 
-A tolerância de 1 ponto vale só para os curtos. É o tamanho do ruído de 9 pares em 871, e a mudança mexe também nos curtos que atravessam o fim da tarde. Se a orquestradora preferir "não piora" estrito, vale o número do B.
+Aperto da orquestradora: a tolerância de 1 ponto vale só no "dentro do dobro"; no erro perigoso dos curtos, a folga é de meio ponto, pelo mesmo motivo do item c.
+
+**d2) Temporada atual** (agosto a novembro de 2026, 83 curtos acima do piso): o erro perigoso não pode subir mais de 1 caso; o B tem 7 de 83. Os 4 longos ativos de 2026 só se relatam.
+
+**Relato obrigatório:** quantas horas a mata fica parada (umidade da hora acima de 23%) em mediana, nas noites de 2023-24 e nas de 2026, separadas. Se em El Niño ela quase não para, o resultado diz que o ganho vem dos anos normais.
+
+**GOES:** a checagem da premissa com o GOES, na seção anterior, passou a ser opcional por decisão da orquestradora. Se houver tempo, o tempo ativo do GOES entra só como conferência independente do candidato, fora do ajuste.
 
 **e) Ganho mínimo em 6 a 12 h** (no teste), para justificar mexer num motor congelado a quatro dias do prazo. **As duas condições juntas:**
 - longos com avanço acima do piso: dentro do dobro pelo menos **10 pontos acima do B** (o valor do B nesse recorte sai da mesma consulta);
