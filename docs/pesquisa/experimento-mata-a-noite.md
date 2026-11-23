@@ -1,6 +1,6 @@
 # Experimento: a mata que apaga à noite (23 a 25/11/2026)
 
-**Situação: encerrado em 23/11, com resultado negativo (ver Resultado, no fim).** Regra de adoção escrita em 23/11, antes de qualquer medida, e aprovada pela orquestradora no mesmo dia, com os apertos anotados abaixo (também antes de medir). O motor continua congelado na variante B; este experimento não toca em `src/motor`, `src/cenarios.js` nem em `calibracao.json`. Se passar, a adoção vira ADR nova, levada ao dono pela orquestradora. Prazo: 25/11, 18h de Boa Vista.
+**Situação: encerrado em 23/11, com resultado negativo (ver Resultado, no fim).** Regra de adoção escrita em 23/11, antes de qualquer medida, e aprovada pela coordenação do projeto no mesmo dia, com os apertos anotados abaixo (também antes de medir). O motor continua congelado na variante B; este experimento não toca em `src/motor`, `src/cenarios.js` nem em `calibracao.json`. Se passar, a adoção vira ADR nova, levada ao autor pela coordenação do projeto. Prazo: 25/11, 18h de Boa Vista.
 
 ## Por que o provável de 6 a 12 h exagera
 
@@ -53,7 +53,7 @@ Limites conhecidos: a amostra do GOES tem 70 dias, o GOES não vê 57% dos fogos
 **b) Uma consulta ao teste.** Ela só acontece se as condições de treino (c) passarem; se não passarem, o experimento encerra sem consultar o teste. A consulta roda o B e o candidato lado a lado com o mesmo script. A contagem de consultas ao teste vai de 43 para 44.
 
 **c) Erro perigoso nos longos ativos do El Niño de 2023-24** (treino, os mesmos 123 pares da escolha final): **no máximo 3 pares (2,4%)**. O B tem 2 (1,6%).
-- **Por que não 4:** é um aperto da orquestradora. A comparação é pareada, nos mesmos pares: cada par a mais é um caso real em que o provável passaria a ficar abaixo da metade, e não sorteio. Um par a mais é aceito como preço; dois, não.
+- **Por que não 4:** é um aperto da coordenação do projeto. A comparação é pareada, nos mesmos pares: cada par a mais é um caso real em que o provável passaria a ficar abaixo da metade, e não sorteio. Um par a mais é aceito como preço; dois, não.
 - **Pares que entrarem:** se algum entrar, o resultado lista quais são.
 - **Curtos acima do piso no mesmo período:** o erro perigoso não pode passar de 27,4% (o valor do B) mais 2 pontos.
 - **Correção de redação:** a versão anterior dizia "com avanço acima do piso" para esses 123 pares. Na escolha final, eles são todos os longos ativos que cresceram, sem o filtro do piso. Vale a mesma população da escolha final, para comparar com o 1,6% do B.
@@ -68,13 +68,13 @@ Limites conhecidos: a amostra do GOES tem 70 dias, o GOES não vê 57% dos fogos
 | Curtos acima do piso: erro perigoso | 19,6% | no máximo 20,1% |
 | Pior caso cobre: teste, 2026, El Niño 2023-24 | 86,7%, 94,0%, 80,3% | iguais (o pior caso não muda) |
 
-Aperto da orquestradora: a tolerância de 1 ponto vale só no "dentro do dobro"; no erro perigoso dos curtos, a folga é de meio ponto, pelo mesmo motivo do item c.
+Aperto da coordenação do projeto: a tolerância de 1 ponto vale só no "dentro do dobro"; no erro perigoso dos curtos, a folga é de meio ponto, pelo mesmo motivo do item c.
 
 **d2) Temporada atual** (agosto a novembro de 2026, 83 curtos acima do piso): o erro perigoso não pode subir mais de 1 caso; o B tem 7 de 83. Os 4 longos ativos de 2026 só se relatam.
 
 **Relato obrigatório:** quantas horas a mata fica parada (umidade da hora acima de 23%) em mediana, nas noites de 2023-24 e nas de 2026, separadas. Se em El Niño ela quase não para, o resultado diz que o ganho vem dos anos normais.
 
-**GOES:** a checagem da premissa com o GOES, na seção anterior, passou a ser opcional por decisão da orquestradora. Se houver tempo, o tempo ativo do GOES entra só como conferência independente do candidato, fora do ajuste.
+**GOES:** a checagem da premissa com o GOES, na seção anterior, passou a ser opcional por decisão da coordenação do projeto. Se houver tempo, o tempo ativo do GOES entra só como conferência independente do candidato, fora do ajuste.
 
 **e) Ganho mínimo em 6 a 12 h** (no teste), para justificar mexer num motor congelado a quatro dias do prazo. **As duas condições juntas:**
 - longos com avanço acima do piso: dentro do dobro pelo menos **10 pontos acima do B** (o valor do B nesse recorte sai da mesma consulta);
@@ -106,7 +106,7 @@ O custo é um ajuste de um parâmetro e uma avaliação: poucas horas de process
 | Curtos acima do piso: erro perigoso | 27,4% | 28,3% | 29,4% | sim |
 | Pior caso cobre | 80,3% | 80,3% | igual | sim |
 
-**3. Horas de mata parada à noite** (relato pedido pela orquestradora): **zero**. Nas noites da seca de El Niño de 2023-24, a mediana foi 0 hora, nos 2.039 casos longos com pelo menos meia noite dentro, e nenhum caso teve uma hora parada. Em todo o treino, 0,8% dos casos longos têm alguma hora parada. O valor de 2026 não foi medido, porque a fase de teste não rodou.
+**3. Horas de mata parada à noite** (relato pedido pela coordenação do projeto): **zero**. Nas noites da seca de El Niño de 2023-24, a mediana foi 0 hora, nos 2.039 casos longos com pelo menos meia noite dentro, e nenhum caso teve uma hora parada. Em todo o treino, 0,8% dos casos longos têm alguma hora parada. O valor de 2026 não foi medido, porque a fase de teste não rodou.
 
 **4. Efeito nos longos do treino** (`mata_a_noite_longos_treino.mjs`, sem tocar no teste):
 

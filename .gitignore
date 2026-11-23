@@ -35,3 +35,6 @@ dados/trabalho/
 
 # registro do acompanhamento ao vivo (scripts/acompanhamento/)
 dados/acompanhamento/
+
+# sobra de ferramenta de teste de tela
+.playwright-mcp/

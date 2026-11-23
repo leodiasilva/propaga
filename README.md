@@ -9,22 +9,44 @@ Simulador de propagação de incêndios florestais que roda inteiro no navegador
 | **Demo** | *a publicar* |
 | **Vídeo (3 min)** | *a publicar* |
 
-## O que é e para quem
+## A ideia, em um minuto
 
-Em Roraima o fogo anda rápido no lavrado e entra na mata quando ela seca. Quem coordena o combate (brigadas, defesa civil e bombeiros) precisa decidir cedo para onde mandar a equipe e o que proteger primeiro. Os mapas de focos de calor mostram onde o fogo **está**. O Propaga projeta para onde ele **vai** e lista o que está no caminho, com a hora estimada de chegada.
+Quando um incêndio começa em Roraima, quem coordena o combate tem uma pergunta só: **para onde o fogo vai, e o que ele alcança primeiro?** Os mapas que existem hoje mostram onde o fogo **está**, pelos focos de calor que os satélites detectam. Não conhecemos um que mostre, para Roraima, onde ele **vai estar** daqui a algumas horas.
 
-É **apoio à decisão**, não previsão exata. Por isso a tela mostra sempre dois cenários, o provável e o pior caso, e diz quanto o modelo acertou nos incêndios reais.
+O Propaga faz essa conta. Pega o fogo que o satélite acabou de ver, a previsão do tempo de agora, o tipo de vegetação e o relevo, e desenha no mapa o avanço esperado em 3, 6 e 12 horas. Depois lista o que está no caminho (comunidades, terras indígenas, unidades de conservação, estradas, escolas, postos de saúde, linhas de energia), com a hora em que o fogo pode chegar a cada um.
+
+A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em três convicções:
+
+1. **Roraima tem dois fogos, e um modelo só não serve.** No lavrado (a savana de Roraima) o capim seco queima depressa e o vento manda. Na floresta o fogo é rasteiro e lento, e só anda quando o chão da mata seca. O Propaga trata os dois de forma diferente.
+2. **Um simulador só merece confiança se for conferido contra fogo de verdade.** O Propaga foi ajustado e testado em milhares de incêndios reais de Roraima vistos por satélite, e mostra na própria tela quanto acertou e onde erra.
+3. **Quem decide precisa do pior caso, não só do provável.** Cada simulação mostra os dois, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é mandar a equipe tarde.
+
+É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que proteger primeiro e reduzir a área de vegetação perdida e as emissões.
 
 ## O que a demo faz hoje
 
-- **Mostra o fogo ativo de agora:** eventos de fogo, frentes das últimas 24 horas e alertas de possível novo evento, lidos ao vivo do Painel do Fogo do Censipam. Os focos de calor do INPE são uma camada opcional.
-- **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula uma ignição ali.
+**Fogo de agora**
+
+- **Mostra o fogo ativo:** eventos de fogo, frentes das últimas 24 horas e alertas de possível novo evento, lidos ao vivo do Painel do Fogo do Censipam. Os focos de calor do INPE são uma camada opcional.
+- **Mostra também o fogo pequeno e o de dentro da cidade.** O painel oficial só cria um evento quando há pelo menos 3 focos e 1 km², e mascara as áreas urbanas. A camada "Fogos pequenos e urbanos" agrupa as detecções que ficaram de fora e deixa simular a partir delas, com o aviso de que uma detecção isolada pode ser falso alarme.
+- **Mostra a imagem de satélite mais recente** do lugar (Sentinel-2, pelo Censipam), com a data da passagem, para conferir a olho o que a projeção diz.
+
+**Projeção**
+
+- **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula um fogo começando ali.
 - **Projeta 3, 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares.
 - **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário provável e marca com listras o que só o pior caso alcança.
 - **Anima o avanço:** uma régua do tempo faz o fogo andar pelo mapa, de agora até 12 horas.
-- **Lista quem está no caminho,** em ordem de chegada: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
-- **Diz quanto confiar:** a aba Confiança traz o acerto medido por horizonte e o que o modelo não vê.
-- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez não tem cópia: com o Censipam fora do ar, os eventos não aparecem, mas a simulação num ponto clicado segue funcionando.
+- **Lista quem está no caminho,** pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. A chegada vem como uma janela entre o pior caso e o provável. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
+
+**Incêndios passados**
+
+- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 8 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes.
+
+**Confiança**
+
+- **Diz quanto confiar:** a aba Confiança traz o acerto medido, o erro que manda a equipe tarde, o que muda em ano de El Niño e o que o modelo não vê.
+- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez não tem cópia: com o Censipam fora do ar, os eventos ao vivo não aparecem, mas a simulação num ponto clicado e os casos de destaque dos incêndios passados seguem funcionando.
 
 ## Os dois regimes de fogo
 
@@ -38,6 +60,15 @@ Roraima tem dois fogos diferentes, e o Propaga trata cada um com seu modelo.
 A floresta cortada nos últimos 24 meses (DETER e PRODES) é uma classe à parte, a derrubada recente, que queima como capim baixo.
 
 ## Como foi validado
+
+**Em linguagem comum:** comparamos o que o Propaga simulou com o que os satélites viram depois, em incêndios reais de Roraima que não foram usados para ajustá-lo.
+
+- **Até 3 horas, o Propaga acerta 7 em cada 10.** Nos casos em que o satélite consegue medir o avanço, 72% das simulações ficaram entre a metade e o dobro do avanço real. Contando todos os casos, 62%. Antes do ajuste com incêndios de Roraima, eram 28%.
+- **O pior caso alcança o fogo real em quase 9 de cada 10 casos** (87%).
+- **De 6 a 12 horas o cenário provável exagera** e não deve ser lido como previsão: nesse horizonte vale o pior caso, como alerta.
+- **Em 1 de cada 8 casos de até 3 horas o fogo real andou mais que o dobro do simulado.** É o erro que manda a equipe tarde, e por isso a tela põe a hora mais cedo na frente.
+
+O resto desta seção é o detalhe, para quem trabalha com fogo, sensoriamento remoto ou modelagem.
 
 O motor foi calibrado e testado contra o fogo que os satélites viram em Roraima, de junho de 2023 a novembro de 2026: **13.826 casos reais**, tirados de 17.366 eventos de fogo do Painel do Fogo. Cada caso é um par de observações seguidas do mesmo evento. A simulação parte da primeira, com o clima daquela hora, e é comparada com o que o fogo andou até a segunda.
 
@@ -63,7 +94,23 @@ A calibração usou só os pares de até 3 horas anteriores a julho de 2025 (1.4
 - **O que a calibração não separa:** os satélites veem o fogo com combate e manejo incluídos. Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista. Por isso o pior caso fica sempre na tela.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área) e o carbono da floresta (só o do lavrado é estimado).
 
-O método, as variantes testadas e o que foi descartado estão em [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) e [docs/pesquisa/satelites-de-fogo.md](docs/pesquisa/satelites-de-fogo.md). Os ajustes em uso estão em [src/motor/calibracao.json](src/motor/calibracao.json).
+Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md). O método e as variantes estão em [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) e [docs/pesquisa/satelites-de-fogo.md](docs/pesquisa/satelites-de-fogo.md). Os ajustes em uso estão em [src/motor/calibracao.json](src/motor/calibracao.json).
+
+## Palavras usadas aqui
+
+| Termo | O que quer dizer |
+|---|---|
+| **Lavrado** | A savana de Roraima: campo de capim com árvores esparsas, no nordeste do estado |
+| **Foco de calor** | Um ponto em que o satélite detectou calor de fogo. Não diz o tamanho nem a direção do fogo |
+| **Evento de fogo** | Um conjunto de focos próximos, agrupado pelo Censipam como um mesmo incêndio, com área e frente |
+| **Passagem** | Cada vez que um satélite de órbita polar passa sobre o lugar e registra o fogo, algumas vezes por dia |
+| **Cenário provável** | A projeção com o tempo previsto e os ajustes medidos nos incêndios reais |
+| **Pior caso** | O que só os cenários mais desfavoráveis alcançam: vento mais forte ou virado, ar mais seco, mata seca, fogo mais rápido |
+| **Dentro do dobro** | O avanço simulado ficou entre a metade e o dobro do avanço real. É a medida de acerto |
+| **Erro perigoso** | O simulado ficou abaixo da metade do real: o modelo disse que o fogo demoraria e ele chegou antes |
+| **Piso de medida** | O erro de posição do próprio satélite (cerca de 377 m). Avanço menor que isso não dá para medir |
+| **Cicatriz** | A área queimada vista depois do fogo numa imagem de satélite de alta resolução |
+| **Serrapilheira** | A camada de folhas e galhos secos no chão da mata, que é o que queima no fogo de floresta |
 
 ## Dados
 
@@ -123,7 +170,10 @@ A demo em si não usa IA generativa. O motor é um modelo físico com poucos par
 | [docs/produto/decisoes/](docs/produto/decisoes/) | Decisões registradas (ADR) |
 | [docs/arquitetura.md](docs/arquitetura.md) | Fluxo dos dados, motor e interface |
 | [docs/dados/fontes.md](docs/dados/fontes.md) | Fontes de dados, licenças e atribuição |
-| [docs/pesquisa/](docs/pesquisa/) | Calibração, validação, artigos científicos e sistemas de referência |
+| [docs/produto/reconstituicao.md](docs/produto/reconstituicao.md) | O modo Incêndios passados: desenho e medidas |
+| [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) | Como o motor foi ajustado e testado, passo a passo |
+| [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md) | O que foi testado e não entrou, e por quê |
+| [docs/pesquisa/](docs/pesquisa/) | Os demais estudos: satélites, fontes, artigos científicos e sistemas de referência |
 | [docs/competicao/](docs/competicao/) | Regras do Hack Brasil, cronograma, roteiro do vídeo e roteiro de publicação |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 

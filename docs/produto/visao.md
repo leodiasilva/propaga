@@ -2,7 +2,7 @@
 
 O Propaga projeta para onde o fogo vai em 3, 6 e 12 horas, a partir de um foco de calor em Roraima, e mostra o que está no caminho.
 
-Origem: documento de planejamento "Hack Brasil 2026 — Simulador de propagação de incêndios em Roraima" (claude.ai, 21/11/2026).
+Este documento guarda a ideia e o escopo como foram escritos no primeiro dia (21/11/2026), com a situação de cada item em 23/11. O que a demo faz hoje está no [README](../../README.md).
 
 ## A ideia
 
@@ -15,7 +15,7 @@ Roraima tem dois regimes de fogo muito diferentes, e o simulador usa parâmetros
 | Lavrado (savana) | Capim seco queima rápido | Vento, que decide a direção |
 | Floresta | Fogo rasteiro avança devagar | Umidade da serrapilheira |
 
-Quase nenhum outro projeto da trilha deve fazer essa distinção.
+Essa distinção é o ponto de partida do projeto: um modelo único, feito para outro bioma, erra nos dois.
 
 ## Público
 
@@ -37,16 +37,16 @@ O projeto concorre na trilha **Meio ambiente e economia verde**, porque sua fun�
 
 Em 9 dias, o MVP entrega um fluxo completo e funcionando: escolher um ponto de ignição, simular e ver o impacto. O júri avalia execução e demo, então menos recursos bem acabados valem mais que muitos pela metade.
 
-| Prioridade | Funcionalidade | Entra no MVP? |
-|---|---|---|
-| 1 | Mapa com o ponto de ignição escolhido pelo clique ou por um foco real de satélite | Sim |
-| 2 | Grade de combustível por classe (savana, floresta, área aberta) a partir do uso do solo | Sim |
-| 3 | Vento e umidade por hora, com previsão de curto prazo | Sim |
-| 4 | Efeito do relevo (declividade) na velocidade | Sim |
-| 5 | Projeção animada em 3, 6 e 12 horas, com área estimada em hectares | Sim |
-| 6 | Validação: comparação com um evento passado real, com a métrica de acerto exibida | Sim |
-| 7 | Comunidades, estradas e terras indígenas dentro da área projetada | Sim, se sobrar tempo |
-| 8 | Briefing em português gerado por IA a partir do resultado | Extra |
-| 9 | Alertas por Telegram ou WhatsApp | Fora do MVP |
+| Prioridade | Funcionalidade | Entra no MVP? | Situação em 23/11 |
+|---|---|---|---|
+| 1 | Mapa com o ponto de ignição escolhido pelo clique ou por um foco real de satélite | Sim | Feito, com os eventos de fogo do Censipam e os fogos pequenos e urbanos |
+| 2 | Grade de combustível por classe (savana, floresta, área aberta) a partir do uso do solo | Sim | Feito, com o MapBiomas e a derrubada recente do INPE |
+| 3 | Vento e umidade por hora, com previsão de curto prazo | Sim | Feito |
+| 4 | Efeito do relevo (declividade) na velocidade | Sim | Feito |
+| 5 | Projeção animada em 3, 6 e 12 horas, com área estimada em hectares | Sim | Feito, com cenário provável e pior caso |
+| 6 | Validação: comparação com um evento passado real, com a métrica de acerto exibida | Sim | Feito e ampliado: 13.826 casos reais, acerto na tela e o modo Incêndios passados |
+| 7 | Comunidades, estradas e terras indígenas dentro da área projetada | Sim, se sobrar tempo | Feito, com escolas, unidades de saúde, linhas de transmissão, população e janela de chegada |
+| 8 | Briefing em português gerado por IA a partir do resultado | Extra | Não feito |
+| 9 | Alertas por Telegram ou WhatsApp | Fora do MVP | Fora |
 
 **Regra de corte:** o que não estiver funcionando na sexta (27/11) sai do escopo (movida de 25/11 em 22/11). Validação e demo no ar valem mais que qualquer recurso extra.

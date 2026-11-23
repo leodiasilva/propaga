@@ -428,7 +428,7 @@ Próxima melhoria registrada, depois do concurso: a seca acumulada na mata (reco
 
 ## A mata que apaga à noite: testado e não adotado (23/11/2026)
 
-Experimento pedido pelo dono para melhorar o acerto de 6 a 12 h, com a regra de adoção aprovada antes de medir ([documento](experimento-mata-a-noite.md)). A forma testada fazia a umidade da serrapilheira seguir a umidade de equilíbrio do ar hora a hora (Simard, 1968), com atraso de 10 h, só no cenário provável.
+Experimento pedido pelo autor para melhorar o acerto de 6 a 12 h, com a regra de adoção aprovada antes de medir ([documento](experimento-mata-a-noite.md)). A forma testada fazia a umidade da serrapilheira seguir a umidade de equilíbrio do ar hora a hora (Simard, 1968), com atraso de 10 h, só no cenário provável.
 
 Nas noites da seca de El Niño de 2023-24, a mata não parou nenhuma hora. Nos longos do treino, o acerto foi de 7,1% para 7,5% e a razão, de 6,71 para 6,61. A regra pedia 10 pontos a mais e razão de no máximo 4,0. O experimento encerrou sem consultar o teste.
 
