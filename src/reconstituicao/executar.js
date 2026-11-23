@@ -14,6 +14,19 @@ import { CURA_DO_CAPIM } from './reconstituir.js'
 
 const HORA = 3600000
 
+// O cálculo cresce com a área do fogo vezes o número de passagens (uma corrida por
+// passagem, duas vezes). Medido em 23/11: o 4273479 (884 ha, 53 passagens; 47 mil)
+// leva 7 s e o 4272324 (122.720 ha, 176 passagens; 21,6 milhões) passava de 4 minutos
+// sem terminar. Passa de 600 mil, o cálculo leva mais do que a tela deve pedir.
+export const LIMITE_DE_CUSTO = 600_000
+
+/** Se o evento é grande demais para reconstituir na tela, o motivo em português; senão, null. */
+export function motivoDeEventoPesado(id, areaHa, passagens) {
+  if (!(areaHa > 0) || !(passagens > 0) || areaHa * passagens <= LIMITE_DE_CUSTO) return null
+  const ha = Math.round(areaHa).toLocaleString('pt-BR')
+  return `O evento ${id} é grande demais para reconstituir na tela (${ha} ha em ${passagens} passagens): o cálculo levaria vários minutos. Escolha um evento menor.`
+}
+
 /**
  * @param {number|string} id ID do evento no Painel do Fogo
  * @param {object} d
@@ -22,6 +35,7 @@ const HORA = 3600000
  * @param {string} d.baseCombustivel
  * @param {string} d.baseRelevo
  * @param {number} [d.areaHa] área do evento no catálogo, se se sabe: evento grande ganha aviso e tempo-limite maior
+ * @param {number} [d.passagens] número de passagens (observações) no catálogo, se se sabe; com a área, recusa na hora o evento pesado demais
  * @param {object} d.ajustes os de `src/motor/calibracao.json`
  * @param {(entrada: object, etapas: {aoContinua: (parcial: object) => void}) => Promise<object>} d.calcular
  *   roda o cálculo e chama `aoContinua` assim que a corrida contínua (a animação) fica pronta
@@ -42,6 +56,10 @@ export async function prepararReconstituicao(id, d) {
   const carregarRelevo = d.carregarAltitude ?? carregarAltitude
   const clima = d.clima ?? buscarClimaPassado
   const mataNaData = d.mata ?? buscarMataNaData
+
+  // pelo catálogo, antes de baixar qualquer coisa: o evento pesado é recusado na hora
+  const pesado = motivoDeEventoPesado(id, d.areaHa, d.passagens)
+  if (pesado) throw new Error(pesado)
 
   // Evento da vitrine: os dados guardados no site valem mais que a rede. O evento
   // já terminou, o resultado é o mesmo (conferido em montar_pacotes.mjs) e a demo
@@ -65,6 +83,8 @@ export async function prepararReconstituicao(id, d) {
     )
   }
   const observacoes = guardado ? agruparObservacoes(guardado.observacoes) : agruparObservacoes(await buscar(id))
+  const pesadoDeFato = motivoDeEventoPesado(id, observacoes.at(-1).areaHa, observacoes.length)
+  if (pesadoDeFato) throw new Error(pesadoDeFato)
   if (observacoes.length < 3) {
     throw new Error(`O evento ${id} tem menos de 3 observações (${observacoes.length}); não dá para reconstituir.`)
   }

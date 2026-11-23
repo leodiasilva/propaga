@@ -80,10 +80,10 @@ export function htmlTitulo({ id, inicio, fim, observacoes, guardadoEm = null }) 
  */
 export function htmlFonte(fonte, cicatriz = null, guardadoEm = null) {
   const aviso = fonte.startsWith('Área de influência')
-    ? ' A área de influência cobre o fogo e mais um pouco: não é a área queimada.'
+    ? ' A área de influência, o contorno que o Painel do Fogo desenha em volta das detecções do satélite, cobre o fogo e mais um pouco: não é a área queimada.'
     : ''
   const imagens = cicatriz?.antes
-    ? ` Cenas do Sentinel-2 de ${diaEMes(cicatriz.antes)} e ${diaEMes(cicatriz.depois)}: a cicatriz é a queda do NBR, e o que ficou sob nuvem entra nela.`
+    ? ` Cenas do Sentinel-2 de ${diaEMes(cicatriz.antes)} e ${diaEMes(cicatriz.depois)}: a cicatriz é o que escureceu entre as duas cenas, ou seja, a área queimada vista do satélite, e o que ficou sob nuvem entra nela.`
     : ''
   const guardado = guardadoEm
     ? `<p class="nota">As passagens do Painel do Fogo e o vento e a chuva da época foram guardados em ${diaEMes(guardadoEm)}. Este evento já terminou, e a reconstituição não depende do Censipam nem do Open-Meteo estarem no ar.</p>`
@@ -115,8 +115,8 @@ export function frasesDeLeitura(medidas, intervaloH) {
   const erro = medidas.erroDeHoraMedianaHoras
   if (valido(erro) && valido(intervaloH) && intervaloH > 0 && (erro >= 24 || erro > 3 * intervaloH)) {
     frases.push(
-      `Erro de hora de ${horas(erro)}: a hora simulada de chegada ficou, em mediana, ${horas(erro)} fora do intervalo em que o satélite viu a célula entrar no evento. ` +
-        `As passagens deste evento distam ${horas(intervaloH)} em mediana, então são ${umaCasa.format(erro / intervaloH)} intervalos: a simulação alcançou células que o satélite só viu queimar muito antes ou muito depois. ` +
+      `Erro de hora de ${horas(erro)}: a hora simulada de chegada ficou, em mediana, ${horas(erro)} fora do intervalo em que o satélite viu aquele ponto do mapa entrar no evento. ` +
+        `As passagens deste evento distam ${horas(intervaloH)} em mediana, então são ${umaCasa.format(erro / intervaloH)} intervalos: a simulação alcançou pontos que o satélite só viu queimar muito antes ou muito depois. ` +
         'O motor foi validado em projeções de 3 a 12 h; esta medida mostra o limite dele, não de uma previsão.',
     )
   }
@@ -146,7 +146,7 @@ export function htmlMedidas({ tipico, livre, igual = false }, { intervaloH = nul
     : ` <strong>Fogo típico</strong>: os ajustes do produto, com o fogo enfraquecendo com as horas.
       <strong>Fogo livre</strong>: sem esse enfraquecimento.`
   const legenda =
-    ' Ordem de chegada: 1 quando as células queimaram na mesma ordem em que o satélite as viu, 0 quando não há relação.' +
+    ' Ordem de chegada: 1 quando os pontos do mapa queimaram na mesma ordem em que o satélite os viu, 0 quando não há relação.' +
     ' Área nova observada coberta a tempo: a parte da área que o satélite viu crescer no intervalo e que a simulação alcançou até a passagem seguinte.'
   return `<table class="medidas">
       <caption class="visualmente-oculto">Acerto da reconstituição em ${inteiro.format(n)} passagens de satélite</caption>
@@ -201,7 +201,6 @@ export function htmlAgregada(agregada) {
     ? `teve mediana de ${duasCasas.format(t)}×`
     : `teve mediana de ${duasCasas.format(t)}× no fogo típico e ${duasCasas.format(l)}× no fogo livre; o fogo real ficou entre os dois em ${inteiro.format(100 * (entre?.fracao ?? 0))}% dos eventos`
   if (!mesma && !entre?.n) return ''
-  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a área nova simulada ÷ observada ${medida}. Essa medida compara a área nova coberta no intervalo, dentro da
-    área de influência, e não a velocidade da cabeça do fogo: boa parte do crescimento observado são manchas novas soltas do
+  return `<p class="nota">Em ${inteiro.format(agregada.sorteados)} eventos sorteados, a área nova simulada ÷ observada ${medida}. Essa medida compara a área nova coberta no intervalo, dentro do contorno que o Painel do Fogo desenha (a área de influência), e não a velocidade da cabeça do fogo: boa parte do crescimento observado são manchas novas soltas do
     perímetro anterior, que a simulação não alcança.</p>`
 }

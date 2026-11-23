@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { CLASSE } from '../motor/parametros.js'
-import { prepararReconstituicao } from './executar.js'
+import { LIMITE_DE_CUSTO, motivoDeEventoPesado, prepararReconstituicao } from './executar.js'
 import { climasDoPassado } from './clima_passado.js'
 import { empacotar } from './pacote.js'
 
@@ -112,6 +112,29 @@ describe('prepararReconstituicao', () => {
     const calcular = vi.fn()
     await expect(prepararReconstituicao(123, dependencias({ buscar: async () => [], calcular }))).rejects.toThrow()
     expect(calcular).not.toHaveBeenCalled()
+  })
+})
+
+describe('evento pesado demais para a tela', () => {
+  it('o 4272324 (122.720 ha em 176 passagens) é recusado antes de baixar qualquer coisa', async () => {
+    const buscar = vi.fn()
+    await expect(prepararReconstituicao(4272324, dependencias({ buscar, areaHa: 122720, passagens: 176 }))).rejects.toThrow(/grande demais para reconstituir na tela \(122\.720 ha em 176 passagens\)/)
+    expect(buscar).not.toHaveBeenCalled()
+  })
+
+  it('o maior evento da vitrine (6486251, 2.579 ha em 36 passagens) passa com folga', () => {
+    expect(motivoDeEventoPesado(6486251, 2579, 36)).toBeNull()
+    expect(2579 * 36).toBeLessThan(LIMITE_DE_CUSTO / 5)
+  })
+
+  it('sem o catálogo, o tamanho vem das passagens baixadas', async () => {
+    const enorme = [passagem(0, 0.004), passagem(3, 0.007), passagem(6, 0.01), passagem(9, 0.013)].map((p) => ({ ...p, areaHa: 400_000 }))
+    await expect(prepararReconstituicao(123, dependencias({ buscar: async () => enorme }))).rejects.toThrow(/grande demais para reconstituir/)
+  })
+
+  it('tamanho desconhecido não recusa nada', () => {
+    expect(motivoDeEventoPesado(1, undefined, undefined)).toBeNull()
+    expect(motivoDeEventoPesado(1, 5000, undefined)).toBeNull()
   })
 })
 

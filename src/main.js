@@ -90,6 +90,7 @@ const el = {
   imagemSatelite: $('imagem-satelite'),
   imagemComposicao: $('imagem-composicao'),
   imagemInfo: $('imagem-info'),
+  avisoDoMapa: $('aviso-do-mapa'),
   alertas: $('alertas'),
   focos: $('focos'),
   focosInfo: $('focos-info'),
@@ -766,8 +767,10 @@ const fogos = criarCamadaDeFogos({ mapa })
 let pontoDaOrigem = null
 function aplicarRegraDaImagem(estado) {
   const evento = passado.evento
-  const { visivel, texto } = regraDaImagem(estado, { passado: passado.ativo, evento })
+  const { visivel, texto, aviso } = regraDaImagem(estado, { passado: passado.ativo, evento })
   el.imagemInfo.textContent = texto
+  el.avisoDoMapa.textContent = aviso
+  el.avisoDoMapa.hidden = !aviso
   if (mapa.getLayer('imagem-satelite')) mapa.setLayoutProperty('imagem-satelite', 'visibility', visivel ? 'visible' : 'none')
 }
 const imagem = criarImagemDeSatelite({

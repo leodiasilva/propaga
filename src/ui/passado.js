@@ -173,15 +173,6 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     }
   }
 
-  /** A área do evento no catálogo, se ele já foi baixado (a lista de eventos vem dele); sem ele, desconhecida. */
-  const areaDoEvento = async (id) => {
-    try {
-      return catalogo ? eventoPorId(await catalogo, id)?.areaHa : undefined
-    } catch {
-      return undefined
-    }
-  }
-
   // o catálogo (todos os eventos reconstituíveis) só é baixado na primeira busca por data
   let catalogo = null
   const obterCatalogo = () => {
@@ -190,6 +181,15 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       throw erro
     })
     return catalogo
+  }
+  /** Área e passagens do evento no catálogo (baixa o catálogo se preciso); sem ele, o evento é desconhecido. */
+  const medidasDoEvento = async (id) => {
+    try {
+      const e = eventoPorId(await obterCatalogo(), id)
+      return e ? { areaHa: e.areaHa, passagens: e.observacoes } : {}
+    } catch {
+      return {}
+    }
   }
   el.data.max = new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10) // hoje em Boa Vista
   const visibilidade = (visivel) => (visivel ? 'visible' : 'none')
@@ -378,7 +378,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
         baseRelevo: bases.relevo,
         ajustes,
         calcular,
-        areaHa: await areaDoEvento(id),
+        ...(await medidasDoEvento(id)),
         buscarCicatriz: cicatrizDoEvento,
         pacote: pacoteDoEvento,
         aoProgresso: (texto) => minha === rodada && dizer(texto),
