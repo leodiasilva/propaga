@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlAgora, htmlAgregada, htmlFonte, htmlListaDeEventos, htmlMedidas, htmlTitulo, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
+import { htmlAgora, htmlAgregada, htmlFonte, htmlListaDeEventos, frasesDeLeitura, htmlMedidas, htmlTitulo, intervaloMedianoEmHoras, marcasDoEvento, rotuloDoDia, rotuloDoInstante } from './ficha_passado.js'
 
 // 16/02/2026, 01h22 em Boa Vista (UTC-4)
 const inicio = Date.UTC(2026, 1, 16, 5, 22)
@@ -216,5 +216,43 @@ describe('htmlAgregada', () => {
   it('sem o arquivo da amostra, não escreve nada', () => {
     expect(htmlAgregada(null)).toBe('')
     expect(htmlAgregada({})).toBe('')
+  })
+})
+
+describe('leitura das medidas que assustam', () => {
+  const H = 3600000
+  it('o intervalo mediano entre passagens, em horas', () => {
+    expect(intervaloMedianoEmHoras([0, 2 * H, 6 * H, 30 * H])).toBe(4)
+    expect(intervaloMedianoEmHoras([0, 3 * H, 9 * H])).toBe(4.5)
+    expect(intervaloMedianoEmHoras([0])).toBeNull()
+  })
+
+  it('erro de hora grande vem com o intervalo entre as passagens (o caso do 7012682: 101,4 h)', () => {
+    const f = frasesDeLeitura({ erroDeHoraMedianaHoras: 101.4, razaoDeVelocidade: 1 }, 28)
+    expect(f).toHaveLength(1)
+    expect(f[0]).toContain('101,4 h')
+    expect(f[0]).toContain('28,0 h em mediana')
+    expect(f[0]).toContain('3,6 intervalos')
+    expect(f[0]).toContain('muito antes ou muito depois')
+    expect(f[0]).not.toContain('mais distantes')
+  })
+
+  it('razão alta (8,05× no 4273479) diz o que é, sem dizer que é velocidade', () => {
+    const f = frasesDeLeitura({ erroDeHoraMedianaHoras: 2, razaoDeVelocidade: 8.05 }, 6)
+    expect(f).toHaveLength(1)
+    expect(f[0]).toContain('8,05×')
+    expect(f[0]).toContain('não é a velocidade da cabeça')
+  })
+
+  it('medida comum não ganha frase', () => {
+    expect(frasesDeLeitura({ erroDeHoraMedianaHoras: 3.6, razaoDeVelocidade: 0.57 }, 6)).toEqual([])
+    expect(frasesDeLeitura({ erroDeHoraMedianaHoras: null, razaoDeVelocidade: null }, null)).toEqual([])
+  })
+
+  it('o número continua na tabela e a frase aparece junto', () => {
+    const medidas = { erroDeHoraMedianaHoras: 101.4, acertoDaOrdem: 0.4, razaoDeVelocidade: 8.05, alcance: 0.3, observacoes: 51 }
+    const html = htmlMedidas({ tipico: { rotulo: 'Provável', medidas }, livre: { rotulo: 'Provável', medidas }, igual: true }, { intervaloH: 28 })
+    expect(html).toContain('<td>101,4 h</td>')
+    expect(html.match(/class="nota leitura"/g)).toHaveLength(2)
   })
 })

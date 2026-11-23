@@ -35,6 +35,13 @@
       <div class="area-do-mapa">
         <main id="mapa" aria-label="Mapa de Roraima. Clique num fogo ou num ponto para simular."></main>
 
+        <ul id="passado-legenda" class="legenda-do-mapa" aria-label="Legenda do mapa dos incêndios passados" hidden>
+          <li><span class="amostra fogo-simulado"></span>Fogo simulado</li>
+          <li><span class="amostra linha-observada"></span>Perímetro que o satélite viu</li>
+          <li><span class="amostra linha-atual"></span>Passagem atual</li>
+          <li id="passado-legenda-cicatriz" hidden><span class="amostra traco"></span>Cicatriz do Sentinel-2</li>
+        </ul>
+
         <section id="camadas" class="camadas" aria-label="Camadas do mapa" hidden>
           <div class="camadas-topo">
             <h2>Camadas</h2>
@@ -45,10 +52,13 @@
             Eventos de fogo (Censipam)
           </label>
           <ul class="legenda" aria-label="Legenda dos eventos de fogo">
-            <li><span class="amostra" style="background: #b3261e"></span>Frente de fogo nas últimas 24 h</li>
+            <li><span class="amostra" style="background: #b3261e"></span>Frente de fogo: detecção de poucas horas</li>
+            <li><span class="amostra" style="background: #e0662a"></span>Frente de fogo: detecção intermediária</li>
+            <li><span class="amostra" style="background: #f2b84b"></span>Frente de fogo: detecção de até 24 h</li>
             <li><span class="amostra" style="background: #b3261e; opacity: 0.4"></span>Evento ativo</li>
             <li><span class="amostra" style="background: #e0662a; opacity: 0.35"></span>Em observação</li>
           </ul>
+          <p class="nota">As cores das frentes são a idade da detecção, não a projeção: a projeção em 3, 6 e 12 h usa as mesmas três cores, mas só aparece depois que você escolhe um ponto.</p>
           <label class="chave">
             <input id="fogos-pequenos" type="checkbox" checked />
             Fogos pequenos e urbanos (sem o filtro do Painel do Fogo)

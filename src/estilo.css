@@ -1259,3 +1259,71 @@ body[data-modo='passado'] #regua {
     display: none;
   }
 }
+
+/* ---------- legenda do mapa dos incêndios passados ---------- */
+
+.legenda-do-mapa {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  color: var(--tinta);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.legenda-do-mapa[hidden],
+.legenda-do-mapa li[hidden] {
+  display: none;
+}
+
+.legenda-do-mapa li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amostra.fogo-simulado {
+  background: linear-gradient(90deg, var(--brasa), var(--ambar));
+}
+
+.amostra.linha-observada,
+.amostra.linha-atual {
+  height: 0;
+  border-top: 2px solid #1f2a2e;
+  border-radius: 0;
+  opacity: 0.7;
+}
+
+.amostra.linha-atual {
+  border-top: 3px solid #b3261e;
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  /* a legenda não esconde o fogo num mapa de poucas linhas: fica no canto, em duas colunas */
+  .legenda-do-mapa {
+    top: 6px;
+    left: 6px;
+    max-width: calc(100% - 64px);
+    padding: 5px 8px;
+    font-size: 0.7rem;
+    gap: 2px;
+  }
+
+  .amostra.fogo-simulado,
+  .amostra.linha-observada,
+  .amostra.linha-atual,
+  .legenda-do-mapa .amostra.traco {
+    width: 12px;
+  }
+}

@@ -96,12 +96,47 @@ const indice = (x) => (valido(x) ? duasCasas.format(x) : TRACO)
 const razao = (x) => (valido(x) ? `${duasCasas.format(x)}×` : TRACO)
 const porcento = (x) => (valido(x) ? `${inteiro.format(100 * x)}%` : TRACO)
 
+/** Mediana, em horas, do intervalo entre passagens seguidas (tempos em ms). */
+export function intervaloMedianoEmHoras(tempos) {
+  const passos = tempos.slice(1).map((t, i) => (t - tempos[i]) / 3600000).sort((a, b) => a - b)
+  if (passos.length === 0) return null
+  const meio = passos.length >> 1
+  return passos.length % 2 ? passos[meio] : (passos[meio - 1] + passos[meio]) / 2
+}
+
+/**
+ * Frases de leitura para as medidas que assustam sem contexto. Os números ficam
+ * na tabela; a frase só diz o que eles querem dizer neste evento.
+ * @param {{erroDeHoraMedianaHoras: number|null, razaoDeVelocidade: number|null}} medidas
+ * @param {number|null} intervaloH mediana do intervalo entre as passagens do evento
+ */
+export function frasesDeLeitura(medidas, intervaloH) {
+  const frases = []
+  const erro = medidas.erroDeHoraMedianaHoras
+  if (valido(erro) && valido(intervaloH) && intervaloH > 0 && (erro >= 24 || erro > 3 * intervaloH)) {
+    frases.push(
+      `Erro de hora de ${horas(erro)}: a hora simulada de chegada ficou, em mediana, ${horas(erro)} fora do intervalo em que o satélite viu a célula entrar no evento. ` +
+        `As passagens deste evento distam ${horas(intervaloH)} em mediana, então são ${umaCasa.format(erro / intervaloH)} intervalos: a simulação alcançou células que o satélite só viu queimar muito antes ou muito depois. ` +
+        'O motor foi validado em projeções de 3 a 12 h; esta medida mostra o limite dele, não de uma previsão.',
+    )
+  }
+  const razaoDeArea = medidas.razaoDeVelocidade
+  if (valido(razaoDeArea) && razaoDeArea >= 3) {
+    frases.push(
+      `Área simulada ÷ observada de ${razao(razaoDeArea)}: em cada intervalo o fogo simulado cobriu ${razao(razaoDeArea)} a área nova que o satélite viu. ` +
+        'Razão alta aparece quando a área nova vista é pequena perto da simulada; essa medida não é a velocidade da cabeça do fogo.',
+    )
+  }
+  return frases
+}
+
 /**
  * Acerto da reconstituição a cada passagem, com o fogo típico e o fogo livre
  * lado a lado.
  * @param {{tipico: {rotulo: string, medidas: object}, livre: {rotulo: string, medidas: object}}} leituras
+ * @param {{intervaloH?: number|null}} [contexto] `intervaloH`: mediana do intervalo entre as passagens do evento
  */
-export function htmlMedidas({ tipico, livre, igual = false }) {
+export function htmlMedidas({ tipico, livre, igual = false }, { intervaloH = null } = {}) {
   const colunas = igual ? [tipico] : [tipico, livre]
   const linha = (nome, formato, chave) =>
     `<tr><th scope="row">${nome}</th>${colunas.map((l) => `<td>${formato(l.medidas[chave])}</td>`).join('')}</tr>`
@@ -123,7 +158,8 @@ export function htmlMedidas({ tipico, livre, igual = false }) {
         ${linha('Área nova observada coberta a tempo', porcento, 'alcance')}
       </tbody>
     </table>
-    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.${explicacao}${legenda}</p>`
+    <p class="nota">Medido em ${inteiro.format(n)} passagens, partindo do fogo real de cada uma até a seguinte.${explicacao}${legenda}</p>
+    ${frasesDeLeitura(tipico.medidas, intervaloH).map((f) => `<p class="nota leitura">${escapar(f)}</p>`).join('')}`
 }
 
 /** Vento e umidade da hora, para a linha que acompanha a régua. */

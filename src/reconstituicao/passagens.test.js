@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buscarPassagens, urlDasPassagens } from './passagens.js'
+import { buscarPassagens, eventoGrande, tempoLimiteDasPassagens, urlDasPassagens } from './passagens.js'
 
 describe('urlDasPassagens', () => {
   it('filtra pelo id do evento na camada de evolução do Painel do Fogo', () => {
@@ -73,6 +73,22 @@ describe('tempo-limite das passagens', () => {
     expect(AbortSignal.timeout).toHaveBeenCalledWith(12_000)
     estourar()
     await expect(promessa).rejects.toThrow('O Painel do Fogo demorou demais para responder. Tente de novo.')
+  })
+
+  it('evento grande (o 4272324, de 122.720 ha) espera até 60 s e o aviso diz que ele é grande', async () => {
+    const promessa = buscarPassagens(4272324, semResposta, { tempoLimiteMs: tempoLimiteDasPassagens(122720) })
+    expect(AbortSignal.timeout).toHaveBeenCalledWith(60_000)
+    estourar()
+    await expect(promessa).rejects.toThrow(/muito grande/)
+  })
+
+  it('o tempo-limite pelo tamanho: 12 s para o comum e para o tamanho desconhecido', () => {
+    expect(tempoLimiteDasPassagens(536)).toBe(12_000)
+    expect(tempoLimiteDasPassagens(undefined)).toBe(12_000)
+    expect(tempoLimiteDasPassagens(20_000)).toBe(60_000)
+    expect(eventoGrande(122720)).toBe(true)
+    expect(eventoGrande(3000)).toBe(false)
+    expect(eventoGrande(undefined)).toBe(false)
   })
 
   it('o estouro durante a leitura do corpo dá o mesmo aviso', async () => {

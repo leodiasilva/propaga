@@ -9,7 +9,7 @@ import { FONTES } from './dominio.js'
 import { escolherJanela } from './janela.js'
 import { agruparObservacoes } from './observacoes.js'
 import { desempacotar } from './pacote.js'
-import { buscarPassagens } from './passagens.js'
+import { buscarPassagens, eventoGrande, tempoLimiteDasPassagens } from './passagens.js'
 import { CURA_DO_CAPIM } from './reconstituir.js'
 
 const HORA = 3600000
@@ -21,6 +21,7 @@ const HORA = 3600000
  * @param {object|null} d.metaRelevo metadados da grade de altitude; sem ela, o terreno é plano
  * @param {string} d.baseCombustivel
  * @param {string} d.baseRelevo
+ * @param {number} [d.areaHa] área do evento no catálogo, se se sabe: evento grande ganha aviso e tempo-limite maior
  * @param {object} d.ajustes os de `src/motor/calibracao.json`
  * @param {(entrada: object, etapas: {aoContinua: (parcial: object) => void}) => Promise<object>} d.calcular
  *   roda o cálculo e chama `aoContinua` assim que a corrida contínua (a animação) fica pronta
@@ -36,7 +37,7 @@ const HORA = 3600000
  */
 export async function prepararReconstituicao(id, d) {
   const aviso = d.aoProgresso ?? (() => {})
-  const buscar = d.buscar ?? buscarPassagens
+  const buscar = d.buscar ?? ((i) => buscarPassagens(i, fetch, { tempoLimiteMs: tempoLimiteDasPassagens(d.areaHa) }))
   const carregarClasses = d.carregarClasses ?? carregarJanela
   const carregarRelevo = d.carregarAltitude ?? carregarAltitude
   const clima = d.clima ?? buscarClimaPassado
@@ -56,7 +57,13 @@ export async function prepararReconstituicao(id, d) {
     guardado = null
   }
 
-  if (!guardado) aviso('Buscando as passagens de satélite no Painel do Fogo…')
+  if (!guardado) {
+    aviso(
+      eventoGrande(d.areaHa)
+        ? `Buscando as passagens no Painel do Fogo. Este evento é grande (${Math.round(d.areaHa).toLocaleString('pt-BR')} ha): pode levar até 1 minuto.`
+        : 'Buscando as passagens de satélite no Painel do Fogo…',
+    )
+  }
   const observacoes = guardado ? agruparObservacoes(guardado.observacoes) : agruparObservacoes(await buscar(id))
   if (observacoes.length < 3) {
     throw new Error(`O evento ${id} tem menos de 3 observações (${observacoes.length}); não dá para reconstituir.`)

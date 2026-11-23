@@ -115,6 +115,24 @@ describe('prepararReconstituicao', () => {
   })
 })
 
+describe('prepararReconstituicao com evento grande', () => {
+  it('avisa antes que o evento é grande e a busca pode levar até 1 minuto', async () => {
+    const d = dependencias({ areaHa: 122720 })
+    await prepararReconstituicao(123, d)
+    const primeira = d.aoProgresso.mock.calls[0][0]
+    expect(primeira).toContain('grande')
+    expect(primeira).toContain('122.720 ha')
+    expect(primeira).toContain('1 minuto')
+  })
+
+  it('evento comum ou de tamanho desconhecido segue com o aviso de sempre', async () => {
+    const d = dependencias({ areaHa: 536 })
+    await prepararReconstituicao(123, d)
+    expect(d.aoProgresso.mock.calls[0][0]).toMatch(/Painel do Fogo/)
+    expect(d.aoProgresso.mock.calls[0][0]).not.toContain('grande')
+  })
+})
+
 describe('prepararReconstituicao com os dados guardados da vitrine', () => {
   // clima no formato da resposta do Open-Meteo, 3 dias a partir da hora cheia da primeira passagem
   const climaDoOpenMeteo = async ({ inicio }, base) => {

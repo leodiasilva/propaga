@@ -3,7 +3,7 @@
 // que ele realmente tomou, com o vento e a umidade da época. Só desenha e
 // liga as partes; as contas estão em src/reconstituicao/.
 
-import { buscarCatalogo, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
+import { buscarCatalogo, eventoPorId, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
 import { buscarCicatriz, buscarPacote, buscarVitrine } from '../reconstituicao/vitrine.js'
@@ -15,6 +15,7 @@ import {
   htmlFonte,
   htmlListaDeEventos,
   htmlMedidas,
+  intervaloMedianoEmHoras,
   htmlTitulo,
   marcasDoEvento,
   rotuloDoDia,
@@ -86,6 +87,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     fonte: $('passado-fonte'),
     buscaArea: $('passado-busca-area'),
     regua: $('regua-passado'),
+    legenda: $('passado-legenda'),
+    legendaCicatriz: $('passado-legenda-cicatriz'),
   }
 
   const worker = new Worker(new URL('../reconstituicao/reconstituicao.worker.js', import.meta.url), { type: 'module' })
@@ -170,6 +173,15 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     }
   }
 
+  /** A área do evento no catálogo, se ele já foi baixado (a lista de eventos vem dele); sem ele, desconhecida. */
+  const areaDoEvento = async (id) => {
+    try {
+      return catalogo ? eventoPorId(await catalogo, id)?.areaHa : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   // o catálogo (todos os eventos reconstituíveis) só é baixado na primeira busca por data
   let catalogo = null
   const obterCatalogo = () => {
@@ -238,7 +250,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     ultimo.leituras = leituras
     ultimo.semRelevo = semRelevo
     el.medidas.innerHTML =
-      htmlMedidas(leituras) +
+      htmlMedidas(leituras, { intervaloH: intervaloMedianoEmHoras(ultimo.dados.observacoes.map((o) => o.tempo)) }) +
       htmlAgregada(agregada) +
       (semRelevo ? '<p class="alerta">Sem dados de relevo nesta área: o terreno foi tratado como plano.</p>' : '')
   }
@@ -284,6 +296,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       features: (r.cicatrizGeometrias ?? []).map((geometry) => ({ type: 'Feature', geometry, properties: {} })),
     })
     for (const camada of CAMADAS) mapa.setLayoutProperty(camada, 'visibility', 'visible')
+    el.legenda.hidden = false
+    el.legendaCicatriz.hidden = !(r.cicatrizGeometrias?.length > 0)
 
     animacao.mostrar({
       chegada: resultado.continua.chegada,
@@ -321,6 +335,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   }
 
   function esconderDoMapa() {
+    el.legenda.hidden = true
     regua.esconder()
     animacao.limpar()
     for (const camada of CAMADAS) if (mapa.getLayer(camada)) mapa.setLayoutProperty(camada, 'visibility', 'none')
@@ -345,10 +360,13 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     }
     const { meta, metaRelevo } = dadosDoMapa()
     if (!meta) {
+      esconderResultado()
       dizer('Os dados de uso do solo ainda estão carregando. Tente de novo em instantes.')
       return
     }
     const minha = ++rodada
+    // o evento anterior sai da tela enquanto o novo carrega: título e medidas de outro fogo sob o aviso confundem
+    esconderResultado()
     el.campo.value = id
     el.lista.innerHTML = ''
     el.busca.setAttribute('aria-busy', 'true')
@@ -360,6 +378,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
         baseRelevo: bases.relevo,
         ajustes,
         calcular,
+        areaHa: await areaDoEvento(id),
         buscarCicatriz: cicatrizDoEvento,
         pacote: pacoteDoEvento,
         aoProgresso: (texto) => minha === rodada && dizer(texto),

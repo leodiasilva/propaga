@@ -17,6 +17,7 @@ import { agruparObservacoes } from '../../src/reconstituicao/observacoes.js'
 import { desempacotar, empacotar } from '../../src/reconstituicao/pacote.js'
 import { buscarPassagens } from '../../src/reconstituicao/passagens.js'
 import { CURA_DO_CAPIM } from '../../src/reconstituicao/reconstituir.js'
+import { alinharVitrine } from './alinhar_vitrine.mjs'
 import { rodarEvento } from './lib.mjs'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -72,4 +73,5 @@ for (const id of ids) {
   total += bytes
   console.log(`${id}: ${observacoes.length} observações, ${climas.length} horas, ${(bytes / 1024).toFixed(0)} KB, igual ao da rede`)
 }
+alinharVitrine() // a lista da vitrine passa a dizer o mesmo que a ficha
 console.log(`Total: ${(total / 1024).toFixed(0)} KB (${ids.length} pacotes)`)
