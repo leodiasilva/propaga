@@ -4,7 +4,7 @@
 
 ## Contexto
 
-O dono tem vários sistemas próprios (IGNIS, Fluxo, Demanda, rastreio de viaturas, frota de drones), mas o regulamento proíbe copiar código anterior que não fosse público. Com 9 dias de prazo, a orientação foi escolher um único projeto e entregar uma versão pequena e funcionando. O foco escolhido foi meio ambiente e incêndios florestais.
+O autor tem vários sistemas próprios (IGNIS, Fluxo, Demanda, rastreio de viaturas, frota de drones), mas o regulamento proíbe copiar código anterior que não fosse público. Com 9 dias de prazo, a orientação foi escolher um único projeto e entregar uma versão pequena e funcionando. O foco escolhido foi meio ambiente e incêndios florestais.
 
 ## Opções avaliadas
 
@@ -16,7 +16,7 @@ O dono tem vários sistemas próprios (IGNIS, Fluxo, Demanda, rastreio de viatur
 | Alerta comunitário de baixa conectividade (Telegram, WhatsApp, PWA offline) | Impacto social forte | É difícil provar que funciona sem expor dados pessoais reais |
 | Avaliação rápida de área queimada (Sentinel-2) | Útil depois do fogo | Resultado visual menos impactante |
 
-A combinação sugerida na conversa original era triagem mais drone. O dono preferiu o simulador.
+A combinação sugerida na conversa original era triagem mais drone. O autor preferiu o simulador.
 
 ## Decisão
 

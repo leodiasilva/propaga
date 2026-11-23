@@ -28,7 +28,7 @@ Resolução no nadir. Horas em UTC; Roraima fica em UTC-4, e a hora solar local 
 
 - **A referência hoje continua sendo o Aqua (MODIS, passagem da tarde, `AQUA_M-T`).** A FAQ do Programa Queimadas diz que o Aqua é a referência desde 2002 e que, quando ele deixar de operar, a referência passará a ser o "NPP-SUOMI". Uma reportagem de 16/11/2026 ainda usa os números do "satélite de referência (Aqua Tarde)". Os avisos do INPE de julho e agosto de 2026 registram dias em que o Aqua não imageou parte da América do Sul e o Brasil ficou sem dado de referência.
 - **O fim do Aqua está perto.** A NASA chegou a prever o desligamento dos instrumentos para agosto de 2026; a página da missão hoje fala no início do outono de 2027 (setembro a novembro).
-- **O NOAA-20 é o candidato mais forte, mas o INPE ainda não anunciou.** A FAQ fala no Suomi-NPP, e não no NOAA-20. Só que o Suomi-NPP é o mais velho dos três VIIRS (lançado em 2011) e teve anomalias de GPS em maio, julho e novembro de 2024; em 11/2024 o INPE suspendeu a produção dos focos dele. O NOAA-20 tem o mesmo sensor, na mesma órbita, desde 2017, e o INPE já o processa. Isso é coerente com o que o pesquisador disse ao dono, mas não achamos texto público do INPE com a troca para o NOAA-20. Fica como "provável, não confirmado".
+- **O NOAA-20 é o candidato mais forte, mas o INPE ainda não anunciou.** A FAQ fala no Suomi-NPP, e não no NOAA-20. Só que o Suomi-NPP é o mais velho dos três VIIRS (lançado em 2011) e teve anomalias de GPS em maio, julho e novembro de 2024; em 11/2024 o INPE suspendeu a produção dos focos dele. O NOAA-20 tem o mesmo sensor, na mesma órbita, desde 2017, e o INPE já o processa. Isso é coerente com o que o pesquisador disse ao autor, mas não achamos texto público do INPE com a troca para o NOAA-20. Fica como "provável, não confirmado".
 
 **O CSV diário que a demo usa** (`focos_diario_br_AAAAMMDD.csv`) traz todos os satélites, cada foco com o nome no campo `satelite`: `NOAA-20`, `NOAA-21`, `NPP-375`, `AQUA_M-T`, `TERRA_M-M`, `METOP-B`, `METOP-C` e `GOES-19`, entre outros. O exemplo real nos testes (`src/focos.test.js`) já tem `GOES-19`, `METOP-B` e `NOAA-21`. O servidor do INPE estava fora do ar nesta pesquisa (conexão recusada às 11h40 de 22/11), então a contagem de um dia por satélite fica para conferir.
 
@@ -121,7 +121,7 @@ Treino e teste dão o mesmo resultado: o grupo "ativo até o fim" fica com 12% d
 
 ## Ideia para depois do concurso: alertas próprios de fogo novo
 
-Discutida com o dono em 22/11. O Censipam publica alertas de possível novo evento a partir do GOES, com a chance de virar evento em 12 h. O Propaga poderia fazer o mesmo com o leitor do FDC (`scripts/goes/`) e um modelo de "chance de virar incêndio" treinado com:
+Discutida com o autor em 22/11. O Censipam publica alertas de possível novo evento a partir do GOES, com a chance de virar evento em 12 h. O Propaga poderia fazer o mesmo com o leitor do FDC (`scripts/goes/`) e um modelo de "chance de virar incêndio" treinado com:
 - as detecções do GOES;
 - se elas viraram evento do Censipam;
 - os dias sem chuva e o Risco de Fogo do INPE, a vegetação e o FRP;

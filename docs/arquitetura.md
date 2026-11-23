@@ -23,7 +23,7 @@ flowchart LR
 
 ## Stack
 
-**Decidido em 21/11 ([ADR 0002](produto/decisoes/0002-stack-no-navegador.md)): opção B, tudo no navegador.** Vite, MapLibre GL 6 e Vitest, com a demo no GitHub Pages. Os testes rodam localmente (`npm test`). Não há rotina no GitHub Actions: o workflow que publica a demo está escrito no [roteiro de publicação](competicao/publicacao.md) e só entra no repositório quando o dono autorizar o envio. O worker do MapLibre é empacotado pelo Vite (`?worker&url` em `src/main.js`), porque a versão 6 o procura ao lado do próprio módulo. A comparação abaixo fica como registro do que se pesou na escolha.
+**Decidido em 21/11 ([ADR 0002](produto/decisoes/0002-stack-no-navegador.md)): opção B, tudo no navegador.** Vite, MapLibre GL 6 e Vitest, com a demo no GitHub Pages. Os testes rodam localmente (`npm test`). Não há rotina no GitHub Actions: o workflow que publica a demo está escrito no [roteiro de publicação](competicao/publicacao.md) e só entra no repositório quando o autor autorizar o envio. O worker do MapLibre é empacotado pelo Vite (`?worker&url` em `src/main.js`), porque a versão 6 o procura ao lado do próprio módulo. A comparação abaixo fica como registro do que se pesou na escolha.
 
 | | Opção A: motor em Python com API | Opção B: tudo no navegador, sem servidor |
 |---|---|---|

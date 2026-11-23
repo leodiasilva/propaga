@@ -1,4 +1,4 @@
-// Testes 5 e 6 do piso de medida (pedidos pela orquestradora em 22/11):
+// Testes 5 e 6 do piso de medida (pedidos pela coordenação do projeto em 22/11):
 //  5. Colapso das faixas: no cenário provável, a razão entre o avanço
 //     projetado no fim do intervalo (cerca de 12 h) e o de 3 h, mediana nos
 //     pares de teste de 10 h ou mais, com três ajustes: B sem meia-vida,

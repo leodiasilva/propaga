@@ -1,6 +1,6 @@
 # Acompanhamento ao vivo
 
-Validação para a frente, começada em 22/11/2026: a projeção é gravada **antes** de o fogo acontecer e conferida depois contra o que os satélites viram. Sugestão do dono, depois de ver, no painel do Censipam, atividade de fogo onde a projeção apontava.
+Validação para a frente, começada em 22/11/2026: a projeção é gravada **antes** de o fogo acontecer e conferida depois contra o que os satélites viram. Sugestão do autor, depois de ver, no painel do Censipam, atividade de fogo onde a projeção apontava.
 
 ## Como funciona
 
@@ -56,7 +56,7 @@ Precisa do Node e do `python` no caminho do sistema (o script de captura só usa
 
 ## Caso ilustrativo: evento 7227805, 22/11/2026
 
-O dono simulou o evento 7227805, a leste de Boa Vista, e viu a projeção cobrir, nas faixas de 3 e 6 h, um alerta de possível novo evento do GOES.
+O autor simulou o evento 7227805, a leste de Boa Vista, e viu a projeção cobrir, nas faixas de 3 e 6 h, um alerta de possível novo evento do GOES.
 
 | Hora (Boa Vista) | O que aconteceu |
 |---|---|

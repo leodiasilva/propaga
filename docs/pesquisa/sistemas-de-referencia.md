@@ -55,13 +55,13 @@ Regra que sai daí: a mata é barreira em condição normal e vira combustível 
 
 ## Onde entra a experiência de campo
 
-O que nenhum outro time da trilha tem é quem já combateu fogo no lavrado. Pontos em que o conhecimento do dono vale mais que os artigos:
+O que nenhum outro time da trilha tem é quem já combateu fogo no lavrado. Pontos em que o conhecimento do autor vale mais que os artigos:
 
 1. **Taxas reais:** velocidade típica da cabeça do fogo no lavrado com vento fraco, moderado e forte, para conferir a calibração.
 2. **Barreiras:** o que de fato segura o fogo em Roraima (rios, igarapés, buritizais, matas de galeria, estradas, aceiros) e com que largura.
 3. **Ciclo do dia:** a que horas o fogo acelera e quando "deita" à noite.
 4. **Linguagem da saída:** cabeça, flancos e retaguarda, e o que um chefe de guarnição precisa ler em 10 segundos para decidir.
-5. **Evento de validação:** qual queimada recente de Roraima, conhecida do dono e visível nos dados públicos do FIRMS, usar como caso de teste. Só dados públicos; nenhum registro interno do CBMRR.
+5. **Evento de validação:** qual queimada recente de Roraima, conhecida do autor e visível nos dados públicos do FIRMS, usar como caso de teste. Só dados públicos; nenhum registro interno do CBMRR.
 
 ## Fontes não confirmadas
 

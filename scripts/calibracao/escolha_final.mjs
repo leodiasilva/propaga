@@ -1,4 +1,4 @@
-// Escolha final do motor (regra da orquestradora de 22/11/2026, fixada antes
+// Escolha final do motor (regra da coordenação do projeto de 22/11/2026, fixada antes
 // de medir). Ano de El Niño forte (NOAA, boletim de 12/11/2026): a população
 // que decide são os pares das temporadas de El Niño.
 //

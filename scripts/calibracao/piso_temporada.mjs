@@ -1,4 +1,4 @@
-// O motor erra diferente conforme a temporada? Recorte pedido pelo dono, que
+// O motor erra diferente conforme a temporada? Recorte pedido pelo autor, que
 // lembrou que este é um ano de El Niño forte: a literatura de anos normais
 // pode não valer, e os nossos dados de El Niño são a temporada 2023-24.
 //

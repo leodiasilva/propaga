@@ -245,7 +245,7 @@ Argumento de "emissões evitadas" que os números sustentam: um hectare de **flo
 
 ## 10. Lacunas
 
-O que não achei e depende de dado de campo ou do dono do projeto.
+O que não achei e depende de dado de campo ou do autor do projeto.
 
 1. **Grau de cura do lavrado ao longo da estação seca.** Nenhuma curva publicada para *Trachypogon* em Roraima. Com a função nova, a cura passa a mandar no resultado. Pergunta ao especialista: em que mês o lavrado está 50%, 80% e 100% seco? Muda entre campo limpo, campo sujo e campo úmido?
 2. **Taxa de propagação medida no lavrado.** Não há queima experimental publicada em Roraima com taxa, chama e intensidade. Os dados brasileiros são do Piauí e do Maranhão. Pergunta: velocidade típica da cabeça com vento fraco, moderado e forte.

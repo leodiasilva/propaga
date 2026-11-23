@@ -24,9 +24,9 @@ Regra mantida: fonte que não abriu não sustenta recomendação. Elas estão na
 
 ## Ano de El Niño forte: o que muda na leitura deste documento
 
-Revisão de 22/11/2026, a pedido do dono: "estamos em um ano de El Niño forte… então cuidado com a literatura". Esta seção vale mais que as outras onde houver conflito.
+Revisão de 22/11/2026, a pedido do autor: "estamos em um ano de El Niño forte… então cuidado com a literatura". Esta seção vale mais que as outras onde houver conflito.
 
-**O estado do ENOS, em fonte oficial.** Boletim do Centro de Previsão Climática da NOAA de 12/11/2026 (acesso em 22/11/2026): alerta de El Niño em vigor; índice Niño-3.4 em +2,5 °C; El Niño "forte a muito forte" provável até janeiro a março de 2027, com mais de 79% de chance; cerca de 60% de chance de um evento que supere todos desde 1950. O boletim diz "forte a muito forte", um grau acima do que o dono afirmou. A estação seca de Roraima, de outubro a abril, cai inteira nesse período. INPE/CPTEC e INMET não foram abertos.
+**O estado do ENOS, em fonte oficial.** Boletim do Centro de Previsão Climática da NOAA de 12/11/2026 (acesso em 22/11/2026): alerta de El Niño em vigor; índice Niño-3.4 em +2,5 °C; El Niño "forte a muito forte" provável até janeiro a março de 2027, com mais de 79% de chance; cerca de 60% de chance de um evento que supere todos desde 1950. O boletim diz "forte a muito forte", um grau acima do que o autor afirmou. A estação seca de Roraima, de outubro a abril, cai inteira nesse período. INPE/CPTEC e INMET não foram abertos.
 
 ### Em que ano e em que seca cada número foi medido
 
@@ -340,7 +340,7 @@ A frente de busca desta pergunta foi interrompida antes de escrever as fichas. O
 
 **Lacuna que sobra**
 
-- Os coeficientes de Wilson (1988). O artigo é pago; o dono pode obtê-lo pelo Periódicos CAPES. Sem ele, só a regra da chama.
+- Os coeficientes de Wilson (1988). O artigo é pago; o autor pode obtê-lo pelo Periódicos CAPES. Sem ele, só a regra da chama.
 - Nada medido no lavrado nem no Cerrado sobre fogo cruzando estrada, rio ou aceiro; nada sobre salto a partir de buritis. O nosso estudo com 5.130 eventos parece ser o único dado local.
 - A tabela do cartão de bolso de capim (largura mínima por vento) está em imagem e não foi lida.
 

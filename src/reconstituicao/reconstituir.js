@@ -2,7 +2,7 @@
 // saída: o que a tela e o script de linha de comando chamam. Reúne o domínio,
 // a corrida a cada passagem e as medidas.
 //
-// Duas leituras da mesma corrida (decisão da orquestradora, 22/11):
+// Duas leituras da mesma corrida (decisão da coordenação do projeto, 22/11):
 //   - fogo típico: os ajustes do produto, com a meia-vida que enfraquece o
 //     fogo com as horas (descreve o fogo médio, inclusive os que apagam);
 //   - fogo livre: os mesmos ajustes sem a meia-vida. A reconstituição escolhe

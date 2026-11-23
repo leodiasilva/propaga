@@ -2,7 +2,7 @@
 
 O vídeo mostra o produto funcionando e pesa no critério de comunicação (item 9.1 do regulamento). Se a demo cair durante a avaliação, o júri avalia só pelo vídeo e pelo código (item 7.3); por isso ele precisa se sustentar sozinho. Grave a tela com narração em português, em 1080p, e publique com link acessível sem login (por exemplo, YouTube não listado). Teste o link numa janela anônima antes de submeter.
 
-**Quem narra:** o dono, em primeira pessoa, como oficial de bombeiros que combate fogo no lavrado. É o maior diferencial de comunicação do projeto. Não citar dados internos do CBMRR.
+**Quem narra:** o autor, em primeira pessoa, como oficial de bombeiros que combate fogo no lavrado. É o maior diferencial de comunicação do projeto. Não citar dados internos do CBMRR.
 
 **Números da validação:** são os do motor congelado em 23/11 e estão em `src/motor/calibracao.json` (bloco `validacao`); a aba Confiança mostra os mesmos. Se o arquivo mudar por correção de defeito, este roteiro muda no mesmo commit. **Números entre colchetes** dependem do evento escolhido e saem da tela no dia da gravação. Não gravar com número inventado.
 

@@ -1,10 +1,10 @@
 # ADR 0005: usar pontos de combate do CBMRR só para rotular casos da calibração
 
-**Data:** 21/11/2026 · **Situação:** não adotada em 21/11/2026: o dono decidiu seguir sem os dados de combate nesta competição. Em 22/11/2026 o dono extraiu os registros de combate e o teste de valor deu **negativo** (seção "Resultado do teste"); a decisão se mantém · Altera a regra 2 do `CLAUDE.md` deste projeto (alteração não aplicada)
+**Data:** 21/11/2026 · **Situação:** não adotada em 21/11/2026: o autor decidiu seguir sem os dados de combate nesta competição. Em 22/11/2026 o autor extraiu os registros de combate e o teste de valor deu **negativo** (seção "Resultado do teste"); a decisão se mantém · Altera a regra 2 do `CLAUDE.md` deste projeto (alteração não aplicada)
 
 ## Contexto
 
-A calibração (ADR 0004) compara a simulação com o avanço do fogo visto por satélite. Um evento que parou porque foi combatido aparece igual a um que parou sozinho, e o motor é punido por prever um avanço que só não aconteceu porque alguém apagou. O dono propôs usar os pontos de combate registrados nos sistemas do CBMRR para identificar esses casos.
+A calibração (ADR 0004) compara a simulação com o avanço do fogo visto por satélite. Um evento que parou porque foi combatido aparece igual a um que parou sozinho, e o motor é punido por prever um avanço que só não aconteceu porque alguém apagou. O autor propôs usar os pontos de combate registrados nos sistemas do CBMRR para identificar esses casos.
 
 A regra 2 do `CLAUDE.md` proibia qualquer dado do CBMRR, com base num resumo do regulamento que dizia "nada de dados de incidentes reais de órgãos". O texto oficial, lido em 21/11/2026, não diz isso:
 
@@ -19,8 +19,8 @@ O regulamento restringe dado pessoal na demo, código privado anterior e uso sem
 
 Usar os pontos de combate com estas condições, todas obrigatórias:
 
-1. **Autorização do CBMRR** para este uso, registrada por escrito pelo dono. É o que sustenta os itens 6.5 e 11.3.
-2. **Extração mínima, feita pelo dono.** O Claude não lê banco de produção nem dumps (regras da casa). O arquivo traz só: latitude, longitude, data e hora de início, data e hora de fim. Sem nome, matrícula, guarnição, relato ou número de ocorrência.
+1. **Autorização do CBMRR** para este uso, registrada por escrito pelo autor. É o que sustenta os itens 6.5 e 11.3.
+2. **Extração mínima, feita pelo autor.** O Claude não lê banco de produção nem dumps (regras da casa). O arquivo traz só: latitude, longitude, data e hora de início, data e hora de fim. Sem nome, matrícula, guarnição, relato ou número de ocorrência.
 3. **Fora do git e fora da demo.** O arquivo fica em `dados/brutos/`, que o git ignora. Nenhum ponto de combate aparece no repositório, na tela ou no vídeo.
 4. **Um único uso:** marcar cada caso de calibração como combatido ou não, cruzando posição e horário com os eventos do Censipam.
 5. **Transparência:** o README e o vídeo dizem que casos com combate registrado foram tratados à parte na calibração, e com base em que dado.
@@ -37,14 +37,14 @@ O que continua proibido: qualquer código do IGNIS ou de outro sistema da casa (
 - O repositório público passa a conter um resultado que depende de um dado que o júri não vê. Por isso a transparência do item 5 é obrigatória, e a calibração também é publicada sem esse rótulo, para comparação.
 - Se a autorização não vier a tempo, a calibração segue sem o rótulo, usando só as camadas públicas de queima prescrita e de queima licenciada do SIGGARR.
 
-## Respostas do dono (21/11/2026)
+## Respostas do autor (21/11/2026)
 
 - **Spark** é um sistema do CBMRR. Vale para ele o mesmo que para o IGNIS: dado só nas condições acima, código nunca.
 - **A camada pública de notificações de combate do Painel do Fogo não existe** no serviço do Censipam. Não há fonte pública para esse dado; o único caminho é a extração autorizada.
 
 ## Resultado do teste (22/11/2026)
 
-O dono extraiu os registros de combate do IGNIS (as duas temporadas, 11/2024 a 04/2026), com posição e hora de início, para `dados/brutos/combate/`, que o git ignora. Nada desse arquivo está no repositório. O teste é `scripts/calibracao/rotular_combate.mjs`, com os critérios escritos antes de rodar:
+O autor extraiu os registros de combate do IGNIS (as duas temporadas, 11/2024 a 04/2026), com posição e hora de início, para `dados/brutos/combate/`, que o git ignora. Nada desse arquivo está no repositório. O teste é `scripts/calibracao/rotular_combate.mjs`, com os critérios escritos antes de rodar:
 
 1. pelo menos 80 casos combatidos com avanço observado, no capim (lavrado, pasto e campo úmido), entre os pares de até 3 h;
 2. diferença de erro entre casos combatidos e não combatidos **do mesmo evento** de pelo menos 0,40 no log (fator 1,5), com intervalo de confiança de 95% acima de zero.

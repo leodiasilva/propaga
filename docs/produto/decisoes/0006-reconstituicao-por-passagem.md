@@ -1,10 +1,10 @@
 # ADR 0006: reconstituir incêndios passados a cada passagem de satélite
 
-**Data:** 22/11/2026 · **Situação:** aceita em 22/11/2026 (desenho aprovado pelo dono; decisões de construção aceitas pela orquestradora) · Desenho completo em [`docs/produto/reconstituicao.md`](../reconstituicao.md)
+**Data:** 22/11/2026 · **Situação:** aceita em 22/11/2026 (desenho aprovado pelo autor; decisões de construção aceitas pela coordenação do projeto) · Desenho completo em [`docs/produto/reconstituicao.md`](../reconstituicao.md)
 
 ## Contexto
 
-O dono quer escolher um incêndio que já aconteceu, por ID do Painel do Fogo ou por data, e ver o fogo andar de novo dentro da cicatriz real, com o vento e a umidade da época. Isso mostra ao júri a validação do motor num caso concreto, e serve depois do concurso para analisar como um incêndio andou.
+O autor quer escolher um incêndio que já aconteceu, por ID do Painel do Fogo ou por data, e ver o fogo andar de novo dentro da cicatriz real, com o vento e a umidade da época. Isso mostra ao júri a validação do motor num caso concreto, e serve depois do concurso para analisar como um incêndio andou.
 
 Duas coisas limitam o que dá para fazer:
 
@@ -67,8 +67,8 @@ Os critérios usam só a qualidade da imagem, nunca a medida da reconstituição
 - A ficha nunca esconde a fonte da forma do fogo, e o júri vê a diferença entre área de influência e cicatriz de imagem.
 - Dados: o catálogo de eventos (ID, datas, passagens, área e centro, derivados do Painel do Fogo) é publicado em `public/dados/reconstituicao/`; os perímetros por passagem vêm ao vivo do serviço; as cenas de Sentinel-2 não são republicadas, só a cicatriz derivada dos eventos de vitrine.
 
-## O que depende do dono
+## O que depende do autor
 
-1. Aprovar esta ADR (a orquestradora já aceitou as decisões de construção em 22/11).
+1. Aprovar esta ADR (a coordenação do projeto já aceitou as decisões de construção em 22/11).
 2. Autorizar o push e a publicação da demo (quarta 25 ou quinta 26/11).
 3. A pendência de licença do Painel do Fogo (já listada em `docs/dados/fontes.md`) passa a cobrir também o catálogo derivado.

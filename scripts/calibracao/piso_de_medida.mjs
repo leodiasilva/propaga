@@ -4,7 +4,7 @@
 // de focos do VIIRS (pixel de 375 a 800 m), e a incerteza de posição é da
 // ordem de 500 m. Se for assim, parte do "avanço" observado é ruído, e não
 // depende do intervalo entre as passagens. Quatro testes, critérios fixados
-// pela orquestradora antes de medir:
+// pela coordenação do projeto antes de medir:
 //  1. avanço observado por faixa de intervalo e classe (assinatura de piso:
 //     mediana de 6 a 12 h menor que 1,5 vez a de 1 a 2 h);
 //  2. nulos do ruído: (a) mata de 1 a 2 h (teto físico de 60 a 120 m);

@@ -1,10 +1,10 @@
 # Reconstituição de incêndios passados
 
-**Situação:** desenho aprovado pelo dono em 22/11/2026 · Frente G · Decisão aprovada pelo dono: **híbrido** (área de influência para todos os eventos; cicatriz do Sentinel-2 nos de vitrine)
+**Situação:** desenho aprovado pelo autor em 22/11/2026 · Frente G · Decisão aprovada pelo autor: **híbrido** (área de influência para todos os eventos; cicatriz do Sentinel-2 nos de vitrine)
 
 ## Intenção
 
-O dono quer escolher um incêndio que já aconteceu, pelo ID do Painel do Fogo ou pela data, e ver o fogo andar no mapa **dentro da cicatriz real**, hora a hora, com o vento e os demais dados que o motor já usa. A tela mostra em que ordem e a que horas cada pedaço queimou e o quanto o modelo acerta.
+O autor quer escolher um incêndio que já aconteceu, pelo ID do Painel do Fogo ou pela data, e ver o fogo andar no mapa **dentro da cicatriz real**, hora a hora, com o vento e os demais dados que o motor já usa. A tela mostra em que ordem e a que horas cada pedaço queimou e o quanto o modelo acerta.
 
 Isso responde ao critério de validação do concurso com algo que o júri vê, e serve depois do concurso para analisar como um incêndio andou.
 
@@ -77,7 +77,7 @@ Novo modo no cabeçalho do mapa, ao lado da projeção: **Incêndios passados**.
 
 ## O que substitui ou toca
 
-Não substitui nada. Reaproveita `src/motor/`, `src/ui/animacao.js`, `src/ui/regua.js`, `src/censipam.js`, `src/rasterizar.js`, `src/clima.js` e a grade. **Atenção:** `src/motor/propagacao.js` e `src/cenarios.js` têm alterações não commitadas de outra frente em andamento; o trabalho novo vai em arquivos novos e só toca esses dois se for indispensável, depois de conferir com o dono.
+Não substitui nada. Reaproveita `src/motor/`, `src/ui/animacao.js`, `src/ui/regua.js`, `src/censipam.js`, `src/rasterizar.js`, `src/clima.js` e a grade. **Atenção:** `src/motor/propagacao.js` e `src/cenarios.js` têm alterações não commitadas de outra frente em andamento; o trabalho novo vai em arquivos novos e só toca esses dois se for indispensável, depois de conferir com o autor.
 
 ## Aprendizado do usuário e glossário
 
@@ -89,7 +89,7 @@ Brigadistas e defesa civil entram pela busca e leem a ficha. O júri entra pelos
 |---|---|
 | Só a cicatriz do MapBiomas | Descartada: cobertura mediana de 0% a 36%, sem cicatriz em mais da metade dos eventos de vários meses. |
 | Só a área de influência do Censipam | Funciona para todos, mas não é cicatriz e superestima eventos pequenos. Fica como base. |
-| **Híbrido** (escolhida pelo dono em 22/11) | Área de influência para todos; cicatriz do Sentinel-2 nos de vitrine, com rótulo da fonte. |
+| **Híbrido** (escolhida pelo autor em 22/11) | Área de influência para todos; cicatriz do Sentinel-2 nos de vitrine, com rótulo da fonte. |
 
 ## Fases e corte
 
@@ -99,7 +99,7 @@ Brigadistas e defesa civil entram pela busca e leem a ficha. O júri entra pelos
 | 1. Núcleo | 22 e 23/11 | Funções puras e testes: pacote do evento, domínio, corrida, medidas; script do catálogo. Um evento real roda em Node com medida. |
 | 2. Tela | 23 e 24/11 | Modo novo com busca, animação, perímetros e ficha. **Ponto de decisão na terça 24/11:** um evento real de ponta a ponta na tela; se não, a leitura contínua é cortada e fica só *a cada passagem*. |
 | 3. Vitrine | 24 e 25/11 | 8 a 10 eventos de vitrine com cicatriz de imagem; leitura contínua com reescala. |
-| 4. Entrega | 25 e 26/11 | Documentação, ADR 0006, CHANGELOG, cronograma; demo no ar em janela anônima (quarta ou quinta, a decisão de publicar é do dono). |
+| 4. Entrega | 25 e 26/11 | Documentação, ADR 0006, CHANGELOG, cronograma; demo no ar em janela anônima (quarta ou quinta, a decisão de publicar é do autor). |
 
 ## Critérios de pronto
 
@@ -114,13 +114,13 @@ Brigadistas e defesa civil entram pela busca e leem a ficha. O júri entra pelos
 ## Restrições
 
 - Regras da competição: só dados abertos; nada do CBMRR, do IGNIS ou de outros sistemas da casa; nenhum commit depois de 30/11, 23h59.
-- Todo commit nasce neste repositório. **Sem push até o dono mandar** (decisão vigente).
+- Todo commit nasce neste repositório. **Sem push até o autor mandar** (decisão vigente).
 - Limite conhecido: o combustível é o MapBiomas 2025 mesmo para eventos de 2023 e 2024; mudança de uso do solo nesse intervalo entra como erro. A tela avisa.
 - Limite conhecido: o motor não tem ciclo diário de atividade (ver `satelites-de-fogo.md`); à noite ele superestima o avanço, o que a medida de erro de hora mostra.
 
-## Decisões de construção (minhas, para o dono conferir)
+## Decisões de construção (minhas, para o autor conferir)
 
-Resultado da conferência por um leitor independente, em 22/11. Cada item é escolha minha, com o motivo, e o dono pode trocar.
+Resultado da conferência por um leitor independente, em 22/11. Cada item é escolha minha, com o motivo, e o autor pode trocar.
 
 1. **Ajustes do motor.** A reconstituição roda com o `src/motor/calibracao.json` commitado, o mesmo da demo, e grava a versão dos ajustes no resultado. O `decaimento` que outra frente está testando em `propagacao.js` só age se o ajuste existir; hoje não existe, então não entra. Se um dia for adotado, a reconstituição o herda pelo mesmo arquivo e as medidas são refeitas.
 2. **Incerteza.** Reutiliza o processo separado da demo (`simulador.worker.js`) com os seis cenários. As medidas saem do cenário provável; o pior caso aparece como a hora mais cedo em que cada pedaço poderia ter queimado. Para não estourar os 5 s, o mapa e a animação abrem com a leitura contínua; as medidas da leitura *a cada passagem* são calculadas em segundo plano, com barra de progresso, e vêm prontas no pacote dos eventos de vitrine.

@@ -7,7 +7,7 @@ Pesquisa de 22/11/2026 para (a) medir o erro da previsão de vento e de umidade 
 | Fonte | Mede vento e umidade em RR? | Aberta? | Do navegador? | Utilidade |
 |---|---|---|---|---|
 | **METAR de SBBV** (aviationweather.gov e IEM Mesonet) | sim, vento, direção, temperatura, ponto de orvalho | sim, sem chave | IEM sim; aviationweather não | **alta** (única fonte real de vento observado) |
-| INMET (`apitempo.inmet.gov.br`) | só 1 estação (A135 Boa Vista), sem dados hoje | sim | sim | baixa (confirma o relato do dono) |
+| INMET (`apitempo.inmet.gov.br`) | só 1 estação (A135 Boa Vista), sem dados hoje | sim | sim | baixa (confirma o relato do autor) |
 | CEMADEN | só chuva | sim, por endereço não documentado | não | baixa |
 | ANA telemetria | só chuva, nível e vazão | sim | sim | baixa |
 | PurpleAir | PM2,5, temperatura e umidade; sem vento | exige chave | sim | não avaliável sem chave; média/baixa |
@@ -131,7 +131,7 @@ Resposta em XML (o parser precisa de `DOMParser`). Exemplo de linha: `CodEstacao
 | CORS | sim, `Access-Control-Allow-Origin: *`, inclusive no erro. Mas colocar a chave no navegador a expõe em repositório público e em GitHub Pages |
 | URL de teste | `https://api.purpleair.com/v1/sensors?fields=name,latitude,longitude,pm2.5_10minute,temperature,humidity&nwlat=6&nwlng=-65&selat=-1&selng=-58` (com cabeçalho `X-API-Key`) |
 
-Como o dono pode pedir: criar conta em `develop.purpleair.com`, gerar uma chave de leitura (READ) e passar o valor por canal seguro. Não criei conta.
+Como o autor pode pedir: criar conta em `develop.purpleair.com`, gerar uma chave de leitura (READ) e passar o valor por canal seguro. Não criei conta.
 
 **A fumaça serve de indício de fogo?** Sim, mas como indício fraco e atrasado: o PM2,5 sobe depois que a fumaça chega, depende do vento e confunde fumaça de fogo distante com fogo vizinho; em Roraima a densidade de sensores é provavelmente baixa (não verificável sem chave) e concentrada em Boa Vista, onde pouco se queima. O Painel do Fogo e o INPE já dão o foco. Temperatura e umidade de sensor amador ficam enviesadas pela caixa ao sol. **Utilidade: baixa para o MVP**, fora do prazo de 30/11, e a chave inviabiliza chamada direta do navegador num repositório público (precisaria de proxy, ou de coletar os dados e publicar como arquivo, que é código de infraestrutura a mais).
 
@@ -152,7 +152,7 @@ Como o dono pode pedir: criar conta em `develop.purpleair.com`, gerar uma chave 
 1. **Validação (a): implementar primeiro, em script de análise, com o METAR de SBBV pelo IEM.** Uma chamada traz 2020 a hoje (62 mil linhas, vento e UR, CORS aberto). Faça o script comparar com a série do `historical-forecast-api` e publique o viés e o erro por mês, por hora do dia e por faixa de vento na tela de validação. O resultado já está indicado acima: vento subestimado em cerca de 2,5 nós na estação seca. Isso também alimenta a incerteza que a interface deve mostrar (regra do projeto).
 2. **Correção (b), só se sobrar tempo e só como segunda etapa:** aplicar à previsão um fator de viés de vento por hora do dia, calculado nesse histórico e gravado como constante no repositório (sem chamada em tempo de execução). A correção por observação ao vivo perto do fogo não vale: há uma só estação, ela fica a centenas de km de quase todo incêndio do estado, e o METAR da aviationweather não tem CORS. Se for usar ao vivo, serve apenas como indicador de que o modelo está fraco no dia, e o IEM atende com CORS (observações do dia seguinte aparecem com atraso pequeno; não medi o atraso).
 3. **Deixar fora:** CEMADEN, ANA, PurpleAir, REDEMET e Weather Underground, por não medirem vento, por exigirem chave ou por serem redundantes. Reavaliar o INMET A135 se voltar a transmitir.
-4. O dono pode, se quiser, pedir uma chave gratuita na PurpleAir para contar sensores em RR, mas não recomendo gastar o prazo nisso.
+4. O autor pode, se quiser, pedir uma chave gratuita na PurpleAir para contar sensores em RR, mas não recomendo gastar o prazo nisso.
 
 ## Linhas prontas para `docs/dados/fontes.md`
 
@@ -161,5 +161,5 @@ Como o dono pode pedir: criar conta em `develop.purpleair.com`, gerar uma chave 
 | Vento e temperatura observados do dia (SBBV e fronteira: SYLT, SVSE, SYKM) | NOAA Aviation Weather Center: `aviationweather.gov/api/data/metar` | público, sem chave, sem CORS e com só 15 dias de histórico; citar a fonte | avaliado em 22/11: só com proxy; não usado ([pesquisa](../pesquisa/estacoes-roraima.md)) |
 | Chuva observada em RR (23 estações) | ANA, telemetria: `telemetriaws1.ana.gov.br/ServiceANA.asmx` | público, sem chave, CORS aberto; citar a fonte; serviço antigo, a ANA migra para o HidroWeb com chave | avaliado em 22/11: não mede vento nem umidade, fora do MVP ([pesquisa](../pesquisa/estacoes-roraima.md)) |
 | Chuva observada em RR (13 pluviômetros) | CEMADEN: `resources.cemaden.gov.br/graficos/interativo/getJson2.php?uf=RR` | endereço não documentado e sem CORS; a API oficial exige token | avaliado em 22/11: descartado ([pesquisa](../pesquisa/estacoes-roraima.md)) |
-| Sensores de fumaça e umidade (PM2,5) | PurpleAir, API v1 | exige chave de leitura gratuita com cadastro do dono | não usado: sem chave não foi possível contar os sensores em RR |
+| Sensores de fumaça e umidade (PM2,5) | PurpleAir, API v1 | exige chave de leitura gratuita com cadastro do autor | não usado: sem chave não foi possível contar os sensores em RR |
 ```

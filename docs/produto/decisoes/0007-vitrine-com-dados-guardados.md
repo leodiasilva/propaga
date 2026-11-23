@@ -1,6 +1,6 @@
 # ADR 0007: a vitrine de incêndios passados abre com dados guardados no site
 
-**Data:** 23/11/2026 · **Situação:** aceita em 23/11/2026 (ordem do dono, repassada pela orquestradora: a vitrine tem de abrir sem o Censipam) · Complementa a [ADR 0006](0006-reconstituicao-por-passagem.md)
+**Data:** 23/11/2026 · **Situação:** aceita em 23/11/2026 (ordem do autor, repassada pela coordenação do projeto: a vitrine tem de abrir sem o Censipam) · Complementa a [ADR 0006](0006-reconstituicao-por-passagem.md)
 
 ## Contexto
 

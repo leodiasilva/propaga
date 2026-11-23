@@ -1,6 +1,6 @@
 # O fogo para nas estradas e nos rios?
 
-Estudo de 22/11/2026 (`scripts/calibracao/barreiras.py`) com o perímetro final de 5.130 eventos de fogo do Censipam em Roraima (de 06/2023 a 11/2026), com pelo menos 25 ha cada. Pergunta do dono, que sugeriu separar as estradas e os rios pela largura.
+Estudo de 22/11/2026 (`scripts/calibracao/barreiras.py`) com o perímetro final de 5.130 eventos de fogo do Censipam em Roraima (de 06/2023 a 11/2026), com pelo menos 25 ha cada. Pergunta do autor, que sugeriu separar as estradas e os rios pela largura.
 
 ## Método
 
@@ -40,7 +40,7 @@ O perímetro do Censipam é um buffer de 400 m em volta dos focos, então a bord
 - **Rios médios e grandes seguram o fogo no lavrado e no pasto.** Quase não aparecem dentro da área queimada: razão de 0,07 a 0,20 no lavrado. Já se esperava isso dos rios grandes, que são água; o resultado confirma que o método funciona.
 - **Igarapés pequenos seguram pouco** (de 0,53 a 0,72): o fogo atravessa a maior parte deles.
 - **Vicinais seguram em parte** (0,55 no lavrado, 0,70 no pasto): o fogo cruza a vicinal em cerca de metade das vezes em que poderia.
-- **Rodovias federais seguram mais** (0,34 no lavrado). É o que o dono observou: as estradas largas seguram, as vicinais não.
+- **Rodovias federais seguram mais** (0,34 no lavrado). É o que o autor observou: as estradas largas seguram, as vicinais não.
 - **Rodovias estaduais no lavrado: 1,30.** Há mais estrada dentro da área queimada do que fora. É o sinal de ignição na beira da estrada: o fogo começa ali e se espalha para os dois lados.
 - **Na floresta, as estradas aparecem como fortes barreiras** (de 0,02 a 0,41), mas isso precisa de cautela. A mata em volta das estradas é a que mais se desmata e queima em pedaços separados, e a floresta longe das estradas raramente queima. O efeito não é só a estrada segurando o fogo.
 

@@ -1,6 +1,6 @@
 # Sentinel-2 no Painel do Fogo: o que as camadas são e onde ajudam o Propaga
 
-Investigação de 22/11/2026. Pergunta do dono: as camadas "Sentinel 2 - Fogo Ativo" e "Sentinel 2 - Composição cor-verdadeira" do Painel do Fogo do Censipam ajudam o Propaga? O teste foi feito no GeoServer do Censipam, sem chave, com 121 eventos reais de Roraima. O script da medição é `scripts/censipam/sentinel2_painel.py`, com as capturas de conferência em `dados/trabalho/sentinel2_painel/`; as imagens georreferenciadas são guardadas por `scripts/censipam/capturar_sentinel2.py` em `dados/brutos/sentinel2_painel/` (as duas pastas ficam fora do git).
+Investigação de 22/11/2026. Pergunta do autor: as camadas "Sentinel 2 - Fogo Ativo" e "Sentinel 2 - Composição cor-verdadeira" do Painel do Fogo do Censipam ajudam o Propaga? O teste foi feito no GeoServer do Censipam, sem chave, com 121 eventos reais de Roraima. O script da medição é `scripts/censipam/sentinel2_painel.py`, com as capturas de conferência em `dados/trabalho/sentinel2_painel/`; as imagens georreferenciadas são guardadas por `scripts/censipam/capturar_sentinel2.py` em `dados/brutos/sentinel2_painel/` (as duas pastas ficam fora do git).
 
 ## Resposta curta
 
@@ -147,7 +147,7 @@ O comando com `--dias 14` é o recomendado para a rotina: um evento extinto ante
 | O quê | Onde mudaria | Esforço | Motivo |
 |---|---|---|---|
 | **Guardar as imagens enquanto existem** (feito em 22/11, ver "Capturas guardadas") | Rotina: `python scripts/censipam/capturar_sentinel2.py --dias 14`, chamado pelo registrador do acompanhamento | Ligado ao registrador em 23/11, a cada 3 horas | A camada não guarda histórico. A passagem de 25/11 da órbita 53 entra em 26/11 e traz a cicatriz final dos eventos de 19 a 21/11 |
-| **(a) Camada opcional na Projeção: "Imagem de satélite mais recente (Sentinel-2, Censipam)"**, desligada por padrão | `src/main.js`, `src/censipam.js`, `index.html`, "Sobre os dados", `docs/dados/fontes.md` | 2 a 3 h | Dá a quem decide o terreno, o queimado real e a frente das 10h30, a 20 m. **Decisão do dono**, por ser escopo novo perto do corte |
+| **(a) Camada opcional na Projeção: "Imagem de satélite mais recente (Sentinel-2, Censipam)"**, desligada por padrão | `src/main.js`, `src/censipam.js`, `index.html`, "Sobre os dados", `docs/dados/fontes.md` | 2 a 3 h | Dá a quem decide o terreno, o queimado real e a frente das 10h30, a 20 m. **Decisão do autor**, por ser escopo novo perto do corte |
 | **(b) Cicatriz e frente dos eventos de novembro para a vitrine da reconstituição**, a partir das capturas | Script novo em `scripts/reconstituicao/` (da frente de reconstituição) e o pacote da vitrine | 2 a 3 h para 3 a 5 eventos, com conferência visual | É a única cicatriz de imagem já em mãos, sem processar cena. Só vale em lavrado e com imagem limpa; as mais nítidas são as de até 2 dias depois do fogo |
 | **A mesma camada de (a) no modo "Incêndios passados", só quando a imagem é posterior ao início do evento** | `src/ui/passado.js` | 1 h, depois de (a) | Mostra a cicatriz sob a animação nos eventos de novembro. Em evento antigo o interruptor não aparece |
 
@@ -371,10 +371,10 @@ aoAbrirEvento?.({ centro: [r.janela.centro.lon, r.janela.centro.lat], inicio, fi
 - **Mais um ponto de falha no dia da avaliação:** é o mesmo servidor dos eventos, então não cria dependência nova de terceiro, mas a camada tem de falhar em silêncio e ficar desligada por padrão. Ela não está no cache de ladrilhos do Censipam; cada visitante faz o servidor desenhar a imagem.
 - **Medidas deste documento:** um único dia (imagens de 20 e 21/11), eventos de 100 ha ou mais, cor de 8 bits. A contagem de queimado e de frente é triagem; o que vale é a captura.
 
-## O que depende de decisão do dono
+## O que depende de decisão do autor
 
 1. ~~Incluir a camada de imagem na demo antes de 27/11.~~ Decidido em 22/11 pela orquestração: entra, ao vivo pelo WMS e desligada por padrão. O módulo está pronto; falta ligar na tela (trecho em "Camada pronta em 22/11").
-2. ~~Usar capturas do Sentinel-2 do Censipam no repositório público ou no vídeo.~~ Decidido em 22/11: as capturas ficam fora do repositório e fora do vídeo como arquivo; a demo mostra a camada ao vivo, com o crédito. **Continua com o dono:** perguntar ao Censipam (paineldofogo@sipam.gov.br) se há termo de uso.
+2. ~~Usar capturas do Sentinel-2 do Censipam no repositório público ou no vídeo.~~ Decidido em 22/11: as capturas ficam fora do repositório e fora do vídeo como arquivo; a demo mostra a camada ao vivo, com o crédito. **Continua com o autor:** perguntar ao Censipam (paineldofogo@sipam.gov.br) se há termo de uso.
 3. Levar o 7223179 e o 7219051 para a vitrine da reconstituição: vão como candidatos, e a frente da reconstituição decide pela regra da ADR 0006.
 
 ## Como repetir

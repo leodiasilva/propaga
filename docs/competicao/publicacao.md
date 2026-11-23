@@ -1,6 +1,6 @@
 # Roteiro de publicação
 
-Passo a passo para o dia em que o dono autorizar o primeiro envio ao GitHub. **Até lá nada é enviado:** sem repositório, sem remoto, sem push, sem Pages e sem Actions. Preparado em 22/11/2026.
+Passo a passo para o dia em que o autor autorizar o primeiro envio ao GitHub. **Até lá nada é enviado:** sem repositório, sem remoto, sem push, sem Pages e sem Actions. Preparado em 22/11/2026.
 
 O que o regulamento exige ([resumo](regulamento.md)): repositório **novo e público**, sem fork e sem histórico importado, com todos os commits depois de 04/11/2026, 21h; vale o último commit enviado até 30/11/2026, 23h59 (Brasília); depois disso, nenhum commit até a final.
 
@@ -36,9 +36,9 @@ Ensaio de 22/11/2026: com o build do dia, a página abriu em `/propaga/`, carreg
 
 ## 2. Opcional: trocar o e-mail dos commits pelo endereço noreply
 
-Todos os commits levam o e-mail pessoal do dono como autor e como committer. Num repositório público ele fica visível para qualquer pessoa, em cada commit, para sempre. Este passo troca o e-mail pelo endereço privado do GitHub em **todos** os commits e **preserva as datas**, os nomes, as mensagens e o conteúdo.
+Todos os commits levam o e-mail pessoal do autor como autor e como committer. Num repositório público ele fica visível para qualquer pessoa, em cada commit, para sempre. Este passo troca o e-mail pelo endereço privado do GitHub em **todos** os commits e **preserva as datas**, os nomes, as mensagens e o conteúdo.
 
-> **Só roda por ordem do dono, com todas as sessões paradas e antes do primeiro push.** Ele reescreve o histórico inteiro: todos os hashes mudam. Depois do push não se faz mais.
+> **Só roda por ordem do autor, com todas as sessões paradas e antes do primeiro push.** Ele reescreve o histórico inteiro: todos os hashes mudam. Depois do push não se faz mais.
 
 O endereço noreply está em GitHub → Settings → Emails, com a opção "Keep my email addresses private" ligada. Tem a forma `NUMERO+USUARIO@users.noreply.github.com`.
 
@@ -157,7 +157,7 @@ Notas:
 
 - As versões das actions (`@v4`, `@v5`, `@v3`) são as conhecidas na data deste roteiro. Antes de criar o arquivo, confira a versão atual na página de cada action; uma versão descontinuada faz o job falhar.
 - O workflow roda a cada push em `main`. Se um teste falhar, a demo anterior continua no ar.
-- Este arquivo só existe a partir deste passo. Enquanto o dono não autorizar, ele fica aqui, dentro do documento.
+- Este arquivo só existe a partir deste passo. Enquanto o autor não autorizar, ele fica aqui, dentro do documento.
 
 ## 6. Testar como o júri vai abrir
 

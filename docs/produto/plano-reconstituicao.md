@@ -13,9 +13,9 @@
 ## Restrições globais
 
 - Só dados abertos; nada do CBMRR, do IGNIS ou de outro sistema da casa. Nunca entram `dados/` nem `scripts/calibracao/rotular_combate.mjs`.
-- **Não editar** `src/motor/`, `src/cenarios.js`, `scripts/calibracao/` nem `scripts/acompanhamento/` (são da frente do motor); importar deles é permitido. Precisando de mudança ali, pedir à orquestradora.
+- **Não editar** `src/motor/`, `src/cenarios.js`, `scripts/calibracao/` nem `scripts/acompanhamento/` (são da frente do motor); importar deles é permitido. Precisando de mudança ali, pedir à coordenação do projeto.
 - `src/main.js` e `src/ui/` só a partir de segunda 23/11 de manhã, e `main.js` só no seletor de modo.
-- Commits pequenos, em português, com `git add` por caminho explícito (nunca `-A`, `.` ou `commit -a`) e a linha `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. CHANGELOG só na hora do commit. Sem push.
+- Commits pequenos, em português, com `git add` por caminho explícito (nunca `-A`, `.` ou `commit -a`). CHANGELOG só na hora do commit. Sem push.
 - Banco em UTC; operação em `America/Boa_Vista` (UTC-4). Tempos nas funções são milissegundos desde 1970 (UTC); duração do motor em minutos.
 - Ajustes do motor: os de `src/motor/calibracao.json`, sem alterar.
 - `docs/dados/fontes.md`: acrescentar só as linhas da reconstituição. Teste: `npm test`; build: `npm run build`. O projeto não tem lint.
@@ -162,11 +162,11 @@ Cada linha tem o teste na tarefa dona.
 **Interfaces:**
 - Produz: para cada evento candidato (6 ou mais passagens, 300 a 3.000 ha, 2024 a 2026), cena antes e depois (Element84 `sentinel-2-l2a`, bandas `nir08`, `swir22`, `scl`; reserva: BDC `S2-16D-2`, banda `NBR`), fração de pixels válidos no perímetro, fração do perímetro com diferença de NBR acima de limiares (0,10 e 0,15) e fração da cicatriz dentro do perímetro; lista ordenada dos aprovados com `validos >= 0.7`.
 
-- [ ] **Passo 1:** escrever o script a partir do teste de 22/11 (`C:\Users\leodi\AppData\Local\Temp\claude\63bb0f1fa11e4a66\e6583939-e8fe-4487-974b-74cd2a238112\scratchpad\s2_cenas.py`; usa `rasterio`, leitura por trecho de COG e máscara `scl` sem as classes 0, 1, 3, 8, 9, 10 e 11).
+- [ ] **Passo 1:** escrever o script a partir do teste de 22/11 (um rascunho local, `s2_cenas.py`; usa `rasterio`, leitura por trecho de COG e máscara `scl` sem as classes 0, 1, 3, 8, 9, 10 e 11).
 - [ ] **Passo 2:** rodar em 60 candidatos; esperado: JSON com a lista e um resumo impresso. Em seguida, gerar uma imagem por aprovado (diferença de NBR sobre o perímetro) e conferir a olho; registrar a lista final e os limiares em `docs/pesquisa/` (arquivo novo `cicatriz-sentinel2.md`) com a fonte e a licença (verificar os termos do Element84 e do BDC e escrever).
-- [ ] **Passo 3:** commitar o script e o documento. Resultado vai à orquestradora: lista da vitrine, ou a decisão de seguir só com a área de influência.
+- [ ] **Passo 3:** commitar o script e o documento. Resultado vai à coordenação do projeto: lista da vitrine, ou a decisão de seguir só com a área de influência.
 
-**Entrega da Fase 1:** hashes dos commits, saída de `npm test` e a saída do `rodar_evento.mjs` da T8, enviados à orquestradora.
+**Entrega da Fase 1:** hashes dos commits, saída de `npm test` e a saída do `rodar_evento.mjs` da T8, enviados à coordenação do projeto.
 
 ---
 
@@ -186,4 +186,4 @@ Cada tarefa abaixo vira passos detalhados no início da fase, com a leitura do e
 ## Fase 4: entrega (25 e 26/11)
 
 - **T15 Documentação.** `docs/produto/decisoes/0006-reconstituicao-por-passagem.md` (reancoragem a cada passagem, nome "área de influência", recorte pela cicatriz); atualizar `docs/produto/reconstituicao.md`, `docs/arquitetura.md`, `CHANGELOG.md`, `docs/competicao/cronograma.md` e as linhas de fonte em `docs/dados/fontes.md` (catálogo do Censipam, Open-Meteo arquivo, Sentinel-2).
-- **T16 Conferência final.** `npm test`, `npm run build`, demo aberta em janela anônima e em outro aparelho; cada critério de pronto do desenho com a prova colada. A decisão de publicar (quarta ou quinta) é do dono.
+- **T16 Conferência final.** `npm test`, `npm run build`, demo aberta em janela anônima e em outro aparelho; cada critério de pronto do desenho com a prova colada. A decisão de publicar (quarta ou quinta) é do autor.

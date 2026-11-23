@@ -1,6 +1,6 @@
 # Plano de design da interface
 
-Proposta de 22/11/2026 para a versão de apresentação do Propaga, aprovada pelo dono no mesmo dia e construída em 22/11 (estrutura, ficha, camadas, "Sobre", régua do tempo, chamas e celular).
+Proposta de 22/11/2026 para a versão de apresentação do Propaga, aprovada pelo autor no mesmo dia e construída em 22/11 (estrutura, ficha, camadas, "Sobre", régua do tempo, chamas e celular).
 
 ## Para quem e para quê
 

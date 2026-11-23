@@ -297,7 +297,7 @@ A validação com o GOES (`docs/pesquisa/satelites-de-fogo.md`) mostrou que, nos
 
 ### Velocidades e meia-vida calibradas juntas (variante I, adotada em 22/11)
 
-Experimento 1 aprovado pela orquestradora, com a regra de adoção fixada antes de medir. No teste:
+Experimento 1 aprovado pela coordenação do projeto, com a regra de adoção fixada antes de medir. No teste:
 - os longos sobem pelo menos 5 pontos sobre os 27,3%;
 - os curtos ficam em 62% ou mais;
 - o pior caso tem 80% ou mais no treino e no teste.
@@ -337,7 +337,7 @@ A frente da reconstituição achou um evento grande (6484309, 2.042 ha, 23 obser
 
 ## O avanço observado tem um piso de medida? (22/11/2026)
 
-Hipótese da pesquisa bibliográfica (`docs/pesquisa/teses-e-artigos.md`): o perímetro do Censipam vem de focos do VIIRS (pixel de 375 a 800 m), com incerteza de posição da ordem de 500 m. Se for assim, parte do "avanço" medido entre duas passagens é ruído, e não fogo andando. Os critérios foram fixados pela orquestradora antes de medir. Script: `scripts/calibracao/piso_de_medida.mjs`, `piso_extra.mjs` e `piso_temporada.mjs`, com os ajustes da variante I salvo onde dito.
+Hipótese da pesquisa bibliográfica (`docs/pesquisa/teses-e-artigos.md`): o perímetro do Censipam vem de focos do VIIRS (pixel de 375 a 800 m), com incerteza de posição da ordem de 500 m. Se for assim, parte do "avanço" medido entre duas passagens é ruído, e não fogo andando. Os critérios foram fixados pela coordenação do projeto antes de medir. Script: `scripts/calibracao/piso_de_medida.mjs`, `piso_extra.mjs` e `piso_temporada.mjs`, com os ajustes da variante I salvo onde dito.
 
 **1. Avanço observado por intervalo** (pares que cresceram; mediana e quartis, em metros):
 
@@ -392,7 +392,7 @@ Nos pares longos a variante I fica entre 59% e 64% em todas as temporadas, contr
 
 ## Escolha final do motor (22/11/2026; números congelados em 23/11)
 
-Ano de El Niño forte: o boletim da NOAA de 12/11/2026 dá o Niño-3.4 em +2,5 °C e um El Niño forte a muito forte até janeiro a março de 2027. A orquestradora fixou a regra antes de medir (`scripts/calibracao/escolha_final.mjs`):
+Ano de El Niño forte: o boletim da NOAA de 12/11/2026 dá o Niño-3.4 em +2,5 °C e um El Niño forte a muito forte até janeiro a março de 2027. A coordenação do projeto fixou a regra antes de medir (`scripts/calibracao/escolha_final.mjs`):
 - **População que decide:** os pares das secas de El Niño (dezembro de 2023 a abril de 2024, no treino; agosto a novembro de 2026, no teste), só com avanço observado acima do piso de 377 m; nos longos, só os que o GOES viu ativos em pelo menos metade das horas.
 - **Critério:** vence a menor parcela de **erro perigoso** (simulado abaixo da metade do observado: manda a equipe tarde) nos longos ativos do El Niño de 2023-24.
 - **Condições:** curtos de teste com 60% ou mais dentro do dobro; pior caso com 80% ou mais nas duas secas de El Niño.

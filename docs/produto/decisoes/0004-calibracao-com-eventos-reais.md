@@ -4,7 +4,7 @@
 
 ## Contexto
 
-O motor do Propaga usa coeficientes da literatura australiana e canadense, nenhum medido no lavrado. O dono propôs usar o histórico real de fogo em Roraima para medir o acerto e ajustar o modelo, rodando o processamento pesado localmente, com aprendizado de máquina onde couber.
+O motor do Propaga usa coeficientes da literatura australiana e canadense, nenhum medido no lavrado. O autor propôs usar o histórico real de fogo em Roraima para medir o acerto e ajustar o modelo, rodando o processamento pesado localmente, com aprendizado de máquina onde couber.
 
 A pesquisa de 21/11 mostrou que os dados para isso existem e estão abertos:
 
@@ -67,7 +67,7 @@ Para alguns eventos com céu limpo antes e depois, calcular a cicatriz no Sentin
 - A tela e o vídeo mostram esse número, com o tamanho da amostra e o limite do método.
 - Os scripts de calibração entram no repositório; os dados brutos, não.
 
-## O que depende do dono
+## O que depende do autor
 
 1. Aprovar esta ADR.
 2. Pedir ao ALARMES a área queimada diária de Roraima, pelo [formulário de requisição](https://alarmes.lasa.ufrj.br/requisicao-de-dados/). O pedido é nominal e exige citar a fonte.

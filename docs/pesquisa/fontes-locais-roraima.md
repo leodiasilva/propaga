@@ -1,6 +1,6 @@
 # Fontes locais de Roraima
 
-Pesquisa de 21/11/2026 no SIGGARR da FEMARH e nas publicações da Embrapa Roraima, indicados pelo dono. Os arquivos baixados estão em `dados/brutos/siggarr/`, fora do git.
+Pesquisa de 21/11/2026 no SIGGARR da FEMARH e nas publicações da Embrapa Roraima, indicados pelo autor. Os arquivos baixados estão em `dados/brutos/siggarr/`, fora do git.
 
 ## 1. SIGGARR (FEMARH)
 
@@ -69,7 +69,7 @@ Endereço: [busca de publicações da Embrapa Roraima](https://www.embrapa.br/en
 | Costa, Candido e outros. *Uso do fogo em pastagens naturais* | 2011 | Contexto do uso do fogo em pasto nativo | Alice |
 | Crisóstomo, Xaud e outros. *Caracterização fitossociológica para o monitoramento de florestas atingidas por incêndios florestais na região sul de Roraima* | 2020 | Efeito do fogo na floresta; serve ao argumento de impacto | Alice |
 
-Os nomes que se repetem são Haron Xaud, Maristela Xaud e Paulo Barni, os mesmos que a pesquisa de artigos já tinha apontado. São os pesquisadores de referência em fogo em Roraima e um contato natural para o dono.
+Os nomes que se repetem são Haron Xaud, Maristela Xaud e Paulo Barni, os mesmos que a pesquisa de artigos já tinha apontado. São os pesquisadores de referência em fogo em Roraima e um contato natural para o autor.
 
 ### O que aproveitar
 
@@ -79,8 +79,8 @@ Os nomes que se repetem são Haron Xaud, Maristela Xaud e Paulo Barni, os mesmos
 
 ## 3. Dados de combate do CBMRR (IGNIS)
 
-O dono sugeriu usar os pontos de combate registrados no IGNIS. O valor é real: eles diriam quais eventos foram combatidos, que é o viés que a calibração não consegue ver.
+O autor sugeriu usar os pontos de combate registrados no IGNIS. O valor é real: eles diriam quais eventos foram combatidos, que é o viés que a calibração não consegue ver.
 
-**Ainda não foram usados.** Correção de 21/11/2026: o texto oficial do regulamento não veda dado real de incidente. O item 6.9 proíbe expor dado pessoal real de terceiros na demo, e os itens 6.5 e 11.3 exigem que o time tenha o direito de usar o que submete. A proibição mais ampla estava na regra 2 do `CLAUDE.md` deste projeto, escrita a partir de um resumo. A [ADR 0005](../produto/decisoes/0005-dados-de-combate-na-calibracao.md) propõe as condições de uso.
+**Usados uma única vez, em 22/11/2026, num teste fora do repositório, com resultado negativo; nada deles entrou no produto, na calibração nem na demo** (ver a ADR 0005). Correção de 21/11/2026: o texto oficial do regulamento não veda dado real de incidente. O item 6.9 proíbe expor dado pessoal real de terceiros na demo, e os itens 6.5 e 11.3 exigem que o time tenha o direito de usar o que submete. A proibição mais ampla estava na regra 2 do `CLAUDE.md` deste projeto, escrita a partir de um resumo. A [ADR 0005](../produto/decisoes/0005-dados-de-combate-na-calibracao.md) propõe as condições de uso.
 
-Texto anterior, mantido como registro: a regra 2 do `CLAUDE.md` deste projeto proíbe dado do CBMRR e do banco do IGNIS. O caminho limpo, se o dono quiser seguir, tem duas condições: autorização do CBMRR por escrito e consulta à organização (oi@hackbrasil.com) sobre o uso de dado institucional só na calibração, fora da demo e do repositório. Uma alternativa sem esse risco é a camada de notificações de combate que o Censipam já publica no Painel do Fogo (pergunta 14 do FAQ), se ela estiver disponível no serviço público.
+Texto anterior, mantido como registro: a regra 2 do `CLAUDE.md` deste projeto proíbe dado do CBMRR e do banco do IGNIS. O caminho limpo, se o autor quiser seguir, tem duas condições: autorização do CBMRR por escrito e consulta à organização (oi@hackbrasil.com) sobre o uso de dado institucional só na calibração, fora da demo e do repositório. Uma alternativa sem esse risco é a camada de notificações de combate que o Censipam já publica no Painel do Fogo (pergunta 14 do FAQ), se ela estiver disponível no serviço público.

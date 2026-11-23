@@ -1,6 +1,6 @@
 # Fogos pequenos e urbanos: o que o Painel do Fogo deixa de fora
 
-Investigação e construção de 22/11/2026, a pedido do dono: "ele só coloca na tela eventos acima de 1 km² [...] e para nós isso não importa. Tem que ser todos os eventos". Teste feito no WFS do Censipam, uma requisição por vez. Medição repetível em `scripts/censipam/fogos_fora_dos_eventos.py`.
+Investigação e construção de 22/11/2026, a pedido do autor: "ele só coloca na tela eventos acima de 1 km² [...] e para nós isso não importa. Tem que ser todos os eventos". Teste feito no WFS do Censipam, uma requisição por vez. Medição repetível em `scripts/censipam/fogos_fora_dos_eventos.py`.
 
 ## Resposta curta
 
@@ -123,7 +123,7 @@ O código da demo rodou em Node contra o serviço (22/11, 23h25 UTC) e deu o mes
 
 Mostrar todos os fogos: os eventos do Censipam, como hoje, e por cima deles os fogos pequenos e urbanos, tirados do `tb_firms`, com símbolo próprio, ligados por padrão e com o aviso de falso positivo sempre visível. O foco isolado entra, marcado. A camada de focos do INPE continua opcional e desligada.
 
-O que fica com o dono: se o fogo colado em evento aparece (a sugestão é mostrar em tom mais fraco, com o texto "provável borda do evento N"), e se a contagem do topo soma os fogos pequenos aos eventos ou fica ao lado.
+O que fica com o autor: se o fogo colado em evento aparece (a sugestão é mostrar em tom mais fraco, com o texto "provável borda do evento N"), e se a contagem do topo soma os fogos pequenos aos eventos ou fica ao lado.
 
 ## Trecho para a tela
 
