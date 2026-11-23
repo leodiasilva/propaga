@@ -8,7 +8,7 @@ O vídeo mostra o produto funcionando e pesa no critério de comunicação (item
 
 | Tempo | Tela | Narração (rascunho) |
 |---|---|---|
-| 0:00 a 0:20 | Foto ou vídeo de fogo no lavrado; depois o mapa de Roraima com os eventos ativos do Censipam | "Em 2024 o fogo atingiu 2,5 milhões de hectares em Roraima, a maior área em seis anos de medição. E 2026 é ano de El Niño forte de novo. Eu sou bombeiro aqui, e quando o fogo começa a pergunta é uma só: para onde ele vai, e quem está no caminho?" |
+| 0:00 a 0:20 | Foto ou vídeo de fogo no lavrado; depois o mapa de Roraima com os eventos ativos do Censipam | "Em 2024 o fogo queimou 2,1 milhões de hectares em Roraima, três vezes a média histórica. E 2026 é ano de El Niño forte de novo. Eu sou bombeiro aqui, e quando o fogo começa a pergunta é uma só: para onde ele vai, e quem está no caminho?" |
 | 0:20 a 0:35 | Painel lateral; faixas de 3, 6 e 12 h; ligar a camada Fogos pequenos e urbanos | "O Propaga responde isso em segundos: projeta o avanço do fogo em 3, 6 e 12 horas, com dados abertos e a previsão do tempo de agora. E mostra todo fogo que o satélite viu, inclusive o pequeno e o de dentro da cidade, que o painel oficial deixa de fora." |
 | 0:35 a 1:10 | Clique num evento ativo real do Censipam; a mancha aparece a partir da frente de fogo; mostrar o provável e o pior caso; ligar a imagem de satélite recente | "Este é um incêndio ativo hoje, detectado por satélite. O Propaga parte da frente de fogo das últimas 24 horas, usa o vento e a umidade hora a hora, a vegetação do MapBiomas e o relevo do INPE. O sólido é o cenário provável; o listrado é o pior caso. Por baixo, a imagem de satélite mais recente do lugar." |
 | 1:10 a 1:30 | Simular um ponto no lavrado e outro encostado na mata | "Roraima tem dois fogos. No lavrado, o capim queima rápido e o vento manda. Na mata, o fogo é rasteiro e mais lento, e entra quando a serrapilheira seca. Em ano de El Niño ela seca, e a mata queima." |
@@ -30,7 +30,7 @@ O vídeo mostra o produto funcionando e pesa no critério de comunicação (item
 
 Não dito, mas pronto para pergunta do júri: em 13% dos casos de até 3 h o provável ficou abaixo da metade do avanço real (`validacao.erroPerigoso`), e por isso a tela manda planejar pela hora mais cedo. O estado do El Niño tem a fonte em `docs/pesquisa/teses-e-artigos.md` (boletim da NOAA de 12/11/2026).
 
-**Área queimada de 2024:** 2.517.096 ha em Roraima, 66% acima de 2023 (1.511.154 ha) e a maior área da série do Monitor do Fogo do MapBiomas, que começa em 2019. Por isso a narração diz "a maior área em seis anos de medição", e não "recorde": recorde histórico é o de focos de calor (5.358 em 2024, o maior desde 1998, INPE). A fonte lida é uma reportagem que atribui o número ao Monitor do Fogo (ver `docs/dados/fontes.md`); o número não foi conferido na plataforma do MapBiomas, e vale conferir lá antes de gravar.
+**Área queimada de 2024:** 2.090.066 ha em Roraima, 204% acima da média anual de 1985 a 2024 (688.375 ha), quinto estado do país. Fonte primária, conferida em 23/11/2026: Relatório Anual do Fogo 2024 do MapBiomas, tabela de área queimada por estado, página 53 (ver `docs/dados/fontes.md`). A narração diz "três vezes a média histórica" (2.090.066 ÷ 688.375 = 3,04) e não diz "recorde", porque o relatório não afirma isso para Roraima. O Monitor do Fogo, outro produto do MapBiomas, com outro método, dá 2.517.096 ha segundo a imprensa; o roteiro usa o do relatório anual.
 
 ## Antes de gravar
 
@@ -41,7 +41,7 @@ Não dito, mas pronto para pergunta do júri: em 13% dos casos de até 3 h o pro
 - [ ] Animações do Windows ligadas (Configurações, Acessibilidade, Efeitos visuais, Efeitos de animação): com elas desligadas, o navegador pede movimento reduzido e a projeção não anima
 - [ ] Demo pública aberta numa janela anônima, sem erro no console
 - [ ] Fonte de cada número dito na narração conferida na tabela acima
-- [ ] Área queimada de 2024 (2.517.096 ha) conferida na plataforma do Monitor do Fogo do MapBiomas
+- [x] Área queimada de 2024 conferida no Relatório Anual do Fogo 2024 do MapBiomas (2.090.066 ha, página 53)
 
 ## Texto da submissão (rascunho)
 
