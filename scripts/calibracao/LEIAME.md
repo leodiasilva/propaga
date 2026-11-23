@@ -47,7 +47,6 @@ Inventário de 22/11/2026, para a limpeza antes da publicação. Nada foi movido
 | `calibrar.mjs --linhas sim`, `barreiras.py` | Atrito de estradas e rios; estudo do fogo parando nas linhas | Nos pares curtos, atritos neutros. O estudo mostrou o efeito no perímetro final ([barreiras](../../docs/pesquisa/barreiras.md)); teste nos pares longos em andamento |
 | `calibrar.mjs --mata dias-sem-chuva` | Secura da mata calibrada pelos dias sem chuva (variante D) | Erro 0,70 contra 0,65 da B, por viés de amostra; a regra da mata entrou pela análise de ocorrência, não pela calibração |
 | `decaimento.mjs`, `calibrar.mjs --decaimento sim` | Meia-vida da taxa de propagação: de 4 h e, na variante I, de 1,2 h calibrada junto com as velocidades | Melhorava o acerto de 6 a 12 h reproduzindo o piso de medida e errava para menos nos incêndios ativos (24,4% de erro perigoso contra 1,6%) ([escolha final](../../docs/pesquisa/calibracao.md#escolha-final-do-motor-22112026-números-congelados-em-2311)) |
-| `rotular_combate.mjs` | Se o motor erra diferente onde houve combate (ADR 0005) | Teste reproduzível citado pela ADR 0005; o arquivo de combate fica fora do git |
 
 ## `scripts/acompanhamento/`
 

@@ -77,10 +77,6 @@ Os nomes que se repetem são Haron Xaud, Maristela Xaud e Paulo Barni, os mesmos
 2. **Método das cicatrizes do DETER não floresta** (Messias et al., 2024), para saber o que a camada do SIGGARR vê e o que deixa passar.
 3. **Mecanismo da passagem do fogo do pasto para a floresta** (Citó et al., 2024): reforça a regra "a mata é barreira até secar" e dá o texto para o vídeo.
 
-## 3. Dados de combate do CBMRR (IGNIS)
+## 3. Registros de combate dos bombeiros
 
-O autor sugeriu usar os pontos de combate registrados no IGNIS. O valor é real: eles diriam quais eventos foram combatidos, que é o viés que a calibração não consegue ver.
-
-**Usados uma única vez, em 22/11/2026, num teste fora do repositório, com resultado negativo; nada deles entrou no produto, na calibração nem na demo** (ver a ADR 0005). Correção de 21/11/2026: o texto oficial do regulamento não veda dado real de incidente. O item 6.9 proíbe expor dado pessoal real de terceiros na demo, e os itens 6.5 e 11.3 exigem que o time tenha o direito de usar o que submete. A proibição mais ampla estava na regra 2 do `CLAUDE.md` deste projeto, escrita a partir de um resumo. A [ADR 0005](../produto/decisoes/0005-dados-de-combate-na-calibracao.md) propõe as condições de uso.
-
-Texto anterior, mantido como registro: a regra 2 do `CLAUDE.md` deste projeto proíbe dado do CBMRR e do banco do IGNIS. O caminho limpo, se o autor quiser seguir, tem duas condições: autorização do CBMRR por escrito e consulta à organização (oi@hackbrasil.com) sobre o uso de dado institucional só na calibração, fora da demo e do repositório. Uma alternativa sem esse risco é a camada de notificações de combate que o Censipam já publica no Painel do Fogo (pergunta 14 do FAQ), se ela estiver disponível no serviço público.
+Diriam quais eventos foram combatidos, que é o viés que a calibração não consegue ver. **Não são usados no Propaga:** não são dado aberto. Um teste exploratório do autor, em 22/11/2026 e fora do repositório, mostrou que a ideia não compensava (poucos casos coincidem com eventos do satélite, e o efeito não se distingue de zero); nada dele entrou no projeto. A decisão está na [ADR 0005](../produto/decisoes/0005-dados-de-combate-na-calibracao.md).
