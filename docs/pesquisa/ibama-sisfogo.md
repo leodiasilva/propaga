@@ -30,7 +30,7 @@ As horas são registradas em horas cheias, então os tempos servem como ordem de
 
 ### O que isso diz ao Propaga
 
-1. **Combate explica parte do erro do motor no lavrado.** Quatro em cada cinco incêndios registrados pelas brigadas federais em Roraima foram apagados por combate direto, em geral uma hora depois do primeiro ataque. O satélite vê o fogo parar e a calibração lê isso como fogo lento. O motor simula o fogo livre, sem combate. Esse é um dos motivos de o lavrado andar 3,1 vezes o observado na linha de base ([calibracao.md](calibracao.md)).
+1. **Combate explica parte do erro do motor no lavrado.** Quatro em cada cinco incêndios registrados pelas brigadas federais em Roraima foram apagados por combate direto, em geral uma hora depois do primeiro ataque. O satélite vê o fogo parar e a calibração lê isso como fogo lento. Esse é um dos motivos de o lavrado andar 3,1 vezes o observado na linha de base, quando o motor ainda simulava o fogo livre. Desde 22/11, o cenário provável é calibrado no fogo como o satélite o vê, com o combate dentro, e só o pior caso representa o fogo livre ([calibracao.md](calibracao.md)).
 2. **Escala.** A mediana de 8 ha e o terceiro quartil de 25 ha mostram o tamanho típico de um incêndio combatido em terra indígena. Uma projeção de 12 h com milhares de hectares descreve o fogo sem combate, e é assim que a tela deve apresentá-la.
 3. **Narrativa.** O primeiro ataque sai em menos de uma hora. A projeção de 3 h é a que orienta o primeiro ataque, e a de 12 h orienta o reforço e o aviso a quem mora no caminho.
 

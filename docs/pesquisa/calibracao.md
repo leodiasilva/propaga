@@ -333,6 +333,61 @@ A frente da reconstituição achou um evento grande (6484309, 2.042 ha, 23 obser
 
 **Sem sinal de troca:** em todas as faixas o motor ainda exagera nos pares longos, inclusive nos eventos com mais de 1.000 ha. O evento 6484309 é uma exceção. Uma meia-vida em dois níveis pela área inicial não se justifica. Na reconstituição de um evento conhecido, mostrar o "típico" e o "livre" lado a lado resolve o caso.
 
+## O avanço observado tem um piso de medida? (22/11/2026)
+
+Hipótese da pesquisa bibliográfica (`docs/pesquisa/teses-e-artigos.md`): o perímetro do Censipam vem de focos do VIIRS (pixel de 375 a 800 m), com incerteza de posição da ordem de 500 m. Se for assim, parte do "avanço" medido entre duas passagens é ruído, e não fogo andando. Os critérios foram fixados pela orquestradora antes de medir. Script: `scripts/calibracao/piso_de_medida.mjs`, `piso_extra.mjs` e `piso_temporada.mjs`, com os ajustes da variante I salvo onde dito.
+
+**1. Avanço observado por intervalo** (pares que cresceram; mediana e quartis, em metros):
+
+| Vegetação | 1 a 2 h | 2 a 3 h | 3 a 6 h | 6 a 12 h | 6-12 h ÷ 1-2 h |
+|---|---|---|---|---|---|
+| Todas | 442 [312; 736] | 598 [313; 1.003] | 553 [331; 976] | 469 [312; 781] | **1,06** |
+| Lavrado | 579 [377; 884] | 553 | 689 | 689 [442; 976] | **1,19** |
+| Pasto | 377 [267; 553] | 534 | 469 | 378 [267; 644] | **1,00** |
+| Floresta | 377 [267; 579] | 599 | 552 | 423 [267; 663] | **1,12** |
+| Campo úmido | 625 | 663 | 891 | 709 | **1,13** |
+
+Assinatura de piso (razão menor que 1,5) em todas as vegetações: o avanço medido quase não depende do intervalo.
+
+**2. Nulos do ruído:**
+- mata de 1 a 2 h, onde o teto físico é de 60 a 120 m: mediana de **377 m**, percentil 90 de 801 m (548 pares que cresceram);
+- pares em que o GOES não viu fogo: mediana de 442 m, percentil 90 de 994 m (920);
+- pares de menos de 30 min: não há (o menor intervalo é de 1 h).
+
+O piso adotado nas medidas seguintes é **377 m**.
+
+**3. No mesmo evento, cerca de 24 h contra cerca de 12 h** (924 cadeias de dois pares seguidos de 10 a 12 h): razão mediana de **1,18** [1,00; 1,78]; 533 m em cerca de 12 h e 735 m em cerca de 24 h. Uma meia-vida curta prevê perto de 1,1; horas de queima por dia, perto de 2.
+
+**4. Quanto o piso pesa nos pares curtos que cresceram:**
+- abaixo de 1 piso: 29% no treino e 46% no teste;
+- abaixo de 2 pisos: 67% e **82%**.
+
+No teste, só os pares acima de 2 pisos (157) medem um avanço que se distingue do ruído. Neles, a variante I acerta **49,7%** dentro do dobro, com razão de **0,50**: nos incêndios que andam de verdade, ela anda metade do observado.
+
+**5. Colapso das faixas** (avanço projetado no fim de pares de 10 a 12 h ÷ avanço em 3 h, cenário provável, 400 pares de teste):
+- B sem meia-vida: 3,68;
+- B + 4 h: 2,06;
+- **variante I: 1,18**, ou seja, o provável quase para depois de 3 h.
+
+**6. Pares longos com fogo ativo no GOES** em pelo menos metade das horas (161 que cresceram, amostra do GOES):
+- B: 12,4% dentro do dobro, razão 6,05;
+- B + 4 h: 36,6% e 3,01;
+- variante I: 47,8% e 1,13.
+
+Mesmo nesses fogos o avanço observado em 6 a 12 h é pequeno, perto do piso. Por isso este teste sozinho não separa fogo lento de ruído.
+
+**Por temporada** (agosto a julho; 2023-24 é o El Niño da série; 2026-27 vai de 08/2026 até agora, começo da seca). Pares curtos, dentro do dobro e razão:
+
+| Motor | 2023-24 (El Niño) | 2024-25 | 2025-26 | 2026-27 |
+|---|---|---|---|---|
+| B, sem meia-vida | 62,8% e 0,97 | 67,6% e 0,95 | 65,8% e 1,09 | 50,8% e 1,83 |
+| B + 4 h | 61,4% e 0,83 | 65,0% e 0,85 | 67,1% e 1,00 | 58,4% e 1,50 |
+| Variante I | **52,3% e 0,60** | 60,6% e 0,71 | 62,4% e 0,77 | 69,6% e 1,14 |
+
+Nos pares longos a variante I fica entre 59% e 64% em todas as temporadas, contra 24% a 28% do B + 4 h e 7% a 8% do B. O avanço observado na mata de 1 a 2 h cai de 423 m em 2023-24 para 267 m em 2026-27.
+
+**Leitura:** o avanço observado tem um piso de medida de algumas centenas de metros. Essa é a mesma história do documento da reconstituição: de 69% a 77% das células novas ficam num anel de até cerca de 550 m do perímetro anterior, a maior parte fora do setor do vento (`docs/pesquisa/reconstituicao-medida-agregada.md`, seção 3). A meia-vida curta da variante I encaixa nesse piso e fica curta justamente nos incêndios que andam de verdade e na seca de El Niño de 2023-24. A escolha final do motor (seção seguinte) usa só os pares acima do piso.
+
 ## Quantas vezes o conjunto de teste foi consultado
 
 Os números publicados são do conjunto de teste (casos de 07/2025 em diante), que nenhuma calibração usou para ajustar parâmetros. Mas ele foi **consultado** muitas vezes para comparar variantes, e cada consulta que leva a uma escolha deixa o número publicado um pouco mais otimista do que seria num conjunto nunca visto. Para o leitor julgar, a contagem até 22/11/2026:

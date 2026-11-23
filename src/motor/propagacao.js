@@ -1,3 +1,4 @@
+import { CLASSE, classeBase } from './parametros.js'
 import { comportamento, fatorDeDeclive, taxaNaDirecao } from './taxa.js'
 
 // Raio da vizinhança, em células. O caminho mínimo só anda nas direções dos
@@ -158,7 +159,11 @@ export function simular(grade, clima, ignicao, { tempoMaximo = Infinity, ajustes
       const fogo = comportamento(classe, c, ajustes)
       // o fogo típico enfraquece com as horas (combate, noite, fim do combustível):
       // a taxa cai à metade a cada `meiaVidaHoras`, se houver o ajuste
-      if (ajustes?.decaimento) fogo.cabeca *= 0.5 ** ((hora + 0.5) / ajustes.decaimento.meiaVidaHoras)
+      // com `mataNaoEnfraquece`, a mata em condição de queimar não enfraquece:
+      // em seca forte o fogo de sub-bosque não apaga à noite
+      const enfraquece =
+        ajustes?.decaimento && !(ajustes.decaimento.mataNaoEnfraquece && classeBase(classe) === CLASSE.FLORESTA)
+      if (enfraquece) fogo.cabeca *= 0.5 ** ((hora + 0.5) / ajustes.decaimento.meiaVidaHoras)
       if (!(fogo.cabeca > 0)) continue
       queima[hora * nClasses + classe] = 1
       for (let k = 0; k < N_VIZ; k++) {

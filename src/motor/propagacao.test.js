@@ -303,3 +303,18 @@ describe('enfraquecimento do fogo com as horas', () => {
     expect(razao).toBeGreaterThanOrEqual(0.5 ** (1.5 / 4) - 1e-9)
   })
 })
+
+describe('mata sem enfraquecimento', () => {
+  const horas = (n) => Array.from({ length: n }, () => climaBase)
+  it('com mataNaoEnfraquece, a mata segue no ritmo pleno e o capim enfraquece', () => {
+    const mata = grade(CLASSE.FLORESTA)
+    const capim = grade(CLASSE.LAVRADO)
+    const com = { decaimento: { meiaVidaHoras: 2 } }
+    const semMata = { decaimento: { meiaVidaHoras: 2, mataNaoEnfraquece: true } }
+    const livre = simular(mata, horas(13), { col: MEIO, lin: MEIO }).chegada
+    expect(simular(mata, horas(13), { col: MEIO, lin: MEIO }, { ajustes: semMata }).chegada[em(MEIO + 5, MEIO)]).toBeCloseTo(livre[em(MEIO + 5, MEIO)], 6)
+    expect(simular(mata, horas(13), { col: MEIO, lin: MEIO }, { ajustes: com }).chegada[em(MEIO + 5, MEIO)]).toBeGreaterThan(livre[em(MEIO + 5, MEIO)])
+    const capimLivre = simular(capim, horas(13), { col: MEIO, lin: MEIO }).chegada
+    expect(simular(capim, horas(13), { col: MEIO, lin: MEIO }, { ajustes: semMata }).chegada[em(MEIO + 30, MEIO)]).toBeGreaterThan(capimLivre[em(MEIO + 30, MEIO)])
+  })
+})

@@ -8,7 +8,7 @@
 // Uso:
 //   node scripts/calibracao/calibrar.mjs [--treino-ate 2025-07-01]
 //        [--fracao-treino 0.3] [--max-horas 12] [--avaliacoes 120]
-//        [--fixos vento,elipse] [--umidade-capim mcarthur|dpv]
+//        [--fixos vento,elipse] [--manter lavrado,meiaVida] [--umidade-capim mcarthur|dpv]
 //        [--mata fixa|dias-sem-chuva] [--queima sim] [--cura fixa|ndvi|climatologia]
 //        [--nome variante] [--adotar sim]
 //
@@ -123,7 +123,12 @@ const DIAS_PARA_SECAR = Number(args['dias-para-secar'] ?? 20)
 // valor efetivo de cada multiplicador: dentro dos limites, e 1 para os fixos
 function multiplicadores(x) {
   return Object.fromEntries(
-    NOMES.map((nome, i) => [nome, FIXOS.includes(nome) ? 1 : Math.exp(Math.min(LIMITES[nome][1], Math.max(LIMITES[nome][0], x[i])))]),
+    NOMES.map((nome, i) => [
+      nome,
+      FIXOS.includes(nome) && !(args.manter ?? '').split(',').includes(nome)
+        ? 1
+        : Math.exp(Math.min(LIMITES[nome][1], Math.max(LIMITES[nome][0], x[i]))),
+    ]),
   )
 }
 
@@ -282,17 +287,16 @@ const erroNeutroTreino = erro(await treino.avaliar(parametrosNeutros()))
 await objetivo(neutro)
 // o otimizador só anda nos parâmetros livres; os fixos ficam em 0 (literatura)
 const livres = NOMES.map((nome, i) => i).filter((i) => !FIXOS.includes(NOMES[i]))
-const completar = (parcial) => NOMES.map((_, i) => (livres.includes(i) ? parcial[livres.indexOf(i)] : 0))
 // ponto de partida: zero (literatura) ou os multiplicadores de uma calibração anterior
-const partida = INICIO
-  ? (() => {
-      const m = JSON.parse(readFileSync(join(TRABALHO, `calibracao_${INICIO}.json`), 'utf8')).relatorio.multiplicadores
-      return livres.map((i) => {
-        const nome = NOMES[i]
-        return m[nome] > 0 ? Math.log(m[nome]) : 0
-      })
-    })()
-  : livres.map(() => 0)
+const multiplicadoresDoInicio = INICIO
+  ? JSON.parse(readFileSync(join(TRABALHO, `calibracao_${INICIO}.json`), 'utf8')).relatorio.multiplicadores
+  : {}
+const doInicio = (i) => (multiplicadoresDoInicio[NOMES[i]] > 0 ? Math.log(multiplicadoresDoInicio[NOMES[i]]) : 0)
+// --manter a,b: parâmetros fixos no valor do --inicio, e não no da literatura
+const MANTER = (args.manter ?? '').split(',').filter(Boolean)
+const completar = (parcial) =>
+  NOMES.map((nome, i) => (livres.includes(i) ? parcial[livres.indexOf(i)] : MANTER.includes(nome) ? doInicio(i) : 0))
+const partida = livres.map((i) => doInicio(i))
 const parcial = await nelderMead((xl) => objetivo(completar(xl)), partida, INICIO ? 0.3 : 0.5, AVALIACOES)
 const otimo = { ...parcial, x: completar(parcial.x) }
 const resumoTreino = {
