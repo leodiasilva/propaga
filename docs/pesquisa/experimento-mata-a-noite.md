@@ -31,6 +31,18 @@ A umidade da serrapilheira passa a variar com as horas:
 
 Um único candidato, com a forma fixada acima. Não há variantes para escolher no teste.
 
+## O GOES como base: uma checagem antes do ajuste (acrescentado em 23/11)
+
+O perfil horário de atividade do GOES já existe no motor (`ATIVIDADE_POR_HORA`, medido em 112.894 focos de Roraima). Foi ele que as variantes G e G2 aplicaram, e ele não entrou. Os 42% de `satelites-de-fogo.md`, seção 3, simulam só até a última detecção do GOES: usam informação de depois do fato e são teto, não meta.
+
+O GOES entra aqui como **checagem da premissa**, antes de qualquer ajuste. O perfil horário das detecções do GOES em células de mata é medido separado para a seca de El Niño de 2023-24, no treino, e, só para descrever, para 2026. Ele é comparado com a fração de horas em que a regra acima deixaria a mata parada.
+
+- **Se o GOES mostrar a mata ativa de noite em 2023-24** (atividade das 0 às 6 h acima de 30% da do pico da tarde), a premissa cai. O experimento encerra sem ajuste e sem consultar o teste.
+- **Se a mata do GOES parar de noite, mas a regra não a parar** (umidade de equilíbrio abaixo de 23% na maior parte das noites), a forma não serve. O experimento também encerra sem ajuste.
+- **O perfil de 2026 não decide nada.** Ele só diz se o El Niño de agora se comporta como o de 2023-24.
+
+Limites conhecidos: a amostra do GOES tem 70 dias, o GOES não vê 57% dos fogos e enxerga melhor o fogo quente da tarde. Por isso a checagem é de forma, a noite parada ou não, e não de valor.
+
 ## Regra de adoção (fixada antes de medir)
 
 **a) Ajuste só no treino.**
