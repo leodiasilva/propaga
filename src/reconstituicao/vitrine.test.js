@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buscarCicatriz, buscarVitrine } from './vitrine.js'
+import { buscarCicatriz, buscarPacote, buscarVitrine } from './vitrine.js'
 
 const resposta = (corpo, ok = true, status = 200) => ({ ok, status, json: async () => corpo })
 const poligono = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
@@ -38,5 +38,24 @@ describe('buscarCicatriz', () => {
   it('pacote ausente ou sem geometria dá erro', async () => {
     await expect(buscarCicatriz('/', 1, async () => resposta({}, false, 404))).rejects.toThrow(/404/)
     await expect(buscarCicatriz('/', 1, async () => resposta({ features: [] }))).rejects.toThrow(/cicatriz/)
+  })
+})
+
+describe('buscarPacote', () => {
+  const pacote = { versao: 1, id: 6486251, gerado: '2026-11-23' }
+
+  it('lê os dados guardados do evento', async () => {
+    const buscar = vi.fn(async () => resposta(pacote))
+    expect(await buscarPacote('/base/', 6486251, buscar)).toEqual(pacote)
+    expect(buscar).toHaveBeenCalledWith('/base/dados/reconstituicao/pacotes/6486251.json')
+  })
+
+  it('só aceita ID numérico e o pacote do próprio evento', async () => {
+    await expect(buscarPacote('/', '../x', async () => resposta(pacote))).rejects.toThrow('ID de evento inválido')
+    await expect(buscarPacote('/', 1, async () => resposta(pacote))).rejects.toThrow(/não é o pacote/)
+  })
+
+  it('arquivo ausente dá erro claro', async () => {
+    await expect(buscarPacote('/', 1, async () => resposta({}, false, 404))).rejects.toThrow(/404/)
   })
 })

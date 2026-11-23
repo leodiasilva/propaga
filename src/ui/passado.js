@@ -6,7 +6,7 @@
 import { buscarCatalogo, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
-import { buscarCicatriz, buscarVitrine } from '../reconstituicao/vitrine.js'
+import { buscarCicatriz, buscarPacote, buscarVitrine } from '../reconstituicao/vitrine.js'
 import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
 import {
@@ -155,6 +155,16 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     }
   }
 
+  /** Os dados guardados do evento, se ele é da vitrine; sem eles (ou sem o arquivo), a rede. */
+  const pacoteDoEvento = async (id) => {
+    try {
+      const { ids } = await obterVitrine()
+      return ids.has(Number(id)) ? await buscarPacote(BASE, id) : null
+    } catch {
+      return null
+    }
+  }
+
   // o catálogo (todos os eventos reconstituíveis) só é baixado na primeira busca por data
   let catalogo = null
   const obterCatalogo = () => {
@@ -247,8 +257,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       semRelevo: mesmo ? ultimo.semRelevo : false,
     }
 
-    el.titulo.innerHTML = htmlTitulo({ id: r.id, inicio, fim: observacoes.at(-1).tempo, observacoes: observacoes.length })
-    el.fonte.innerHTML = htmlFonte(resultado.fonte, r.cicatriz)
+    el.titulo.innerHTML = htmlTitulo({ id: r.id, inicio, fim: observacoes.at(-1).tempo, observacoes: observacoes.length, guardadoEm: r.guardadoEm })
+    el.fonte.innerHTML = htmlFonte(resultado.fonte, r.cicatriz, r.guardadoEm)
     el.medidas.innerHTML = '<p class="passado-calculando" role="status">Calculando as medidas…</p>'
     if (ultimo.leituras) mostrarMedidas(r.id, ultimo.leituras, ultimo.semRelevo)
     el.resultado.hidden = false
@@ -342,6 +352,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
         ajustes,
         calcular,
         buscarCicatriz: cicatrizDoEvento,
+        pacote: pacoteDoEvento,
         aoProgresso: (texto) => minha === rodada && dizer(texto),
         aoContinua: (parcial) => {
           if (minha !== rodada) return

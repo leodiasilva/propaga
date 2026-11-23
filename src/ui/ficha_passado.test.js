@@ -67,10 +67,21 @@ describe('htmlTitulo', () => {
     expect(html).toContain('16/02/2026')
     expect(html).toContain('22/02/2026')
     expect(html).toContain('23 passagens')
+    expect(html).not.toContain('guardados')
+  })
+
+  it('com dados guardados no site, diz o dia logo abaixo do evento', () => {
+    const html = htmlTitulo({ id: 6484309, inicio, fim: inicio + 6 * 86400000, observacoes: 23, guardadoEm: '2026-11-23' })
+    expect(html).toContain('dados guardados em 23/11')
   })
 })
 
 describe('htmlFonte', () => {
+  it('com dados guardados, diz o dia deles; sem, não diz nada', () => {
+    expect(htmlFonte('Área de influência (Censipam)', null, '2026-11-23')).toMatch(/guardados em 23\/11/)
+    expect(htmlFonte('Área de influência (Censipam)')).not.toMatch(/guardados/)
+  })
+
   it('diz de onde vem a forma do fogo e avisa que a área de influência não é a área queimada', () => {
     const html = htmlFonte('Área de influência (Censipam)')
     expect(html).toContain('Área de influência (Censipam)')

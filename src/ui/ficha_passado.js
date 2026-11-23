@@ -62,28 +62,33 @@ export function marcasDoEvento(horizonteMin, inicio, maximo = MAXIMO_DE_MARCAS) 
   return [0, ...escolhidas, horizonteMin]
 }
 
-/** Título da ficha: o evento, o período e as passagens. */
-export function htmlTitulo({ id, inicio, fim, observacoes }) {
-  return `<h2 class="origem-titulo">Evento ${escapar(id)}</h2>
-    <p class="nota">${dataComAno(inicio)} a ${dataComAno(fim)} · ${inteiro.format(observacoes)} passagens de satélite</p>`
-}
-
 const diaEMes = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+
+/** Título da ficha: o evento, o período e as passagens (e, se foram guardados no site, o dia dos dados). */
+export function htmlTitulo({ id, inicio, fim, observacoes, guardadoEm = null }) {
+  const guardado = guardadoEm ? ` · dados guardados em ${diaEMes(guardadoEm)}` : ''
+  return `<h2 class="origem-titulo">Evento ${escapar(id)}</h2>
+    <p class="nota">${dataComAno(inicio)} a ${dataComAno(fim)} · ${inteiro.format(observacoes)} passagens de satélite${guardado}</p>`
+}
 
 /**
  * De onde vem a forma do fogo. A área de influência avisa que não é a área
  * queimada; a cicatriz de satélite diz as datas das cenas.
  * @param {string} fonte
  * @param {{antes: string, depois: string}|null} [cicatriz] propriedades do pacote da cicatriz
+ * @param {string|null} [guardadoEm] dia (AAAA-MM-DD) dos dados guardados no site, quando foram eles que valeram
  */
-export function htmlFonte(fonte, cicatriz = null) {
+export function htmlFonte(fonte, cicatriz = null, guardadoEm = null) {
   const aviso = fonte.startsWith('Área de influência')
     ? ' A área de influência cobre o fogo e mais um pouco: não é a área queimada.'
     : ''
   const imagens = cicatriz?.antes
     ? ` Cenas do Sentinel-2 de ${diaEMes(cicatriz.antes)} e ${diaEMes(cicatriz.depois)}: a cicatriz é a queda do NBR, e o que ficou sob nuvem entra nela.`
     : ''
-  return `<p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}${imagens}</p>`
+  const guardado = guardadoEm
+    ? `<p class="nota">As passagens do Painel do Fogo e o vento e a chuva da época foram guardados em ${diaEMes(guardadoEm)}. Este evento já terminou, e a reconstituição não depende do Censipam nem do Open-Meteo estarem no ar.</p>`
+    : ''
+  return `<p class="nota">Forma do fogo: ${escapar(fonte)}.${aviso}${imagens}</p>${guardado}`
 }
 
 const horas = (x) => (valido(x) ? `${umaCasa.format(x)} h` : TRACO)

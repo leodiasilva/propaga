@@ -22,6 +22,18 @@ export async function buscarVitrine(base, buscar = fetch) {
 }
 
 /**
+ * Os dados guardados de um evento da vitrine (passagens, vento e chuva), para
+ * reconstituir sem o Censipam nem o Open-Meteo. Formato em `pacote.js`.
+ * @returns {Promise<object>} o pacote, como gravado por scripts/reconstituicao/montar_pacotes.mjs
+ */
+export async function buscarPacote(base, id, buscar = fetch) {
+  if (!/^\d{1,12}$/.test(String(id))) throw new Error('ID de evento inválido')
+  const pacote = await lerJson(`${base}${PASTA}pacotes/${id}.json`, buscar, 'os dados guardados do evento')
+  if (Number(pacote?.id) !== Number(id)) throw new Error('O arquivo não é o pacote deste evento')
+  return pacote
+}
+
+/**
  * A cicatriz de um evento da vitrine.
  * @returns {Promise<{geometrias: object[], propriedades: object}>}
  */
