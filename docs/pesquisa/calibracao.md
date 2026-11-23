@@ -426,6 +426,14 @@ Os longos ativos de 2023-24 são 123 pares; os curtos acima do piso, 481.
 
 Próxima melhoria registrada, depois do concurso: a seca acumulada na mata (recomendação A8 de `docs/pesquisa/teses-e-artigos.md`). Uma chuva isolada não deveria devolver a barreira quando os 30 dias anteriores somam pouca chuva.
 
+## A mata que apaga à noite: testado e não adotado (23/11/2026)
+
+Experimento pedido pelo dono para melhorar o acerto de 6 a 12 h, com a regra de adoção aprovada antes de medir ([documento](experimento-mata-a-noite.md)). A forma testada fazia a umidade da serrapilheira seguir a umidade de equilíbrio do ar hora a hora (Simard, 1968), com atraso de 10 h, só no cenário provável.
+
+Nas noites da seca de El Niño de 2023-24, a mata não parou nenhuma hora. Nos longos do treino, o acerto foi de 7,1% para 7,5% e a razão, de 6,71 para 6,61. A regra pedia 10 pontos a mais e razão de no máximo 4,0. O experimento encerrou sem consultar o teste.
+
+A noite da mata não explica o exagero de 6 a 12 h; a velocidade da mata no teto, calibrada em pares curtos dominados pelo piso de medida, explica. O caminho, depois do concurso, é calibrar com o piso dentro do modelo da medida.
+
 ## Quantas vezes o conjunto de teste foi consultado
 
 Os números publicados são do conjunto de teste (casos de 07/2025 em diante), que nenhuma calibração usou para ajustar parâmetros. Mas ele foi **consultado** muitas vezes para comparar variantes, e cada consulta que leva a uma escolha deixa o número publicado um pouco mais otimista do que seria num conjunto nunca visto. Para o leitor julgar, a contagem até 22/11/2026:

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ajustesDaVariacao, aplicarVariacao, envelope } from '../../src/cenarios.js'
 import { umidadeDaMata, umidadeDoCapim, umidadeDoCapimPorDpv } from '../../src/clima.js'
-import { CLASSE, faixaDeMeses, QUEIMA } from '../../src/motor/parametros.js'
+import { CLASSE, FLORESTA, faixaDeMeses, QUEIMA } from '../../src/motor/parametros.js'
 import { simular } from '../../src/motor/propagacao.js'
 import { linhasDaJanela } from '../../src/estradas.js'
 import { celulasDasGeometrias } from '../../src/rasterizar.js'
@@ -324,13 +324,19 @@ export function avaliar(preparo, clima, caso, parametros = {}) {
     : caso.diasSemChuva == null
       ? umidadeSerrapilheira.semDado
       : umidadeDaMata(caso.diasSemChuva, umidadeSerrapilheira.porDiasSemChuva)
-  const climas = clima.map((c) => ({
+  // experimento da mata à noite (docs/pesquisa/experimento-mata-a-noite.md): só no
+  // provável; com `variacoes` (pior caso) a mata segue o fogo livre, como no B
+  const mataPorHora =
+    parametros.mataANoite && !parametros.variacoes
+      ? serrapilheiraPorHora(clima, serrapilheira, parametros.mataANoite.constanteHoras ?? 10)
+      : null
+  const climas = clima.map((c, h) => ({
     horaLocal: c.horaLocal,
     ventoKmh: c.ventoKmh,
     ventoDe: c.ventoDe,
     umidadeCapim: formula(c.temperatura, c.umidadeRelativa),
     curaCapim,
-    umidadeSerrapilheira: serrapilheira,
+    umidadeSerrapilheira: mataPorHora ? mataPorHora[h] : serrapilheira,
   }))
   const minutos = caso.horas * 60
   const rodar = (lista, ajustesDoCenario = ajustes) =>
@@ -383,7 +389,34 @@ export function avaliar(preparo, clima, caso, parametros = {}) {
     sorensen,
     erroDirecao,
     bateuNaBorda,
+    ...(mataPorHora ? { horasDeMataParada: mataPorHora.filter((u) => u >= FLORESTA.LIMIAR_UMIDADE).length } : {}),
   }
+}
+
+/**
+ * Umidade de equilíbrio do combustível morto fino (%), Simard (1968), a do
+ * sistema americano de perigo de incêndio. Temperatura em °C, umidade relativa em %.
+ */
+export function umidadeDeEquilibrio(temperatura, umidadeRelativa) {
+  const f = temperatura * 1.8 + 32
+  const ur = Math.min(100, Math.max(0, umidadeRelativa))
+  if (ur < 10) return 0.03229 + 0.281073 * ur - 0.000578 * ur * f
+  if (ur < 50) return 2.22749 + 0.160107 * ur - 0.01478 * f
+  return 21.0606 + 0.005565 * ur * ur - 0.00035 * ur * f - 0.483199 * ur
+}
+
+/**
+ * Umidade da serrapilheira hora a hora: a umidade de equilíbrio com atraso de
+ * `constanteHoras` (começa no equilíbrio da primeira hora), nunca abaixo da
+ * umidade dada pelos dias sem chuva (`base`).
+ */
+export function serrapilheiraPorHora(clima, base, constanteHoras = 10) {
+  const passo = 1 - Math.exp(-1 / constanteHoras)
+  let u = umidadeDeEquilibrio(clima[0].temperatura, clima[0].umidadeRelativa)
+  return clima.map((c, h) => {
+    if (h > 0) u += (umidadeDeEquilibrio(c.temperatura, c.umidadeRelativa) - u) * passo
+    return Math.max(base, u)
+  })
 }
 
 /** Classe de combustível mais comum na frente (antes de marcar o já queimado). */

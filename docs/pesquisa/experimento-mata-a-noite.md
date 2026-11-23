@@ -1,6 +1,6 @@
 # Experimento: a mata que apaga à noite (23 a 25/11/2026)
 
-**Situação:** regra de adoção escrita em 23/11, antes de qualquer medida, e aprovada pela orquestradora no mesmo dia, com os apertos anotados abaixo (também antes de medir). O motor continua congelado na variante B; este experimento não toca em `src/motor`, `src/cenarios.js` nem em `calibracao.json`. Se passar, a adoção vira ADR nova, levada ao dono pela orquestradora. Prazo: 25/11, 18h de Boa Vista.
+**Situação: encerrado em 23/11, com resultado negativo (ver Resultado, no fim).** Regra de adoção escrita em 23/11, antes de qualquer medida, e aprovada pela orquestradora no mesmo dia, com os apertos anotados abaixo (também antes de medir). O motor continua congelado na variante B; este experimento não toca em `src/motor`, `src/cenarios.js` nem em `calibracao.json`. Se passar, a adoção vira ADR nova, levada ao dono pela orquestradora. Prazo: 25/11, 18h de Boa Vista.
 
 ## Por que o provável de 6 a 12 h exagera
 
@@ -91,6 +91,42 @@ A chance de passar é moderada para baixa, perto de uma em três:
 
 O custo é um ajuste de um parâmetro e uma avaliação: poucas horas de processador.
 
-## Resultado
+## Resultado (23/11/2026): negativo, encerrado sem consultar o teste
 
-(a preencher depois da medida; resultado negativo também fica registrado aqui e em `calibracao.md`)
+**Não adotado.** A mata quase não para à noite com esta forma, e o ganho em 6 a 12 h ficou longe do mínimo da regra. O motor segue o B.
+
+**1. Ajuste no treino** (`calibrar.mjs --inicio B_fixos --mata-a-noite sim --sem-teste sim`, 198 s): a velocidade da mata ficou no teto da busca (×12,18), a mesma do B. O candidato é o B com a umidade da serrapilheira hora a hora, e o pior caso fica igual por construção. Curtos do treino: 64,0% dentro do dobro, contra 64,5% do B.
+
+**2. Condições de treino** (`mata_a_noite.mjs --fase treino`), seca de El Niño de 2023-24:
+
+| Medida | B | Candidato | Limite | Passa |
+|---|---|---|---|---|
+| Longos ativos: erro perigoso | 2 de 123 | 2 de 123 (nenhum par novo) | 3 | sim |
+| Longos ativos: dentro do dobro e razão | 13,0%, 5,65 | 13,0%, 5,65 | | |
+| Curtos acima do piso: erro perigoso | 27,4% | 28,3% | 29,4% | sim |
+| Pior caso cobre | 80,3% | 80,3% | igual | sim |
+
+**3. Horas de mata parada à noite** (relato pedido pela orquestradora): **zero**. Nas noites da seca de El Niño de 2023-24, a mediana foi 0 hora, nos 2.039 casos longos com pelo menos meia noite dentro, e nenhum caso teve uma hora parada. Em todo o treino, 0,8% dos casos longos têm alguma hora parada. O valor de 2026 não foi medido, porque a fase de teste não rodou.
+
+**4. Efeito nos longos do treino** (`mata_a_noite_longos_treino.mjs`, sem tocar no teste):
+
+| Pares longos do treino | B: dobro, razão | Candidato: dobro, razão |
+|---|---|---|
+| Todos (5.150) | 7,1%, 6,71 | 7,5%, 6,61 |
+| Acima do piso (3.293) | 10,4%, 4,87 | 11,0%, 4,82 |
+| De mata (2.801) | 5,2%, 7,00 | 5,6%, 6,91 |
+| Fora do El Niño de 2023-24 (1.233) | 8,2%, 6,43 | 9,1%, 6,28 |
+
+A regra pedia, no teste, 10 pontos a mais nos longos acima do piso e razão mediana de no máximo 4,0. No treino, o ganho foi de 0,6 ponto e a razão ficou em 4,82 e 6,61.
+
+**Por que o teste não foi consultado.** A regra liberava uma consulta depois das condições de treino; ela não obrigava a consultar. O teste roda o mesmo mecanismo em outro período. Para cumprir o item (e), o ganho teria de saltar de 0,6 para 10 pontos. Consultar só aumentaria a contagem, sem chance de mudar a decisão. A contagem segue em 43.
+
+**Por que a forma não freia.**
+- Nas noites de Roraima, com umidade relativa de 85% a 95% e 23 °C a 25 °C, a umidade de equilíbrio de Simard fica entre 18% e 23%.
+- Com o atraso de 10 h da serrapilheira, a umidade da hora não chega aos 23% do limiar antes de o sol voltar.
+- Abaixo do limiar, a taxa da mata no motor só vai de 0,5 m/min (seca) a 0,2 m/min (no limiar). A noite úmida tira no máximo cerca de um terço da taxa, e não a para.
+- Na seca de El Niño, as noites são mais secas, e o efeito some.
+
+**O que o resultado diz sobre o exagero de 6 a 12 h.** A noite da mata não explica o exagero. A explicação que sobra é a que o piso de medida já indicava: a velocidade da mata está no teto da busca (×12,18) porque os pares curtos, que a calibram, medem em boa parte o ruído de posição do satélite (cerca de 377 m em 1 a 2 h). Estendida a 12 h, essa velocidade anda demais.
+
+O próximo passo, depois do concurso, é calibrar com o piso dentro do modelo da medida: o avanço observado é o simulado mais o ruído, e não só o simulado. Ele mexe nos curtos e não cabe a quatro dias do prazo.

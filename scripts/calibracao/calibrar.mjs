@@ -10,7 +10,7 @@
 //        [--fracao-treino 0.3] [--max-horas 12] [--avaliacoes 120]
 //        [--fixos vento,elipse] [--manter lavrado,meiaVida] [--umidade-capim mcarthur|dpv]
 //        [--mata fixa|dias-sem-chuva] [--queima sim] [--cura fixa|ndvi|climatologia]
-//        [--nome variante] [--adotar sim]
+//        [--mata-a-noite sim] [--nome variante] [--adotar sim]
 //
 // --fixos mantém os parâmetros citados no valor da literatura.
 // --umidade-capim escolhe a fórmula da umidade do capim morto.
@@ -67,6 +67,12 @@ const MEIA_VIDA = 4 // horas; 0 em log
 // --equilibrado sim: o erro é a média do erro dos pares curtos (até 3 h) e dos
 // longos (6 h ou mais), para um não dominar o outro; use com --max-horas 12
 const EQUILIBRADO = args.equilibrado === 'sim'
+// --mata-a-noite sim: a serrapilheira segue a umidade de equilíbrio hora a hora,
+// com atraso de 10 h (docs/pesquisa/experimento-mata-a-noite.md)
+const MATA_A_NOITE = args['mata-a-noite'] === 'sim'
+// --sem-teste sim: não toca no conjunto de teste (para quando a regra de adoção
+// só permite consultar o teste depois das condições de treino)
+const SEM_TESTE = args['sem-teste'] === 'sim'
 // --inicio <nome>: começa dos multiplicadores de dados/trabalho/calibracao_<nome>.json
 const INICIO = args.inicio ?? null
 const NOMES_DAS_LINHAS = ['atritoVicinal', 'atritoPrimaria', 'atritoPavimentada', 'atritoIgarape', 'atritoRioMedio', 'atritoRioGrande']
@@ -163,6 +169,7 @@ function paraParametros(x) {
         ? 15
         : { porDiasSemChuva: { umida: 30, seca: 8, dias: DIAS_PARA_SECAR * v.diasParaSecar }, semDado: 15 },
     umidadeCapim: UMIDADE_CAPIM,
+    ...(MATA_A_NOITE ? { mataANoite: { constanteHoras: 10 } } : {}),
     ...(CURA === 'fixa' ? {} : { curaCapim: CURA, curaSemDado: 95 }),
   }
 }
@@ -305,11 +312,15 @@ const resumoTreino = {
 }
 await treino.encerrar()
 
-const teste = await montarEquipe({ de: TREINO_ATE, maxHoras: MAX_HORAS })
-console.log(`teste: ${teste.total} casos a partir de ${TREINO_ATE} (${segundos()} s)`)
-const resultadosNeutro = await teste.avaliar(parametrosNeutros())
-const resultadosCalibrado = await teste.avaliar(paraParametros(otimo.x))
-await teste.encerrar()
+let resultadosNeutro = []
+let resultadosCalibrado = []
+if (!SEM_TESTE) {
+  const teste = await montarEquipe({ de: TREINO_ATE, maxHoras: MAX_HORAS })
+  console.log(`teste: ${teste.total} casos a partir de ${TREINO_ATE} (${segundos()} s)`)
+  resultadosNeutro = await teste.avaliar(parametrosNeutros())
+  resultadosCalibrado = await teste.avaliar(paraParametros(otimo.x))
+  await teste.encerrar()
+}
 
 const nomesDasClasses = Object.fromEntries(Object.entries(CLASSE).map(([nome, codigo]) => [codigo, nome]))
 const porClasse = (resultados) =>
@@ -333,6 +344,8 @@ const relatorio = {
     CICLO,
     LINHAS,
     DECAIMENTO,
+    MATA_A_NOITE,
+    SEM_TESTE,
     EQUILIBRADO,
     INICIO,
     avaliacoesFeitas: otimo.avaliacoes + 1,
@@ -341,10 +354,10 @@ const relatorio = {
   noLimite: NOMES.filter((nome, i) => !FIXOS.includes(nome) && (otimo.x[i] <= LIMITES[nome][0] || otimo.x[i] >= LIMITES[nome][1])),
   erro: {
     treino: { neutro: erroNeutroTreino, calibrado: otimo.valor },
-    teste: { neutro: erro(resultadosNeutro), calibrado: erro(resultadosCalibrado) },
+    teste: SEM_TESTE ? null : { neutro: erro(resultadosNeutro), calibrado: erro(resultadosCalibrado) },
   },
   treino: resumoTreino,
-  teste: {
+  teste: SEM_TESTE ? 'não consultado (--sem-teste sim)' : {
     neutro: resumir(resultadosNeutro),
     calibrado: resumir(resultadosCalibrado),
     porClasseNeutro: porClasse(resultadosNeutro),
@@ -352,6 +365,6 @@ const relatorio = {
   },
 }
 writeFileSync(join(TRABALHO, `calibracao_${NOME}.json`), JSON.stringify({ relatorio, historico }, null, 1))
-if (ADOTAR) writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros, validacao: validacao(relatorio) }, null, 2)}\n`)
+if (ADOTAR && !SEM_TESTE) writeFileSync(SAIDA_MOTOR, `${JSON.stringify({ origem: 'scripts/calibracao/calibrar.mjs', data: relatorio.data, ...parametros, validacao: validacao(relatorio) }, null, 2)}\n`)
 console.log(JSON.stringify(relatorio, null, 1))
 console.log(`pronto em ${segundos()} s`)
