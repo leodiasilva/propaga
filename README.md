@@ -47,8 +47,8 @@ A calibração usou só os pares de até 3 horas anteriores a julho de 2025 (1.4
 
 | Horizonte | Casos de teste | Dentro do dobro | Simulado ÷ observado (mediana) | Erro perigoso |
 |---|---|---|---|---|
-| **Até 3 h**, todos os pares | 871 | **62%** (sem calibração: 28%) | 1,21 | 13% |
-| **Até 3 h**, só os pares acima do piso de medida | 469 | **72%** | 0,91 | 20% |
+| **Até 3 h**, onde o satélite consegue medir (acima do piso de medida) | 469 | **72%** | 0,91 | 20% |
+| **Até 3 h**, todos os pares | 871 | 62% (sem calibração: 28%) | 1,21 | 13% |
 | **De 6 a 12 h** | 1.870 | 7% | 6,7 | 3% |
 
 "Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que manda a equipe tarde.

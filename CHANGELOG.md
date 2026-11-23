@@ -2,6 +2,7 @@
 
 ## 23/11/2026
 
+- Apresentação do acerto de até 3 h no README e no roteiro do vídeo: os 72% dos avanços acima do piso de medida do satélite vêm na frente, e os 62% de todos os casos (28% sem calibrar) ficam ao lado. Nenhum número mudou.
 - Roteiro do vídeo: a área queimada de 2024 passa a vir da fonte primária, o Relatório Anual do Fogo 2024 do MapBiomas (2.090.066 ha em Roraima, 204% acima da média de 1985 a 2024, p. 53), e a narração diz "2,1 milhões de hectares, três vezes a média histórica". O número de 2,5 milhões, do Monitor do Fogo por reportagem, fica anotado em `docs/dados/fontes.md` como fonte secundária, não usada.
 - Roteiro do vídeo: a área queimada de 2024 em Roraima ganhou fonte (2.517.096 ha, Monitor do Fogo do MapBiomas, por reportagem de 28/02/2025, anotada em `docs/dados/fontes.md`) e a narração deixou de dizer "recorde": é a maior área em seis anos de medição. Falta conferir o número na plataforma do MapBiomas.
 - Registros de combate: como o teste de 22/11 deu negativo e nada dele entrou no projeto, o script `scripts/calibracao/rotular_combate.mjs` saiu da árvore e a ADR 0005 foi reduzida à decisão (não adotada), ao motivo e ao resultado do teste exploratório. A versão completa continua no histórico.
