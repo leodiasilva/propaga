@@ -2,6 +2,8 @@
 
 ## 24/11/2026
 
+- Cronograma: limpeza da árvore, roteiro do vídeo, experimento da mata à noite e frente da tela marcados como encerrados; restam a publicação, os dados novos de quinta e a medida do tempo de abertura.
+
 - Histórico preparado para a publicação: o e-mail de autor de todos os commits foi trocado pelo endereço noreply do GitHub, antes do primeiro envio. Datas, nomes, mensagens e conteúdo de cada commit ficaram iguais; mudaram os hashes, e os trechos de documentos que citavam um commit pelo hash foram atualizados. O passo está em `docs/competicao/publicacao.md`.
 
 ## 23/11/2026

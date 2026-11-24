@@ -33,19 +33,21 @@ Trabalho em paralelo, com uma sessão por frente. Situação em 23/11, 10h. O qu
 | Sentinel-2 do Painel do Fogo ([estudo](../pesquisa/sentinel2-painel-do-fogo.md)) | Dizer onde as camadas servem, com teste real | **estudo feito:** a camada só guarda a imagem mais recente; serve para o fogo de agora, não para o passado. A camada de imagem recente está na tela e as imagens dos eventos ficam guardadas em disco. A mesma frente levantou os [fogos pequenos e urbanos](../pesquisa/fogos-pequenos-e-urbanos.md), que viraram camada. **Encerrada** |
 | Teses, dissertações e artigos ([documento](../pesquisa/teses-e-artigos.md)) | Dez perguntas respondidas com fonte conferida | **encerrada:** revista pela condição de El Niño (medida de ano normal não vale como teto nem como limiar) |
 | Mapa de probabilidade na GPU | Viável até 26/11 | **fica para depois do concurso:** o motor em PyTorch dá o mesmo resultado que o do navegador ([motor-gpu.md](../pesquisa/motor-gpu.md)), mas é cerca de 30 vezes mais lento por caso |
+| Experimento da mata à noite ([documento](../pesquisa/experimento-mata-a-noite.md)) | Regra de adoção fixada antes de medir | **encerrada em 23/11:** resultado negativo; a projeção de 6 a 12 h continua como limite conhecido |
+| Tela e incêndios passados | Defeitos dos dois ensaios de jurado corrigidos, vitrine sem rede e acerto apresentado como combinado | **encerrada em 24/11:** 498 testes passando. Ficam para a publicação o ensaio na demo hospedada e num celular de verdade |
 
 ## O que falta até o congelamento (27/11)
 
-Em ordem de prioridade, em 23/11.
+Em ordem de prioridade. Situação em 24/11: restam a publicação (item 5), os dados novos de quinta (item 6) e a medida do tempo de abertura (item 7).
 
 | # | O quê | Pronto quando |
 |---|---|---|
 | 1 | Vitrine dos incêndios passados abrindo sem o Censipam | Os 8 eventos abrem com a rede do Censipam bloqueada, com o rótulo da data dos dados guardados. **Feito em 23/11** ([ADR 0007](../produto/decisoes/0007-vitrine-com-dados-guardados.md)): para os 8 da vitrine o pacote guardado vale antes da rede |
 | 2 | Segundo ensaio de jurado | Demo aberta do zero numa cópia isolada, nos dois modos, no computador e no celular, sem defeito que confunda. **Ensaio feito em 23/11** num clone limpo: no computador nada trava e a vitrine abre sem rede; no celular, a folha cobre o mapa nos Incêndios passados e o painel de camadas abre sem altura. Dez defeitos que confundem (o principal: provável de +0 ha ao lado de pior caso de milhares de hectares) e cinco de polimento foram corrigidos no mesmo dia, com teste (492 testes). Falta repetir na demo hospedada e num celular de verdade |
-| 3 | Roteiro do vídeo e texto da submissão | Números iguais aos do `calibracao.json` e recursos novos citados. **Feito em 23/11**; falta a fonte da área queimada de 2024 |
-| 4 | Limpeza da árvore antes de publicar | Nada de rascunho, sobra ou texto interno na árvore final; histórico mantido |
+| 3 | Roteiro do vídeo e texto da submissão | Números iguais aos do `calibracao.json` e recursos novos citados. **Feito em 23/11**, com a área queimada de 2024 conferida no Relatório Anual do Fogo 2024 do MapBiomas e os 72% acima do piso de medida na frente dos 62% |
+| 4 | Limpeza da árvore antes de publicar | Nada de rascunho, sobra ou texto interno na árvore final; histórico mantido. **Feito em 23 e 24/11:** README revisto para leigos e especialistas, índice do que foi testado e não entrou ([nao-adotados.md](../pesquisa/nao-adotados.md)), termos internos de trabalho retirados e e-mail dos commits trocado pelo endereço noreply |
 | 5 | Publicação e teste da demo hospedada | Link aberto sem login em janela anônima e no celular. Espera a ordem do autor |
-| 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado |
+| 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado, pela frente do motor (a frente da tela foi encerrada em 24/11) |
 | 7 | Tempo de abertura medido | Medido com a máquina quieta e anotado |
 | 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário. **Feito em 23/11:** a cada 3 horas, como processo à parte ([como religar](../pesquisa/acompanhamento-ao-vivo.md#como-religar-depois-de-reiniciar-a-máquina)) |
 
