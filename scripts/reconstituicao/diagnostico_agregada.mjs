@@ -58,7 +58,7 @@ globalThis.fetch = (url, opcoes) => original(url, { signal: AbortSignal.timeout(
 mkdirSync(CACHE, { recursive: true })
 const combustivel = carregarCombustivel()
 const semLinhas = { ...combustivel, linhas: undefined }
-// os ajustes de uma versão do calibracao.json (AJUSTES_COMMIT=cf9dc25, por exemplo), para os
+// os ajustes de uma versão do calibracao.json (AJUSTES_COMMIT=8d3bc16, por exemplo), para os
 // números não se misturarem com uma recalibração em andamento; sem isso, vale o arquivo atual
 const AJUSTES_COMMIT = process.env.AJUSTES_COMMIT ?? 'atual'
 const ajustesTipico =

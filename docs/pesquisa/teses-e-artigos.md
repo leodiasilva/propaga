@@ -6,7 +6,7 @@ Pesquisa de 22/11/2026. Complementa [artigos-cientificos.md](artigos-cientificos
 
 **Método.** Seis frentes de busca (BDTD, repositórios do INPA, INPE, UFMG, UFRR, Embrapa, SciELO, revistas internacionais), em português, inglês e espanhol. Quatro frentes foram interrompidas por limite de uso antes de fechar as fichas; o que ficou sem ficha foi reaberto ou foi para a lista de não conferidas. A pergunta 5 foi a mais atingida. Os PDFs abertos estão em `dados/brutos/bibliografia/`, fora do git.
 
-**Estado do motor a que o texto se refere.** A pesquisa começou com a meia-vida de 4 h e o lavrado em ×0,28. Na noite de 22/11 a variante I mudou os ajustes para meia-vida de 1,2 h e lavrado em ×0,33 (commit `bde52e8`). O texto diz qual das duas meias-vidas está em conta; onde aparece ×0,28, o raciocínio vale igual para ×0,33. Os números de linha da seção 4 são os desse commit.
+**Estado do motor a que o texto se refere.** A pesquisa começou com a meia-vida de 4 h e o lavrado em ×0,28. Na noite de 22/11 a variante I mudou os ajustes para meia-vida de 1,2 h e lavrado em ×0,33 (commit `e5c9432`). O texto diz qual das duas meias-vidas está em conta; onde aparece ×0,28, o raciocínio vale igual para ×0,33. Os números de linha da seção 4 são os desse commit.
 
 **Nível de leitura de cada fonte**
 
@@ -142,7 +142,7 @@ O que continua valendo: a floresta densa queima menos que a aberta e a de transi
   | Meia-vida | Em 3 h | Em 6 h | Em 12 h | Em 24 h | De 6 para 12 h |
   |---|---|---|---|---|---|
   | 4 h (até 22/11) | 2,3 h | 3,7 h | 5,0 h | 5,7 h | +35% |
-  | 1,2 h (variante I, no commit `bde52e8`) | 1,4 h | 1,7 h | 1,7 h | 1,7 h | +3% |
+  | 1,2 h (variante I, no commit `e5c9432`) | 1,4 h | 1,7 h | 1,7 h | 1,7 h | +3% |
 
   A de 4 h fica dentro da janela diária publicada. A de 1,2 h fica abaixo dela e abaixo das 3,5 h, em mediana, até a última detecção do GOES nos fogos que pararam (`satelites-de-fogo.md`). Com ela, a curva de 12 h do provável é quase a de 6 h. E, nas duas, de 12 para 24 h não há avanço, enquanto um fogo com horas de queima por dia dobra.
 - **O exagero de 2,9 vezes de 6 a 12 h, medido antes da meia-vida curta, é do tamanho esperado** se o fogo anda de 4 a 6 h em cada 12 e a projeção corre o tempo todo. Também é o esperado se o avanço observado tiver um piso de medida (pergunta 4). As duas leituras pedem remédios diferentes, e a meia-vida de 1,2 h serve a qualquer uma: por isso o acerto de 59% nos pares longos não diz qual delas vale.

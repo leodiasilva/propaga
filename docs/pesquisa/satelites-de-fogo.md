@@ -57,7 +57,7 @@ Rodada em 22/11/2026. A pergunta: nos pares de passagens do Censipam de 6 a 12 h
    - *apagou ou parou:* o GOES viu fogo, mas não no fim, com céu limpo;
    - *fim encoberto:* sem fogo no fim e mais de metade dos pixels com nuvem;
    - *GOES não viu:* nenhuma detecção.
-5. **Acerto** (`scripts/calibracao/validar_longos.mjs`): o motor do commit 63afee0, com os ajustes de `src/motor/calibracao.json` sem mudança (variante B, mata a 15%, a mesma configuração dos 62% da tela). Mede o provável e o pior caso (os seis cenários). Nos casos que pararam, roda também uma segunda simulação, só pelo tempo em que o GOES ainda via fogo: do início até meia hora depois da última detecção, no mínimo 1 h.
+5. **Acerto** (`scripts/calibracao/validar_longos.mjs`): o motor do commit e38f4e1, com os ajustes de `src/motor/calibracao.json` sem mudança (variante B, mata a 15%, a mesma configuração dos 62% da tela). Mede o provável e o pior caso (os seis cenários). Nos casos que pararam, roda também uma segunda simulação, só pelo tempo em que o GOES ainda via fogo: do início até meia hora depois da última detecção, no mínimo 1 h.
 
 ### Resultados
 

@@ -36,6 +36,8 @@ Ensaio de 22/11/2026: com o build do dia, a página abriu em `/propaga/`, carreg
 
 ## 2. Opcional: trocar o e-mail dos commits pelo endereço noreply
 
+> **Feito em 24/11/2026**, por decisão do autor: os 121 commits de então passaram a levar o endereço noreply do GitHub, com as datas, os nomes, o conteúdo e as mensagens iguais (duas mensagens e doze trechos de documentos que citavam um commit pelo hash passaram a citar o hash novo). Os commits seguintes já nascem com o endereço novo. O passo fica descrito abaixo como registro; não se repete.
+
 Todos os commits levam o e-mail pessoal do autor como autor e como committer. Num repositório público ele fica visível para qualquer pessoa, em cada commit, para sempre. Este passo troca o e-mail pelo endereço privado do GitHub em **todos** os commits e **preserva as datas**, os nomes, as mensagens e o conteúdo.
 
 > **Só roda por ordem do autor, com todas as sessões paradas e antes do primeiro push.** Ele reescreve o histórico inteiro: todos os hashes mudam. Depois do push não se faz mais.
