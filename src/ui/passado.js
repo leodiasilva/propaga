@@ -6,7 +6,7 @@
 import { buscarCatalogo, eventoPorId, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
-import { buscarCicatriz, buscarPacote, buscarVitrine } from '../reconstituicao/vitrine.js'
+import { buscarCicatriz, buscarImagens, buscarPacote, buscarVitrine } from '../reconstituicao/vitrine.js'
 import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
 import {
@@ -26,7 +26,10 @@ import { mensagemDeErro } from './erros.js'
 import { criarRegua } from './regua.js'
 
 const ID_DA_ANIMACAO = 'mancha-passada'
-const CAMADAS = ['passado-cicatriz-area', 'passado-cicatriz-borda', 'passado-perimetros', 'passado-atual']
+const ID_DA_IMAGEM = 'passado-imagem'
+const CAMADAS = ['passado-cicatriz-fundo', 'passado-cicatriz-borda', 'passado-perimetros', 'passado-atual']
+// com a imagem de satélite por baixo, o fogo simulado fica translúcido para a área queimada aparecer
+const OPACIDADE_SOBRE_A_IMAGEM = 0.55
 const COR_DO_PERIMETRO = '#1f2a2e'
 const COR_DO_ATUAL = '#b3261e'
 const DURACAO_DA_REPRODUCAO_MS = 14000
@@ -58,6 +61,7 @@ function caixaDasObservacoes(observacoes) {
  * @param {object} p.ajustes os de `src/motor/calibracao.json`
  * @param {(ativo: boolean) => void} p.aoMudarModo para a projeção sair de cena
  * @param {() => void} [p.aoVoltar] chamado quando a pessoa sai do evento aberto e volta à busca
+ * @param {() => void} [p.aoEsconderEvento] chamado quando o evento sai da tela (os fogos de agora voltam ao mapa)
  * @param {() => boolean|void} [p.aoMostrarEvento] chamado quando um evento passa a ser mostrado (a imagem de satélite reavalia a data);
  *   devolve `true` se mudou o tamanho do mapa (a folha do celular se recolheu), e o enquadramento espera a mudança terminar
  * @returns {{ativo: boolean, abrir: () => void, fechar: () => void, carregar: (id: string) => Promise<void>}}
@@ -65,7 +69,7 @@ function caixaDasObservacoes(observacoes) {
 /** A folha do celular leva 250 ms para descer (estilo.css); o mapa só tem o tamanho final depois disso. */
 const ESPERA_DA_FOLHA_MS = 300
 
-export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento, aoVoltar }) {
+export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento, aoEsconderEvento, aoVoltar }) {
   const $ = (id) => document.getElementById(id)
   const el = {
     botaoProjecao: $('modo-projecao'),
@@ -83,6 +87,9 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     estado: $('passado-estado'),
     resultado: $('passado-resultado'),
     voltar: $('passado-voltar'),
+    imagemArea: $('passado-imagem-area'),
+    imagem: $('passado-imagem'),
+    imagemRotulo: $('passado-imagem-rotulo'),
     titulo: $('passado-titulo'),
     agora: $('passado-agora'),
     medidas: $('passado-medidas'),
@@ -200,17 +207,18 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     if (mapa.getSource('passado-perimetros')) return
     mapa.addSource('passado-perimetros', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
     mapa.addSource('passado-cicatriz', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+    // a cicatriz em branco tracejado sobre fundo escuro: aparece em cima do fogo simulado e da imagem
     mapa.addLayer({
-      id: 'passado-cicatriz-area',
-      type: 'fill',
+      id: 'passado-cicatriz-fundo',
+      type: 'line',
       source: 'passado-cicatriz',
-      paint: { 'fill-color': COR_DO_PERIMETRO, 'fill-opacity': 0.07 },
+      paint: { 'line-color': COR_DO_PERIMETRO, 'line-width': 4 },
     })
     mapa.addLayer({
       id: 'passado-cicatriz-borda',
       type: 'line',
       source: 'passado-cicatriz',
-      paint: { 'line-color': COR_DO_PERIMETRO, 'line-width': 1.4, 'line-dasharray': [3, 2] },
+      paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [2.5, 1.5] },
     })
     mapa.addLayer({
       id: 'passado-perimetros',
@@ -225,6 +233,39 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       paint: { 'line-color': COR_DO_ATUAL, 'line-width': 2.6 },
     })
   }
+
+  // a imagem de satélite de depois do fogo, só nos eventos da vitrine (public/dados/reconstituicao/imagens/)
+  let imagens = null
+  const obterImagens = () => (imagens ??= buscarImagens(BASE).catch(() => new Map()))
+  let imagemAtual = null
+
+  /** Liga ou desliga a imagem conforme o evento na tela e a caixa da ficha, e ajusta a opacidade do fogo simulado. */
+  function aplicarImagem() {
+    const visivel = ativo && Boolean(ultimo) && Boolean(imagemAtual) && el.imagem.checked
+    if (mapa.getLayer(ID_DA_IMAGEM)) mapa.setLayoutProperty(ID_DA_IMAGEM, 'visibility', visibilidade(visivel))
+    if (mapa.getLayer(ID_DA_ANIMACAO)) mapa.setPaintProperty(ID_DA_ANIMACAO, 'raster-opacity', visivel ? OPACIDADE_SOBRE_A_IMAGEM : 1)
+  }
+
+  /** Põe no mapa, por baixo do fogo simulado, a imagem de depois do fogo do evento (se ele tiver uma). */
+  async function mostrarImagemDoEvento(id) {
+    const imagem = (await obterImagens()).get(Number(id)) ?? null
+    if (!ultimo || ultimo.dados.id !== id) return // a pessoa já abriu outro evento
+    imagemAtual = imagem
+    el.imagemArea.hidden = !imagem
+    if (imagem) {
+      el.imagemRotulo.textContent = `Imagem de satélite depois do fogo (Sentinel-2, ${imagem.data.split('-').reverse().join('/')})`
+      if (mapa.getSource(ID_DA_IMAGEM)) mapa.getSource(ID_DA_IMAGEM).updateImage({ url: imagem.url, coordinates: imagem.cantos })
+      else {
+        mapa.addSource(ID_DA_IMAGEM, { type: 'image', url: imagem.url, coordinates: imagem.cantos })
+        mapa.addLayer(
+          { id: ID_DA_IMAGEM, type: 'raster', source: ID_DA_IMAGEM, paint: { 'raster-fade-duration': 0 } },
+          mapa.getLayer(ID_DA_ANIMACAO) ? ID_DA_ANIMACAO : antesDe(),
+        )
+      }
+    }
+    aplicarImagem()
+  }
+  el.imagem.addEventListener('change', aplicarImagem)
 
   /** O perímetro de cada observação aparece na hora dela; o último visto fica em destaque. */
   function mostrarInstante(t) {
@@ -298,6 +339,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       features: (r.cicatrizGeometrias ?? []).map((geometry) => ({ type: 'Feature', geometry, properties: {} })),
     })
     for (const camada of CAMADAS) mapa.setLayoutProperty(camada, 'visibility', 'visible')
+    el.imagemArea.hidden = true // até saber se este evento tem imagem
+    mostrarImagemDoEvento(r.id)
     el.legenda.hidden = false
     el.legendaCicatriz.hidden = !(r.cicatrizGeometrias?.length > 0)
 
@@ -340,12 +383,13 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.legenda.hidden = true
     regua.esconder()
     animacao.limpar()
-    for (const camada of CAMADAS) if (mapa.getLayer(camada)) mapa.setLayoutProperty(camada, 'visibility', 'none')
+    for (const camada of [...CAMADAS, ID_DA_IMAGEM]) if (mapa.getLayer(camada)) mapa.setLayoutProperty(camada, 'visibility', 'none')
   }
 
   /** Tira o evento da tela (mapa, régua e ficha) e volta à busca. */
   function esconderResultado() {
     ultimo = null
+    aoEsconderEvento?.()
     el.resultado.hidden = true
     el.painel.classList.remove('com-resultado')
     el.buscaArea.open = true

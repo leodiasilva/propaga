@@ -42,7 +42,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Incêndios passados**
 
-- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 8 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes.
+- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 8 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes. Nesses 8, a simulação anda por cima da imagem de satélite de depois do fogo, onde se vê a área que queimou de verdade.
 
 **Confiança**
 
@@ -184,4 +184,4 @@ O código é [MIT](LICENSE).
 
 Os dados em `public/dados/` são derivados de fontes abertas e seguem a licença de cada fonte, não a do código. A grade de combustível (`public/dados/combustivel/`) é distribuída sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br), por incluir dados do PRODES e do DETER.
 
-Créditos: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). PRODES e DETER, INPE/TerraBrasilis (CC BY-SA 4.0). TOPODATA e Programa Queimadas, INPE. Painel do Fogo, Censipam. Funai, ICMBio e MMA. SIGGARR, FEMARH-RR. IBGE. CNES, Ministério da Saúde. EPE. Weather data by [Open-Meteo.com](https://open-meteo.com/). Mapa-base: [OpenFreeMap](https://openfreemap.org) [© OpenMapTiles](https://www.openmaptiles.org/), dados do [OpenStreetMap](https://www.openstreetmap.org/copyright).
+Créditos: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). PRODES e DETER, INPE/TerraBrasilis (CC BY-SA 4.0). TOPODATA e Programa Queimadas, INPE. Painel do Fogo, Censipam. Imagens dos incêndios passados: contém dados Copernicus Sentinel modificados (2024 e 2026). Funai, ICMBio e MMA. SIGGARR, FEMARH-RR. IBGE. CNES, Ministério da Saúde. EPE. Weather data by [Open-Meteo.com](https://open-meteo.com/). Mapa-base: [OpenFreeMap](https://openfreemap.org) [© OpenMapTiles](https://www.openmaptiles.org/), dados do [OpenStreetMap](https://www.openstreetmap.org/copyright).

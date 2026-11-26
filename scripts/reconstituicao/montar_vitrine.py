@@ -8,7 +8,7 @@ diferença de NBR do par de cenas aceito e vetoriza a cicatriz:
     entra na cicatriz: o fogo não pode ser impedido de andar onde a imagem não vê;
   - fecha furos pequenos, tira manchas de menos de 2 ha e simplifica a 30 m.
 
-Saída (publicada com a demo; só a cicatriz derivada, nunca as cenas):
+Saída (publicada com a demo; o recorte da cena de depois do fogo é feito por `montar_imagens.py`):
   public/dados/reconstituicao/cicatrizes/<id>.geojson
   public/dados/reconstituicao/vitrine.json
 

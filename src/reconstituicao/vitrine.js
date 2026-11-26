@@ -44,3 +44,20 @@ export async function buscarCicatriz(base, id, buscar = fetch) {
   if (feicoes.length === 0) throw new Error('O pacote não traz a cicatriz do evento')
   return { geometrias: feicoes.map((f) => f.geometry), propriedades: feicoes[0].properties ?? {} }
 }
+
+/**
+ * A imagem de satélite de depois do fogo de cada evento da vitrine: um recorte do
+ * Sentinel-2 em falsa cor (scripts/reconstituicao/montar_imagens.py), para o mapa
+ * mostrar a área queimada como o satélite a viu.
+ * @returns {Promise<Map<number, {url: string, data: string, cantos: number[][]}>>} por id do evento
+ */
+export async function buscarImagens(base, buscar = fetch) {
+  const indice = await lerJson(`${base}${PASTA}imagens/indice.json`, buscar, 'as imagens de satélite da vitrine')
+  const imagens = new Map()
+  for (const [id, imagem] of Object.entries(indice?.imagens ?? {})) {
+    // só arquivo da própria pasta e recorte com os quatro cantos
+    if (!/^\d{1,12}\.jpg$/.test(imagem?.arquivo ?? '') || imagem.cantos?.length !== 4) continue
+    imagens.set(Number(id), { url: `${base}${PASTA}imagens/${imagem.arquivo}`, data: imagem.data, cantos: imagem.cantos })
+  }
+  return imagens
+}

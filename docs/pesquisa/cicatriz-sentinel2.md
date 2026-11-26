@@ -41,4 +41,4 @@ Esses 8 são a vitrine, mesmo que a medida de reconstituição de algum deles sa
 
 ## Fonte e licença
 
-Dados Copernicus Sentinel, pelo índice STAC Earth Search (Element84), cenas em COG do catálogo AWS Open Data. Termos de uso do programa Copernicus: uso livre, texto não conferido em 22/11 (ver `docs/dados/fontes.md`). As cenas não são republicadas; só a cicatriz derivada de cada evento de vitrine.
+Dados Copernicus Sentinel, pelo índice STAC Earth Search (Element84), cenas em COG do catálogo AWS Open Data. Termos de uso do programa Copernicus: acesso livre, total e aberto (ver `docs/dados/fontes.md`). Até 26/11 só a cicatriz derivada era publicada, como contorno. Desde então cada evento de vitrine leva também um recorte da cena "depois" em falsa cor (B12, B8A e B4), em `public/dados/reconstituicao/imagens/`, para a tela mostrar a área queimada por baixo da simulação: o contorno sozinho sumia sob o fogo simulado. O aviso legal do programa Copernicus, lido em 26/11, permite reproduzir e distribuir, com o aviso de dados modificados.

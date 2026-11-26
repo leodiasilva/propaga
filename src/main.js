@@ -198,7 +198,11 @@ function enquadrarRoraima(duracao = 0) {
   if (clientWidth < 100 || clientHeight < 100) return
   mapa.fitBounds([[oeste, sul], [leste, norte]], { padding: 24, duration: duracao })
 }
-mapa.once('load', () => enquadrarRoraima())
+// 'load' só chega quando todos os blocos do mapa-base carregaram: se a pessoa já abriu um fogo
+// (pela lista, que aparece antes), o mapa não pode voltar para Roraima inteira por baixo dela
+mapa.once('load', () => {
+  if (!origem && !passado.ativo) enquadrarRoraima()
+})
 
 /** Botão do mapa que volta a mostrar Roraima inteira, sem desfazer a simulação. */
 const controleRoraima = {
@@ -545,7 +549,10 @@ const passado = criarModoPassado({
     imagem.atualizar()
     enquadrarRoraima(600)
   },
+  aoEsconderEvento: () => mostrarFogosDeAgora(true),
   aoMostrarEvento: () => {
+    // com um incêndio passado aberto, os fogos de hoje saem do mapa: são de outra época
+    mostrarFogosDeAgora(false)
     imagem.atualizar()
     // no celular o evento aparece no mapa: a folha desce para ele ter altura
     return abrirFolha(false)
@@ -553,6 +560,7 @@ const passado = criarModoPassado({
   aoMudarModo: (ativo) => {
     // a regra da imagem muda com o modo: em Passados ela só vale depois do início do evento
     queueMicrotask(() => aplicarRegraDaImagem(imagem.estado))
+    if (!ativo) mostrarFogosDeAgora(true)
     el.legendaVisao.hidden = ativo || Boolean(origem)
     el.legendaProjecao.hidden = ativo || !origem
     if (!ativo) {
@@ -795,6 +803,21 @@ function enquadrar(chegada, piorCaso, { nx, ny }, cantos) {
 }
 
 const visibilidade = (caixa) => (caixa.checked ? 'visible' : 'none')
+
+/** Mostra ou tira do mapa os fogos de agora (eventos, alertas, fogos pequenos e focos), respeitando as caixas das camadas. */
+function mostrarFogosDeAgora(visivel) {
+  const grupos = [
+    [el.eventos, ['eventos-area', 'eventos-borda', 'frentes', 'eventos-pontos']],
+    [el.alertas, ['alertas-area', 'alertas-borda']],
+    [el.focos, ['focos']],
+  ]
+  for (const [caixa, camadas] of grupos) {
+    for (const id of camadas) {
+      if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', visivel ? visibilidade(caixa) : 'none')
+    }
+  }
+  fogos.visivel(visivel && el.fogosPequenos.checked)
+}
 
 // ---------- camadas do mapa ----------
 

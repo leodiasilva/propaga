@@ -41,7 +41,7 @@
           <li><span class="amostra fogo-simulado"></span>Fogo simulado</li>
           <li><span class="amostra linha-observada"></span>Perímetro que o satélite viu</li>
           <li><span class="amostra linha-atual"></span>Passagem atual</li>
-          <li id="passado-legenda-cicatriz" hidden><span class="amostra traco"></span>Cicatriz do Sentinel-2</li>
+          <li id="passado-legenda-cicatriz" hidden><span class="amostra cicatriz"></span>Cicatriz medida no Sentinel-2</li>
         </ul>
 
         <ul id="legenda-visao" class="legenda-do-mapa" aria-label="Legenda do mapa">
@@ -160,6 +160,10 @@
             <button id="passado-voltar" class="voltar" type="button">← Outros incêndios</button>
             <div id="passado-titulo" class="passado-titulo"></div>
             <p id="passado-agora" class="passado-agora" aria-live="off"></p>
+            <div id="passado-imagem-area" class="imagem-do-passado" hidden>
+              <label class="chave"><input id="passado-imagem" type="checkbox" checked /><span id="passado-imagem-rotulo">Imagem de satélite depois do fogo</span></label>
+              <p class="nota">O que queimou aparece escuro e avermelhado; o tracejado branco é a cicatriz medida. Arraste a régua ao começo para ver a imagem sem o fogo simulado.</p>
+            </div>
             <div id="passado-medidas" aria-live="polite"></div>
             <div id="passado-fonte"></div>
           </div>
@@ -336,6 +340,7 @@
         <li>Linhas de transmissão: Webmap da EPE.</li>
         <li>Limite estadual: IBGE. Carbono do lavrado: Barbosa e Fearnside (2005).</li>
         <li>Imagem de satélite recente (camada opcional): Sentinel-2, Copernicus, processada pelo Censipam (Painel do Fogo), pelo serviço WMS do painel.</li>
+        <li>Imagem de depois do fogo nos casos de destaque dos incêndios passados: contém dados Copernicus Sentinel modificados (2024 e 2026), pelo índice Earth Search.</li>
         <li>Mapa-base: OpenFreeMap, com dados do OpenStreetMap.</li>
       </ul>
       </details>

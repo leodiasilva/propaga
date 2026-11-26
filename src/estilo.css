@@ -1659,3 +1659,24 @@ body[data-modo='passado'] #legenda-projecao {
     padding-top: 0;
   }
 }
+
+/* ---------- incêndios passados: a imagem de satélite de depois do fogo ---------- */
+
+.imagem-do-passado {
+  margin-top: 12px;
+  padding: 2px 12px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.imagem-do-passado .nota {
+  margin-top: 6px;
+}
+
+.amostra.cicatriz {
+  height: 5px;
+  border: 1px solid #1f2a2e;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, #fff 0 4px, #1f2a2e 4px 7px);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buscarCicatriz, buscarPacote, buscarVitrine } from './vitrine.js'
+import { buscarCicatriz, buscarImagens, buscarPacote, buscarVitrine } from './vitrine.js'
 
 const resposta = (corpo, ok = true, status = 200) => ({ ok, status, json: async () => corpo })
 const poligono = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
@@ -57,5 +57,28 @@ describe('buscarPacote', () => {
 
   it('arquivo ausente dá erro claro', async () => {
     await expect(buscarPacote('/', 1, async () => resposta({}, false, 404))).rejects.toThrow(/404/)
+  })
+})
+
+describe('buscarImagens', () => {
+  const cantos = [[-60.1, 2.6], [-60.0, 2.6], [-60.0, 2.5], [-60.1, 2.5]]
+
+  it('devolve, por evento, o endereço da imagem, a data da cena e os quatro cantos', async () => {
+    const buscar = vi.fn(async () => resposta({ imagens: { 6486251: { arquivo: '6486251.jpg', data: '2026-02-28', cantos } } }))
+    const imagens = await buscarImagens('/base/', buscar)
+    expect(buscar).toHaveBeenCalledWith('/base/dados/reconstituicao/imagens/indice.json')
+    expect(imagens.get(6486251)).toEqual({ url: '/base/dados/reconstituicao/imagens/6486251.jpg', data: '2026-02-28', cantos })
+    expect(imagens.get(1)).toBeUndefined()
+  })
+
+  it('ignora entrada sem os quatro cantos ou com arquivo de fora da pasta', async () => {
+    const imagens = await buscarImagens('/', async () =>
+      resposta({ imagens: { 1: { arquivo: '1.jpg', data: '2026-01-01', cantos: cantos.slice(0, 3) }, 2: { arquivo: '../segredo.jpg', cantos }, 3: { arquivo: 'https://exemplo.org/3.jpg', cantos } } }),
+    )
+    expect(imagens.size).toBe(0)
+  })
+
+  it('sem o índice, dá erro claro', async () => {
+    await expect(buscarImagens('/', async () => resposta({}, false, 404))).rejects.toThrow(/404/)
   })
 })
