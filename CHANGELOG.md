@@ -2,6 +2,8 @@
 
 ## 26/11/2026
 
+- Arquitetura: o trecho do motor ainda descrevia a meia-vida de 1,2 h como em uso. Ela saiu em 23/11; o texto passa a dizer que o motor é o da variante B, sem enfraquecimento. Só documentação.
+
 - Segurança na tela, depois de uma leitura externa da ideia: junto de cada projeção, um aviso diz para não usar o Propaga para posicionar equipe nem escolher rota de fuga, porque o vento no local pode virar e o fogo pode passar do pior caso. No celular a frase principal fica presa no pé da folha. A nota dos cenários passa a dizer também quanto o pior caso não alcançou (13% dos casos de teste), e o limite do vento passa a citar rajada e virada local.
 - As faixas de 6 e 12 h e as chegadas depois de 3 h saem marcadas como alcance possível, não previsão, com o exagero medido (6,7 vezes, na mediana), lido do `calibracao.json`. O cenário provável desse horizonte não foi retirado: mexeria no mapa, na lista e na animação na véspera do congelamento.
 - Tela, README, visão e roteiro do vídeo passam a apresentar o Propaga como apoio para priorizar o que avisar e proteger. "Ruído" e "erro de posição" do satélite viraram "incerteza de posição". Motor, cenários e números intactos. 502 testes passando.
