@@ -212,6 +212,33 @@ describe('faixas e caminho', () => {
   })
 })
 
+describe('depois de 3 h é alcance possível, não previsão', () => {
+  const impacto = (minutos) => ({ itens: [{ nome: 'Vila', tipo: 'Localidade', minutos }], vegetacao: { lavradoHa: 0, florestaHa: 0 }, pessoas: null })
+
+  it('marca as faixas de 6 e 12 h, não a de 3 h, e diz quanto o teste exagerou', () => {
+    const html = htmlFaixas([49, 198, 775], 4483, { razaoLonga: 6.651 })
+    expect(html.match(/class="alcance"/g)).toHaveLength(2)
+    expect(html.slice(0, html.indexOf('em 6 h'))).not.toContain('class="alcance"')
+    expect(html).toContain('alcance possível')
+    expect(html).toContain('6,7 vezes')
+  })
+
+  it('sem exagero medido, ou só com o pior caso, não marca nada', () => {
+    const semMarca = [
+      htmlFaixas([49, 198, 775], 4483),
+      htmlFaixas([49, 198, 775], 4483, { razaoLonga: 1.2 }),
+      htmlFaixas([], 4483, { soPiorCaso: true, razaoLonga: 6.651 }),
+    ]
+    for (const html of semMarca) expect(html).not.toContain('alcance')
+  })
+
+  it('na lista do caminho, avisa quando alguma chegada passa de 3 h', () => {
+    expect(htmlCaminho(impacto(300), INICIO, { razaoLonga: 6.651 })).toContain('Chegadas depois de 3 h')
+    expect(htmlCaminho(impacto(120), INICIO, { razaoLonga: 6.651 })).not.toContain('Chegadas depois de 3 h')
+    expect(htmlCaminho(impacto(300), INICIO)).not.toContain('Chegadas depois de 3 h')
+  })
+})
+
 describe('provável e pior caso contando a mesma história', () => {
   it('o provável preso perto da origem: abaixo de 5% do pior caso em 12 h', () => {
     expect(fogoPresoNaOrigem(0, 8527)).toBe(true) // evento 7211817

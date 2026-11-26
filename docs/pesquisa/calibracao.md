@@ -245,6 +245,8 @@ Não há relação: no lavrado, o motor anda até um pouco menos onde a cura pel
 - Separar a derrubada com mais casos: estender o período ou aceitar pares de até 6 h só para essa classe.
 - Conferir a extensão total com as cicatrizes do MapBiomas e do SIGGARR.
 - Os casos sem composição boa do MODIS (tempo nublado) são aqueles em que o motor mais anda além do real: vale testar a chuva das últimas horas ou dias como freio do capim.
+- Comparar o motor com uma referência independente do perímetro do Painel do Fogo (área de influência dos focos, não área queimada): os eventos de fogo do INPE e o [Global Fire Atlas](https://zenodo.org/records/11400062). Este dá a velocidade média por dia, então só serve para horizontes de 24 h ou mais, e o registro público consultado em 26/11 vai até fevereiro de 2024.
+- Testar outra medida de acerto além do "dentro do dobro": classes de avanço (baixo, médio, alto) ou o desvio em relação à incerteza de posição.
 
 
 ## Projeção de 6 e 12 h: o fogo típico enfraquece (22/11/2026)

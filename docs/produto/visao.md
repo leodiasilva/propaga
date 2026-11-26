@@ -19,7 +19,9 @@ Essa distinção é o ponto de partida do projeto: um modelo único, feito para 
 
 ## Público
 
-Brigadistas, defesa civil e bombeiros, que precisam decidir para onde mandar a equipe.
+Brigadistas, defesa civil e bombeiros, que precisam decidir o que avisar e proteger primeiro.
+
+Revisto em 26/11: o Propaga serve para priorizar, não para posicionar equipes nem escolher rota de fuga. O vento no local muda de repente, a previsão não vê isso, e o fogo pode passar do pior caso.
 
 ## Posicionamento
 

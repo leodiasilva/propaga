@@ -50,6 +50,7 @@ Em ordem de prioridade. Situação em 24/11: restam a publicação (item 5), os 
 | 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado, pela frente do motor (a frente da tela foi encerrada em 24/11) |
 | 7 | Tempo de abertura medido | Medido com a máquina quieta e anotado |
 | 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário. **Feito em 23/11:** a cada 3 horas, como processo à parte ([como religar](../pesquisa/acompanhamento-ao-vivo.md#como-religar-depois-de-reiniciar-a-máquina)) |
+| 9 | Aviso de segurança e horizonte de 6 a 12 h apresentado como alcance | Aviso junto de cada projeção, no computador e no celular; textos sem prometer apoio a posicionamento de equipe. **Feito em 26/11** (502 testes) |
 
 ## Dados reais
 

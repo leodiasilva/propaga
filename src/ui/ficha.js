@@ -162,11 +162,25 @@ export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0
   )
 }
 
+/**
+ * Depois de 3 h a validação mostra a projeção exagerando: as faixas seguintes e
+ * as chegadas além disso saem marcadas como alcance possível, não previsão.
+ * `razaoLonga` é a mediana de simulado ÷ observado nos pares longos do teste.
+ */
+const HORAS_DE_PREVISAO = 3
+const exagera = (razaoLonga) => razaoLonga >= 1.5
+const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
 /** Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS. */
-export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0 } = {}) {
+export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0, razaoLonga = 0 } = {}) {
+  const marcar = !soPiorCaso && exagera(razaoLonga)
+  const marca = (horas) => (marcar && horas > HORAS_DE_PREVISAO ? ' <span class="alcance">alcance possível</span>' : '')
+  const alcance = marcar
+    ? `<p class="nota">6 e 12 h são alcance possível, não previsão: nos testes de 6 a 12 h, o avanço simulado foi, na mediana, ${umaCasa.format(razaoLonga)} vezes o observado.</p>`
+    : ''
   const linhas = (soPiorCaso ? [] : FAIXAS).map(
     ({ horas, cor }, i) => `<li><span class="amostra" style="background: rgb(${cor.join(',')})"></span>
-      <span class="faixa-quando">em ${horas} h</span><span class="numero">+${inteiro.format(areas[i])}</span><span class="unidade">ha</span></li>`,
+      <span class="faixa-quando">em ${horas} h${marca(horas)}</span><span class="numero">+${inteiro.format(areas[i])}</span><span class="unidade">ha</span></li>`,
   ).join('')
   const pior =
     piorCasoHa >= 1
@@ -176,7 +190,7 @@ export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0 
     piorCasoHa >= 1 && mataPct >= FRACAO_DE_MATA_QUE_PESA
       ? `<p class="nota">No pior caso, ${inteiro.format(Math.round(100 * mataPct))}% dessa área é mata queimando: ele supõe a mata mais seca do que a estimada.</p>`
       : ''
-  return `<ul class="faixas">${linhas}${pior}</ul>${deOndeVem}`
+  return `<ul class="faixas">${linhas}${pior}</ul>${alcance}${deOndeVem}`
 }
 
 /** "Cerca de N pessoas…", pela Grade Estatística do Censo 2022. */
@@ -202,9 +216,12 @@ export function htmlPopulacao(pessoas) {
  * Lista do que o fogo alcança, em ordem de chegada. Cada item leva a hora de
  * chegada em `data-minutos`, para acender durante a reprodução.
  */
-export function htmlCaminho({ itens, vegetacao, pessoas }, inicio) {
+export function htmlCaminho({ itens, vegetacao, pessoas }, inicio, { razaoLonga = 0 } = {}) {
   const comJanela = itens.some((item) => item.soNoPiorCaso || (item.minutosLivre ?? item.minutos) !== item.minutos)
-  const legenda = comJanela ? '<p class="nota">pior: no pior caso · provável: cenário provável</p>' : ''
+  const alemDaPrevisao = exagera(razaoLonga) && itens.some((item) => item.minutos > HORAS_DE_PREVISAO * 60)
+  const legenda =
+    (comJanela ? '<p class="nota">pior: no pior caso · provável: cenário provável</p>' : '') +
+    (alemDaPrevisao ? '<p class="nota">Chegadas depois de 3 h são alcance possível, não previsão: nesse horizonte a projeção tende a exagerar.</p>' : '')
   const lista = itens.length
     ? `${legenda}<ol class="caminho">${itens
         .map((item) => {

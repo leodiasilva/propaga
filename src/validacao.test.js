@@ -18,7 +18,7 @@ describe('textoDaValidacao', () => {
     expect(comMata).toContain('com a mata em condição de queimar.')
   })
 
-  describe('com o recorte acima do ruído do satélite, o número de destaque é o dele', () => {
+  describe('com o recorte acima da incerteza do satélite, o número de destaque é o dele', () => {
     // arquivo de mentira: nenhum número daqui vem do calibracao.json de verdade
     const comRecorte = {
       validacao: {
@@ -36,7 +36,7 @@ describe('textoDaValidacao', () => {
     it('o texto da aba abre com o recorte e traz o total e o sem calibrar na mesma frase', () => {
       const t = textoDaValidacao(comRecorte)
       expect(t).toContain('Em 73% dos avanços que o satélite consegue medir')
-      expect(t).toContain('(450 casos acima do erro de posição de 350 m)')
+      expect(t).toContain('(450 casos acima da incerteza de posição de 350 m)')
       expect(t).toContain('Contando todos os 900 casos, 61%; sem calibrar, 29%')
       expect(t.indexOf('73%')).toBeLessThan(t.indexOf('61%'))
       expect(t).toContain('mata em condição de queimar')
@@ -46,7 +46,7 @@ describe('textoDaValidacao', () => {
       const a = textoDaApresentacao(comRecorte)
       expect(a.numero).toBe('73%')
       expect(a.texto).toContain('dos avanços que o satélite consegue medir')
-      expect(a.texto).toContain('450 casos acima do erro de posição de 350 m')
+      expect(a.texto).toContain('450 casos acima da incerteza de posição de 350 m')
       expect(a.texto).toContain('Contando todos os 900 avanços')
       expect(a.texto).toContain('61%')
       expect(a.texto).toContain('sem calibrar, 29%')
@@ -56,7 +56,7 @@ describe('textoDaValidacao', () => {
       const t = textoDosHorizontes({
         validacao: { ...comRecorte.validacao, longos: { horas: '6 a 12', casos: 1870, dentroDoDobro: 0.075, razaoMediana: 6.65 } },
       })
-      expect(t).toContain('Até 3 h: 73% acima do erro de posição do satélite (61% contando todos os 900 casos)')
+      expect(t).toContain('Até 3 h: 73% acima da incerteza de posição do satélite (61% contando todos os 900 casos)')
       expect(t).toContain('De 6 a 12 h: 8% (1.870 casos)')
     })
 
@@ -87,7 +87,7 @@ describe('textoDaValidacao', () => {
   })
 
   it('a nota dos cenários diz quanto o pior caso cobriu nos testes', () => {
-    expect(textoDosCenarios({ validacao: { piorCasoCobre: 0.878 } })).toContain('em 88% dos casos')
+    expect(textoDosCenarios({ validacao: { piorCasoCobre: 0.878 } })).toContain('em 88% dos casos; nos outros 12%, o fogo foi além dele')
     expect(textoDosCenarios({})).toMatch(/^6 cenários/)
     expect(textoDosCenarios({})).not.toContain('Nos testes')
   })
@@ -114,7 +114,7 @@ describe('acerto por horizonte', () => {
   })
 })
 
-describe('validação recente: ruído de medida, erro perigoso e temporada', () => {
+describe('validação recente: incerteza de medida, erro perigoso e temporada', () => {
   // arquivo de mentira: nenhum número daqui vem do calibracao.json de verdade
   const calibracao = {
     validacao: {
@@ -132,19 +132,19 @@ describe('validação recente: ruído de medida, erro perigoso e temporada', () 
   const blocos = blocosDaValidacaoRecente(calibracao)
   const texto = (titulo) => blocos.find((b) => b.titulo.startsWith(titulo))?.texto ?? ''
 
-  it('explica o ruído de medida do satélite sem repetir o acerto que já está no topo', () => {
+  it('explica a incerteza de medida do satélite sem repetir o acerto que já está no topo', () => {
     const t = texto('Por que o recorte')
     expect(t).toContain('400 m')
     expect(t).toContain('900 m')
     expect(t).toContain('100 avanços')
-    expect(t).toContain('50%') // parcela dos avanços curtos que ficam no ruído
+    expect(t).toContain('50%') // parcela dos avanços curtos que ficam na faixa de incerteza
     expect(t).toContain('0,9 vez do real')
     expect(t).not.toContain('70%') // o acerto acima do ruído está no destaque, não aqui
     expect(t).not.toContain('entre a metade e o dobro')
   })
 
-  it('liga o erro que manda a equipe tarde à orientação de planejar pela hora mais cedo', () => {
-    const t = texto('O erro que manda a equipe tarde')
+  it('liga o erro que faz o aviso chegar tarde à orientação de planejar pela hora mais cedo', () => {
+    const t = texto('O erro que faz o aviso chegar tarde')
     expect(t).toContain('10%')
     expect(t).toContain('20%')
     expect(t).toContain('abaixo da metade')
@@ -168,9 +168,15 @@ describe('validação recente: ruído de medida, erro perigoso e temporada', () 
     expect(t).toContain('2023-24')
   })
 
+  it('não fala em ruído nem em mandar equipe: a tela é para priorizar, não para posicionar gente', () => {
+    const tudo = blocos.map((b) => `${b.titulo} ${b.texto}`).join(' ')
+    expect(tudo).toContain('incerteza de posição')
+    expect(tudo).not.toMatch(/ruído|equipe/i)
+  })
+
   it('sem os campos, não escreve nada e não quebra', () => {
     expect(blocosDaValidacaoRecente({})).toEqual([])
     expect(blocosDaValidacaoRecente({ validacao: { casos: 10 } })).toEqual([])
-    expect(blocosDaValidacaoRecente({ validacao: { erroPerigoso: 0.1 } }).map((b) => b.titulo)).toEqual(['O erro que manda a equipe tarde.'])
+    expect(blocosDaValidacaoRecente({ validacao: { erroPerigoso: 0.1 } }).map((b) => b.titulo)).toEqual(['O erro que faz o aviso chegar tarde.'])
   })
 })

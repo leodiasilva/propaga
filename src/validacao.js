@@ -19,7 +19,7 @@ export function textoDosCenarios(calibracao) {
   const cobre = calibracao?.validacao?.piorCasoCobre
   return (
     `${n} cenários: o provável, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico, com a mata queimando pela borda.` +
-    (cobre ? ` Nos testes, o pior caso alcançou o avanço real em ${pct(cobre)} dos casos.` : '')
+    (cobre ? ` Nos testes, o pior caso alcançou o avanço real em ${pct(cobre)} dos casos; nos outros ${pct(1 - cobre)}, o fogo foi além dele.` : '')
   )
 }
 
@@ -28,12 +28,12 @@ const metros = (n) => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits:
 const inteiros = (n) => n.toLocaleString('pt-BR')
 
 /**
- * O recorte que vai na frente: os avanços acima do erro de posição do satélite,
+ * O recorte que vai na frente: os avanços acima da incerteza de posição do satélite,
  * os únicos em que dá para dizer se o modelo acertou. Vem todo do `calibracao.json`;
  * sem o recorte (ou sem o piso que o explica), devolve `null` e a tela mostra o total, como antes.
  * @returns {{dentroDoDobro: number, casos: number, metros: number}|null}
  */
-function recorteAcimaDoRuido(v) {
+function recorteAcimaDaIncerteza(v) {
   const a = v?.acimaDoPiso
   if (!ok(a?.casos) || !ok(a?.dentroDoDobro) || !ok(v?.pisoDeMedida?.metros)) return null
   return { dentroDoDobro: a.dentroDoDobro, casos: a.casos, metros: v.pisoDeMedida.metros }
@@ -48,14 +48,14 @@ function recorteAcimaDoRuido(v) {
 export function textoDaValidacao(calibracao) {
   const v = calibracao?.validacao
   if (!v || !v.casos) return null
-  const recorte = recorteAcimaDoRuido(v)
+  const recorte = recorteAcimaDaIncerteza(v)
   if (recorte) {
     const mata = v.condicaoDaMata === 'seca' ? ', com a mata em condição de queimar' : ''
     return (
       `Testado em ${inteiros(v.casos)} avanços reais de fogo vistos por satélite em Roraima ` +
       `desde ${mesAno(v.desde)}, que a calibração não viu (intervalos de até ${v.maxHoras} h${mata}). ` +
       `Em ${pct(recorte.dentroDoDobro)} dos avanços que o satélite consegue medir, o avanço simulado ficou entre a metade e o dobro do real ` +
-      `(${inteiros(recorte.casos)} casos acima do erro de posição de ${metros(recorte.metros)}). ` +
+      `(${inteiros(recorte.casos)} casos acima da incerteza de posição de ${metros(recorte.metros)}). ` +
       `Contando todos os ${inteiros(v.casos)} casos, ${pct(v.dentroDoDobro)}; sem calibrar, ${pct(v.dentroDoDobroSemAjuste)}.`
     )
   }
@@ -69,20 +69,20 @@ export function textoDaValidacao(calibracao) {
 }
 
 /**
- * O número grande da apresentação, antes da primeira simulação: o recorte acima do
- * erro de posição do satélite na frente e o total ao lado (nunca em letra miúda).
+ * O número grande da apresentação, antes da primeira simulação: o recorte acima da
+ * incerteza de posição do satélite na frente e o total ao lado (nunca em letra miúda).
  * @returns {{numero: string, texto: string}|null}
  */
 export function textoDaApresentacao(calibracao) {
   const v = calibracao?.validacao
   if (!v?.casos) return null
-  const recorte = recorteAcimaDoRuido(v)
+  const recorte = recorteAcimaDaIncerteza(v)
   const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? pct(v.dentroDoDobroSemAjuste) : null
   if (recorte) {
     return {
       numero: pct(recorte.dentroDoDobro),
       texto:
-        `dos avanços que o satélite consegue medir ficaram entre a metade e o dobro do real (${inteiros(recorte.casos)} casos acima do erro de posição de ${metros(recorte.metros)}). ` +
+        `dos avanços que o satélite consegue medir ficaram entre a metade e o dobro do real (${inteiros(recorte.casos)} casos acima da incerteza de posição de ${metros(recorte.metros)}). ` +
         `Contando todos os ${inteiros(v.casos)} avanços de fogo vistos por satélite em Roraima que a calibração não viu, ${pct(v.dentroDoDobro)}` +
         (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.'),
     }
@@ -110,9 +110,9 @@ export function textoDosHorizontes(calibracao) {
     l.razaoMediana >= 1.5
       ? ` Nesse horizonte a projeção tende a exagerar: o avanço simulado é, na mediana, ${l.razaoMediana.toFixed(1).replace('.', ',')} vezes o observado, porque o fogo real enfraquece, para à noite ou é combatido.`
       : ''
-  const recorte = recorteAcimaDoRuido(v)
+  const recorte = recorteAcimaDaIncerteza(v)
   const curtos = recorte
-    ? `Até ${v.maxHoras} h: ${pct(recorte.dentroDoDobro)} acima do erro de posição do satélite (${pct(v.dentroDoDobro)} contando todos os ${inteiros(v.casos)} casos). `
+    ? `Até ${v.maxHoras} h: ${pct(recorte.dentroDoDobro)} acima da incerteza de posição do satélite (${pct(v.dentroDoDobro)} contando todos os ${inteiros(v.casos)} casos). `
     : `Até ${v.maxHoras} h: ${pct(v.dentroDoDobro)} dos avanços simulados ficaram entre a metade e o dobro do real (${inteiros(v.casos)} casos). `
   return `${curtos}De ${l.horas} h: ${pct(l.dentroDoDobro)} (${inteiros(l.casos)} casos).${exagero}`
 }
@@ -122,7 +122,7 @@ const quantos = (n, singular, plural) => `${numero.format(n)} ${n === 1 ? singul
 
 /**
  * O que a validação recente diz, em linguagem de quem combate o fogo: o acerto
- * acima do ruído de medida do satélite, o erro que manda a equipe chegar tarde
+ * acima da incerteza de medida do satélite, o erro que faz o aviso chegar tarde
  * e o resultado da temporada atual. Tudo lido do `calibracao.json`; o que não
  * estiver lá não aparece.
  * @returns {{titulo: string, texto: string}[]}
@@ -133,28 +133,28 @@ export function blocosDaValidacaoRecente(calibracao) {
 
   const piso = v.pisoDeMedida
   const acima = v.acimaDoPiso
-  // o acerto acima do ruído já está no topo da aba (e na apresentação): aqui só o porquê do recorte
-  if (recorteAcimaDoRuido(v)) {
+  // o acerto acima da incerteza já está no topo da aba (e na apresentação): aqui só o porquê do recorte
+  if (recorteAcimaDaIncerteza(v)) {
     const curtos = ok(piso.fracaoCurtosAbaixoDe2Pisos)
-      ? `, e ${pct(piso.fracaoCurtosAbaixoDe2Pisos)} dos avanços curtos (de 1 a 2 h) ficam abaixo do dobro desse erro`
+      ? `, e ${pct(piso.fracaoCurtosAbaixoDe2Pisos)} dos avanços curtos (de 1 a 2 h) ficam abaixo do dobro dessa faixa`
       : ''
     const ate = ok(piso.p90Metros) ? ` (em 90% dos casos, até ${numero.format(piso.p90Metros)} m)` : ''
     const razao = ok(acima.razaoMediana)
       ? ` Nesses ${quantos(acima.casos, 'avanço', 'avanços')}, o simulado tem mediana de ${numero.format(acima.razaoMediana)} vez do real.`
-      : ` O destaque conta só os ${quantos(acima.casos, 'avanço', 'avanços')} acima desse ruído.`
+      : ` O destaque conta só os ${quantos(acima.casos, 'avanço', 'avanços')} acima dessa incerteza.`
     blocos.push({
-      titulo: 'Por que o recorte acima do ruído.',
+      titulo: 'Por que o recorte acima da incerteza.',
       texto:
-        `O satélite mede a borda do fogo com erro da ordem de ${numero.format(piso.metros)} m${ate}: avanços menores que isso não dizem se o modelo acertou${curtos}.${razao}`,
+        `O satélite mede a borda do fogo com incerteza de posição da ordem de ${numero.format(piso.metros)} m${ate}: avanços menores que isso não dizem se o modelo acertou${curtos}.${razao}`,
     })
   }
 
   if (ok(v.erroPerigoso)) {
-    const acimaDoRuido = ok(acima?.erroPerigoso) ? ` Acima do ruído do satélite, a parcela é de ${pct(acima.erroPerigoso)}.` : ''
+    const acimaDaIncerteza = ok(acima?.erroPerigoso) ? ` Acima da incerteza de posição do satélite, a parcela é de ${pct(acima.erroPerigoso)}.` : ''
     blocos.push({
-      titulo: 'O erro que manda a equipe tarde.',
+      titulo: 'O erro que faz o aviso chegar tarde.',
       texto:
-        `Em ${pct(v.erroPerigoso)} dos casos o avanço provável ficou abaixo da metade do avanço real: é o erro que faz a equipe chegar tarde.${acimaDoRuido} ` +
+        `Em ${pct(v.erroPerigoso)} dos casos o avanço provável ficou abaixo da metade do avanço real: é o erro que faz o aviso e a proteção chegarem tarde.${acimaDaIncerteza} ` +
         'Por isso, planeje pela hora mais cedo (o pior caso), e não só pela hora provável.',
     })
   }
@@ -169,7 +169,7 @@ export function blocosDaValidacaoRecente(calibracao) {
     blocos.push({
       titulo: 'Nesta temporada.',
       texto:
-        `${t.periodo ? `De ${t.periodo}: ` : ''}em ${quantos(c.casos, 'avanço curto', 'avanços curtos')} acima do ruído do satélite, ` +
+        `${t.periodo ? `De ${t.periodo}: ` : ''}em ${quantos(c.casos, 'avanço curto', 'avanços curtos')} acima da incerteza de posição do satélite, ` +
         `${pct(c.dentroDoDobro)} ficaram entre a metade e o dobro do real e ${pct(c.erroPerigoso)} abaixo da metade.${longos}`,
     })
   }

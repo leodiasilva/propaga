@@ -106,6 +106,7 @@ const el = {
   apresentacao: $('apresentacao'),
   fichaCorpo: $('ficha-corpo'),
   destaque: $('destaque'),
+  avisoSeguranca: $('aviso-seguranca'),
   caminho: $('caminho'),
   ficha: $('ficha'),
   alca: $('alca'),
@@ -136,7 +137,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 }
 
 el.cenarios.textContent = textoDosCenarios(calibracao)
-// ruído de medida do satélite, erro que manda a equipe tarde e temporada atual: tudo lido do calibracao.json
+// incerteza de medida do satélite, erro que faz o aviso chegar tarde e temporada atual: tudo lido do calibracao.json
 $('validacao-recente').innerHTML = blocosDaValidacaoRecente(calibracao)
   .map(({ titulo, texto }) => `<p class="validacao"><strong>${titulo}</strong> ${texto}</p>`)
   .join('')
@@ -151,7 +152,7 @@ if (textoHorizontes) paragrafoHorizontes.textContent = textoHorizontes
 else paragrafoHorizontes.hidden = true
 
 // antes da primeira simulação, a ficha mostra quanto o modelo acerta
-// o número grande é o do recorte acima do erro de posição do satélite, com o total ao lado (ver src/validacao.js)
+// o número grande é o do recorte acima da incerteza de posição do satélite, com o total ao lado (ver src/validacao.js)
 const apresentacao = textoDaApresentacao(calibracao)
 if (apresentacao) {
   el.apresentacao.innerHTML = `<p><span class="numero">${apresentacao.numero}</span></p>
@@ -424,7 +425,8 @@ function parteDeMata(chegada, classes) {
 function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa, piorCasoMataPct, inicio }) {
   // a maior taxa da cabeça ao longo da previsão
   const cabeca = Math.max(...climas.map((c) => comportamento(classe, c, calibracao.ajustes).cabeca))
-  el.caminho.innerHTML = htmlCaminho(impacto, inicio)
+  const razaoLonga = calibracao.validacao?.longos?.razaoMediana
+  el.caminho.innerHTML = htmlCaminho(impacto, inicio, { razaoLonga })
   if (!(cabeca > 0)) {
     const mata = classe === CLASSE.FLORESTA
     const motivo = mata ? textoMataSegura(diasSemChuva) : 'Aqui não há combustível.'
@@ -444,7 +446,7 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   const preso = fogoPresoNaOrigem(areas.at(-1), piorCasoHa)
   el.destaque.innerHTML = htmlDestaque({ itens: impacto.itens, inicio, areaHa12: areas.at(-1) })
   // preso, a frase da cabeça já diz quanto do pior caso é mata; solto, a nota fica sob os números
-  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { mataPct: preso ? 0 : piorCasoMataPct })}
+  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { mataPct: preso ? 0 : piorCasoMataPct, razaoLonga })}
     <p>${textoDaCabeca({ classe: NOME_DA_CLASSE[classe], taxa, preso, mataPct: piorCasoMataPct, piorCasoHa, diasSemChuva })}</p>`
 }
 
@@ -548,6 +550,7 @@ async function simularOrigemSemProtecao() {
   el.origem.innerHTML = texto
   el.ficha.scrollTop = 0
   el.destaque.hidden = false
+  el.avisoSeguranca.hidden = false
   el.fichaCorpo.hidden = false
   el.destaque.innerHTML = '<p class="destaque-rotulo">Calculando para onde o fogo vai…</p>'
 

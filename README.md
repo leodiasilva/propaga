@@ -11,7 +11,7 @@ Simulador de propagação de incêndios florestais que roda inteiro no navegador
 
 ## A ideia, em um minuto
 
-Quando um incêndio começa em Roraima, quem coordena o combate tem uma pergunta só: **para onde o fogo vai, e o que ele alcança primeiro?** Os mapas que existem hoje mostram onde o fogo **está**, pelos focos de calor que os satélites detectam. Não conhecemos um que mostre, para Roraima, onde ele **vai estar** daqui a algumas horas.
+Quando um incêndio começa em Roraima, quem coordena a resposta tem uma pergunta só: **para onde o fogo vai, e o que ele alcança primeiro?** Os mapas que existem hoje mostram onde o fogo **está**, pelos focos de calor que os satélites detectam. Não conhecemos um que mostre, para Roraima, onde ele **vai estar** daqui a algumas horas.
 
 O Propaga faz essa conta. Pega o fogo que o satélite acabou de ver, a previsão do tempo de agora, o tipo de vegetação e o relevo, e desenha no mapa o avanço esperado em 3, 6 e 12 horas. Depois lista o que está no caminho (comunidades, terras indígenas, unidades de conservação, estradas, escolas, postos de saúde, linhas de energia), com a hora em que o fogo pode chegar a cada um.
 
@@ -19,9 +19,9 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 1. **Roraima tem dois fogos, e um modelo só não serve.** No lavrado (a savana de Roraima) o capim seco queima depressa e o vento manda. Na floresta o fogo é rasteiro e lento, e só anda quando o chão da mata seca. O Propaga trata os dois de forma diferente.
 2. **Um simulador só merece confiança se for conferido contra fogo de verdade.** O Propaga foi ajustado e testado em milhares de incêndios reais de Roraima vistos por satélite, e mostra na própria tela quanto acertou e onde erra.
-3. **Quem decide precisa do pior caso, não só do provável.** Cada simulação mostra os dois, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é mandar a equipe tarde.
+3. **Quem decide precisa do pior caso, não só do provável.** Cada simulação mostra os dois, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é o aviso e a proteção chegarem tarde.
 
-É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que proteger primeiro e reduzir a área de vegetação perdida e as emissões.
+É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que avisar e proteger primeiro e reduzir a área de vegetação perdida e as emissões. **Não serve para posicionar equipes nem para escolher rota de fuga:** o vento no local pode mudar de repente, a previsão não vê isso, e o fogo pode passar do pior caso.
 
 ## O que a demo faz hoje
 
@@ -34,7 +34,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 **Projeção**
 
 - **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula um fogo começando ali.
-- **Projeta 3, 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares.
+- **Projeta 3, 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares. Depois de 3 horas, a tela marca o resultado como alcance possível, não previsão.
 - **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário provável e marca com listras o que só o pior caso alcança.
 - **Anima o avanço:** uma régua do tempo faz o fogo andar pelo mapa, de agora até 12 horas.
 - **Lista quem está no caminho,** pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. A chegada vem como uma janela entre o pior caso e o provável. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
@@ -45,7 +45,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Confiança**
 
-- **Diz quanto confiar:** a aba Confiança traz o acerto medido, o erro que manda a equipe tarde, o que muda em ano de El Niño e o que o modelo não vê.
+- **Diz quanto confiar:** a aba Confiança traz o acerto medido, o erro que faz o aviso chegar tarde, o que muda em ano de El Niño e o que o modelo não vê.
 - **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez não tem cópia: com o Censipam fora do ar, os eventos ao vivo não aparecem, mas a simulação num ponto clicado e os casos de destaque dos incêndios passados seguem funcionando.
 
 ## Os dois regimes de fogo
@@ -64,9 +64,9 @@ A floresta cortada nos últimos 24 meses (DETER e PRODES) é uma classe à parte
 **Em linguagem comum:** comparamos o que o Propaga simulou com o que os satélites viram depois, em incêndios reais de Roraima que não foram usados para ajustá-lo.
 
 - **Até 3 horas, o Propaga acerta 7 em cada 10.** Nos casos em que o satélite consegue medir o avanço, 72% das simulações ficaram entre a metade e o dobro do avanço real. Contando todos os casos, 62%. Antes do ajuste com incêndios de Roraima, eram 28%.
-- **O pior caso alcança o fogo real em quase 9 de cada 10 casos** (87%).
-- **De 6 a 12 horas o cenário provável exagera** e não deve ser lido como previsão: nesse horizonte vale o pior caso, como alerta.
-- **Em 1 de cada 8 casos de até 3 horas o fogo real andou mais que o dobro do simulado.** É o erro que manda a equipe tarde, e por isso a tela põe a hora mais cedo na frente.
+- **O pior caso alcança o fogo real em quase 9 de cada 10 casos** (87%). Nos outros, o fogo foi além dele: ele não é um limite.
+- **De 6 a 12 horas o cenário provável exagera** e não deve ser lido como previsão: a tela marca essas faixas como alcance possível.
+- **Em 1 de cada 8 casos de até 3 horas o fogo real andou mais que o dobro do simulado.** É o erro que faz o aviso chegar tarde, e por isso a tela põe a hora mais cedo na frente.
 
 O resto desta seção é o detalhe, para quem trabalha com fogo, sensoriamento remoto ou modelagem.
 
@@ -82,14 +82,14 @@ A calibração usou só os pares de até 3 horas anteriores a julho de 2025 (1.4
 | **Até 3 h**, todos os pares | 871 | 62% (sem calibração: 28%) | 1,21 | 13% |
 | **De 6 a 12 h** | 1.870 | 7% | 6,7 | 3% |
 
-"Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que manda a equipe tarde.
+"Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que faz o aviso chegar tarde.
 
-- **O satélite tem um piso de medida.** O perímetro do Painel do Fogo vem de focos do VIIRS, e a posição de cada foco tem um ruído de algumas centenas de metros. Medimos esse ruído onde o fogo quase não anda, em pares de mata de 1 a 2 horas: o "avanço" observado tem mediana de 377 m e percentil 90 de 801 m, quando o fogo de sub-bosque não passa de 60 a 120 m nesse tempo. O avanço medido também quase não muda entre pares de 1 a 2 horas e de 6 a 12 horas. Nos pares curtos de teste, 82% têm avanço abaixo de dois pisos. Por isso o número que vale é o dos pares acima do piso: **72% dentro do dobro**.
+- **O satélite tem um piso de medida.** O perímetro do Painel do Fogo vem de focos do VIIRS, e a posição de cada foco tem uma incerteza de algumas centenas de metros. Medimos essa incerteza onde o fogo quase não anda, em pares de mata de 1 a 2 horas: o "avanço" observado tem mediana de 377 m e percentil 90 de 801 m, quando o fogo de sub-bosque não passa de 60 a 120 m nesse tempo. O avanço medido também quase não muda entre pares de 1 a 2 horas e de 6 a 12 horas. Nos pares curtos de teste, 82% têm avanço abaixo de dois pisos. Por isso o número que vale é o dos pares acima do piso: **72% dentro do dobro**.
 - **Até 3 horas o modelo acerta bem.** Por vegetação: lavrado 60%, floresta 65%, pasto 67%.
 - **Na temporada atual** (agosto a novembro de 2026, começo de uma seca de El Niño), nos pares curtos acima do piso: 73,5% dentro do dobro e 8,4% de erro perigoso. Os pares longos com fogo ativo nessa temporada são só 4, pouco para medir.
 - **O pior caso alcança o avanço real em 87% dos casos de teste** (81% nos de calibração; 80% e 94% nas secas de El Niño de 2023-24 e de 2026). A meta de 80% foi fixada antes de medir.
 - **Limite conhecido, em 6 e 12 horas:** a projeção provável supõe que o fogo segue ativo o tempo todo. Nos pares longos ela anda, na mediana, 6,7 vezes o observado, e boa parte do "observado" ali é o piso de medida. Em ano de El Niño forte, é a suposição prudente.
-- **Testado e não adotado:** uma meia-vida, que fazia o fogo enfraquecer com as horas, levava o acerto de 6 a 12 h a 59%. Mas melhorava o número reproduzindo o ruído do satélite e errava para menos nos incêndios que seguem ativos: na seca de 2023-24, ficava abaixo da metade do observado em 24% dos fogos longos ativos, contra 1,6% do motor adotado. A escolha seguiu uma regra fixada antes de medir.
+- **Testado e não adotado:** uma meia-vida, que fazia o fogo enfraquecer com as horas, levava o acerto de 6 a 12 h a 59%. Mas melhorava o número reproduzindo a incerteza de posição do satélite e errava para menos nos incêndios que seguem ativos: na seca de 2023-24, ficava abaixo da metade do observado em 24% dos fogos longos ativos, contra 1,6% do motor adotado. A escolha seguiu uma regra fixada antes de medir.
 - **Este é um ano de El Niño forte.** O boletim da NOAA de 12/11/2026 dá o índice Niño-3.4 em +2,5 °C e um El Niño forte a muito forte até janeiro a março de 2027, e a seca de Roraima, de outubro a abril, cai inteira nesse período. Os casos de calibração misturam anos de seca comum e a seca de 2023-24. Por isso, para quem decide nesta temporada, a referência é o **pior caso**, e não o cenário provável.
 - **O que a calibração não separa:** os satélites veem o fogo com combate e manejo incluídos. Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista. Por isso o pior caso fica sempre na tela.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área) e o carbono da floresta (só o do lavrado é estimado).
@@ -108,7 +108,7 @@ Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [doc
 | **Pior caso** | O que só os cenários mais desfavoráveis alcançam: vento mais forte ou virado, ar mais seco, mata seca, fogo mais rápido |
 | **Dentro do dobro** | O avanço simulado ficou entre a metade e o dobro do avanço real. É a medida de acerto |
 | **Erro perigoso** | O simulado ficou abaixo da metade do real: o modelo disse que o fogo demoraria e ele chegou antes |
-| **Piso de medida** | O erro de posição do próprio satélite (cerca de 377 m). Avanço menor que isso não dá para medir |
+| **Piso de medida** | A incerteza de posição do próprio satélite (cerca de 377 m). Avanço menor que isso não dá para medir |
 | **Cicatriz** | A área queimada vista depois do fogo numa imagem de satélite de alta resolução |
 | **Serrapilheira** | A camada de folhas e galhos secos no chão da mata, que é o que queima no fogo de floresta |
 
