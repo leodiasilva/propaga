@@ -176,7 +176,7 @@ export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0,
   const marcar = !soPiorCaso && exagera(razaoLonga)
   const marca = (horas) => (marcar && horas > HORAS_DE_PREVISAO ? ' <span class="alcance">alcance possível</span>' : '')
   const alcance = marcar
-    ? `<p class="nota">6 e 12 h são alcance possível, não previsão: nos testes de 6 a 12 h, o avanço simulado foi, na mediana, ${umaCasa.format(razaoLonga)} vezes o observado.</p>`
+    ? `<p class="nota">Depois de 3 h a projeção tende a exagerar: nos testes, ${umaCasa.format(razaoLonga)} vezes o observado, na mediana.</p>`
     : ''
   const linhas = (soPiorCaso ? [] : FAIXAS).map(
     ({ horas, cor }, i) => `<li><span class="amostra" style="background: rgb(${cor.join(',')})"></span>

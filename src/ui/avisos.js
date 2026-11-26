@@ -32,19 +32,41 @@ const quantosDias = (dias) => (dias >= 30 ? '30 dias ou mais' : `${dias} ${dias 
  * cenário provável supõe, e em El Niño forte o aviso vem logo depois, com "Mas".
  * @param {{dias: number, seca: boolean}} p `seca`: a mata está seca o bastante para queimar
  */
-export function htmlNotaDaMata({ dias, seca }) {
-  if (seca) return `<p>Mata: ${quantosDias(dias)} sem chuva aqui, seca o bastante para queimar.</p><p class="nota">${textoElNino()}</p>`
-  return (
-    `<p>Mata: ${quantosDias(dias)} sem chuva aqui. O cenário provável a trata como úmida o bastante para segurar o fogo.</p>` +
-    `<p class="nota">${textoElNinoComContraponto()}</p>`
-  )
+export const htmlNotaDaMata = (p) => juntar(partesDaNotaDaMata(p))
+
+/**
+ * A mesma nota em duas partes: o que fica à vista e o que vai para "Entenda esta projeção".
+ * Com a mata tratada como úmida, o contraponto do El Niño fica à vista, porque o provável
+ * parado é a direção do erro perigoso; com a mata seca, o aviso geral desce para o detalhe.
+ * @returns {{essencial: string, detalhe: string}}
+ */
+export function partesDaNotaDaMata({ dias, seca }) {
+  if (seca) {
+    return {
+      essencial: `<p>Mata: ${quantosDias(dias)} sem chuva aqui, seca o bastante para queimar.</p>`,
+      detalhe: `<p class="nota">${textoElNino()}</p>`,
+    }
+  }
+  return {
+    essencial:
+      `<p>Mata: ${quantosDias(dias)} sem chuva aqui. O cenário provável a trata como úmida o bastante para segurar o fogo.</p>` +
+      `<p class="nota">${textoElNinoComContraponto()}</p>`,
+    detalhe: '',
+  }
 }
 
 /** Sem dado de chuva a ficha não sabe: não afirma que a mata está úmida e manda olhar o pior caso. */
-export const htmlNotaSemChuva = () =>
-  '<p class="alerta">Sem acesso à chuva recente: não dá para saber se a mata está seca. O cenário provável a trata como úmida, ' +
-  'e isso pode subestimar o fogo em ano de El Niño forte. Olhe o pior caso.</p>' +
-  `<p class="nota">${textoElNino()}</p>`
+export const htmlNotaSemChuva = () => juntar(partesDaNotaSemChuva())
+
+/** @returns {{essencial: string, detalhe: string}} */
+export const partesDaNotaSemChuva = () => ({
+  essencial:
+    '<p class="alerta">Sem acesso à chuva recente: não dá para saber se a mata está seca. O cenário provável a trata como úmida, ' +
+    'e isso pode subestimar o fogo em ano de El Niño forte. Olhe o pior caso.</p>',
+  detalhe: `<p class="nota">${textoElNino()}</p>`,
+})
+
+const juntar = ({ essencial, detalhe }) => essencial + detalhe
 
 /** "Choveu há 2 dias aqui": o fato medido, lido dos dias sem chuva; `null` é sem dado de chuva. */
 export function textoDaChuva(dias) {

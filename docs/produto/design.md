@@ -121,6 +121,18 @@ As contas da animação ficam em funções puras, testadas no Vitest: o estado d
   - se a pessoa pede menos movimento no sistema, nada toca sozinho, mas o play mostra a animação, porque foi pedida.
 - Pendências: conferir num celular de verdade e medir quadros por segundo; as chamas na madrugada dependem do ciclo diário entrar no motor.
 
+## Revisão de 26/11: achar, voltar e ler menos
+
+O autor usou a tela como um jurado usaria e se perdeu em dois pontos: demorou para achar um incêndio entre mais de 400 marcadores e, depois de aproximar o mapa, não tinha como voltar. Também havia texto demais para quem não conhece fogo. O que mudou:
+
+- **A ficha tem dois estados.** O começo (o que é, três passos e a lista dos fogos de agora) e um fogo aberto (lugar, primeiro no caminho, aviso e abas). "Todos os fogos" e Esc voltam ao começo.
+- **O fogo tem nome de lugar.** O número do evento não diz nada a quem chega; o título é a localidade mais próxima e a distância, e o número fica na linha de baixo.
+- **Roraima inteira a um clique,** num botão do mapa abaixo do zoom, sem desfazer a simulação.
+- **Número antes de parágrafo.** A aba Confiança abre com três números e uma frase que define acerto. O texto completo do teste continua na tela, recolhido em "Como foi testado": nada foi apagado, só saiu da frente.
+- **O que é de segurança não se recolhe.** O aviso de não posicionar equipe, a marca de alcance possível depois de 3 h e o contraponto do El Niño quando o cenário provável trata a mata como úmida continuam à vista.
+- **Legenda no mapa,** porque as cores dos marcadores e das faixas só eram explicadas no painel de camadas.
+- "Sobre os dados" virou "Como funciona": o que é, como ajuda e como funciona, com as fontes recolhidas.
+
 ## Etapas
 
 | Quando | O quê |

@@ -59,6 +59,7 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `src/ui/animacao.js` | Desenha o fogo andando: a mancha numa camada de canvas do MapLibre e as chamas num canvas por cima do mapa |
 | `src/ui/regua.js` | Régua do tempo: toca uma vez depois de cada simulação, pode ser arrastada; respeita o pedido de menos movimento |
 | `src/ui/ficha.js` | Textos da ficha do fogo: o primeiro no caminho, as faixas e a lista em ordem de chegada (funções puras, testadas) |
+| `src/ui/lista_fogos.js` | Lista dos fogos de agora na ficha inicial, com a localidade mais próxima de cada um (funções puras, testadas) |
 | `src/cenarios.js` | Os seis cenários (vento, umidade e fogo mais rápido) e o envelope do pior caso |
 | `src/simulador.worker.js` | Roda os cenários num Web Worker, sem travar a tela |
 | `src/impacto.js` | O que está no caminho do fogo: localidades, terras indígenas, unidades de conservação, rodovias, e o carbono do lavrado em risco |

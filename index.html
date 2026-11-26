@@ -27,7 +27,7 @@
       </div>
       <nav class="acoes" aria-label="Opções do mapa">
         <button id="abrir-camadas" class="botao" type="button" aria-expanded="false" aria-controls="camadas">Camadas</button>
-        <button id="abrir-sobre" class="botao botao-leve" type="button">Sobre<span class="largo"> os dados</span></button>
+        <button id="abrir-sobre" class="botao botao-leve" type="button"><span class="largo">Como funciona</span><span class="estreito">Sobre</span></button>
       </nav>
     </header>
 
@@ -42,6 +42,19 @@
           <li><span class="amostra linha-observada"></span>Perímetro que o satélite viu</li>
           <li><span class="amostra linha-atual"></span>Passagem atual</li>
           <li id="passado-legenda-cicatriz" hidden><span class="amostra traco"></span>Cicatriz do Sentinel-2</li>
+        </ul>
+
+        <ul id="legenda-visao" class="legenda-do-mapa" aria-label="Legenda do mapa">
+          <li><span class="amostra redonda" style="background: #b3261e"></span>Fogo ativo</li>
+          <li><span class="amostra redonda" style="background: #e0662a"></span>Fogo em observação</li>
+          <li><span class="amostra anel" style="border-color: #e0662a"></span>Fogo pequeno</li>
+        </ul>
+
+        <ul id="legenda-projecao" class="legenda-do-mapa" aria-label="Legenda da projeção" hidden>
+          <li><span class="amostra" style="background: #b3261e"></span>Em 3 h</li>
+          <li><span class="amostra" style="background: #e0662a"></span>Em 6 h</li>
+          <li><span class="amostra" style="background: #f2b84b"></span>Em 12 h</li>
+          <li><span class="amostra listrada"></span>Só no pior caso</li>
         </ul>
 
         <section id="camadas" class="camadas" aria-label="Camadas do mapa" hidden>
@@ -144,6 +157,7 @@
           <p id="passado-intro" class="nota">Veja como um incêndio andou, passagem de satélite a passagem, com o vento e a umidade da época. É uma reconstituição, não uma previsão.</p>
           <p id="passado-estado" class="nota" role="status" aria-live="polite"></p>
           <div id="passado-resultado" hidden>
+            <button id="passado-voltar" class="voltar" type="button">← Outros incêndios</button>
             <div id="passado-titulo" class="passado-titulo"></div>
             <p id="passado-agora" class="passado-agora" aria-live="off"></p>
             <div id="passado-medidas" aria-live="polite"></div>
@@ -177,14 +191,28 @@
           </details>
         </section>
 
-        <div id="origem" class="origem">
-          <p id="eventos-info-movel" class="situacao-movel nota"></p>
-          <p class="convite">Clique num fogo no mapa para ver para onde ele vai e quem está no caminho.</p>
-          <p class="nota">Também dá para clicar em qualquer ponto de Roraima para simular uma ignição ali.</p>
+        <div id="inicio" class="inicio">
+          <h2 class="convite">Para onde o fogo vai, e quem está no caminho</h2>
+          <p class="o-que-e">O Propaga projeta o avanço dos incêndios de Roraima nas próximas 12 horas, com o fogo que o satélite viu e a previsão do tempo de agora.</p>
+          <ol class="passos">
+            <li><b>Escolha um fogo</b> na lista ou no mapa.</li>
+            <li><b>Veja o avanço</b> em 3, 6 e 12 horas.</li>
+            <li><b>Saiba o que avisar e proteger primeiro.</b></li>
+          </ol>
+          <p id="inicio-estado" class="alerta" role="status" hidden></p>
+          <h3 class="lista-titulo">Fogos de agora <span id="eventos-info-movel" class="situacao-movel nota"></span></h3>
+          <ul id="lista-de-fogos" class="eventos-do-dia" aria-label="Fogos de agora, os ativos e maiores primeiro">
+            <li class="vazio">Carregando os fogos…</li>
+          </ul>
+          <p id="dica-do-mapa" class="nota">Ou clique em qualquer ponto do mapa para simular um fogo começando ali.</p>
           <div id="apresentacao" class="apresentacao" hidden></div>
         </div>
+        <div id="origem" class="origem" hidden>
+          <button id="voltar" class="voltar" type="button">← Todos os fogos</button>
+          <div id="origem-texto"></div>
+        </div>
         <section id="destaque" class="destaque" aria-live="polite" hidden></section>
-        <p id="aviso-seguranca" class="aviso-seguranca" hidden><strong>Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo passar do pior caso.</strong> <span class="resto">A previsão não vê a mudança do vento no local. Serve para priorizar o que avisar e proteger.</span></p>
+        <p id="aviso-seguranca" class="aviso-seguranca" hidden><strong>Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo passar do pior caso.</strong> <span class="resto">Serve para priorizar o que avisar e proteger.</span></p>
 
         <div id="ficha-corpo" class="ficha-corpo" hidden>
           <div class="abas" role="tablist" aria-label="Detalhes da projeção">
@@ -196,8 +224,14 @@
           <div id="aba-projecao" class="aba" role="tabpanel" aria-labelledby="tab-projecao">
             <div id="resultado" class="resultado" aria-live="polite"></div>
             <div id="previsao" class="previsao" aria-live="polite"></div>
+            <details class="ajustes entenda">
+              <summary>Entenda esta projeção</summary>
+              <div id="entenda-fogo"></div>
+              <div id="entenda-tempo"></div>
+              <p class="nota">O mapa pinta o cenário provável; as listras são o que só o pior caso alcança (vento mais forte ou virado, ar mais seco, mata seca, fogo duas vezes mais rápido).</p>
+            </details>
             <details class="ajustes">
-              <summary>Clima e condição da mata</summary>
+              <summary>Mudar o clima e a condição da mata</summary>
               <form class="campos" onsubmit="return false">
                 <label>
                   Clima
@@ -246,28 +280,47 @@
           </div>
 
           <div id="aba-confianca" class="aba" role="tabpanel" aria-labelledby="tab-confianca" hidden>
-            <p class="aviso">Apoio à decisão. A projeção não é uma previsão exata.</p>
-            <p id="validacao" class="validacao"></p>
-            <p id="horizontes" class="validacao"></p>
-            <p id="cenarios" class="validacao"></p>
-            <div id="validacao-recente"></div>
+            <p class="aviso">Apoio à decisão, não previsão exata.</p>
+            <ul id="numeros-de-confianca" class="numeros-de-confianca"></ul>
+            <p id="acerto-o-que-e" class="nota"></p>
             <h3>O que o modelo não vê</h3>
             <ul class="limites">
-              <li>O combate: a calibração usa incêndios reais, muitos deles combatidos, então o pior caso tende a andar mais que o provável.</li>
-              <li>O vento de cada lugar: a previsão é a do ponto de ignição para toda a área e não vê rajada nem virada local, que podem mudar de repente a direção do fogo.</li>
-              <li>Fogo que o Painel do Fogo não vê como evento: ele não gera evento dentro de área urbana nem com menos de 3 focos. Por isso existe a camada de fogos pequenos e urbanos, que não passou pelo filtro do painel e tem mais falso positivo.</li>
+              <li>O vento local: rajada e virada podem mudar de repente a direção do fogo.</li>
+              <li>O combate: os incêndios do teste incluem fogo combatido, e um fogo livre pode andar mais que o cenário provável.</li>
+              <li>Fogo pequeno ou urbano: fica fora do painel oficial, e a camada própria tem mais falso alarme.</li>
               <li id="limite-meia-vida" hidden></li>
               <li id="aviso-el-nino"></li>
             </ul>
+            <details class="ajustes">
+              <summary>Como foi testado</summary>
+              <p id="validacao" class="validacao"></p>
+              <p id="horizontes" class="validacao"></p>
+              <p id="cenarios" class="validacao"></p>
+              <div id="validacao-recente"></div>
+            </details>
           </div>
         </div>
       </aside>
     </div>
 
     <dialog id="sobre" class="sobre" aria-labelledby="sobre-titulo">
-      <h2 id="sobre-titulo">Sobre os dados</h2>
-      <p>O Propaga calcula a hora de chegada do fogo em cada ponto, com o vento e a umidade previstos hora a hora, o tipo de vegetação e o relevo, e compara o resultado com incêndios reais vistos por satélite em Roraima.</p>
-      <h3>De onde vêm os dados</h3>
+      <h2 id="sobre-titulo">O que é o Propaga</h2>
+      <p>Um simulador que mostra para onde um incêndio vai nas próximas 12 horas em Roraima, e o que ele alcança primeiro.</p>
+      <h3>Como ajuda</h3>
+      <ul>
+        <li>Os painéis de focos de calor mostram onde o fogo está. O Propaga projeta onde ele vai estar.</li>
+        <li>Lista comunidades, escolas, postos de saúde, terras indígenas e estradas no caminho, com a hora de chegada.</li>
+        <li>Ajuda brigadas, defesa civil e bombeiros a decidir cedo o que avisar e proteger primeiro.</li>
+      </ul>
+      <h3>Como funciona</h3>
+      <ol>
+        <li>Lê o fogo que o satélite acabou de ver.</li>
+        <li>Junta a previsão do tempo, o tipo de vegetação e o relevo.</li>
+        <li>Calcula o avanço em 3, 6 e 12 horas, no cenário provável e no pior caso.</li>
+        <li>Mostra quanto acertou em incêndios reais, na aba Confiança e em "Incêndios passados".</li>
+      </ol>
+      <details class="fontes">
+      <summary>De onde vêm os dados</summary>
       <ul>
         <li>Eventos e frentes de fogo: Painel do Fogo, Censipam.</li>
         <li>Focos de calor, dias sem chuva e Risco de Fogo: Programa Queimadas, INPE.</li>
@@ -285,6 +338,7 @@
         <li>Imagem de satélite recente (camada opcional): Sentinel-2, Copernicus, processada pelo Censipam (Painel do Fogo), pelo serviço WMS do painel.</li>
         <li>Mapa-base: OpenFreeMap, com dados do OpenStreetMap.</li>
       </ul>
+      </details>
       <p class="nota">Código aberto, licença MIT. Os dados seguem a licença de cada fonte. A grade de combustível, que inclui o PRODES e o DETER, é distribuída sob a licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener" style="color: inherit">CC BY-SA 4.0</a>. Feito para o Hack Brasil 2026.</p>
       <form method="dialog"><button class="botao" type="submit">Fechar</button></form>
     </dialog>

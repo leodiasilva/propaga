@@ -1470,3 +1470,192 @@ body[data-modo='passado'] #regua {
     height: 20px;
   }
 }
+
+/* ---------- ficha inicial: o que é, como usar e a lista de fogos ---------- */
+
+.inicio {
+  padding: 20px 22px 28px;
+}
+
+.inicio .convite {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.passos {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+.lista-titulo {
+  margin: 22px 0 0;
+  padding-top: 14px;
+  border-top: 3px solid var(--tinta);
+  font-size: 1rem;
+}
+
+.inicio .eventos-do-dia {
+  margin-top: 8px;
+}
+
+.inicio .eventos-do-dia + .nota,
+#inicio-estado {
+  margin-top: 10px;
+}
+
+.mais-fogos {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px dashed var(--linha);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--suave);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.mais-fogos:hover {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.apresentacao .numero {
+  display: block;
+}
+
+.inicio .apresentacao p {
+  color: var(--suave);
+  font-size: 0.88rem;
+}
+
+.inicio .apresentacao .numero {
+  color: var(--tinta);
+}
+
+/* ---------- voltar: sai do fogo aberto e volta à lista ---------- */
+
+.voltar {
+  display: block;
+  margin: 0 0 10px -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--suave);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.voltar:hover {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.origem {
+  padding-top: 12px;
+}
+
+.ver-roraima {
+  display: grid;
+  place-items: center;
+  color: var(--tinta);
+}
+
+/* ---------- confiança: três números na frente, o detalhe recolhido ---------- */
+
+.numeros-de-confianca {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.numeros-de-confianca li {
+  display: grid;
+  grid-template-columns: 4.4em 1fr;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.numeros-de-confianca .numero {
+  font-size: 2rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.entenda p,
+.entenda div:empty {
+  margin-top: 8px;
+}
+
+.sobre ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.fontes {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.9rem;
+}
+
+.fontes summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.fontes ul {
+  margin-top: 8px;
+}
+
+/* com os incêndios passados abertos, a ficha inicial e as legendas da projeção saem de cena */
+body[data-modo='passado'] #inicio,
+body[data-modo='passado'] #legenda-visao,
+body[data-modo='passado'] #legenda-projecao {
+  display: none !important;
+}
+
+.lista-titulo .situacao-movel {
+  font-weight: 400;
+}
+
+@media (max-width: 760px) {
+  .inicio {
+    padding: 0 16px 24px;
+  }
+
+  /* a folha é baixa: o título, uma frase e a lista */
+  .inicio .convite {
+    font-size: 1.05rem;
+  }
+
+  .passos {
+    display: none;
+  }
+
+  .lista-titulo {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .lista-titulo .situacao-movel {
+    display: block;
+    margin: 2px 0 0;
+  }
+
+  .voltar,
+  .mais-fogos {
+    min-height: 44px;
+  }
+
+  .origem {
+    padding-top: 0;
+  }
+}

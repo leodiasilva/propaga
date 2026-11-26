@@ -33,6 +33,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Projeção**
 
+- **Acha o fogo sem caçar no mapa:** a tela abre com a lista dos fogos de agora, os ativos e maiores primeiro, cada um com a localidade mais próxima. Um clique simula; "Todos os fogos" volta à lista, e um botão do mapa mostra Roraima inteira.
 - **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula um fogo começando ali.
 - **Projeta 3, 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares. Depois de 3 horas, a tela marca o resultado como alcance possível, não previsão.
 - **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário provável e marca com listras o que só o pior caso alcança.
@@ -45,7 +46,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Confiança**
 
-- **Diz quanto confiar:** a aba Confiança traz o acerto medido, o erro que faz o aviso chegar tarde, o que muda em ano de El Niño e o que o modelo não vê.
+- **Diz quanto confiar:** a aba Confiança abre com três números (o acerto até 3 horas, quanto o pior caso alcançou e o exagero de 6 a 12 horas) e o que o modelo não vê. O detalhe do teste fica a um clique.
 - **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez não tem cópia: com o Censipam fora do ar, os eventos ao vivo não aparecem, mas a simulação num ponto clicado e os casos de destaque dos incêndios passados seguem funcionando.
 
 ## Os dois regimes de fogo

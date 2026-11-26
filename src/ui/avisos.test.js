@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlNotaDaMata, htmlNotaSemChuva, orientacaoElNino, textoDaChuva, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './avisos.js'
+import { htmlNotaDaMata, htmlNotaSemChuva, orientacaoElNino, partesDaNotaDaMata, partesDaNotaSemChuva, textoDaChuva, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './avisos.js'
 
 describe('textoElNino', () => {
   const texto = textoElNino()
@@ -64,6 +64,22 @@ describe('textos da mata', () => {
     expect(textoMataSegura(null)).not.toContain('úmida')
     expect(textoMataSegura(2)).toContain('Choveu há 2 dias aqui')
     expect(textoMataSegura(2)).toContain('mantém o fogo parado')
+  })
+
+  it('em duas partes: com a mata úmida o contraponto do El Niño fica à vista; com a mata seca, o aviso geral desce para o detalhe', () => {
+    const umida = partesDaNotaDaMata({ dias: 2, seca: false })
+    expect(umida.essencial).toContain('Mas neste período há El Niño')
+    expect(umida.detalhe).toBe('')
+    const seca = partesDaNotaDaMata({ dias: 10, seca: true })
+    expect(seca.essencial).toContain('seca o bastante para queimar')
+    expect(seca.essencial).not.toContain('El Niño')
+    expect(seca.detalhe).toContain('El Niño')
+    const semChuva = partesDaNotaSemChuva()
+    expect(semChuva.essencial).toContain('Olhe o pior caso')
+    expect(semChuva.detalhe).toContain('El Niño')
+    // as duas partes juntas são a nota inteira de antes
+    expect(seca.essencial + seca.detalhe).toBe(htmlNotaDaMata({ dias: 10, seca: true }))
+    expect(semChuva.essencial + semChuva.detalhe).toBe(htmlNotaSemChuva())
   })
 
   it('o aviso da aba Confiança não muda', () => {

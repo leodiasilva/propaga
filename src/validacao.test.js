@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blocosDaValidacaoRecente, textoDaApresentacao, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
+import { blocosDaValidacaoRecente, definicaoDoAcerto, numerosDeConfianca, textoDaApresentacao, textoDaValidacao, textoDosCenarios, textoDosHorizontes } from './validacao.js'
 
 describe('textoDaValidacao', () => {
   it('descreve o teste com o número de casos e o acerto antes e depois', () => {
@@ -45,11 +45,35 @@ describe('textoDaValidacao', () => {
     it('a apresentação põe o recorte no número grande e o total ao lado', () => {
       const a = textoDaApresentacao(comRecorte)
       expect(a.numero).toBe('73%')
-      expect(a.texto).toContain('dos avanços que o satélite consegue medir')
-      expect(a.texto).toContain('450 casos acima da incerteza de posição de 350 m')
-      expect(a.texto).toContain('Contando todos os 900 avanços')
-      expect(a.texto).toContain('61%')
-      expect(a.texto).toContain('sem calibrar, 29%')
+      expect(a.texto).toContain('de acerto até 3 h, onde o satélite consegue medir')
+      expect(a.texto).toContain('Contando todos os casos, 61%; sem calibrar, 29%')
+      expect(a.texto).toContain('900 avanços de incêndios reais que o modelo nunca viu')
+      // é a primeira coisa que o jurado lê: curto
+      expect(a.texto.split(/\s+/).length).toBeLessThanOrEqual(35)
+    })
+
+    it('a aba Confiança abre com três números: acerto, cobertura do pior caso e exagero do horizonte longo', () => {
+      const n = numerosDeConfianca({
+        validacao: { ...comRecorte.validacao, piorCasoCobre: 0.87, longos: { horas: '6 a 12', casos: 1870, dentroDoDobro: 0.075, razaoMediana: 6.651 } },
+      })
+      expect(n.map((x) => x.numero)).toEqual(['73%', '87%', '6,7×'])
+      expect(n[0].texto).toContain('61% contando todos os casos; 29% sem calibrar')
+      expect(n[1].texto).toContain('Nos outros 13%, o fogo foi além')
+      expect(n[2].texto).toContain('de 6 a 12 h')
+      expect(n[2].texto).toContain('alcance possível')
+    })
+
+    it('os números que faltam no arquivo não aparecem, e sem recorte vale o total', () => {
+      const v = { ...comRecorte.validacao }
+      delete v.acimaDoPiso
+      expect(numerosDeConfianca({ validacao: v }).map((x) => x.numero)).toEqual(['61%'])
+      expect(numerosDeConfianca({ validacao: { ...v, longos: { horas: '6 a 12', razaoMediana: 1.2 } } })).toHaveLength(1)
+      expect(numerosDeConfianca({})).toEqual([])
+    })
+
+    it('diz numa frase o que é acerto', () => {
+      expect(definicaoDoAcerto(comRecorte)).toContain('entre a metade e o dobro do real, em 900 avanços')
+      expect(definicaoDoAcerto({})).toBe('')
     })
 
     it('o acerto até 3 h abre com o recorte e mantém o total ao lado', () => {

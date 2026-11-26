@@ -69,8 +69,8 @@ export function textoDaValidacao(calibracao) {
 }
 
 /**
- * O número grande da apresentação, antes da primeira simulação: o recorte acima da
- * incerteza de posição do satélite na frente e o total ao lado (nunca em letra miúda).
+ * O número grande da apresentação, antes da primeira simulação, em poucas palavras: o recorte
+ * acima da incerteza de posição do satélite na frente e o total ao lado (nunca em letra miúda).
  * @returns {{numero: string, texto: string}|null}
  */
 export function textoDaApresentacao(calibracao) {
@@ -78,21 +78,64 @@ export function textoDaApresentacao(calibracao) {
   if (!v?.casos) return null
   const recorte = recorteAcimaDaIncerteza(v)
   const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? pct(v.dentroDoDobroSemAjuste) : null
+  const ate = v.maxHoras ? ` até ${v.maxHoras} h` : ''
+  const conferido = ` Conferido em ${inteiros(v.casos)} avanços de incêndios reais que o modelo nunca viu.`
   if (recorte) {
     return {
       numero: pct(recorte.dentroDoDobro),
       texto:
-        `dos avanços que o satélite consegue medir ficaram entre a metade e o dobro do real (${inteiros(recorte.casos)} casos acima da incerteza de posição de ${metros(recorte.metros)}). ` +
-        `Contando todos os ${inteiros(v.casos)} avanços de fogo vistos por satélite em Roraima que a calibração não viu, ${pct(v.dentroDoDobro)}` +
-        (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.'),
+        `de acerto${ate}, onde o satélite consegue medir o avanço. ` +
+        `Contando todos os casos, ${pct(v.dentroDoDobro)}` +
+        (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.') +
+        conferido,
     }
   }
   return {
     numero: pct(v.dentroDoDobro),
-    texto:
-      `dos avanços simulados ficaram entre a metade e o dobro do real, em ${inteiros(v.casos)} avanços de fogo vistos por satélite em Roraima que a calibração não viu.` +
-      (semCalibrar ? ` Sem a calibração, eram ${semCalibrar}.` : ''),
+    texto: `de acerto${ate}.${semCalibrar ? ` Sem a calibração, eram ${semCalibrar}.` : ''}${conferido}`,
   }
+}
+
+/**
+ * Os três números do topo da aba Confiança: o acerto de curto prazo, a cobertura
+ * do pior caso e o exagero do horizonte longo. O detalhe fica em "Como foi testado".
+ * @returns {{numero: string, texto: string}[]}
+ */
+export function numerosDeConfianca(calibracao) {
+  const v = calibracao?.validacao
+  if (!v?.casos) return []
+  const numeros = []
+  const recorte = recorteAcimaDaIncerteza(v)
+  const ate = v.maxHoras ? ` até ${v.maxHoras} h` : ''
+  const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? `${pct(v.dentroDoDobroSemAjuste)} sem calibrar` : ''
+  if (recorte) {
+    numeros.push({
+      numero: pct(recorte.dentroDoDobro),
+      texto: `de acerto${ate}, onde o satélite consegue medir (${[`${pct(v.dentroDoDobro)} contando todos os casos`, semCalibrar].filter(Boolean).join('; ')})`,
+    })
+  } else {
+    numeros.push({ numero: pct(v.dentroDoDobro), texto: `de acerto${ate}${semCalibrar ? ` (${semCalibrar})` : ''}` })
+  }
+  if (ok(v.piorCasoCobre)) {
+    numeros.push({
+      numero: pct(v.piorCasoCobre),
+      texto: `dos casos: o pior caso alcançou o avanço real. Nos outros ${pct(1 - v.piorCasoCobre)}, o fogo foi além`,
+    })
+  }
+  if (ok(v.longos?.razaoMediana) && v.longos.razaoMediana >= 1.5) {
+    numeros.push({
+      numero: `${v.longos.razaoMediana.toFixed(1).replace('.', ',')}×`,
+      texto: `de exagero de ${v.longos.horas} h, na mediana: leia como alcance possível, não previsão`,
+    })
+  }
+  return numeros
+}
+
+/** O que "acerto" quer dizer, numa frase, para quem não conhece a medida. */
+export function definicaoDoAcerto(calibracao) {
+  const v = calibracao?.validacao
+  if (!v?.casos) return ''
+  return `Acerto: o avanço simulado ficou entre a metade e o dobro do real, em ${inteiros(v.casos)} avanços de incêndios reais de Roraima que o modelo nunca viu.`
 }
 
 /**
