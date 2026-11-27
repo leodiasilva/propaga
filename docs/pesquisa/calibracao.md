@@ -155,23 +155,22 @@ O "sempre seca" sai melhor nesses números por viés de amostra: todos os casos 
 
 ### Reteste fora da amostra (26/11)
 
-Pedido depois do parecer de uma pesquisadora de fogo na Amazônia (26/11). A regra saiu dos casos de 08/2023 a 03/2026. O teste repete a comparação do item 1 só com os casos de **01/04/2026 a 16/11/2026**, que a regra não viu, e com o fundo restrito aos mesmos meses (`scripts/calibracao/secura_reteste.py`; intervalo de 90% por reamostragem dos casos). Antes, os dias sem chuva dos casos foram recalculados com o NDSC baixado até 16/11 (`dias_sem_chuva.py`: 12.835 casos, eram 11.258).
+Pedido depois do parecer de uma pesquisadora de fogo na Amazônia (26/11). A regra saiu dos casos de 08/2023 a 03/2026. O teste repete a comparação do item 1 só com os casos de **01/04/2026 a 25/11/2026**, que a regra não viu, e com o fundo restrito aos mesmos meses (`scripts/calibracao/secura_reteste.py --ate 2026-11-25`; intervalo de 90% por reamostragem dos casos). Antes, o NDSC foi completado até 25/11 e os dias sem chuva dos casos foram recalculados (`dias_sem_chuva.py`: 13.434 casos, eram 11.258).
 
 | Dias sem chuva | Mata 2023-26 (definiu a regra) | Mata 2026 (teste) | Pasto 2026 | Lavrado 2026 |
 |---|---|---|---|---|
-| 0 | 0,32 | 0,49 (0,35 a 0,62) | 0,49 | 0,39 |
-| 1 a 3 | 0,63 | 0,78 (0,59 a 1,00) | 0,72 | 0,61 |
-| 4 a 7 | 1,44 | 1,17 (0,87 a 1,47) | 1,00 | 1,09 |
-| 8 a 15 | 2,49 | 2,46 (1,85 a 3,17) | 2,47 | 2,72 |
-| 16 a 30 | 3,55 | 4,77 (3,25 a 6,29) | 10,2 | 2,81 |
+| 0 | 0,32 | 0,44 (0,32 a 0,55) | 0,66 | 0,38 |
+| 1 a 3 | 0,63 | 0,76 (0,59 a 0,92) | 0,58 | 0,56 |
+| 4 a 7 | 1,44 | **1,33 (1,03 a 1,61)** | 1,12 | 1,12 |
+| 8 a 15 | 2,51 | 2,68 (2,12 a 3,24) | 2,37 | 2,70 |
+| 16 a 30 | 3,57 | 4,12 (2,81 a 5,42) | 8,82 | 2,82 |
 
-Razão casos ÷ fundo; 141 casos de mata em 93 células de 11 km no teste, 814 no período da regra.
+Razão casos ÷ fundo; 194 casos de mata em 115 células de 11 km no teste, com 207 dias de fundo; 814 casos no período da regra.
 
-- **A regra se mantém.** Na mata de 2026, a razão fica abaixo de 1 até 3 dias e passa de 1 a partir de 4. Por dia, ela é 1,08 com 3 dias e 1,8 com 4.
-- Na faixa de 4 a 7 dias, o efeito de 2026 é mais fraco (1,17) e o intervalo inclui 1. Com 8 dias ou mais, a razão é a mesma do período da regra.
-- **Ressalva:** faltam 83 dias do NDSC de 2026 no servidor do INPE, em blocos de até 9 dias; o fundo de 2026 tem 147 dias. O baixador tentou de novo nesta noite.
+- **A regra se mantém fora da amostra.** Na mata de 2026, a razão fica abaixo de 1 até 3 dias e passa de 1 na faixa de 4 a 7, com o intervalo de 90% acima de 1. Por dia, ela é 1,05 com 3 dias e 1,42 com 4. Com 8 dias ou mais, a razão é a mesma do período da regra.
+- **Ressalva:** 44 dias do NDSC de 2026 não existem no servidor do INPE (os maiores buracos: 15 a 20/09 e 17 a 23/11). Uma primeira rodada, com o NDSC só até 16/11 e 147 dias de fundo, deu 1,17 (0,87 a 1,47) na faixa de 4 a 7: a mesma direção, com menos casos.
 
-**Mata de borda e de interior** (`secura_por_vizinhanca.py`, todo o período). O INPE dá à floresta de contato com a savana mais sensibilidade à secura que à ombrófila densa, e Uhl e Kauffman (1990) acharam 5 a 6 dias para a floresta explorada e mais de 30 para a primária, no Pará ([leituras](leituras-xaud-barni.md)). Os casos de mata foram separados pela vizinhança num raio de cerca de 3 km. Nos três grupos, a razão passa de 1 na faixa de 4 a 5 dias: 1,19 na borda do lavrado (235 casos), 1,47 na mata aberta pelo uso (281) e 1,32 no interior (440). **Os dados não pedem limiares diferentes; a regra continua uma só.** O "interior" a 3 km não é mata intacta, e a mata que não pegou fogo não vira caso.
+**Mata de borda e de interior** (`secura_por_vizinhanca.py`, todo o período). O INPE dá à floresta de contato com a savana mais sensibilidade à secura que à ombrófila densa, e Uhl e Kauffman (1990) acharam 5 a 6 dias para a floresta explorada e mais de 30 para a primária, no Pará ([leituras](leituras-xaud-barni.md)). Os casos de mata foram separados pela vizinhança num raio de cerca de 3 km. Nos três grupos, a razão passa de 1 na faixa de 4 a 5 dias: 1,09 na borda do lavrado (258 casos), 1,47 na mata aberta pelo uso (289) e 1,28 no interior (461). **Os dados não pedem limiares diferentes; a regra continua uma só.** O "interior" a 3 km não é mata intacta, e a mata que não pegou fogo não vira caso.
 
 ### Os dias sem chuva da tela nos fogos de novembro (26/11)
 
