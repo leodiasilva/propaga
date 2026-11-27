@@ -129,16 +129,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -150,7 +150,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 ```
 
 ```bash
@@ -163,9 +163,9 @@ git push
 
 Notas:
 
-- As versões das actions (`@v4`, `@v5`, `@v3`) são as conhecidas na data deste roteiro. Antes de criar o arquivo, confira a versão atual na página de cada action; uma versão descontinuada faz o job falhar.
+- As versões das actions foram conferidas em 27/11/2026 na última versão publicada de cada uma (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5 e deploy-pages v5). O arquivo em uso é `.github/workflows/pages.yml`.
 - O workflow roda a cada push em `main`. Se um teste falhar, a demo anterior continua no ar.
-- Este arquivo só existe a partir deste passo. Enquanto o autor não autorizar, ele fica aqui, dentro do documento.
+- **Feito em 27/11/2026**, por ordem do autor: repositório `leodiasilva/propaga` com os 139 commits, Pages em modo GitHub Actions e este workflow no commit seguinte.
 
 ## 6. Testar como o júri vai abrir
 
