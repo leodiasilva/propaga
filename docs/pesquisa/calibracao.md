@@ -153,6 +153,45 @@ O "sempre seca" sai melhor nesses números por viés de amostra: todos os casos 
 
 **5. Os dias sem chuva no navegador.** A demo não lê o NetCDF do INPE; conta os dias sem chuva na chuva diária do Open-Meteo. Com o limiar de 1 mm do INPE, a contagem do ERA5 concordava pouco com a do INPE (correlação de 0,21), porque a reanálise tem garoa demais. Com 3 mm, as duas concordam em 85% dos casos quanto a passar ou não dos 4 dias (78 pontos sorteados entre os casos). A tela mostra o número de dias e a condição da mata a cada simulação.
 
+### Reteste fora da amostra (26/11)
+
+Pedido depois do parecer de uma pesquisadora de fogo na Amazônia (26/11). A regra saiu dos casos de 08/2023 a 03/2026. O teste repete a comparação do item 1 só com os casos de **01/04/2026 a 16/11/2026**, que a regra não viu, e com o fundo restrito aos mesmos meses (`scripts/calibracao/secura_reteste.py`; intervalo de 90% por reamostragem dos casos). Antes, os dias sem chuva dos casos foram recalculados com o NDSC baixado até 16/11 (`dias_sem_chuva.py`: 12.835 casos, eram 11.258).
+
+| Dias sem chuva | Mata 2023-26 (definiu a regra) | Mata 2026 (teste) | Pasto 2026 | Lavrado 2026 |
+|---|---|---|---|---|
+| 0 | 0,32 | 0,49 (0,35 a 0,62) | 0,49 | 0,39 |
+| 1 a 3 | 0,63 | 0,78 (0,59 a 1,00) | 0,72 | 0,61 |
+| 4 a 7 | 1,44 | 1,17 (0,87 a 1,47) | 1,00 | 1,09 |
+| 8 a 15 | 2,49 | 2,46 (1,85 a 3,17) | 2,47 | 2,72 |
+| 16 a 30 | 3,55 | 4,77 (3,25 a 6,29) | 10,2 | 2,81 |
+
+Razão casos ÷ fundo; 141 casos de mata em 93 células de 11 km no teste, 814 no período da regra.
+
+- **A regra se mantém.** Na mata de 2026, a razão fica abaixo de 1 até 3 dias e passa de 1 a partir de 4. Por dia, ela é 1,08 com 3 dias e 1,8 com 4.
+- Na faixa de 4 a 7 dias, o efeito de 2026 é mais fraco (1,17) e o intervalo inclui 1. Com 8 dias ou mais, a razão é a mesma do período da regra.
+- **Ressalva:** faltam 83 dias do NDSC de 2026 no servidor do INPE, em blocos de até 9 dias; o fundo de 2026 tem 147 dias. O baixador tentou de novo nesta noite.
+
+**Mata de borda e de interior** (`secura_por_vizinhanca.py`, todo o período). O INPE dá à floresta de contato com a savana mais sensibilidade à secura que à ombrófila densa, e Uhl e Kauffman (1990) acharam 5 a 6 dias para a floresta explorada e mais de 30 para a primária, no Pará ([leituras](leituras-xaud-barni.md)). Os casos de mata foram separados pela vizinhança num raio de cerca de 3 km. Nos três grupos, a razão passa de 1 na faixa de 4 a 5 dias: 1,19 na borda do lavrado (235 casos), 1,47 na mata aberta pelo uso (281) e 1,32 no interior (440). **Os dados não pedem limiares diferentes; a regra continua uma só.** O "interior" a 3 km não é mata intacta, e a mata que não pegou fogo não vira caso.
+
+### Os dias sem chuva da tela nos fogos de novembro (26/11)
+
+A regra foi tirada, e a calibração e a validação foram medidas, com os dias sem chuva do INPE. A tela conta os dias na chuva do Open-Meteo (item 5). O registrador do acompanhamento ao vivo guarda a cada hora o número que a tela calculou para cada fogo ativo e os focos do INPE do momento, que trazem o número de dias sem chuva no ponto. `scripts/calibracao/concordancia_chuva_ao_vivo.py` compara os dois, fogo a fogo e dia a dia, com a mediana dos focos do INPE a até 11 km no mesmo dia.
+
+| De 22 a 25/11/2026 | Valor |
+|---|---|
+| Fogos-dia comparados (147 fogos) | 234 |
+| Do mesmo lado dos 4 dias | 79% (por dia: de 62% a 97%) |
+| Tela úmida (menos de 4 dias), INPE seco | 48 |
+| Tela seca, INPE úmido | 2 |
+| Mediana dos dias: tela / INPE | 8 / 18 |
+| Correlação | −0,07 |
+
+Com 5 km em vez de 11, o quadro é o mesmo (78%; 44 contra 2). Dos 52 fogos-dia em que a tela deu a mata como úmida, o INPE dava 4 dias ou mais em 44, com mediana de 21. **O erro vai quase todo para o lado úmido, que é o lado perigoso:** a mata úmida segura o fogo no cenário provável. A concordância de 85% do item 5 foi medida com o ERA5 (arquivo) nos pontos da calibração; a tela usa a chuva recente do modelo de previsão, que nesta seca registra chuva que o INPE não vê.
+
+O número por foco é o mesmo da grade do INPE que a calibração usou: em 1.094 focos de 2025 sorteados, igual em 60%, a até 1 dia em 87%, do mesmo lado dos 4 dias em 96%, com correlação de 0,94. O INPE preenche o número uma vez por dia, por volta das 8h UTC, para os focos da véspera; a camada de 48 h fica sem nenhum valor entre 0h e 8h UTC, e a do mês guarda os dias anteriores.
+
+**Proposta, no ramo `secura-pelo-inpe` (não está na `main`):** a tela passa a ler os dias sem chuva dos focos do INPE perto do ponto, pela camada do mês do WFS do TerraBrasilis (uma consulta de cerca de 2,5 KB, 0,4 a 0,7 s), e fica com o Open-Meteo como reserva quando não há foco perto ou o INPE não responde. Motor, calibração e números da aba Confiança não mudam: a tela passa a usar a entrada com que eles foram medidos.
+
 ## Umidade do capim: McArthur contra o déficit de pressão de vapor
 
 Variante C (`--umidade-capim dpv`): a umidade do capim morto pelo déficit de pressão de vapor, na forma exponencial de Resco de Dios e outros (2015), recalibrada do zero. Errou mais que McArthur no teste: erro 0,81 contra 0,65 e 55% dentro do dobro contra 62%. No lavrado, caiu de 60% para 46%. Fica a relação de McArthur.
