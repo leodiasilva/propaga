@@ -1,5 +1,7 @@
 // Régua do tempo: de agora até o horizonte da projeção. Toca sozinha uma vez
 // depois de cada simulação, pode ser arrastada e a barra de espaço toca e pausa.
+// Num incêndio passado, de vários dias, cada dia leva o mesmo tempo de tela e um
+// botão acelera.
 
 import { horaDoRelogio } from './ficha.js'
 
@@ -14,6 +16,18 @@ const rotuloDaProjecao = (t) => {
   const m = Math.floor(t)
   return m > 0 ? `daqui a ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : 'agora'
 }
+
+/**
+ * Quanto dura a reprodução de ponta a ponta quando o ritmo é por dia de fogo:
+ * cada dia leva `msPorDia`, com um mínimo para o incêndio curto não passar correndo.
+ * @param {number} horizonte minutos
+ */
+export const duracaoPeloRitmo = (horizonte, { msPorDia, minimoMs }) => Math.max(minimoMs, (horizonte / 1440) * msPorDia)
+
+/** A velocidade seguinte da lista; da última (ou de uma que não está nela), volta à primeira. */
+export const proximaVelocidade = (atual, velocidades) => velocidades[(velocidades.indexOf(atual) + 1) % velocidades.length]
+
+export const rotuloDaVelocidade = (velocidade) => `${velocidade}×`
 
 // Quem pede menos movimento no sistema não vê nada tocar sozinho; se apertar
 // o play, a animação aparece, porque foi pedida.
@@ -32,7 +46,9 @@ export const prefereMenosMovimento = () =>
  * @param {(t: number) => string} [opcoes.rotulo] texto depois da hora do relógio, para o instante t (minutos)
  * @param {(minutos: number, inicio: number) => string} [opcoes.rotuloDaMarca] texto de uma marca; `inicio` em ms
  * @param {(minutos: number, inicio: number) => string} [opcoes.horaDaMarca] hora do relógio sob a marca; vazio para só o rótulo
- * @param {number} [opcoes.duracaoMs] quanto a reprodução leva de ponta a ponta
+ * @param {number|((horizonte: number) => number)} [opcoes.duracaoMs] quanto a reprodução leva de ponta a ponta,
+ *   na velocidade de 1×; se for função, recebe o horizonte em minutos
+ * @param {number[]} [opcoes.velocidades] com mais de uma, a régua ganha um botão que acelera a reprodução
  * @param {number} [opcoes.passo] passo do controle, em minutos
  */
 export function criarRegua(raiz, aoMudar, opcoes = {}) {
@@ -45,9 +61,13 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
     horaDaMarca = (m, inicioMs) => horaDoRelogio(inicioMs, m),
     duracaoMs = DURACAO_DA_REPRODUCAO_MS,
     passo: passoDoControle = 5,
+    velocidades = [1],
   } = opcoes
+  const comVelocidade = velocidades.length > 1
+  raiz.classList.toggle('com-velocidade', comVelocidade)
   raiz.innerHTML = `
     <button type="button" class="tocar" aria-label="Tocar ${nome}"><span aria-hidden="true"></span></button>
+    ${comVelocidade ? '<button type="button" class="velocidade numero"></button>' : ''}
     <div class="trilho">
       <label class="visualmente-oculto" for="${id}">Instante d${nome.startsWith('a ') ? 'a' : 'o'} ${nome.replace(/^(a|o) /, '')}</label>
       <input id="${id}" type="range" min="0" max="720" step="${passoDoControle}" value="0" />
@@ -58,7 +78,11 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
   const entrada = raiz.querySelector('input')
   const marcas = raiz.querySelector('.marcas')
   const saida = raiz.querySelector('.agora')
+  const botaoDaVelocidade = raiz.querySelector('.velocidade')
 
+  let velocidade = velocidades[0]
+  // a duração de ponta a ponta em 1×; recalculada a cada simulação se depender do horizonte
+  let duracao = typeof duracaoMs === 'function' ? duracaoMs(720) : duracaoMs
   let horizonte = 720
   let inicio = Date.now()
   let quadro = null
@@ -84,7 +108,7 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
   function passo(agora) {
     const dt = agora - ultimo
     ultimo = agora
-    const t = Math.min(horizonte, atual + (horizonte * Math.max(0, dt)) / duracaoMs)
+    const t = Math.min(horizonte, atual + (horizonte * Math.max(0, dt) * velocidade) / duracao)
     mostrar(t)
     if (t >= horizonte) {
       quadro = null
@@ -111,10 +135,24 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
     aoMudar(atual, { tocando: false })
   }
 
+  function atualizarVelocidade() {
+    if (!botaoDaVelocidade) return
+    const seguinte = proximaVelocidade(velocidade, velocidades)
+    botaoDaVelocidade.textContent = rotuloDaVelocidade(velocidade)
+    botaoDaVelocidade.title = seguinte > velocidade ? `Acelerar para ${rotuloDaVelocidade(seguinte)}` : `Voltar para ${rotuloDaVelocidade(seguinte)}`
+    botaoDaVelocidade.setAttribute('aria-label', `Velocidade: ${rotuloDaVelocidade(velocidade)}. ${botaoDaVelocidade.title}`)
+  }
+  atualizarVelocidade()
+
   botao.addEventListener('click', () => {
     movimentoPedido = true
     if (tocando()) pausar()
     else tocar()
+  })
+  botaoDaVelocidade?.addEventListener('click', () => {
+    // muda o ritmo sem parar nem recomeçar: vale a partir do instante em que está
+    velocidade = proximaVelocidade(velocidade, velocidades)
+    atualizarVelocidade()
   })
   entrada.addEventListener('input', () => {
     if (quadro !== null) cancelAnimationFrame(quadro)
@@ -141,6 +179,10 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
       quadro = null
       horizonte = novoHorizonte
       inicio = novoInicio
+      if (typeof duracaoMs === 'function') duracao = duracaoMs(horizonte)
+      // cada incêndio começa devagar; quem quiser acelera
+      velocidade = velocidades[0]
+      atualizarVelocidade()
       entrada.max = String(horizonte)
       marcas.innerHTML = marcasDe(horizonte)
         .map(

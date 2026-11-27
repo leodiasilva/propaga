@@ -23,7 +23,7 @@ import {
 } from './ficha_passado.js'
 import { margensDoMapa } from './enquadro.js'
 import { mensagemDeErro } from './erros.js'
-import { criarRegua } from './regua.js'
+import { criarRegua, duracaoPeloRitmo } from './regua.js'
 
 const ID_DA_ANIMACAO = 'mancha-passada'
 const ID_DA_IMAGEM = 'passado-imagem'
@@ -32,7 +32,11 @@ const CAMADAS = ['passado-cicatriz-fundo', 'passado-cicatriz-borda', 'passado-pe
 const OPACIDADE_SOBRE_A_IMAGEM = 0.55
 const COR_DO_PERIMETRO = '#1f2a2e'
 const COR_DO_ATUAL = '#b3261e'
-const DURACAO_DA_REPRODUCAO_MS = 14000
+// A reprodução anda devagar: cada dia de fogo leva 6 s de tela (com um mínimo de 14 s para o incêndio
+// curto), para dar tempo de ver cada passagem. Antes eram 14 s para o evento inteiro, e num incêndio de
+// três semanas o primeiro dia, o mais ativo, passava em meio segundo. Quem quiser, acelera no botão.
+const RITMO_DA_REPRODUCAO = { msPorDia: 6000, minimoMs: 14000 }
+const VELOCIDADES = [1, 2, 4, 8]
 
 /** Caixa [oeste, sul, leste, norte] das geometrias das observações. */
 function caixaDasObservacoes(observacoes) {
@@ -146,7 +150,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       rotulo: (t) => rotuloDoInstante(ultimo?.inicio ?? 0, t),
       rotuloDaMarca: (minutos, inicio) => rotuloDoDia(inicio, minutos),
       horaDaMarca: () => '',
-      duracaoMs: DURACAO_DA_REPRODUCAO_MS,
+      duracaoMs: (horizonte) => duracaoPeloRitmo(horizonte, RITMO_DA_REPRODUCAO),
+      velocidades: VELOCIDADES,
     },
   )
 

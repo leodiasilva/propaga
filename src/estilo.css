@@ -1680,3 +1680,36 @@ body[data-modo='passado'] #legenda-projecao {
   border-radius: 0;
   background: repeating-linear-gradient(90deg, #fff 0 4px, #1f2a2e 4px 7px);
 }
+
+/* ---------- régua dos incêndios passados: botão que acelera a reprodução ---------- */
+
+.regua.com-velocidade {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.velocidade {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tinta);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.velocidade:hover {
+  border-color: var(--tinta);
+}
+
+@media (max-width: 760px) {
+  .regua.com-velocidade {
+    gap: 8px;
+  }
+
+  .velocidade {
+    height: 44px;
+  }
+}
