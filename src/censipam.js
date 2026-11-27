@@ -78,11 +78,28 @@ async function buscarCamada(camada, caixa) {
   return limpar(await resposta.json())
 }
 
+/** A reserva publicada com o site (public/dados/painel_reserva.json), ou null se não houver ou não servir. */
+async function lerReserva(url) {
+  if (!url) return null
+  try {
+    const resposta = await fetch(url)
+    if (!resposta.ok) return null
+    const reserva = await resposta.json()
+    return reserva?.eventos?.features && reserva.frentes?.features && reserva.alertas?.features && reserva.quando ? reserva : null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Busca eventos, frentes e alertas. Guarda a última resposta no navegador;
  * se o servidor falhar, devolve essa cópia com `doCache: true`.
+ * Com `reserva` (o endereço de um retrato dos fogos publicado junto com o site,
+ * gravado por scripts/censipam/guardar_painel.mjs), quem abre a demo pela
+ * primeira vez com o Censipam fora do ar também vê fogos: entre a cópia do
+ * navegador e a reserva vale a mais nova, e a reserva vem com `daReserva: true`.
  */
-export async function buscarPainel(caixa) {
+export async function buscarPainel(caixa, { reserva = null } = {}) {
   try {
     const [eventos, frentes, alertas] = await Promise.all(
       [CAMADA.EVENTOS, CAMADA.FRENTES, CAMADA.ALERTAS].map((camada) => buscarCamada(camada, caixa)),
@@ -100,6 +117,10 @@ export async function buscarPainel(caixa) {
       copia = JSON.parse(localStorage.getItem(CHAVE_DO_CACHE))
     } catch {
       // cópia ilegível: trata como ausente
+    }
+    const guardada = await lerReserva(reserva)
+    if (guardada && (!copia || Date.parse(guardada.quando) > Date.parse(copia.quando))) {
+      return { ...guardada, doCache: true, daReserva: true }
     }
     if (copia) return { ...copia, doCache: true }
     throw erro

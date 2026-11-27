@@ -49,6 +49,8 @@ export const prefereMenosMovimento = () =>
  * @param {number|((horizonte: number) => number)} [opcoes.duracaoMs] quanto a reprodução leva de ponta a ponta,
  *   na velocidade de 1×; se for função, recebe o horizonte em minutos
  * @param {number[]} [opcoes.velocidades] com mais de uma, a régua ganha um botão que acelera a reprodução
+ * @param {ReturnType<typeof import('./som.js').criarSomDoFogo>} [opcoes.som] o som do fogo; a régua ganha o botão que o liga
+ *   e avisa quando o fogo começa e para de andar
  * @param {number} [opcoes.passo] passo do controle, em minutos
  */
 export function criarRegua(raiz, aoMudar, opcoes = {}) {
@@ -62,12 +64,22 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
     duracaoMs = DURACAO_DA_REPRODUCAO_MS,
     passo: passoDoControle = 5,
     velocidades = [1],
+    som = null,
   } = opcoes
   const comVelocidade = velocidades.length > 1
+  const comSom = Boolean(som?.disponivel)
   raiz.classList.toggle('com-velocidade', comVelocidade)
   raiz.innerHTML = `
     <button type="button" class="tocar" aria-label="Tocar ${nome}"><span aria-hidden="true"></span></button>
     ${comVelocidade ? '<button type="button" class="velocidade numero"></button>' : ''}
+    ${
+      comSom
+        ? `<button type="button" class="som" aria-pressed="false" aria-label="Som do fogo" title="Ligar o som do fogo">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8v4h3l4 3.5v-11L6 8H3z" fill="currentColor" stroke="none"/><path class="ondas" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.2a6.6 6.6 0 0 1 0 9.6"/><path class="mudo" d="M13.5 8l4 4M17.5 8l-4 4"/>
+        </svg></button>`
+        : ''
+    }
     <div class="trilho">
       <label class="visualmente-oculto" for="${id}">Instante d${nome.startsWith('a ') ? 'a' : 'o'} ${nome.replace(/^(a|o) /, '')}</label>
       <input id="${id}" type="range" min="0" max="720" step="${passoDoControle}" value="0" />
@@ -79,6 +91,7 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
   const marcas = raiz.querySelector('.marcas')
   const saida = raiz.querySelector('.agora')
   const botaoDaVelocidade = raiz.querySelector('.velocidade')
+  const botaoDoSom = raiz.querySelector('.som')
 
   let velocidade = velocidades[0]
   // a duração de ponta a ponta em 1×; recalculada a cada simulação se depender do horizonte
@@ -101,6 +114,8 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
   }
 
   function atualizarBotao() {
+    // o som só sai enquanto o fogo anda nesta régua
+    if (!raiz.hidden) som?.definirTocando(tocando())
     botao.classList.toggle('pausar', tocando())
     botao.setAttribute('aria-label', `${tocando() ? 'Pausar' : 'Tocar'} ${nome}`)
   }
@@ -149,6 +164,16 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
     if (tocando()) pausar()
     else tocar()
   })
+  function mostrarSom(ligado) {
+    if (!botaoDoSom) return
+    botaoDoSom.setAttribute('aria-pressed', String(ligado))
+    botaoDoSom.title = ligado ? 'Desligar o som do fogo' : 'Ligar o som do fogo'
+  }
+  botaoDoSom?.addEventListener('click', () => {
+    som.alternar()
+    som.definirTocando(!raiz.hidden && tocando())
+  })
+  som?.assinar(mostrarSom)
   botaoDaVelocidade?.addEventListener('click', () => {
     // muda o ritmo sem parar nem recomeçar: vale a partir do instante em que está
     velocidade = proximaVelocidade(velocidade, velocidades)
@@ -203,6 +228,7 @@ export function criarRegua(raiz, aoMudar, opcoes = {}) {
     esconder() {
       if (quadro !== null) cancelAnimationFrame(quadro)
       quadro = null
+      if (!raiz.hidden) som?.definirTocando(false)
       raiz.hidden = true
     },
   }

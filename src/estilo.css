@@ -1983,3 +1983,114 @@ body[data-modo='passado'] #convite-do-mapa {
     height: 22px;
   }
 }
+
+/* ---------- régua em linha: tocar, acelerar, som, trilho e relógio ---------- */
+
+.regua,
+.regua.com-velocidade {
+  display: flex;
+  align-items: center;
+}
+
+.regua[hidden] {
+  display: none;
+}
+
+.regua .trilho {
+  flex: 1;
+  min-width: 0;
+}
+
+.regua .tocar,
+.regua .velocidade,
+.regua .som,
+.regua .agora {
+  flex: none;
+}
+
+.som {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.som:hover {
+  border-color: var(--tinta);
+}
+
+.som[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--superficie);
+}
+
+/* desligado: o alto-falante com um x; ligado: com as ondas */
+.som[aria-pressed='false'] .ondas,
+.som[aria-pressed='true'] .mudo {
+  display: none;
+}
+
+/* ---------- "Copiar aviso", ao lado de "Todos os fogos" ---------- */
+
+.origem-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.origem-acoes .voltar {
+  margin-bottom: 0;
+}
+
+.copiar-aviso {
+  padding: 4px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.copiar-aviso:hover:not(:disabled) {
+  border-color: var(--tinta);
+}
+
+.copiar-aviso:disabled {
+  color: var(--suave);
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (max-width: 760px) {
+  .som,
+  .copiar-aviso {
+    min-height: 44px;
+  }
+
+  .som {
+    width: 44px;
+  }
+}
+
+/* celular: a régua é estreita demais para mais um botão, e o topo, para o logo; o som fica para a tela grande */
+@media (max-width: 760px) {
+  .regua .som {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .marca img {
+    display: none;
+  }
+}

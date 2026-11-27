@@ -17,6 +17,12 @@ Os comandos abaixo são do Git Bash, na pasta do projeto. Troque `USUARIO` pelo 
 git ls-files | grep -E '^dados/|rotular_combate|^MAPBIOMAS-EXPORT/|\.env'
 ```
 
+- [ ] Retrato dos fogos gravado de novo, para a reserva ser a mais nova possível, e incluído no último commit:
+
+```bash
+node scripts/censipam/guardar_painel.mjs
+```
+
 - [ ] Testes e build passando:
 
 ```bash
@@ -171,7 +177,8 @@ Em **janela anônima**, num navegador sem extensões:
 - [ ] Clicar num ponto do lavrado e noutro na borda da mata dá resultados diferentes.
 - [ ] As abas Projeção, No caminho e Confiança abrem, sem barra de rolagem num notebook; "Como funciona" abre e fecha.
 - [ ] A lista "Fogos de agora" aparece com o lugar de cada fogo; um clique simula; "Todos os fogos" volta, e o botão de casa do mapa mostra Roraima inteira.
-- [ ] O relevo sombreado e as vicinais aparecem; o logo aparece no topo e na aba do navegador.
+- [ ] O relevo sombreado e as vicinais aparecem, só dentro de Roraima; o logo aparece no topo e na aba do navegador.
+- [ ] "Copiar aviso" copia o resumo do fogo aberto; o alto-falante da régua liga e desliga o som.
 - [ ] Em Incêndios passados, o evento 6497033 abre com a imagem de satélite por baixo; o play toca devagar e o botão acelera.
 - [ ] A camada "Focos de calor (INPE)" liga e mostra os focos.
 - [ ] Console (F12) sem erro e aba de rede sem 404.

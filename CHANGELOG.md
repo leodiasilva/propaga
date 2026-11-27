@@ -2,6 +2,12 @@
 
 ## 26/11/2026
 
+- Reserva para o Censipam fora do ar: a demo passa a levar um retrato dos fogos (`public/dados/painel_reserva.json`, gravado por `scripts/censipam/guardar_painel.mjs`; 160 eventos de 26/11, 835 KB). Quem abre pela primeira vez com o serviço fora do ar via o mapa vazio; agora vê os fogos do retrato, e o topo diz "Censipam fora do ar: fogos guardados em" e a data. Entre a cópia do navegador e o retrato vale o mais novo, e a idade de cada detecção passa a contar desde o instante da cópia. O retrato deve ser gravado de novo antes de cada envio (está no roteiro de publicação).
+- "Copiar aviso": um botão na ficha do fogo copia o resumo em texto (lugar, avanço em 3 h, alcance em 6 e 12 h, pior caso, o que está no caminho pela hora mais cedo, pessoas, vento e a ressalva de segurança). No celular, abre o compartilhamento do aparelho.
+- Só Roraima no mapa (pedido do autor): uma máscara cobre tudo o que fica fora do contorno do estado, os eventos, alertas e fogos pequenos são filtrados pelo contorno (31 ativos e 71 em observação, em vez de 39 e 121 da caixa inteira), o clique só simula dentro do estado e o enquadramento inicial segue os limites do estado.
+- Som do fogo (pedido do autor): ronco e estalos gerados pelo navegador, sem arquivo de áudio, só enquanto o fogo anda na régua. Começa desligado; liga-se no alto-falante da régua, na projeção e nos incêndios passados. No celular o botão não aparece: a régua é estreita demais para ele.
+- README com três capturas da tela (fogos de agora, projeção e incêndio passado sobre a imagem de satélite), em `docs/imagens/`.
+- Tempo de abertura num navegador novo, sem cache, na versão de build: lista em 1,0 s e primeira projeção em 2,2 s.
 - Logo: a grade de células do simulador (ignição escura e o alcance em 3, 6 e 12 horas, alongado pelo vento), escolhida pelo autor entre quatro propostas. Está no topo da tela, no ícone da aba e no README (`public/logo.svg` e `public/favicon.svg`).
 - Dados novos do Censipam: novembro de 2026 baixado de novo (3.739 passagens) e catálogo dos incêndios passados regenerado, com 5.727 eventos até 26/11 (eram 5.651). O motor e a calibração seguem congelados.
 - Crédito do relevo sombreado conferido na página de atribuição do Terrain Tiles: a tela, o README e `docs/dados/fontes.md` citam o Mapzen e as fontes da região (SRTM e GMTED2010, do USGS, e ETOPO1, da NOAA).

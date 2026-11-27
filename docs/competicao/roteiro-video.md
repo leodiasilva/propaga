@@ -38,6 +38,8 @@ Não dito, mas pronto para pergunta do júri: em 13% dos casos de até 3 h o pro
 - [ ] Um evento ativo real escolhido no dia, com algo no caminho do fogo
 - [ ] Um ponto de lavrado e um de borda de mata escolhidos e anotados (coordenadas)
 - [ ] O botão de acelerar e a caixa da imagem de satélite ensaiados no evento 6497033
+- [ ] Som do fogo ligado no alto-falante da régua antes de gravar (ele começa desligado), com o volume conferido contra a narração
+- [ ] "Copiar aviso" mostrado em 1:30 a 1:55, colando o texto num aplicativo de mensagem
 - [ ] Um evento da vitrine dos Incêndios passados escolhido (um dos 12 com cicatriz e imagem de satélite; o 6497033, de 5.320 ha e de 2026, abre em 4 s e é o melhor para gravar)
 - [ ] Animações do Windows ligadas (Configurações, Acessibilidade, Efeitos visuais, Efeitos de animação): com elas desligadas, o navegador pede movimento reduzido e a projeção não anima
 - [ ] Demo pública aberta numa janela anônima, sem erro no console

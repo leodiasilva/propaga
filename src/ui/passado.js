@@ -74,7 +74,7 @@ function caixaDasObservacoes(observacoes) {
 /** A folha do celular leva 250 ms para descer (estilo.css); o mapa só tem o tamanho final depois disso. */
 const ESPERA_DA_FOLHA_MS = 300
 
-export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento, aoEsconderEvento, aoVoltar, lugarDe }) {
+export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento, aoEsconderEvento, aoVoltar, lugarDe, som = null }) {
   const $ = (id) => document.getElementById(id)
   const el = {
     botaoProjecao: $('modo-projecao'),
@@ -153,6 +153,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       horaDaMarca: () => '',
       duracaoMs: (horizonte) => duracaoPeloRitmo(horizonte, RITMO_DA_REPRODUCAO),
       velocidades: VELOCIDADES,
+      som,
     },
   )
 

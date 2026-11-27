@@ -1,7 +1,7 @@
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './estilo.css'
-import { CAIXA_RORAIMA, dentroDaCaixa } from './regiao.js'
+import { CAIXA_RORAIMA, criarDentroDoEstado, dentroDaCaixa, mascaraForaDoEstado, soDentroDoEstado } from './regiao.js'
 import { janelaEmTornoDe } from './grade.js'
 import { carregarJanela } from './combustivel.js'
 import { carregarAltitude } from './relevo.js'
@@ -33,6 +33,8 @@ import {
 } from './validacao.js'
 import { FUSO, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, textoDaCabeca } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
+import { criarSomDoFogo } from './ui/som.js'
+import { textoDoAviso } from './ui/aviso_texto.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
 import { margensDoMapa } from './ui/enquadro.js'
@@ -57,6 +59,8 @@ const BASE_COMBUSTIVEL = `${import.meta.env.BASE_URL}dados/combustivel/`
 const BASE_TERRITORIO = `${import.meta.env.BASE_URL}dados/territorio/`
 const BASE_INFRAESTRUTURA = `${import.meta.env.BASE_URL}dados/infraestrutura/`
 const BASE_RELEVO = `${import.meta.env.BASE_URL}dados/relevo/`
+// o retrato dos fogos publicado com o site, para quando o Censipam não responde (scripts/censipam/guardar_painel.mjs)
+const RESERVA_DO_PAINEL = `${import.meta.env.BASE_URL}dados/painel_reserva.json`
 const CURA_DO_CAPIM = 95 // % de capim seco; estação seca
 
 /** `fetch` com tempo-limite: um servidor que não responde não deixa a tela esperando para sempre. */
@@ -83,6 +87,7 @@ const NOME_DA_CLASSE = {
 }
 
 const $ = (id) => document.getElementById(id)
+const NOVA_LINHA = String.fromCharCode(10)
 const el = {
   modo: $('modo'),
   manual: $('manual'),
@@ -118,6 +123,7 @@ const el = {
   origem: $('origem'),
   origemTexto: $('origem-texto'),
   voltar: $('voltar'),
+  copiarAviso: $('copiar-aviso'),
   entendaFogo: $('entenda-fogo'),
   entendaTempo: $('entenda-tempo'),
   legendaVisao: $('legenda-visao'),
@@ -201,10 +207,13 @@ const mapa = new maplibregl.Map({
 })
 
 /** Enquadra Roraima inteira, mas só quando o mapa tem tamanho: com o painel oculto ou ainda sem layout, o MapLibre avisa e não enquadra. */
+// os limites do próprio estado, quando o contorno carrega; até lá, a caixa com folga
+let limitesDoEstado = null
 function enquadrarRoraima(duracao = 0) {
   const { clientWidth, clientHeight } = mapa.getContainer()
   if (clientWidth < 100 || clientHeight < 100) return
-  mapa.fitBounds([[oeste, sul], [leste, norte]], { padding: 24, duration: duracao })
+  const [o, s, l, n] = limitesDoEstado ?? [oeste, sul, leste, norte]
+  mapa.fitBounds([[o, s], [l, n]], { padding: margensDoMapa(mapa, { top: 36, bottom: 64, left: 36, right: 36 }), duration: duracao })
 }
 // 'load' só chega quando todos os blocos do mapa-base carregaram: se a pessoa já abriu um fogo
 // (pela lista, que aparece antes), o mapa não pode voltar para Roraima inteira por baixo dela
@@ -239,6 +248,8 @@ let meta = null
 // grade de altitude; sem ela o terreno é tratado como plano
 let metaRelevo = null
 let painel = null
+// o teste "cai dentro de Roraima?", pelo contorno do estado; null até o contorno carregar (aí vale a caixa)
+let dentroDoEstado = null
 // terras indígenas, unidades de conservação, localidades e rodovias; escolas,
 // unidades de saúde e linhas de transmissão
 const territorio = {
@@ -401,8 +412,11 @@ function prepararOrigem() {
     const ponto = centroDasGeometrias(geometrias)
     // o mesmo centro que a lista de fogos usa, para a distância ser a mesma nos dois lugares
     const lugar = textoDoLugar(lugarMaisProximo(centroDasGeometrias([origem.geometria]), territorio.localidades))
-    const visto = textoDoTempo(Date.now() - (horas ?? NaN) * 3600_000, Date.now())
-    const ignicao = horas === null ? 'sem frente registrada' : recentes ? `última detecção ${visto}` : `sem detecção ${visto}`
+    // com cópia guardada, a idade da detecção conta desde o instante em que a cópia foi tirada
+    const idadeDaCopiaH = painel.doCache ? Math.max(0, (Date.now() - Date.parse(painel.quando)) / 3600_000) : 0
+    const horasAteAgora = horas === null ? null : horas + idadeDaCopiaH
+    const visto = textoDoTempo(Date.now() - (horasAteAgora ?? NaN) * 3600_000, Date.now())
+    const ignicao = horas === null ? 'sem frente registrada' : recentes && horasAteAgora <= 24 ? `última detecção ${visto}` : `sem detecção ${visto}`
     const duracao = p.persistencia_dias >= 2 ? `em ${inteiro.format(p.persistencia_dias)} dias` : p.persistencia_dias >= 1 ? 'em 1 dia' : 'em menos de 1 dia'
     return {
       geometrias,
@@ -475,6 +489,15 @@ function parteDeMata(chegada, classes) {
   return total > 0 ? mata / total : 0
 }
 
+// o que a projeção na tela diz, para o botão "Copiar aviso" (src/ui/aviso_texto.js)
+let dadosDoAviso = null
+
+function guardarAviso({ areas, piorCasoHa, impacto, climas, inicio }) {
+  const [titulo = '', detalhe = ''] = el.origemTexto.innerText.split(NOVA_LINHA).map((linha) => linha.trim()).filter(Boolean)
+  dadosDoAviso = { titulo, detalhe, inicio, areas, piorCasoHa, itens: impacto.itens, pessoas: impacto.pessoas, clima: climas[0] ?? null }
+  el.copiarAviso.disabled = false
+}
+
 function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa, piorCasoMataPct, inicio }) {
   // a maior taxa da cabeça ao longo da previsão
   const cabeca = Math.max(...climas.map((c) => comportamento(classe, c, calibracao.ajustes).cabeca))
@@ -492,6 +515,7 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
     })
     el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
     el.entendaFogo.innerHTML = ''
+    guardarAviso({ areas: null, piorCasoHa, impacto, climas, inicio })
     return
   }
   const jaQueimando = areaQueimadaHa(chegada, 0, celula)
@@ -506,6 +530,7 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   const opcoesDasFaixas = { mataPct: preso ? 0 : piorCasoMataPct, razaoLonga }
   el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { ...opcoesDasFaixas, notas: false })}${preso ? cabecaDoFogo : ''}`
   el.entendaFogo.innerHTML = `${preso ? '' : cabecaDoFogo}${htmlNotasDasFaixas(piorCasoHa, opcoesDasFaixas)}`
+  guardarAviso({ areas, piorCasoHa, impacto, climas, inicio })
 }
 
 /** Acende na lista e no mapa o que o fogo já alcançou no instante t. */
@@ -545,10 +570,16 @@ function simularCenarios(grade, climas, ignicao) {
 
 const antesDaMancha = () => (mapa.getLayer('roraima-contorno') ? 'roraima-contorno' : undefined)
 const animacao = criarAnimacao(mapa, antesDaMancha)
-const regua = criarRegua(el.regua, (t, opcoes) => {
-  animacao.irPara(t, opcoes)
-  acenderAlcancados(t)
-})
+// o som do fogo, gerado no navegador e desligado até a pessoa ligar no botão da régua (src/ui/som.js)
+const som = criarSomDoFogo()
+const regua = criarRegua(
+  el.regua,
+  (t, opcoes) => {
+    animacao.irPara(t, opcoes)
+    acenderAlcancados(t)
+  },
+  { som },
+)
 
 // o modo "Incêndios passados" tem a própria animação, régua e painel (src/ui/passado.js);
 // ao abri-lo, a projeção sai de cena
@@ -556,6 +587,7 @@ const passado = criarModoPassado({
   mapa,
   antesDe: antesDaMancha,
   dadosDoMapa: () => ({ meta, metaRelevo }),
+  som,
   bases: { combustivel: BASE_COMBUSTIVEL, relevo: BASE_RELEVO },
   ajustes: calibracao.ajustes,
   aoVoltar: () => {
@@ -631,6 +663,29 @@ function voltarAoInicio() {
   enquadrarRoraima(600)
 }
 el.voltar.addEventListener('click', voltarAoInicio)
+
+// "Copiar aviso": o resumo do fogo aberto em texto, para mandar por mensagem. No celular abre o
+// compartilhamento do aparelho; no computador vai para a área de transferência.
+let voltaDoRotulo = null
+function dizerNoBotao(texto) {
+  el.copiarAviso.textContent = texto
+  clearTimeout(voltaDoRotulo)
+  voltaDoRotulo = setTimeout(() => (el.copiarAviso.textContent = 'Copiar aviso'), 2500)
+}
+el.copiarAviso.addEventListener('click', async () => {
+  if (!dadosDoAviso) return
+  const texto = textoDoAviso(dadosDoAviso)
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text: texto })
+    else {
+      await navigator.clipboard.writeText(texto)
+      dizerNoBotao('Copiado')
+    }
+  } catch (erro) {
+    // quem fecha o compartilhamento do celular não precisa de aviso; o resto, sim
+    if (erro?.name !== 'AbortError') dizerNoBotao('Não deu para copiar')
+  }
+})
 
 /** Aviso curto na ficha inicial (clique fora de Roraima, dado que não carregou). */
 function avisarNoInicio(texto) {
@@ -724,6 +779,8 @@ async function simularOrigemSemProtecao() {
   imagem.atualizar()
   el.origemTexto.innerHTML = texto
   el.ficha.scrollTop = 0
+  dadosDoAviso = null
+  el.copiarAviso.disabled = true // até a projeção terminar
   mostrarFicha(true)
   el.destaque.innerHTML = '<p class="destaque-rotulo">Calculando para onde o fogo vai…</p>'
 
@@ -850,6 +907,9 @@ function enquadrar(chegada, piorCaso, { nx, ny }, cantos) {
 
 const visibilidade = (caixa) => (caixa.checked ? 'visible' : 'none')
 
+/** A camada sob a qual entra o contexto do mapa (territórios, estradas, população): abaixo da máscara que recorta o estado. */
+const abaixoDaMascara = () => (mapa.getLayer('fora-do-estado') ? 'fora-do-estado' : mapa.getLayer('mancha') ? 'mancha' : 'roraima-contorno')
+
 /** Mostra ou tira do mapa os fogos de agora (eventos, alertas, fogos pequenos e focos), respeitando as caixas das camadas. */
 function mostrarFogosDeAgora(visivel) {
   const grupos = [
@@ -870,7 +930,16 @@ function mostrarFogosDeAgora(visivel) {
 /** Eventos de fogo, frentes e alertas do Painel do Fogo do Censipam. */
 async function carregarPainel() {
   try {
-    painel = await buscarPainel(CAIXA_RORAIMA)
+    painel = await buscarPainel(CAIXA_RORAIMA, { reserva: RESERVA_DO_PAINEL })
+    // só o que está dentro de Roraima: os eventos e os alertas pelo centro, e as frentes dos eventos que ficaram
+    const eventosDoEstado = soDentroDoEstado(painel.eventos, dentroDoEstado)
+    const ids = new Set(eventosDoEstado.features.map((f) => f.properties.id_evento))
+    painel = {
+      ...painel,
+      eventos: eventosDoEstado,
+      frentes: dentroDoEstado ? { ...painel.frentes, features: painel.frentes.features.filter((f) => ids.has(f.properties.id_evento)) } : painel.frentes,
+      alertas: soDentroDoEstado(painel.alertas, dentroDoEstado),
+    }
   } catch {
     el.eventosInfo.textContent = 'Não foi possível carregar os eventos de fogo do Censipam agora.'
     el.listaDeFogos.innerHTML = '<li class="vazio">Não foi possível carregar os fogos do Censipam agora. Clique num ponto do mapa para simular um fogo ali.</li>'
@@ -955,7 +1024,7 @@ async function carregarPainel() {
   const quando = horaLocal(painel.quando, painel.doCache ? DIA_E_HORA : SO_HORA)
   const alertas = painel.alertas.features.length
   situacaoBase = painel.doCache
-    ? `Censipam fora do ar: eventos de ${quando}`
+    ? `Censipam fora do ar: fogos ${painel.daReserva ? 'guardados em' : 'de'} ${quando}`
     : `${ativos} ${ativos === 1 ? 'ativo' : 'ativos'} · ${eventos.length - ativos} em observação${alertas > 0 ? ` · ${pluralizar(alertas, 'alerta', 'alertas')}` : ''}`
   definirSituacao(situacaoBase, `${ativos} eventos de fogo ativos, ${eventos.length - ativos} em observação e ${pluralizar(alertas, 'alerta', 'alertas')} de possível novo evento (Painel do Fogo, Censipam, às ${quando})`)
 }
@@ -991,6 +1060,7 @@ async function carregarFogosPequenos() {
       celulasUrbanas: celulasUrbanasDe({ celulas: populacao ?? [] }),
       visivel: el.fogosPequenos.checked,
       comSozinhos: el.fogosSozinhos.checked,
+      dentro: dentroDoEstado,
     })
     el.fogosInfo.textContent = textoDaCamada(resumo)
     if (painel && !painel.doCache) definirSituacao(`${situacaoBase} · ${resumo.total} fogos pequenos`, el.eventosInfo.title)
@@ -1067,7 +1137,7 @@ function escolherOrigem(evento) {
     return { tipo: 'foco', propriedades: noFoco.properties, ponto: { lon, lat } }
   }
   const { lng, lat } = evento.lngLat
-  if (!dentroDaCaixa(lng, lat)) return null
+  if (!(dentroDoEstado ? dentroDoEstado(lng, lat) : dentroDaCaixa(lng, lat))) return null
   return { tipo: 'ponto', ponto: { lon: lng, lat } }
 }
 
@@ -1092,7 +1162,7 @@ async function carregarTerritorio() {
   )
   atualizarListaDeFogos() // agora com a localidade mais próxima de cada fogo
   const visivel = visibilidade(el.territorios)
-  const antesDe = mapa.getLayer('mancha') ? 'mancha' : 'roraima-contorno'
+  const antesDe = abaixoDaMascara()
   if (mapa.getSource('territorio-terras_indigenas')) {
     mapa.addLayer(
       {
@@ -1184,7 +1254,7 @@ async function carregarInfraestrutura() {
       }
     })(),
   ])
-  const antesDe = mapa.getLayer('mancha') ? 'mancha' : 'roraima-contorno'
+  const antesDe = abaixoDaMascara()
   if (mapa.getSource('populacao')) {
     mapa.addLayer(
       {
@@ -1244,17 +1314,33 @@ function realcarMapaBase() {
 
 // 'style.load' chega antes de 'load', que espera todos os blocos do mapa-base
 mapa.once('style.load', async () => {
-  mapa.addSource('roraima', {
-    type: 'geojson',
-    data: `${import.meta.env.BASE_URL}dados/roraima.geojson`,
-    attribution: 'Limite estadual: IBGE',
-  })
+  // o contorno do estado vem primeiro: ele recorta tudo o que o mapa mostra
+  const endereco = `${import.meta.env.BASE_URL}dados/roraima.geojson`
+  const limite = await buscarComLimite(endereco)
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+  dentroDoEstado = criarDentroDoEstado(limite)
+  if (limite) {
+    const pontos = limite.features.flatMap((f) => f.geometry.coordinates.flat(f.geometry.type === 'MultiPolygon' ? 2 : 1))
+    const lons = pontos.map(([lon]) => lon)
+    const lats = pontos.map(([, lat]) => lat)
+    limitesDoEstado = [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
+    if (!origem && !passado.ativo) enquadrarRoraima()
+  }
+  mapa.addSource('roraima', { type: 'geojson', data: limite ?? endereco, attribution: 'Limite estadual: IBGE' })
   mapa.addLayer({
     id: 'roraima-contorno',
     type: 'line',
     source: 'roraima',
-    paint: { 'line-color': COR.tinta, 'line-width': 1.4, 'line-opacity': 0.7 },
+    paint: { 'line-color': COR.tinta, 'line-width': 1.6, 'line-opacity': 0.8 },
   })
+  // Tudo o que fica fora de Roraima é coberto pela cor do papel: o uso do solo, o relevo, as estradas e o
+  // mapa-base só aparecem dentro do estado. A máscara fica abaixo do contorno e do fogo simulado.
+  const mascara = mascaraForaDoEstado(limite)
+  if (mascara) {
+    mapa.addSource('fora-do-estado', { type: 'geojson', data: mascara })
+    mapa.addLayer({ id: 'fora-do-estado', type: 'fill', source: 'fora-do-estado', paint: { 'fill-color': '#eef1ef', 'fill-antialias': false } }, 'roraima-contorno')
+  }
   // o que o fogo já alcançou durante a reprodução: um anel de brasa
   mapa.addSource('alcancados', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   mapa.addLayer({

@@ -11,6 +11,12 @@ Simulador de propagação de incêndios florestais que roda inteiro no navegador
 | **Demo** | *a publicar* |
 | **Vídeo (3 min)** | *a publicar* |
 
+| Fogos de agora | Projeção de 3, 6 e 12 horas | Incêndio passado sobre a imagem de satélite |
+|---|---|---|
+| ![Tela inicial: Roraima com os fogos de agora e a lista com o lugar de cada um](docs/imagens/tela-inicial.jpg) | ![Projeção de um incêndio ativo, com o cenário provável, o pior caso e o primeiro item no caminho](docs/imagens/projecao.jpg) | ![Incêndio de 5.320 ha de fevereiro de 2026: a simulação por cima da imagem do Sentinel-2 de depois do fogo](docs/imagens/incendio-passado.jpg) |
+
+Capturas da tela em 26/11/2026, com os fogos reais daquela noite.
+
 ## A ideia, em um minuto
 
 Quando um incêndio começa em Roraima, quem coordena a resposta tem uma pergunta só: **para onde o fogo vai, e o que ele alcança primeiro?** Os mapas que existem hoje mostram onde o fogo **está**, pelos focos de calor que os satélites detectam. Não conhecemos um que mostre, para Roraima, onde ele **vai estar** daqui a algumas horas.
@@ -40,7 +46,8 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 - **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula um fogo começando ali.
 - **Projeta 3, 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares. Depois de 3 horas, a tela marca o resultado como alcance possível, não previsão.
 - **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário provável e marca com listras o que só o pior caso alcança.
-- **Anima o avanço:** uma régua do tempo faz o fogo andar pelo mapa, de agora até 12 horas.
+- **Anima o avanço:** uma régua do tempo faz o fogo andar pelo mapa, de agora até 12 horas. Um botão liga o som do fogo queimando, gerado pelo próprio navegador; ele começa desligado.
+- **Copia o aviso:** um botão resume o fogo aberto em texto (onde está, quanto avança, o que alcança primeiro e a hora mais cedo), para mandar por mensagem a quem precisa ser avisado. No celular, abre o compartilhamento do aparelho.
 - **Lista quem está no caminho,** pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. A chegada vem como uma janela entre o pior caso e o provável. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
 
 **Incêndios passados**
@@ -50,7 +57,8 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 **Confiança**
 
 - **Diz quanto confiar:** a aba Confiança abre com três números (o acerto até 3 horas, quanto o pior caso alcançou e o exagero de 6 a 12 horas) e o que o modelo não vê. O detalhe do teste fica a um clique.
-- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez não tem cópia: com o Censipam fora do ar, os eventos ao vivo não aparecem, mas a simulação num ponto clicado e os casos de destaque dos incêndios passados seguem funcionando.
+- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez, sem cópia, vê os fogos de um retrato guardado no próprio site, com a data à vista. A simulação num ponto clicado e os casos de destaque dos incêndios passados também seguem funcionando.
+- **Mostra só Roraima:** o uso do solo, o relevo, as estradas e os fogos aparecem recortados pelo contorno do estado.
 
 ## Os dois regimes de fogo
 

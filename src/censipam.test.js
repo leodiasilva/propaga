@@ -100,6 +100,47 @@ describe('tempo-limite do Censipam', () => {
     await expect(promessa).rejects.toMatchObject({ name: 'TimeoutError' })
   })
 
+  describe('reserva publicada com o site', () => {
+    const RESERVA = { eventos: vazio, frentes: vazio, alertas: vazio, quando: '2026-11-26T22:00:00.000Z' }
+    /** O Censipam não responde; o arquivo da reserva responde na hora. */
+    const soAReserva = (corpo, ok = true) => (url, opcoes) =>
+      String(url).includes('painel_reserva.json') ? Promise.resolve(ok ? Response.json(corpo) : new Response('', { status: 404 })) : semResposta(url, opcoes)
+
+    it('sem resposta e sem cópia no navegador, vale a reserva, marcada como tal', async () => {
+      vi.stubGlobal('fetch', vi.fn(soAReserva(RESERVA)))
+      vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })
+      const promessa = buscarPainel(CAIXA, { reserva: '/dados/painel_reserva.json' })
+      estourar()
+      expect(await promessa).toEqual({ ...RESERVA, doCache: true, daReserva: true })
+    })
+
+    it('entre a cópia do navegador e a reserva, vale a mais nova', async () => {
+      vi.stubGlobal('fetch', vi.fn(soAReserva(RESERVA)))
+      const maisNova = { ...COPIA, quando: '2026-11-28T12:00:00.000Z' }
+      vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(maisNova), setItem() {} })
+      let promessa = buscarPainel(CAIXA, { reserva: '/dados/painel_reserva.json' })
+      estourar()
+      expect(await promessa).toEqual({ ...maisNova, doCache: true })
+      // a cópia de 22/11 é mais velha que a reserva de 26/11
+      vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(COPIA), setItem() {} })
+      promessa = buscarPainel(CAIXA, { reserva: '/dados/painel_reserva.json' })
+      estourar()
+      expect(await promessa).toMatchObject({ quando: RESERVA.quando, daReserva: true })
+    })
+
+    it('reserva ausente ou fora do formato não serve: o erro chega a quem chamou', async () => {
+      vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })
+      vi.stubGlobal('fetch', vi.fn(soAReserva(null, false)))
+      let promessa = buscarPainel(CAIXA, { reserva: '/dados/painel_reserva.json' })
+      estourar()
+      await expect(promessa).rejects.toMatchObject({ name: 'TimeoutError' })
+      vi.stubGlobal('fetch', vi.fn(soAReserva({ coisa: 1 })))
+      promessa = buscarPainel(CAIXA, { reserva: '/dados/painel_reserva.json' })
+      estourar()
+      await expect(promessa).rejects.toMatchObject({ name: 'TimeoutError' })
+    })
+  })
+
   it('com a rede funcionando, devolve as três camadas e guarda a cópia', async () => {
     const guardar = vi.fn()
     vi.stubGlobal('fetch', vi.fn(async () => Response.json(vazio)))

@@ -54,8 +54,10 @@ export function criarCamadaDeFogos({ mapa }) {
 
   return {
     /** Busca as detecções, tira as que são de evento e desenha o resto. Devolve a contagem. */
-    async carregar({ eventos, celulasUrbanas, visivel = true, comSozinhos = true }) {
-      const focos = await buscarDeteccoes(CAIXA_RORAIMA)
+    async carregar({ eventos, celulasUrbanas, visivel = true, comSozinhos = true, dentro = null }) {
+      // `dentro(lon, lat)`: só as detecções de dentro do estado; sem ele, valem todas as da caixa
+      const todos = await buscarDeteccoes(CAIXA_RORAIMA)
+      const focos = dentro ? todos.filter((foco) => dentro(foco.lon, foco.lat)) : todos
       fogos = fogosPequenos(focos, eventos, { celulasUrbanas })
       porId = new Map(fogos.map((f) => [f.id, f]))
       const dados = fogosParaGeoJSON(fogos)

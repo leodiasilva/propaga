@@ -136,6 +136,13 @@ O autor usou a tela como um jurado usaria e se perdeu em dois pontos: demorou pa
 - **"E se pegar fogo aqui?"** fica em cima do mapa na tela inicial: simular num ponto qualquer é o que mais mostra o motor, e estava escondido numa linha.
 - **O mapa mostra o terreno:** relevo sombreado e as vicinais por cima do uso do solo, em traço escuro sobre fundo claro (nada de vermelho ou laranja, que continuam só do fogo).
 
+## Recorte, aviso e som (26/11)
+
+- **Só Roraima no mapa.** Tudo o que fica fora do contorno do estado é coberto pela cor do papel: o estado aparece como uma ilha, sem o quadrado do uso do solo nem fogos dos vizinhos. O enquadramento inicial segue os limites do estado, e não mais a caixa com folga.
+- **"Copiar aviso"** fica na linha de "Todos os fogos", sem ocupar altura: resume o fogo aberto em texto para mandar por mensagem. O texto leva a mesma ressalva de segurança da tela.
+- **Som do fogo,** pedido pelo autor: um ronco e estalos gerados pelo navegador, só enquanto o fogo anda. Começa desligado (navegador nenhum toca som sem um clique, e quem abre a demo numa sala não espera barulho); liga-se no alto-falante da régua.
+- **Reserva:** com o Censipam fora do ar, o topo diz "fogos guardados em" e a data; a tela nunca abre vazia.
+
 ## Logo (26/11)
 
 Escolhido pelo autor entre quatro propostas: **a grade de células**. É o próprio simulador desenhado: a célula escura é a ignição, e as células em brasa, chama e âmbar são o alcance em 3, 6 e 12 horas, alongado pelo vento. Usa só as cores do fogo da paleta, sobre fundo claro. Arquivos: `public/logo.svg` (topo da tela e README) e `public/favicon.svg` (aba do navegador, com fundo claro para aparecer também em aba escura).
