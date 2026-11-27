@@ -136,6 +136,10 @@ O autor usou a tela como um jurado usaria e se perdeu em dois pontos: demorou pa
 - **"E se pegar fogo aqui?"** fica em cima do mapa na tela inicial: simular num ponto qualquer é o que mais mostra o motor, e estava escondido numa linha.
 - **O mapa mostra o terreno:** relevo sombreado e as vicinais por cima do uso do solo, em traço escuro sobre fundo claro (nada de vermelho ou laranja, que continuam só do fogo).
 
+## Logo (26/11)
+
+Escolhido pelo autor entre quatro propostas: **a grade de células**. É o próprio simulador desenhado: a célula escura é a ignição, e as células em brasa, chama e âmbar são o alcance em 3, 6 e 12 horas, alongado pelo vento. Usa só as cores do fogo da paleta, sobre fundo claro. Arquivos: `public/logo.svg` (topo da tela e README) e `public/favicon.svg` (aba do navegador, com fundo claro para aparecer também em aba escura).
+
 ## Etapas
 
 | Quando | O quê |

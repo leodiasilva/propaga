@@ -41,7 +41,7 @@ Esses 8 são a vitrine, mesmo que a medida de reconstituição de algum deles sa
 
 ## Os maiores de 2026 (26/11/2026)
 
-A triagem acima sorteou eventos de 300 a 3.000 ha. A pedido do autor, para a vitrine mostrar incêndios grandes do ano, `scripts/reconstituicao/montar_maiores.py` tomou os **dez maiores eventos de 2026 do catálogo** que ainda não estavam na vitrine, na ordem da área, e aplicou a mesma regra de aceite, sem mudar nenhum limiar. A escolha foi pelo tamanho, antes de qualquer medida da reconstituição.
+A triagem acima sorteou eventos de 300 a 3.000 ha. A pedido do autor, para a vitrine mostrar incêndios grandes do ano, `scripts/reconstituicao/montar_maiores.py` tomou os **dez maiores eventos de 2026 do catálogo** (o de 22/11) que ainda não estavam na vitrine, na ordem da área, e aplicou a mesma regra de aceite, sem mudar nenhum limiar. A escolha foi pelo tamanho, antes de qualquer medida da reconstituição.
 
 | Evento | Início | Área | Cena antes → depois | Válidos | Cobertura | Pureza | Resultado |
 |---|---|---|---|---|---|---|---|

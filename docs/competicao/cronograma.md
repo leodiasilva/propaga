@@ -38,7 +38,7 @@ Trabalho em paralelo, com uma sessão por frente. Situação em 23/11, 10h. O qu
 
 ## O que falta até o congelamento (27/11)
 
-Em ordem de prioridade. Situação em 24/11: restam a publicação (item 5), os dados novos de quinta (item 6) e a medida do tempo de abertura (item 7).
+Em ordem de prioridade. Situação em 26/11, à noite: resta a publicação (item 5), com o ensaio na demo hospedada e num celular de verdade. O vídeo e a submissão seguem o calendário de cima.
 
 | # | O quê | Pronto quando |
 |---|---|---|
@@ -47,11 +47,12 @@ Em ordem de prioridade. Situação em 24/11: restam a publicação (item 5), os 
 | 3 | Roteiro do vídeo e texto da submissão | Números iguais aos do `calibracao.json` e recursos novos citados. **Feito em 23/11**, com a área queimada de 2024 conferida no Relatório Anual do Fogo 2024 do MapBiomas e os 72% acima do piso de medida na frente dos 62% |
 | 4 | Limpeza da árvore antes de publicar | Nada de rascunho, sobra ou texto interno na árvore final; histórico mantido. **Feito em 23 e 24/11:** README revisto para leigos e especialistas, índice do que foi testado e não entrou ([nao-adotados.md](../pesquisa/nao-adotados.md)), termos internos de trabalho retirados e e-mail dos commits trocado pelo endereço noreply |
 | 5 | Publicação e teste da demo hospedada | Link aberto sem login em janela anônima e no celular. Espera a ordem do autor |
-| 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado, pela frente do motor (a frente da tela foi encerrada em 24/11) |
-| 7 | Tempo de abertura medido | Medido com a máquina quieta e anotado |
+| 6 | Dados novos na quinta (26/11) | Eventos do Censipam baixados de novo e catálogo regenerado. **Feito em 26/11:** novembro baixado de novo (3.739 passagens) e catálogo com 5.727 eventos, até 26/11 (eram 5.651). O motor e a calibração não mudam: estão congelados desde 23/11 |
+| 7 | Tempo de abertura medido | Medido e anotado. **Feito em 26/11**, no build local (`npm run preview`), com o registrador horário rodando na mesma máquina e os arquivos do site já no cache do navegador: a lista de fogos e a contagem de eventos aparecem 0,8 s depois de abrir. Os casos de destaque dos incêndios passados abrem a animação em 1 a 10 s. A medida que vale para o júri é a da demo hospedada, pela rede: fica para a publicação |
 | 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário. **Feito em 23/11:** a cada 3 horas, como processo à parte ([como religar](../pesquisa/acompanhamento-ao-vivo.md#como-religar-depois-de-reiniciar-a-máquina)) |
 | 9 | Aviso de segurança e horizonte de 6 a 12 h apresentado como alcance | Aviso junto de cada projeção, no computador e no celular; textos sem prometer apoio a posicionamento de equipe. **Feito em 26/11** (502 testes) |
 | 10 | Tela para quem abre sem explicação | Lista de fogos com o lugar, voltar, Roraima inteira a um clique, textos enxutos e ficha sem barra de rolagem, no computador e no celular; convite "E se pegar fogo aqui?", vicinais e relevo sombreado no mapa. **Feito em 26/11** (530 testes) |
+| 12 | Logo | A grade de células do simulador no topo, no ícone da aba e no README. **Feito em 26/11** |
 | 11 | Imagem de satélite da cicatriz nos casos de destaque | Os casos de destaque abrem com a imagem do Sentinel-2 de depois do fogo por baixo da simulação, sem depender de serviço externo. **Feito em 26/11**, com quatro dos maiores incêndios de 2024, 2025 e 2026 acrescentados (12 casos) |
 
 ## Dados reais

@@ -1315,7 +1315,7 @@ mapa.once('style.load', async () => {
     encoding: 'terrarium',
     tileSize: 256,
     maxzoom: 12,
-    attribution: 'Relevo: Terrain Tiles (Mapzen), AWS Open Data',
+    attribution: 'Relevo sombreado: Mapzen Terrain Tiles; dados SRTM e GMTED2010, cortesia do U.S. Geological Survey, e ETOPO1, NOAA',
   })
   mapa.addLayer(
     {

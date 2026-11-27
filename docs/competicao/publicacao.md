@@ -169,7 +169,10 @@ Em **janela anônima**, num navegador sem extensões:
 - [ ] O cabeçalho mostra a contagem de eventos de fogo e a hora do Censipam.
 - [ ] Clicar num evento projeta 3, 6 e 12 h, com o pior caso listrado, e a régua do tempo anima.
 - [ ] Clicar num ponto do lavrado e noutro na borda da mata dá resultados diferentes.
-- [ ] As abas Projeção, No caminho e Confiança abrem; "Sobre os dados" abre e fecha.
+- [ ] As abas Projeção, No caminho e Confiança abrem, sem barra de rolagem num notebook; "Como funciona" abre e fecha.
+- [ ] A lista "Fogos de agora" aparece com o lugar de cada fogo; um clique simula; "Todos os fogos" volta, e o botão de casa do mapa mostra Roraima inteira.
+- [ ] O relevo sombreado e as vicinais aparecem; o logo aparece no topo e na aba do navegador.
+- [ ] Em Incêndios passados, o evento 6497033 abre com a imagem de satélite por baixo; o play toca devagar e o botão acelera.
 - [ ] A camada "Focos de calor (INPE)" liga e mostra os focos.
 - [ ] Console (F12) sem erro e aba de rede sem 404.
 - [ ] O canto do mapa mostra os créditos, inclusive "OpenFreeMap © OpenMapTiles Data from OpenStreetMap".
