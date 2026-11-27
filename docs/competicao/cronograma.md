@@ -55,6 +55,7 @@ Em ordem de prioridade. Situação em 26/11, à noite: resta a publicação (ite
 | 13 | Reserva sem o Censipam, "Copiar aviso", recorte por Roraima, som e capturas no README | A tela abre com fogos mesmo com o Censipam fora do ar e sem cópia; o aviso copia; o mapa mostra só o estado; o README abre com três capturas. **Feito em 26/11** (548 testes) |
 | 12 | Logo | A grade de células do simulador no topo, no ícone da aba e no README. **Feito em 26/11** |
 | 11 | Imagem de satélite da cicatriz nos casos de destaque | Os casos de destaque abrem com a imagem do Sentinel-2 de depois do fogo por baixo da simulação, sem depender de serviço externo. **Feito em 26/11**, com quatro dos maiores incêndios de 2024, 2025 e 2026 acrescentados (12 casos) |
+| 14 | Pesquisa pedida pelo parecer da pesquisadora | Regra dos 4 dias retestada, leituras de Xaud e Barni, comparação com o Global Fire Atlas. **Feito em 26/11, à noite:** a regra se mantém em 2026 e na mata de borda e de interior; nenhuma fonte dá a curva de secagem em Roraima; o Atlas confirma que o horizonte longo é alcance e que a área do Painel do Fogo é de influência. Achado: os dias sem chuva da tela (Open-Meteo) erram para o lado úmido nos fogos de novembro; a correção está no ramo `secura-pelo-inpe`, **esperando a decisão do autor** |
 
 ## Dados reais
 
