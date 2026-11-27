@@ -37,19 +37,19 @@ O time **Ignis Propaga** está inscrito na fase online, por enquanto com um inte
 
 O rascunho aprovado libera os cupons de créditos dos parceiros (item 10.3). Não é condição para concorrer, mas pede o mesmo que a submissão final, só que antes:
 
-- [ ] Repositório público no GitHub, com um README que explique o problema, a solução e como rodar
+- [x] Repositório público no GitHub (<https://github.com/leodiasilva/propaga>), com um README que explique o problema, a solução e como rodar
 - [ ] Vídeo de cerca de 3 minutos (YouTube, Loom, Vimeo ou Google Drive, público ou não listado) em que **cada integrante aparece na câmera explicando a ideia**. Segundo a organização, é o motivo da maioria das recusas. O regulamento só pede "o produto funcionando" (item 7.2), mas o vídeo do Propaga passa a abrir com o autor na câmera ([roteiro](roteiro-video.md))
-- [ ] Página pública do projeto, em HTTPS e com título: a demo no GitHub Pages atende (o `index.html` tem `<title>Propaga</title>`)
+- [x] Página pública do projeto, em HTTPS e com título: <https://leodiasilva.github.io/propaga/>, conferida em 27/11 (o `index.html` tem `<title>Propaga</title>`)
 - [ ] Clicar em "Enviar para revisão" e, depois, não clicar em "Salvar" de novo
 
 Tudo pode ser trocado na submissão final, até 30/11, 23h59.
 
 ## Repositório
 
-- [ ] Repositório **novo e público** no GitHub, sem fork e sem histórico importado (nome: `propaga`)
-- [ ] Todos os commits feitos depois de 04/11/2026, 21h
+- [x] Repositório **novo e público** no GitHub, sem fork e sem histórico importado: `leodiasilva/propaga`, criado em 21/11/2026 e publicado em 27/11 com todos os commits
+- [x] Todos os commits feitos depois de 04/11/2026, 21h
 - [ ] Público pelo menos até 15/12
-- [ ] Licença que permita ao júri ler, executar e testar o código (open source é recomendado)
+- [x] Licença que permita ao júri ler, executar e testar o código (open source é recomendado)
 
 ## Campos da submissão
 

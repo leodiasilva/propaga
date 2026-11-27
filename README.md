@@ -8,7 +8,7 @@ Simulador de propagação de incêndios florestais que roda inteiro no navegador
 
 | | |
 |---|---|
-| **Demo** | *a publicar* |
+| **Demo** | <https://leodiasilva.github.io/propaga/> |
 | **Vídeo (3 min)** | *a publicar* |
 
 | Fogos de agora | Projeção de 3, 6 e 12 horas | Incêndio passado sobre a imagem de satélite |

@@ -8,6 +8,7 @@
 - Tela: o número do evento do Censipam passa pelo mesmo escape de HTML que o nome do lugar no título da ficha.
 - Correções de texto: ADR 0005 (o script do teste de combate está no histórico, sem dado nenhum) e `docs/dados/fontes.md` (o link do Open-Meteo e os créditos do WorldCover e da CC BY-SA já estão na tela).
 - Retrato dos fogos de reserva (`public/dados/painel_reserva.json`) gravado de novo em 27/11, 8h (Boa Vista).
+- **Publicação**, por ordem do autor: o histórico inteiro foi enviado ao repositório público `leodiasilva/propaga` (criado em 21/11, sem fork), e a demo está em <https://leodiasilva.github.io/propaga/>, publicada pelo workflow `.github/workflows/pages.yml` (testes, build e artefato do Pages, sem ramo `gh-pages`). O retrato dos fogos foi gravado de novo antes do envio (157 eventos, 27/11, 8h38). Conferido na demo publicada: fogos de agora, projeção, Incêndios passados com a imagem de satélite e tela de celular sem rolagem lateral. Na hora do teste, a previsão horária do Open-Meteo respondia com erro 500 ou demorava de 5 a 20 s, também fora do navegador; a tela caiu nos valores fixos e avisou, como previsto.
 
 ## 26/11/2026
 
