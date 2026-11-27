@@ -181,6 +181,7 @@ A demo em si não usa IA generativa. O motor é um modelo físico com poucos par
 | [docs/produto/visao.md](docs/produto/visao.md) | Ideia, público, enquadramento na trilha e escopo |
 | [docs/produto/decisoes/](docs/produto/decisoes/) | Decisões registradas (ADR) |
 | [docs/arquitetura.md](docs/arquitetura.md) | Fluxo dos dados, motor e interface |
+| [docs/referencias.md](docs/referencias.md) | Todas as fontes num lugar só: dados, literatura, software e IA |
 | [docs/dados/fontes.md](docs/dados/fontes.md) | Fontes de dados, licenças e atribuição |
 | [docs/produto/reconstituicao.md](docs/produto/reconstituicao.md) | O modo Incêndios passados: desenho e medidas |
 | [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) | Como o motor foi ajustado e testado, passo a passo |

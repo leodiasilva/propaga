@@ -31,7 +31,18 @@ O time **Ignis Propaga** está inscrito na fase online, por enquanto com um inte
 - [x] Ter 18 anos ou mais e ser brasileiro (no Brasil ou no exterior), ou estrangeiro residente ou com visto brasileiro válido
 - [x] Definir o time, de 1 a 4 pessoas, cada uma em um único time
 - [x] A pessoa responsável se inscreve e informa os dados dos demais, declarando que eles concordam
-- [ ] Confirmar o recebimento do e-mail de confirmação e do convite do Discord (se não chegar, olhar o spam e a aba Promoções)
+- [x] Confirmar o recebimento do e-mail de confirmação e do convite do Discord (se não chegar, olhar o spam e a aba Promoções)
+
+## Rascunho no painel (e-mail da organização de 27/11/2026)
+
+O rascunho aprovado libera os cupons de créditos dos parceiros (item 10.3). Não é condição para concorrer, mas pede o mesmo que a submissão final, só que antes:
+
+- [ ] Repositório público no GitHub, com um README que explique o problema, a solução e como rodar
+- [ ] Vídeo de cerca de 3 minutos (YouTube, Loom, Vimeo ou Google Drive, público ou não listado) em que **cada integrante aparece na câmera explicando a ideia**. Segundo a organização, é o motivo da maioria das recusas. O regulamento só pede "o produto funcionando" (item 7.2), mas o vídeo do Propaga passa a abrir com o autor na câmera ([roteiro](roteiro-video.md))
+- [ ] Página pública do projeto, em HTTPS e com título: a demo no GitHub Pages atende (o `index.html` tem `<title>Propaga</title>`)
+- [ ] Clicar em "Enviar para revisão" e, depois, não clicar em "Salvar" de novo
+
+Tudo pode ser trocado na submissão final, até 30/11, 23h59.
 
 ## Repositório
 
@@ -89,8 +100,14 @@ O maior risco é ser desclassificado por descumprir uma regra, mais do que uma f
 
 Leitura do texto completo em 21/11/2026 (versão atualizada em 18/11/2026). Corrige o resumo anterior, que vinha de segunda mão e era mais restritivo do que o texto em um ponto e menos preciso em outros.
 
+**Releitura em 27/11/2026, na versão atualizada nesse dia.** Os itens abaixo seguem valendo com o mesmo texto. A versão nova deixa explícitos o enquadramento na trilha (5.4 e 5.5), a licença (6.6), o prazo do repositório público (6.7) e os temas proibidos (6.8), acrescentados à tabela. Nada do que mudou cria restrição para o Propaga. O júri é anunciado até 30/11, e o jurado com vínculo com um integrante não avalia o time (9.4).
+
 | Item | O que diz | O que muda para o Propaga |
 |---|---|---|
+| 5.2, 5.4 e 5.5 | A trilha de meio ambiente cobre projetos "cuja função principal é reduzir impacto ambiental, conservar recursos naturais", e cita "monitoramento ambiental e climático" e "ferramentas de apoio à pesquisa ambiental". O problema e o público precisam estar dentro da trilha; o enquadramento é condição para concorrer, não nota | O Propaga reduz a área de vegetação queimada e as emissões, monitora o fogo e serve à pesquisa (validação aberta, incêndios passados). Na descrição e no vídeo, falar de vegetação protegida, terras indígenas, unidades de conservação e carbono, não só de resposta operacional |
+| 6.6 | Licença que impeça o júri de ler, executar e testar desclassifica; open source é recomendado | Código MIT e dados com a licença de cada fonte: atende |
+| 6.7 | Repositório público e acessível pelo menos até 15/12; privado ou apagado antes disso perde a avaliação | Não mexer na visibilidade até 15/12 |
+| 6.8 | Lista de temas proibidos (conteúdo adulto, drogas, armas, ódio, malware, apostas) | Nenhum se aplica |
 | 6.1 | Todo o código entregue fica em repositório público no GitHub criado depois de 04/11, 21h, com todos os commits a partir daí. **Todo o código desenvolvido durante o evento precisa estar nesses repositórios** | Os scripts de preparação de dados e de calibração também entram no repositório. Já estão |
 | 6.2 | Código anterior não público, "inclusive código privado do próprio time", não pode ser copiado. Código aberto que já era público pode, sem o histórico e com a origem no commit | Nada do IGNIS nem de outro sistema da casa |
 | 6.5 | Bibliotecas, APIs e código aberto podem ser usados, respeitadas as licenças. "O time declara que tem o direito de usar tudo o que submete" | Vale também para dados: licença ou autorização de cada fonte |

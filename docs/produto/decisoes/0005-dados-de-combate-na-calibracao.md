@@ -14,11 +14,11 @@ Não adotar. A calibração segue sem rótulo de combate, e a regra 2 do `CLAUDE
 
 ## O que foi verificado antes de fechar
 
-Em 22/11/2026 o autor fez um teste exploratório, fora do repositório, para saber se valia a pena insistir na ideia. Os critérios foram escritos antes de rodar: pelo menos 80 casos combatidos com avanço observado no capim, e uma diferença de erro de fator 1,5 entre casos combatidos e não combatidos do mesmo evento.
+Em 22/11/2026 o autor fez um teste exploratório, com os registros de combate fora do repositório, para saber se valia a pena insistir na ideia. Os critérios foram escritos antes de rodar: pelo menos 80 casos combatidos com avanço observado no capim, e uma diferença de erro de fator 1,5 entre casos combatidos e não combatidos do mesmo evento.
 
 **Os dois critérios falharam:** 15 casos na configuração fixada antes, e, no cenário mais generoso, uma diferença de fator 1,2 que não se distingue de zero. A maior parte dos combates não coincide com nenhum evento do satélite: são fogos pequenos.
 
-Nada desse teste entrou no projeto: nenhum dado, nenhum script, nenhum ajuste do motor e nenhum número da validação dependem dele.
+Nada desse teste entrou no projeto: nenhum dado, nenhum ajuste do motor e nenhum número da validação dependem dele. O script do teste, que lê os registros de um arquivo local e não traz dado nenhum, foi escrito durante o evento e fica no histórico (commit `f47e8dc`); saiu da árvore em 23/11, quando a ideia foi fechada.
 
 ## Consequências
 

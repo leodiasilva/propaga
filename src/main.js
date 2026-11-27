@@ -434,8 +434,8 @@ function prepararOrigem() {
       // a área que o evento já atingiu não queima de novo
       jaQueimado: frentes.length ? [origem.geometria] : [],
       ponto,
-      texto: `<h2 class="origem-titulo">${lugar ? escapar(lugar) : `Evento de fogo ${p.id_evento}`}</h2>
-        <p class="nota">${lugar ? `Evento ${p.id_evento}, ${situacao} · ` : `${situacao[0].toUpperCase()}${situacao.slice(1)} · `}${decimal.format(p.area_total_evento)} km² ${duracao} · ${ignicao}</p>`,
+      texto: `<h2 class="origem-titulo">${lugar ? escapar(lugar) : `Evento de fogo ${escapar(p.id_evento)}`}</h2>
+        <p class="nota">${lugar ? `Evento ${escapar(p.id_evento)}, ${situacao} · ` : `${situacao[0].toUpperCase()}${situacao.slice(1)} · `}${decimal.format(p.area_total_evento)} km² ${duracao} · ${ignicao}</p>`,
     }
   }
   if (origem.tipo === 'alerta') {

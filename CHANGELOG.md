@@ -1,5 +1,14 @@
 # Changelog
 
+## 27/11/2026
+
+- **Revisão final antes da publicação.** Regulamento relido na versão de 27/11/2026: nada do que mudou cria restrição para o Propaga, e o resumo em `docs/competicao/regulamento.md` ganhou o enquadramento na trilha (5.4 e 5.5), a licença (6.6), o prazo do repositório público (6.7) e os temas proibidos (6.8). Histórico dos 137 commits varrido: um só endereço de e-mail (noreply), nenhum segredo, chave, endereço de servidor, dado pessoal ou código de outro sistema; a pasta `dados/` e as exportações do MapBiomas nunca entraram no git.
+- Rascunho do painel (e-mail da organização de 27/11): o que ele pede está em `docs/competicao/regulamento.md`. O roteiro do vídeo passa a abrir e fechar com o autor na câmera, e o fecho deixa de citar o registro de combate como próximo passo (a ADR 0005 não foi adotada).
+- `docs/referencias.md`: todas as fontes do projeto num lugar só (dados, literatura, software e ferramentas), com link a partir do README.
+- Tela: o número do evento do Censipam passa pelo mesmo escape de HTML que o nome do lugar no título da ficha.
+- Correções de texto: ADR 0005 (o script do teste de combate está no histórico, sem dado nenhum) e `docs/dados/fontes.md` (o link do Open-Meteo e os créditos do WorldCover e da CC BY-SA já estão na tela).
+- Retrato dos fogos de reserva (`public/dados/painel_reserva.json`) gravado de novo em 27/11, 8h (Boa Vista).
+
 ## 26/11/2026
 
 - **Dias sem chuva da mata pelo INPE** (ramo `secura-pelo-inpe`): no modo automático, a tela passa a ler os dias seguidos sem chuva que o INPE grava em cada foco de calor, nos focos a até cerca de 11 km do ponto, pela camada do mês do WFS do TerraBrasilis (`src/secura_inpe.js`; uma consulta de cerca de 2,5 KB, 0,4 a 0,7 s). Vale o dia mais recente com foco perto, mais os dias passados até ontem. Sem foco perto ou sem resposta do INPE em 8 s, fica a chuva do Open-Meteo, como antes. A nota da mata diz de onde veio o número ("22 dias sem chuva aqui (INPE)"). Motivo: a regra dos 4 dias e os números da aba Confiança foram medidos com os dias do INPE, e nos fogos de 22 a 25/11 a contagem do Open-Meteo deu a mata como úmida em 48 de 234 fogos-dia em que o INPE contava 4 ou mais. Motor, calibração e números da tela não mudam. O registrador do acompanhamento ao vivo continua com o Open-Meteo. 558 testes passando.
