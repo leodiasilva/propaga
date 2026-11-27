@@ -6,7 +6,7 @@
 import { buscarCatalogo, eventoPorId, eventosNaData, exemplosDoCatalogo } from '../reconstituicao/catalogo.js'
 import { climasAPartirDe } from '../reconstituicao/clima_passado.js'
 import { prepararReconstituicao } from '../reconstituicao/executar.js'
-import { buscarCicatriz, buscarImagens, buscarPacote, buscarVitrine } from '../reconstituicao/vitrine.js'
+import { buscarCicatriz, buscarImagens, buscarPacote, buscarVitrine, ordenarVitrine } from '../reconstituicao/vitrine.js'
 import { criarAnimacao } from './animacao.js'
 import { faixaPorDuracao } from './chamas.js'
 import {
@@ -65,6 +65,7 @@ function caixaDasObservacoes(observacoes) {
  * @param {object} p.ajustes os de `src/motor/calibracao.json`
  * @param {(ativo: boolean) => void} p.aoMudarModo para a projeção sair de cena
  * @param {() => void} [p.aoVoltar] chamado quando a pessoa sai do evento aberto e volta à busca
+ * @param {(ponto: {lon: number, lat: number}) => string} [p.lugarDe] a localidade mais próxima de um ponto, em palavras ('' se não souber)
  * @param {() => void} [p.aoEsconderEvento] chamado quando o evento sai da tela (os fogos de agora voltam ao mapa)
  * @param {() => boolean|void} [p.aoMostrarEvento] chamado quando um evento passa a ser mostrado (a imagem de satélite reavalia a data);
  *   devolve `true` se mudou o tamanho do mapa (a folha do celular se recolheu), e o enquadramento espera a mudança terminar
@@ -73,7 +74,7 @@ function caixaDasObservacoes(observacoes) {
 /** A folha do celular leva 250 ms para descer (estilo.css); o mapa só tem o tamanho final depois disso. */
 const ESPERA_DA_FOLHA_MS = 300
 
-export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento, aoEsconderEvento, aoVoltar }) {
+export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, aoMudarModo, aoMostrarEvento, aoEsconderEvento, aoVoltar, lugarDe }) {
   const $ = (id) => document.getElementById(id)
   const el = {
     botaoProjecao: $('modo-projecao'),
@@ -520,11 +521,22 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   function mostrarExemplos() {
     if (exemplosPedidos) return
     exemplosPedidos = true
-    obterVitrine()
-      .then(({ eventos }) => {
+    // os casos de destaque: os do ano mais recente e os maiores primeiro, com o lugar (o centro vem do catálogo)
+    Promise.all([obterVitrine(), obterCatalogo().catch(() => null)])
+      .then(([{ eventos }, catalogo]) => {
         if (eventos.length === 0) return
         el.destaques.innerHTML = htmlListaDeEventos(
-          eventos.map((e) => ({ id: e.id, inicio: Date.parse(`${e.inicio}T12:00:00Z`), fim: Date.parse(`${e.fim}T12:00:00Z`), observacoes: e.passagens, areaHa: e.ha })),
+          ordenarVitrine(eventos).map((e) => {
+            const noCatalogo = catalogo ? eventoPorId(catalogo, e.id) : null
+            return {
+              id: e.id,
+              inicio: Date.parse(`${e.inicio}T12:00:00Z`),
+              fim: Date.parse(`${e.fim}T12:00:00Z`),
+              observacoes: e.passagens,
+              areaHa: e.ha,
+              lugar: noCatalogo ? (lugarDe?.({ lon: noCatalogo.lon, lat: noCatalogo.lat }) ?? '') : '',
+            }
+          }),
           eventos.length,
         )
         el.destaquesArea.hidden = false

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buscarCicatriz, buscarImagens, buscarPacote, buscarVitrine } from './vitrine.js'
+import { buscarCicatriz, buscarImagens, buscarPacote, buscarVitrine, ordenarVitrine } from './vitrine.js'
 
 const resposta = (corpo, ok = true, status = 200) => ({ ok, status, json: async () => corpo })
 const poligono = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
@@ -80,5 +80,19 @@ describe('buscarImagens', () => {
 
   it('sem o índice, dá erro claro', async () => {
     await expect(buscarImagens('/', async () => resposta({}, false, 404))).rejects.toThrow(/404/)
+  })
+})
+
+describe('ordenarVitrine', () => {
+  it('o ano mais recente vem primeiro e, dentro do ano, os maiores', () => {
+    const eventos = [
+      { id: 1, inicio: '2024-02-10', ha: 884 },
+      { id: 2, inicio: '2026-09-28', ha: 703 },
+      { id: 3, inicio: '2024-04-09', ha: 2116 },
+      { id: 4, inicio: '2026-02-22', ha: 5320 },
+    ]
+    expect(ordenarVitrine(eventos).map((e) => e.id)).toEqual([4, 2, 3, 1])
+    // não mexe na lista de origem
+    expect(eventos[0].id).toBe(1)
   })
 })

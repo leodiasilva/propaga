@@ -42,7 +42,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Incêndios passados**
 
-- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 8 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes. Nesses 8, a simulação anda por cima da imagem de satélite de depois do fogo, onde se vê a área que queimou de verdade.
+- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 10 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes. Entre eles estão dois dos maiores incêndios de 2026 (5.320 e 2.817 ha). Nesses 10, a simulação anda por cima da imagem de satélite de depois do fogo, onde se vê a área que queimou de verdade.
 
 **Confiança**
 

@@ -61,3 +61,13 @@ export async function buscarImagens(base, buscar = fetch) {
   }
   return imagens
 }
+
+/**
+ * A ordem em que a vitrine aparece na tela: os incêndios do ano mais recente
+ * primeiro e, dentro de cada ano, do maior para o menor.
+ * @param {{id: number, inicio: string, ha: number}[]} eventos `inicio` em 'AAAA-MM-DD'
+ */
+export function ordenarVitrine(eventos) {
+  const ano = (e) => Number(String(e.inicio).slice(0, 4))
+  return [...eventos].sort((a, b) => ano(b) - ano(a) || b.ha - a.ha)
+}

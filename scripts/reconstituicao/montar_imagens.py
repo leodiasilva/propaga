@@ -49,10 +49,12 @@ def caixa_da_cicatriz(id_evento):
 
 def orbitas_da_triagem():
     """A órbita (grade MGRS) de cada evento aceito, se a triagem estiver em disco; sem ela, vale a primeira cena do dia."""
-    arquivo = T.SAIDA / "triagem.json"
-    if not arquivo.exists():
-        return {}
-    return {r["id"]: r.get("orbita") for r in json.loads(arquivo.read_text(encoding="utf-8")) if r.get("aceito")}
+    orbitas = {}
+    # a triagem da vitrine original e a dos maiores incêndios do ano (montar_maiores.py)
+    for arquivo in [T.SAIDA / "triagem.json", *sorted(T.SAIDA.glob("triagem_maiores_*.json"))]:
+        if arquivo.exists():
+            orbitas.update({r["id"]: r.get("orbita") for r in json.loads(arquivo.read_text(encoding="utf-8")) if r.get("aceito")})
+    return orbitas
 
 
 def cena_do_dia(caixa, dia, orbita):

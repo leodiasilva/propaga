@@ -550,6 +550,7 @@ const passado = criarModoPassado({
     enquadrarRoraima(600)
   },
   aoEsconderEvento: () => mostrarFogosDeAgora(true),
+  lugarDe: (ponto) => textoDoLugar(lugarMaisProximo(ponto, territorio.localidades)),
   aoMostrarEvento: () => {
     // com um incêndio passado aberto, os fogos de hoje saem do mapa: são de outra época
     mostrarFogosDeAgora(false)

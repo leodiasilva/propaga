@@ -52,7 +52,7 @@ Em ordem de prioridade. Situação em 24/11: restam a publicação (item 5), os 
 | 8 | Captura agendada das imagens do Sentinel-2 | Roda sozinha junto do registrador horário. **Feito em 23/11:** a cada 3 horas, como processo à parte ([como religar](../pesquisa/acompanhamento-ao-vivo.md#como-religar-depois-de-reiniciar-a-máquina)) |
 | 9 | Aviso de segurança e horizonte de 6 a 12 h apresentado como alcance | Aviso junto de cada projeção, no computador e no celular; textos sem prometer apoio a posicionamento de equipe. **Feito em 26/11** (502 testes) |
 | 10 | Tela para quem abre sem explicação | Lista de fogos com o lugar, voltar, Roraima inteira a um clique e textos enxutos, no computador e no celular. **Feito em 26/11** (518 testes) |
-| 11 | Imagem de satélite da cicatriz nos casos de destaque | Os 8 abrem com a imagem do Sentinel-2 de depois do fogo por baixo da simulação, sem depender de serviço externo. **Feito em 26/11** |
+| 11 | Imagem de satélite da cicatriz nos casos de destaque | Os casos de destaque abrem com a imagem do Sentinel-2 de depois do fogo por baixo da simulação, sem depender de serviço externo. **Feito em 26/11**, com dois dos maiores incêndios de 2026 acrescentados (10 casos) |
 
 ## Dados reais
 

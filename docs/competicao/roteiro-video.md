@@ -37,7 +37,7 @@ Não dito, mas pronto para pergunta do júri: em 13% dos casos de até 3 h o pro
 - [x] Calibração concluída e número de acerto do teste na tela
 - [ ] Um evento ativo real escolhido no dia, com algo no caminho do fogo
 - [ ] Um ponto de lavrado e um de borda de mata escolhidos e anotados (coordenadas)
-- [ ] Um evento da vitrine dos Incêndios passados escolhido (um dos 8 com cicatriz)
+- [ ] Um evento da vitrine dos Incêndios passados escolhido (um dos 10 com cicatriz e imagem de satélite; o 6497033, de 5.320 ha, é o maior)
 - [ ] Animações do Windows ligadas (Configurações, Acessibilidade, Efeitos visuais, Efeitos de animação): com elas desligadas, o navegador pede movimento reduzido e a projeção não anima
 - [ ] Demo pública aberta numa janela anônima, sem erro no console
 - [ ] Fonte de cada número dito na narração conferida na tabela acima

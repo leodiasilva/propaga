@@ -171,16 +171,22 @@ export function htmlAgora(clima) {
 /**
  * Lista de eventos de um dia, os maiores primeiro; cada um é um botão que abre
  * a reconstituição (`data-id`). O que passa de `maximo` vira uma linha de contagem.
- * @param {{id: number, inicio: number, fim: number, observacoes: number, areaHa: number}[]} eventos
+ * Com `lugar` (a localidade mais próxima), o título é a área e o lugar, e o número do evento desce para a segunda linha.
+ * @param {{id: number, inicio: number, fim: number, observacoes: number, areaHa: number, lugar?: string}[]} eventos
  */
 export function htmlListaDeEventos(eventos, maximo = 12) {
   if (eventos.length === 0) return '<li class="vazio">Nenhum evento com passagem de satélite neste dia.</li>'
-  const itens = eventos.slice(0, maximo).map(
-    (e) => `<li><button type="button" class="evento-da-lista" data-id="${escapar(e.id)}">
-      <b>Evento ${escapar(e.id)}</b>
-      <span>${inteiro.format(e.areaHa)} ha · ${inteiro.format(e.observacoes)} passagens · ${dataComAno(e.inicio)} a ${dataComAno(e.fim)}</span>
-    </button></li>`,
-  )
+  const itens = eventos.slice(0, maximo).map((e) => {
+    const area = `${inteiro.format(e.areaHa)} ha`
+    const resto = `${inteiro.format(e.observacoes)} passagens · ${dataComAno(e.inicio)} a ${dataComAno(e.fim)}`
+    const linhas = e.lugar
+      ? [`${area} · ${e.lugar}`, `Evento ${e.id} · ${resto}`]
+      : [`Evento ${e.id}`, `${area} · ${resto}`]
+    return `<li><button type="button" class="evento-da-lista" data-id="${escapar(e.id)}">
+      <b>${escapar(linhas[0])}</b>
+      <span>${escapar(linhas[1])}</span>
+    </button></li>`
+  })
   const resto = eventos.length - maximo
   if (resto > 0) itens.push(`<li class="mais">e mais ${resto} ${resto === 1 ? 'evento menor' : 'eventos menores'}</li>`)
   return itens.join('')

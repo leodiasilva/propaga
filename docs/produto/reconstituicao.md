@@ -69,7 +69,7 @@ A cicatriz de imagem é recortada pela área de influência do evento (mais uma 
 Novo modo no cabeçalho do mapa, ao lado da projeção: **Incêndios passados**. A ficha à direita e a régua do tempo são as mesmas da demo.
 
 - **Busca:** campo de ID e seletor de data; a data lista os eventos com passagem naquele dia, por área, com município. Abaixo, "Casos de destaque" (a vitrine).
-- **Vitrine sem rede:** os oito eventos de vitrine abrem com as passagens, o vento e a chuva guardados no site (`public/dados/reconstituicao/pacotes/`, ADR 0007), sem depender do Censipam nem do Open-Meteo; a ficha diz "dados guardados em DD/MM". Os demais eventos buscam na rede.
+- **Vitrine sem rede:** os dez eventos de vitrine (oito da triagem de 22/11 e dois dos maiores de 2026, de 26/11) abrem com as passagens, o vento e a chuva guardados no site (`public/dados/reconstituicao/pacotes/`, ADR 0007), sem depender do Censipam nem do Open-Meteo; a ficha diz "dados guardados em DD/MM". Os demais eventos buscam na rede.
 - **Mapa:** o simulado em cores de fogo (a animação atual), o perímetro observado de cada passagem como contorno que aparece na hora dela, o domínio hachurado e as setas de vento da hora.
 - **Ficha:** fonte do domínio, linha do tempo das passagens, medidas, vento e umidade da hora, e o contraste "Simulação livre sem cicatriz" (opcional, ligável).
 - **Celular:** a ficha vira folha, como na demo.

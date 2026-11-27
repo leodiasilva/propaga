@@ -8,7 +8,7 @@ import { prepararReconstituicao } from './executar.js'
 import { reconstituirContinua } from './reconstituir.js'
 
 const lerJson = (caminho) => JSON.parse(readFileSync(new URL(`../../public/dados/${caminho}`, import.meta.url), 'utf8'))
-const ID = 7012682 // o menor dos oito eventos da vitrine
+const ID = 7012682 // o menor dos eventos da vitrine
 
 describe('vitrine sem rede', () => {
   it('reconstitui o evento 7012682 com o Censipam e o Open-Meteo bloqueados', async () => {

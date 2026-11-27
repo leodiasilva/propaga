@@ -173,6 +173,13 @@ describe('htmlListaDeEventos', () => {
     expect(html).toContain('16/02/2026 a 22/02/2026')
   })
 
+  it('com o lugar, a área e o lugar vão no título e o número do evento desce para a segunda linha', () => {
+    const html = htmlListaDeEventos([{ ...evento(6497033, 5320), lugar: 'A 12 km de Vila <Nova> (Bonfim)' }])
+    expect(html).toContain('<b>5.320 ha · A 12 km de Vila &lt;Nova&gt; (Bonfim)</b>')
+    expect(html).toContain('Evento 6497033 · 36 passagens · 16/02/2026 a 22/02/2026')
+    expect(html).toContain('data-id="6497033"')
+  })
+
   it('mostra os maiores e conta os que ficaram de fora', () => {
     const muitos = Array.from({ length: 15 }, (_, i) => evento(100 + i, 1000 - i))
     const html = htmlListaDeEventos(muitos, 12)
