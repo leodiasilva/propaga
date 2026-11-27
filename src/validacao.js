@@ -79,12 +79,12 @@ export function textoDaApresentacao(calibracao) {
   const recorte = recorteAcimaDaIncerteza(v)
   const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? pct(v.dentroDoDobroSemAjuste) : null
   const ate = v.maxHoras ? ` até ${v.maxHoras} h` : ''
-  const conferido = ` Conferido em ${inteiros(v.casos)} avanços de incêndios reais que o modelo nunca viu.`
+  const conferido = ` Em ${inteiros(v.casos)} avanços de incêndios reais que o modelo nunca viu.`
   if (recorte) {
     return {
       numero: pct(recorte.dentroDoDobro),
       texto:
-        `de acerto${ate}, onde o satélite consegue medir o avanço. ` +
+        `de acerto${ate}, onde o satélite consegue medir. ` +
         `Contando todos os casos, ${pct(v.dentroDoDobro)}` +
         (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.') +
         conferido,
@@ -99,7 +99,8 @@ export function textoDaApresentacao(calibracao) {
 /**
  * Os três números do topo da aba Confiança: o acerto de curto prazo, a cobertura
  * do pior caso e o exagero do horizonte longo. O detalhe fica em "Como foi testado".
- * @returns {{numero: string, texto: string}[]}
+ * Cada número leva a legenda curta (`curto`), que fica à vista, e a frase inteira (`texto`), que vai para o detalhe.
+ * @returns {{numero: string, curto: string, texto: string}[]}
  */
 export function numerosDeConfianca(calibracao) {
   const v = calibracao?.validacao
@@ -111,20 +112,23 @@ export function numerosDeConfianca(calibracao) {
   if (recorte) {
     numeros.push({
       numero: pct(recorte.dentroDoDobro),
+      curto: `de acerto${ate} (${pct(v.dentroDoDobro)} em todos os casos)`,
       texto: `de acerto${ate}, onde o satélite consegue medir (${[`${pct(v.dentroDoDobro)} contando todos os casos`, semCalibrar].filter(Boolean).join('; ')})`,
     })
   } else {
-    numeros.push({ numero: pct(v.dentroDoDobro), texto: `de acerto${ate}${semCalibrar ? ` (${semCalibrar})` : ''}` })
+    numeros.push({ numero: pct(v.dentroDoDobro), curto: `de acerto${ate}`, texto: `de acerto${ate}${semCalibrar ? ` (${semCalibrar})` : ''}` })
   }
   if (ok(v.piorCasoCobre)) {
     numeros.push({
       numero: pct(v.piorCasoCobre),
+      curto: 'dos casos dentro do pior caso',
       texto: `dos casos: o pior caso alcançou o avanço real. Nos outros ${pct(1 - v.piorCasoCobre)}, o fogo foi além`,
     })
   }
   if (ok(v.longos?.razaoMediana) && v.longos.razaoMediana >= 1.5) {
     numeros.push({
       numero: `${v.longos.razaoMediana.toFixed(1).replace('.', ',')}×`,
+      curto: `de exagero de ${v.longos.horas} h`,
       texto: `de exagero de ${v.longos.horas} h, na mediana: leia como alcance possível, não previsão`,
     })
   }
@@ -135,7 +139,7 @@ export function numerosDeConfianca(calibracao) {
 export function definicaoDoAcerto(calibracao) {
   const v = calibracao?.validacao
   if (!v?.casos) return ''
-  return `Acerto: o avanço simulado ficou entre a metade e o dobro do real, em ${inteiros(v.casos)} avanços de incêndios reais de Roraima que o modelo nunca viu.`
+  return `Acerto: o avanço simulado ficou entre a metade e o dobro do real, em ${inteiros(v.casos)} avanços de incêndios reais que o modelo nunca viu.`
 }
 
 /**

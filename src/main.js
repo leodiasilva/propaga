@@ -31,7 +31,7 @@ import {
   textoDosCenarios,
   textoDosHorizontes,
 } from './validacao.js'
-import { FUSO, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, textoDaCabeca } from './ui/ficha.js'
+import { FUSO, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, textoDaCabeca } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
@@ -42,7 +42,7 @@ import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
 import { celulasUrbanasDe } from './fogos_pequenos.js'
-import { partesDaNotaDaMata, partesDaNotaSemChuva, textoElNino, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './ui/avisos.js'
+import { partesDaNotaDaMata, partesDaNotaSemChuva, textoElNino, textoElNinoCurto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './ui/avisos.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
 // O MapLibre 6 procura o worker ao lado do próprio módulo, o que se perde no
@@ -104,6 +104,7 @@ const el = {
   focos: $('focos'),
   focosInfo: $('focos-info'),
   usoDoSolo: $('uso-do-solo'),
+  relevoSombreado: $('relevo-sombreado'),
   territorios: $('territorios'),
   infraestrutura: $('infraestrutura'),
   populacao: $('populacao'),
@@ -121,6 +122,7 @@ const el = {
   entendaTempo: $('entenda-tempo'),
   legendaVisao: $('legenda-visao'),
   legendaProjecao: $('legenda-projecao'),
+  conviteDoMapa: $('convite-do-mapa'),
   apresentacao: $('apresentacao'),
   fichaCorpo: $('ficha-corpo'),
   destaque: $('destaque'),
@@ -149,14 +151,20 @@ function definirSituacao(texto, completo = texto) {
 
 // em tela de toque, "toque" em vez de "clique"
 if (matchMedia('(pointer: coarse)').matches) {
-  $('dica-do-mapa').textContent = 'Ou toque em qualquer ponto do mapa para simular um fogo começando ali.'
+  $('dica-do-mapa').textContent = 'toque em qualquer ponto do mapa'
+  $('convite-do-mapa-como').textContent = 'Toque em qualquer ponto do mapa'
   $('mapa').setAttribute('aria-label', 'Mapa de Roraima. Toque num fogo ou num ponto para simular.')
 }
 
 // a aba Confiança abre com três números e uma frase; o detalhe fica em "Como foi testado"
-$('numeros-de-confianca').innerHTML = numerosDeConfianca(calibracao)
-  .map(({ numero, texto }) => `<li><span class="numero">${numero}</span><span>${texto}</span></li>`)
+const numerosDaConfianca = numerosDeConfianca(calibracao)
+$('numeros-de-confianca').innerHTML = numerosDaConfianca
+  .map(({ numero, curto, texto }) => `<li title="${numero} ${texto}"><span class="numero">${numero}</span><span>${curto}</span></li>`)
   .join('')
+$('numeros-por-extenso').innerHTML = numerosDaConfianca.map(({ numero, texto }) => `<li>${numero} ${texto}.</li>`).join('')
+$('el-nino-curto').textContent = textoElNinoCurto()
+// em tela baixa (notebook), a lista do que o modelo não vê começa recolhida, para a aba caber sem rolar
+if (innerHeight < 860) $('confianca-limites').open = false
 $('acerto-o-que-e').textContent = definicaoDoAcerto(calibracao)
 el.cenarios.textContent = textoDosCenarios(calibracao)
 // incerteza de medida do satélite, erro que faz o aviso chegar tarde e temporada atual: tudo lido do calibracao.json
@@ -177,7 +185,7 @@ else paragrafoHorizontes.hidden = true
 // o número grande é o do recorte acima da incerteza de posição do satélite, com o total ao lado (ver src/validacao.js)
 const apresentacao = textoDaApresentacao(calibracao)
 if (apresentacao) {
-  el.apresentacao.innerHTML = `<p><span class="numero">${apresentacao.numero}</span> ${apresentacao.texto}</p>`
+  el.apresentacao.innerHTML = `<span class="numero">${apresentacao.numero}</span><p>${apresentacao.texto}</p>`
   el.apresentacao.hidden = false
 }
 
@@ -372,8 +380,8 @@ function mostrarPrevisao(climas) {
   const agora = climas[0]
   const ventos = climas.map((c) => c.ventoKmh)
   const umidades = climas.map((c) => c.umidadeRelativa)
-  el.previsao.innerHTML = `<p>Agora: vento de ${inteiro.format(agora.ventoKmh)} km/h do ${pontoCardeal(agora.ventoDe)} ·
-    ${inteiro.format(agora.temperatura)} °C · umidade do ar ${inteiro.format(agora.umidadeRelativa)}%</p>`
+  el.previsao.innerHTML = `<p>Vento de ${inteiro.format(agora.ventoKmh)} km/h do ${pontoCardeal(agora.ventoDe)} ·
+    ${inteiro.format(agora.temperatura)} °C · umidade ${inteiro.format(agora.umidadeRelativa)}%</p>`
   el.entendaTempo.innerHTML = `<p class="nota">Nas próximas 12 h: vento de ${inteiro.format(Math.min(...ventos))} a ${inteiro.format(Math.max(...ventos))} km/h
     e umidade do ar de ${inteiro.format(Math.min(...umidades))}% a ${inteiro.format(Math.max(...umidades))}% (previsão do Open-Meteo para o ponto do fogo).</p>`
 }
@@ -432,10 +440,12 @@ function prepararOrigem() {
         <p class="nota">Satélite ${descreverSatelite(p.satelite)}, detectado em ${horaLocal(p.hora, DIA_E_HORA)}.</p>`,
     }
   }
+  const lugarDoPonto = textoDoLugar(lugarMaisProximo(origem.ponto, territorio.localidades))
   return {
     geometrias: [],
     ponto: origem.ponto,
-    texto: '<h2 class="origem-titulo">Ignição no ponto escolhido</h2>',
+    texto: `<h2 class="origem-titulo">E se pegar fogo aqui?</h2>
+      <p class="nota">Fogo simulado no ponto escolhido${lugarDoPonto ? `, ${escapar(lugarDoPonto[0].toLowerCase() + lugarDoPonto.slice(1))}` : ''}, começando agora.</p>`,
   }
 }
 
@@ -491,8 +501,11 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   el.destaque.innerHTML = htmlDestaque({ itens: impacto.itens, inicio, areaHa12: areas.at(-1) })
   // preso, a frase da cabeça já diz quanto do pior caso é mata; solto, a nota fica sob os números
   const cabecaDoFogo = `<p>${textoDaCabeca({ classe: NOME_DA_CLASSE[classe], taxa, preso, mataPct: piorCasoMataPct, piorCasoHa, diasSemChuva })}</p>`
-  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { mataPct: preso ? 0 : piorCasoMataPct, razaoLonga })}${preso ? cabecaDoFogo : ''}`
-  el.entendaFogo.innerHTML = preso ? '' : cabecaDoFogo
+  // à vista, só a tabela (com a marca "alcance possível" na linha) e, se o provável ficou parado, a frase que explica;
+  // as notas dos números vão para "Entenda esta projeção", para a ficha caber na tela
+  const opcoesDasFaixas = { mataPct: preso ? 0 : piorCasoMataPct, razaoLonga }
+  el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { ...opcoesDasFaixas, notas: false })}${preso ? cabecaDoFogo : ''}`
+  el.entendaFogo.innerHTML = `${preso ? '' : cabecaDoFogo}${htmlNotasDasFaixas(piorCasoHa, opcoesDasFaixas)}`
 }
 
 /** Acende na lista e no mapa o que o fogo já alcançou no instante t. */
@@ -561,8 +574,13 @@ const passado = criarModoPassado({
   aoMudarModo: (ativo) => {
     // a regra da imagem muda com o modo: em Passados ela só vale depois do início do evento
     queueMicrotask(() => aplicarRegraDaImagem(imagem.estado))
-    if (!ativo) mostrarFogosDeAgora(true)
+    if (!ativo) {
+      mostrarFogosDeAgora(true)
+      // a ficha inicial voltou à tela: a lista se ajusta à altura de novo
+      queueMicrotask(desenharListaDeFogos)
+    }
     el.legendaVisao.hidden = ativo || Boolean(origem)
+    el.conviteDoMapa.hidden = ativo || Boolean(origem)
     el.legendaProjecao.hidden = ativo || !origem
     if (!ativo) {
       // na volta para a projeção, a ficha e o mapa refletem a origem escolhida antes
@@ -590,6 +608,7 @@ function mostrarFicha(comFogo) {
   el.fichaCorpo.hidden = !comFogo
   el.legendaVisao.hidden = comFogo
   el.legendaProjecao.hidden = !comFogo
+  el.conviteDoMapa.hidden = comFogo
   el.inicioEstado.hidden = true
 }
 
@@ -606,6 +625,8 @@ function voltarAoInicio() {
   mapa.getSource('alcancados')?.setData({ type: 'FeatureCollection', features: [] })
   mostrarFicha(false)
   el.ficha.scrollTop = 0
+  listaInteira = false
+  desenharListaDeFogos()
   imagem.atualizar()
   enquadrarRoraima(600)
 }
@@ -619,8 +640,32 @@ function avisarNoInicio(texto) {
 
 // ---------- lista de fogos ----------
 
-const FOGOS_NA_LISTA = 5
+// A ficha inicial cabe inteira na altura da tela, sem barra de rolagem: a lista mostra só os fogos
+// que cabem (de 2 a 8), e o resto fica atrás de "Ver mais". No celular a folha rola de qualquer modo.
+const FOGOS_NA_LISTA = { maximo: 8, minimo: 2, noCelular: 5 }
 let listaInteira = false
+let listaDeFogos = null
+
+/** Desenha a lista com tantos fogos quantos cabem na ficha sem rolar. */
+function desenharListaDeFogos() {
+  if (!listaDeFogos) return
+  const desenhar = (maximo) => (el.listaDeFogos.innerHTML = htmlListaDeFogos(listaDeFogos, { agora: Date.now(), maximo }))
+  if (listaInteira) return desenhar(listaDeFogos.length)
+  if (matchMedia('(max-width: 760px)').matches) return desenhar(FOGOS_NA_LISTA.noCelular)
+  // com a ficha inicial fora da tela (fogo aberto ou incêndios passados) não há o que medir: fica para a volta
+  if (el.inicio.hidden || passado.ativo) return
+  let quantos = FOGOS_NA_LISTA.maximo
+  desenhar(quantos)
+  while (quantos > FOGOS_NA_LISTA.minimo && el.ficha.scrollHeight > el.ficha.clientHeight + 1) desenhar(--quantos)
+}
+
+let quadroDaLista = null
+addEventListener('resize', () => {
+  cancelAnimationFrame(quadroDaLista)
+  quadroDaLista = requestAnimationFrame(desenharListaDeFogos)
+})
+// a fonte da página muda a altura das linhas quando termina de carregar
+document.fonts?.ready.then(desenharListaDeFogos)
 
 /** Preenche a lista da ficha inicial com os eventos do painel e a localidade mais próxima de cada um. */
 function atualizarListaDeFogos() {
@@ -633,14 +678,14 @@ function atualizarListaDeFogos() {
     ultima: Date.parse(f.properties.dt_maxima),
     centro: centroDasGeometrias([f.geometry]),
   }))
-  const lista = fogosParaLista(fogosDoPainel, territorio.localidades)
-  el.listaDeFogos.innerHTML = htmlListaDeFogos(lista, { agora: Date.now(), maximo: listaInteira ? lista.length : FOGOS_NA_LISTA })
+  listaDeFogos = fogosParaLista(fogosDoPainel, territorio.localidades)
+  desenharListaDeFogos()
 }
 
 el.listaDeFogos.addEventListener('click', (evento) => {
   if (evento.target.closest('.mais-fogos')) {
     listaInteira = true
-    atualizarListaDeFogos()
+    desenharListaDeFogos()
     return
   }
   const botao = evento.target.closest('button[data-id]')
@@ -1072,6 +1117,22 @@ async function carregarTerritorio() {
       antesDe,
     )
   }
+  // rodovias e vicinais (SIGGARR) por cima do uso do solo: traço escuro sobre fundo claro, para aparecer
+  // tanto no verde da mata quanto no amarelo do lavrado; as vicinais só entram quando o mapa se aproxima
+  if (mapa.getSource('territorio-rodovias')) {
+    const principal = ['in', ['get', 'tipo'], ['literal', ['Rodovia federal', 'Rodovia estadual']]]
+    const largura = (fator) => ['interpolate', ['linear'], ['zoom'], 6, ['*', fator, ['case', principal, 1.2, 0.5]], 12, ['*', fator, ['case', principal, 3, 1.8]]]
+    const estilo = { visibility: visivel, 'line-cap': 'round', 'line-join': 'round' }
+    const sohPrincipaisDeLonge = ['any', principal, ['>=', ['zoom'], 7.5]]
+    mapa.addLayer(
+      { id: 'territorio-rodovias-fundo', type: 'line', source: 'territorio-rodovias', filter: sohPrincipaisDeLonge, layout: estilo, paint: { 'line-color': '#ffffff', 'line-opacity': 0.85, 'line-width': largura(2.2) } },
+      antesDe,
+    )
+    mapa.addLayer(
+      { id: 'territorio-rodovias', type: 'line', source: 'territorio-rodovias', filter: sohPrincipaisDeLonge, layout: estilo, paint: { 'line-color': '#3a3f42', 'line-width': largura(1) } },
+      antesDe,
+    )
+  }
   if (mapa.getSource('territorio-localidades')) {
     mapa.addLayer({
       id: 'territorio-localidades',
@@ -1245,6 +1306,32 @@ mapa.once('style.load', async () => {
     { id: 'uso-do-solo', type: 'raster', source: 'uso-do-solo', paint: { 'raster-opacity': 0.5 } },
     porCima.find((id) => mapa.getLayer(id)),
   )
+  // Relevo sombreado, para as serras aparecerem: o MapLibre calcula a sombra a partir de um modelo de
+  // elevação aberto (Terrain Tiles, no AWS Open Data). Fica logo acima do uso do solo e abaixo de todo o resto;
+  // se o serviço não responder, o mapa segue sem a sombra.
+  mapa.addSource('relevo-sombreado', {
+    type: 'raster-dem',
+    tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+    encoding: 'terrarium',
+    tileSize: 256,
+    maxzoom: 12,
+    attribution: 'Relevo: Terrain Tiles (Mapzen), AWS Open Data',
+  })
+  mapa.addLayer(
+    {
+      id: 'relevo-sombreado',
+      type: 'hillshade',
+      source: 'relevo-sombreado',
+      layout: { visibility: visibilidade(el.relevoSombreado) },
+      paint: {
+        'hillshade-exaggeration': 0.55,
+        'hillshade-shadow-color': '#1f2a2e',
+        'hillshade-highlight-color': '#ffffff',
+        'hillshade-accent-color': '#3a3f42',
+      },
+    },
+    porCima.find((id) => mapa.getLayer(id)),
+  )
   realcarMapaBase()
 
   mapa.on('click', (evento) => {
@@ -1288,7 +1375,8 @@ function ligarChave(caixa, camadas) {
 ligarChave(el.eventos, ['eventos-area', 'eventos-borda', 'frentes', 'eventos-pontos'])
 ligarChave(el.alertas, ['alertas-area', 'alertas-borda'])
 ligarChave(el.usoDoSolo, ['uso-do-solo'])
-ligarChave(el.territorios, ['territorio-ti', 'territorio-uc', 'territorio-localidades'])
+ligarChave(el.relevoSombreado, ['relevo-sombreado'])
+ligarChave(el.territorios, ['territorio-ti', 'territorio-uc', 'territorio-localidades', 'territorio-rodovias-fundo', 'territorio-rodovias'])
 ligarChave(el.infraestrutura, ['infra-linhas', 'infra-escolas', 'infra-saude'])
 ligarChave(el.populacao, ['populacao'])
 ligarChave(el.focos, ['focos'])

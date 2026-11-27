@@ -50,6 +50,8 @@
           <li><span class="amostra anel" style="border-color: #e0662a"></span>Fogo pequeno</li>
         </ul>
 
+        <p id="convite-do-mapa" class="convite-do-mapa"><b>E se pegar fogo aqui?</b> <span id="convite-do-mapa-como">Clique em qualquer ponto do mapa</span> para simular.</p>
+
         <ul id="legenda-projecao" class="legenda-do-mapa" aria-label="Legenda da projeção" hidden>
           <li><span class="amostra" style="background: #b3261e"></span>Em 3 h</li>
           <li><span class="amostra" style="background: #e0662a"></span>Em 6 h</li>
@@ -108,11 +110,12 @@
           </ul>
           <label class="chave">
             <input id="territorios" type="checkbox" checked />
-            Terras indígenas, unidades de conservação e localidades
+            Terras indígenas, unidades de conservação, localidades e estradas
           </label>
           <ul class="legenda" aria-label="Legenda dos territórios">
             <li><span class="amostra traco" style="border-color: #6b4fa0"></span>Terra indígena</li>
             <li><span class="amostra traco" style="border-color: #3e7a4f"></span>Unidade de conservação</li>
+            <li><span class="amostra" style="background: #3a3f42; height: 3px"></span>Rodovia e vicinal</li>
           </ul>
           <label class="chave">
             <input id="populacao" type="checkbox" />
@@ -130,6 +133,10 @@
             </select>
           </label>
           <p id="imagem-info" class="nota"></p>
+          <label class="chave">
+            <input id="relevo-sombreado" type="checkbox" checked />
+            Relevo sombreado (serras)
+          </label>
           <label class="chave">
             <input id="uso-do-solo" type="checkbox" checked />
             Uso do solo
@@ -197,9 +204,9 @@
 
         <div id="inicio" class="inicio">
           <h2 class="convite">Para onde o fogo vai, e quem está no caminho</h2>
-          <p class="o-que-e">O Propaga projeta o avanço dos incêndios de Roraima nas próximas 12 horas, com o fogo que o satélite viu e a previsão do tempo de agora.</p>
+          <p class="o-que-e">Projeta o avanço dos incêndios de Roraima nas próximas 12 horas.</p>
           <ol class="passos">
-            <li><b>Escolha um fogo</b> na lista ou no mapa.</li>
+            <li><b>Escolha um fogo</b> na lista, ou <b id="dica-do-mapa">clique em qualquer ponto do mapa</b> para simular um.</li>
             <li><b>Veja o avanço</b> em 3, 6 e 12 horas.</li>
             <li><b>Saiba o que avisar e proteger primeiro.</b></li>
           </ol>
@@ -208,7 +215,6 @@
           <ul id="lista-de-fogos" class="eventos-do-dia" aria-label="Fogos de agora, os ativos e maiores primeiro">
             <li class="vazio">Carregando os fogos…</li>
           </ul>
-          <p id="dica-do-mapa" class="nota">Ou clique em qualquer ponto do mapa para simular um fogo começando ali.</p>
           <div id="apresentacao" class="apresentacao" hidden></div>
         </div>
         <div id="origem" class="origem" hidden>
@@ -216,7 +222,7 @@
           <div id="origem-texto"></div>
         </div>
         <section id="destaque" class="destaque" aria-live="polite" hidden></section>
-        <p id="aviso-seguranca" class="aviso-seguranca" hidden><strong>Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo passar do pior caso.</strong> <span class="resto">Serve para priorizar o que avisar e proteger.</span></p>
+        <p id="aviso-seguranca" class="aviso-seguranca" hidden><strong>Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo passar do pior caso.</strong></p>
 
         <div id="ficha-corpo" class="ficha-corpo" hidden>
           <div class="abas" role="tablist" aria-label="Detalhes da projeção">
@@ -233,8 +239,7 @@
               <div id="entenda-fogo"></div>
               <div id="entenda-tempo"></div>
               <p class="nota">O mapa pinta o cenário provável; as listras são o que só o pior caso alcança (vento mais forte ou virado, ar mais seco, mata seca, fogo duas vezes mais rápido).</p>
-            </details>
-            <details class="ajustes">
+            <details class="ajustes dentro">
               <summary>Mudar o clima e a condição da mata</summary>
               <form class="campos" onsubmit="return false">
                 <label>
@@ -277,6 +282,7 @@
                 </label>
               </form>
             </details>
+            </details>
           </div>
 
           <div id="aba-caminho" class="aba" role="tabpanel" aria-labelledby="tab-caminho" hidden>
@@ -287,16 +293,21 @@
             <p class="aviso">Apoio à decisão, não previsão exata.</p>
             <ul id="numeros-de-confianca" class="numeros-de-confianca"></ul>
             <p id="acerto-o-que-e" class="nota"></p>
-            <h3>O que o modelo não vê</h3>
-            <ul class="limites">
-              <li>O vento local: rajada e virada podem mudar de repente a direção do fogo.</li>
-              <li>O combate: os incêndios do teste incluem fogo combatido, e um fogo livre pode andar mais que o cenário provável.</li>
-              <li>Fogo pequeno ou urbano: fica fora do painel oficial, e a camada própria tem mais falso alarme.</li>
-              <li id="limite-meia-vida" hidden></li>
-              <li id="aviso-el-nino"></li>
-            </ul>
+            <details id="confianca-limites" class="ajustes" open>
+              <summary>O que o modelo não vê</summary>
+              <ul class="limites">
+                <li>Vento local: rajada e virada mudam a direção do fogo.</li>
+                <li>Combate: um fogo livre pode andar mais que o provável.</li>
+                <li>Fogo pequeno ou urbano: mais falso alarme.</li>
+                <li id="limite-meia-vida" hidden></li>
+                <li id="el-nino-curto"></li>
+              </ul>
+            </details>
             <details class="ajustes">
               <summary>Como foi testado</summary>
+              <ul id="numeros-por-extenso" class="limites"></ul>
+              <p id="aviso-el-nino" class="validacao"></p>
+              <p class="validacao">O combate: os incêndios do teste incluem fogo combatido. O vento: a previsão é a do ponto de ignição para toda a área e não vê rajada nem virada local. Fogo pequeno ou urbano: fica fora do painel oficial, e a camada própria tem mais falso alarme.</p>
               <p id="validacao" class="validacao"></p>
               <p id="horizontes" class="validacao"></p>
               <p id="cenarios" class="validacao"></p>
@@ -315,6 +326,7 @@
         <li>Os painéis de focos de calor mostram onde o fogo está. O Propaga projeta onde ele vai estar.</li>
         <li>Lista comunidades, escolas, postos de saúde, terras indígenas e estradas no caminho, com a hora de chegada.</li>
         <li>Ajuda brigadas, defesa civil e bombeiros a decidir cedo o que avisar e proteger primeiro.</li>
+        <li>Quem vai fazer uma queima pode clicar no próprio terreno e ver o que o fogo alcançaria se ela escapasse. Não substitui a autorização nem o aceiro.</li>
       </ul>
       <h3>Como funciona</h3>
       <ol>
@@ -332,7 +344,7 @@
         <li>Cobertura do solo no Brasil: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil (2025).</li>
         <li>Cobertura do solo fora do Brasil: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0).</li>
         <li>Desmatamento recente: PRODES e DETER, INPE/TerraBrasilis (CC BY-SA 4.0).</li>
-        <li>Relevo: TOPODATA, INPE.</li>
+        <li>Relevo: TOPODATA, INPE. Relevo sombreado do mapa: Terrain Tiles (Mapzen), no AWS Open Data.</li>
         <li>Terras indígenas (Funai) e unidades de conservação (ICMBio e MMA), pelo Painel do Fogo.</li>
         <li>Localidades e rodovias, inclusive vicinais: SIGGARR, FEMARH.</li>
         <li>População: Grade Estatística do Censo 2022, IBGE. Escolas: CNEFE 2022, IBGE.</li>
@@ -340,7 +352,7 @@
         <li>Linhas de transmissão: Webmap da EPE.</li>
         <li>Limite estadual: IBGE. Carbono do lavrado: Barbosa e Fearnside (2005).</li>
         <li>Imagem de satélite recente (camada opcional): Sentinel-2, Copernicus, processada pelo Censipam (Painel do Fogo), pelo serviço WMS do painel.</li>
-        <li>Imagem de depois do fogo nos casos de destaque dos incêndios passados: contém dados Copernicus Sentinel modificados (2024 e 2026), pelo índice Earth Search.</li>
+        <li>Imagem de depois do fogo nos casos de destaque dos incêndios passados: contém dados Copernicus Sentinel modificados (2024 a 2026), pelo índice Earth Search.</li>
         <li>Mapa-base: OpenFreeMap, com dados do OpenStreetMap.</li>
       </ul>
       </details>

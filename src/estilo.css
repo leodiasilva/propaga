@@ -1713,3 +1713,258 @@ body[data-modo='passado'] #legenda-projecao {
     height: 44px;
   }
 }
+
+/* ---------- ficha inicial sem barra de rolagem: mais curta, com o acerto em duas colunas ---------- */
+
+.inicio {
+  padding: 18px 22px 16px;
+}
+
+.inicio .o-que-e {
+  margin-top: 4px;
+}
+
+.passos {
+  margin-top: 10px;
+  gap: 2px;
+}
+
+.lista-titulo {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+.inicio .apresentacao {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.inicio .apresentacao .numero {
+  font-size: 2.6rem;
+}
+
+.inicio .apresentacao p,
+.inicio .apresentacao p + p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 760px) {
+  .inicio {
+    padding: 0 16px 24px;
+  }
+}
+
+/* ---------- ficha do fogo mais curta, para caber na altura de um notebook ---------- */
+
+.origem {
+  padding: 10px 22px 0;
+}
+
+.voltar {
+  margin-bottom: 4px;
+}
+
+.destaque {
+  margin-top: 10px;
+  padding: 10px 0 12px;
+}
+
+.destaque-numero {
+  margin-top: 4px;
+}
+
+.destaque-numero .numero {
+  font-size: 2.2rem;
+}
+
+.aviso-seguranca {
+  margin-bottom: 8px;
+  padding: 6px 12px;
+}
+
+.aba {
+  padding-top: 10px;
+}
+
+.faixas li {
+  padding: 4px 0;
+}
+
+.faixas .numero {
+  font-size: 1.5rem;
+}
+
+/* "alcance possível" na mesma linha da faixa */
+.faixas .alcance {
+  display: inline;
+  margin-left: 6px;
+}
+
+.previsao {
+  margin-top: 10px;
+}
+
+.ajustes {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.ajustes.dentro {
+  margin-top: 14px;
+}
+
+.ficha-corpo {
+  padding-bottom: 14px;
+}
+
+@media (max-width: 760px) {
+  .origem {
+    padding: 0 16px;
+  }
+
+  .destaque {
+    margin: 10px 16px 0;
+    padding: 12px 0;
+  }
+
+  .destaque-numero .numero {
+    font-size: 2.1rem;
+  }
+
+  .aviso-seguranca {
+    margin: 0 0 12px;
+    padding: 8px 16px;
+  }
+}
+
+/* ---------- confiança sem rolagem: os três números lado a lado e os limites em uma linha cada ---------- */
+
+.numeros-de-confianca {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+.numeros-de-confianca li {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--suave);
+}
+
+.numeros-de-confianca .numero {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1.9rem;
+  text-align: left;
+  color: var(--tinta);
+}
+
+.aba h3 {
+  margin: 12px 0 4px;
+}
+
+.limites li + li {
+  margin-top: 3px;
+}
+
+/* ---------- convite em cima do mapa: clicar em qualquer ponto simula um fogo ---------- */
+
+.convite-do-mapa {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 2;
+  max-width: calc(100% - 180px);
+  margin: 0;
+  padding: 9px 16px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--superficie);
+  box-shadow: 0 6px 18px rgb(31 42 46 / 28%);
+  font-size: 0.92rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.convite-do-mapa b {
+  color: var(--ambar);
+}
+
+.convite-do-mapa[hidden] {
+  display: none;
+}
+
+body[data-modo='passado'] #convite-do-mapa {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .convite-do-mapa {
+    left: 8px;
+    right: 8px;
+    bottom: 40px;
+    max-width: none;
+    transform: none;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+  }
+}
+
+.ajustes .limites {
+  margin-top: 8px;
+}
+
+/* ---------- tela baixa (notebook): a ficha do fogo cabe sem barra de rolagem ---------- */
+
+@media (min-width: 761px) and (max-height: 860px) {
+  .origem-titulo {
+    font-size: 1rem;
+  }
+
+  .destaque {
+    margin-top: 8px;
+    padding: 8px 0 10px;
+  }
+
+  .destaque-nome {
+    font-size: 1.1rem;
+  }
+
+  .destaque-numero .numero {
+    font-size: 1.9rem;
+  }
+
+  .aviso-seguranca {
+    font-size: 0.8rem;
+  }
+
+  .faixas li {
+    padding: 2px 0;
+  }
+
+  .faixas .numero {
+    font-size: 1.35rem;
+  }
+
+  .previsao {
+    margin-top: 8px;
+    font-size: 0.84rem;
+  }
+
+  #acerto-o-que-e {
+    display: none;
+  }
+
+  .numeros-de-confianca .numero {
+    font-size: 1.7rem;
+  }
+}

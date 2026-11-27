@@ -171,13 +171,29 @@ const HORAS_DE_PREVISAO = 3
 const exagera = (razaoLonga) => razaoLonga >= 1.5
 const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-/** Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS. */
-export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0, razaoLonga = 0 } = {}) {
+/**
+ * As notas que explicam os números das faixas: o exagero medido depois de 3 h e de onde vem o pior caso.
+ * A marca "alcance possível" fica sempre na linha da faixa; a explicação pode ir para o detalhe.
+ */
+export function htmlNotasDasFaixas(piorCasoHa, { soPiorCaso = false, mataPct = 0, razaoLonga = 0 } = {}) {
+  const alcance =
+    !soPiorCaso && exagera(razaoLonga)
+      ? `<p class="nota">Depois de 3 h a projeção tende a exagerar: nos testes, ${umaCasa.format(razaoLonga)} vezes o observado, na mediana.</p>`
+      : ''
+  const deOndeVem =
+    piorCasoHa >= 1 && mataPct >= FRACAO_DE_MATA_QUE_PESA
+      ? `<p class="nota">No pior caso, ${inteiro.format(Math.round(100 * mataPct))}% dessa área é mata queimando: ele supõe a mata mais seca do que a estimada.</p>`
+      : ''
+  return alcance + deOndeVem
+}
+
+/**
+ * Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS.
+ * Com `notas: false`, só a tabela (as notas saem por `htmlNotasDasFaixas`).
+ */
+export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0, razaoLonga = 0, notas = true } = {}) {
   const marcar = !soPiorCaso && exagera(razaoLonga)
   const marca = (horas) => (marcar && horas > HORAS_DE_PREVISAO ? ' <span class="alcance">alcance possível</span>' : '')
-  const alcance = marcar
-    ? `<p class="nota">Depois de 3 h a projeção tende a exagerar: nos testes, ${umaCasa.format(razaoLonga)} vezes o observado, na mediana.</p>`
-    : ''
   const linhas = (soPiorCaso ? [] : FAIXAS).map(
     ({ horas, cor }, i) => `<li><span class="amostra" style="background: rgb(${cor.join(',')})"></span>
       <span class="faixa-quando">em ${horas} h${marca(horas)}</span><span class="numero">+${inteiro.format(areas[i])}</span><span class="unidade">ha</span></li>`,
@@ -186,11 +202,7 @@ export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0,
     piorCasoHa >= 1
       ? `<li class="pior"><span class="amostra listrada"></span><span class="faixa-quando">pior caso, 12 h</span><span class="numero">+${inteiro.format(piorCasoHa)}</span><span class="unidade">ha</span></li>`
       : ''
-  const deOndeVem =
-    piorCasoHa >= 1 && mataPct >= FRACAO_DE_MATA_QUE_PESA
-      ? `<p class="nota">No pior caso, ${inteiro.format(Math.round(100 * mataPct))}% dessa área é mata queimando: ele supõe a mata mais seca do que a estimada.</p>`
-      : ''
-  return `<ul class="faixas">${linhas}${pior}</ul>${alcance}${deOndeVem}`
+  return `<ul class="faixas">${linhas}${pior}</ul>${notas ? htmlNotasDasFaixas(piorCasoHa, { soPiorCaso, mataPct, razaoLonga }) : ''}`
 }
 
 /** "Cerca de N pessoas…", pela Grade Estatística do Censo 2022. */

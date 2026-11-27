@@ -132,6 +132,9 @@ O autor usou a tela como um jurado usaria e se perdeu em dois pontos: demorou pa
 - **O que é de segurança não se recolhe.** O aviso de não posicionar equipe, a marca de alcance possível depois de 3 h e o contraponto do El Niño quando o cenário provável trata a mata como úmida continuam à vista.
 - **Legenda no mapa,** porque as cores dos marcadores e das faixas só eram explicadas no painel de camadas.
 - "Sobre os dados" virou "Como funciona": o que é, como ajuda e como funciona, com as fontes recolhidas.
+- **Sem barra de rolagem.** A ficha inicial mede a própria altura e mostra só os fogos que cabem. Com um fogo aberto, as três abas cabem num notebook de 1366 × 768; a exceção é o provável parado, em que a frase de segurança fica à vista mesmo que role.
+- **"E se pegar fogo aqui?"** fica em cima do mapa na tela inicial: simular num ponto qualquer é o que mais mostra o motor, e estava escondido numa linha.
+- **O mapa mostra o terreno:** relevo sombreado e as vicinais por cima do uso do solo, em traço escuro sobre fundo claro (nada de vermelho ou laranja, que continuam só do fogo).
 
 ## Etapas
 

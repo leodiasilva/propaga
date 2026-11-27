@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { duracao, escapar, fogoPresoNaOrigem, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaCabeca, textoDaChegada } from './ficha.js'
+import { duracao, escapar, fogoPresoNaOrigem, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaCabeca, textoDaChegada } from './ficha.js'
 
 // 22/11/2026 14h00 em Boa Vista (UTC-4)
 const INICIO = Date.parse('2026-11-22T18:00:00Z')
@@ -221,6 +221,17 @@ describe('depois de 3 h é alcance possível, não previsão', () => {
     expect(html.slice(0, html.indexOf('em 6 h'))).not.toContain('class="alcance"')
     expect(html).toContain('alcance possível')
     expect(html).toContain('6,7 vezes')
+  })
+
+  it('sem as notas, fica só a tabela, com a marca na linha; as notas saem à parte, iguais', () => {
+    const opcoes = { razaoLonga: 6.651, mataPct: 0.91 }
+    const tabela = htmlFaixas([49, 198, 775], 4483, { ...opcoes, notas: false })
+    expect(tabela.match(/class="alcance"/g)).toHaveLength(2)
+    expect(tabela).not.toContain('<p')
+    const notas = htmlNotasDasFaixas(4483, opcoes)
+    expect(notas).toContain('6,7 vezes')
+    expect(notas).toContain('91% dessa área é mata queimando')
+    expect(htmlFaixas([49, 198, 775], 4483, opcoes)).toBe(tabela + notas)
   })
 
   it('sem exagero medido, ou só com o pior caso, não marca nada', () => {

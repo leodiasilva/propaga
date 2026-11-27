@@ -13,6 +13,9 @@ const EL_NINO =
 
 export const textoElNino = () => `N${EL_NINO.slice(1)}`
 
+/** O mesmo aviso em uma linha, com a fonte e a data; o texto inteiro fica no detalhe da aba Confiança. */
+export const textoElNinoCurto = () => 'El Niño forte (NOAA, 12/11/2026): a floresta fechada também queima. Planeje pelo pior caso.'
+
 /** O mesmo aviso, logo depois de uma frase que diz que a mata segura o fogo: abre com "Mas". */
 export const textoElNinoComContraponto = () => `Mas ${EL_NINO}`
 

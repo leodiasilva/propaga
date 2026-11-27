@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlNotaDaMata, htmlNotaSemChuva, orientacaoElNino, partesDaNotaDaMata, partesDaNotaSemChuva, textoDaChuva, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './avisos.js'
+import { htmlNotaDaMata, htmlNotaSemChuva, orientacaoElNino, partesDaNotaDaMata, partesDaNotaSemChuva, textoDaChuva, textoElNinoCurto, textoElNino, textoElNinoComContraponto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './avisos.js'
 
 describe('textoElNino', () => {
   const texto = textoElNino()
@@ -18,6 +18,14 @@ describe('textoElNino', () => {
 
   it('fecha com a orientação: planeje pela hora mais cedo', () => {
     expect(texto).toContain('planeje pela hora mais cedo')
+  })
+
+  it('em uma linha, mantém a fonte, a data e a orientação', () => {
+    const curto = textoElNinoCurto()
+    expect(curto).toContain('NOAA, 12/11/2026')
+    expect(curto).toContain('floresta fechada também queima')
+    expect(curto).toContain('pior caso')
+    expect(curto.split(/\s+/).length).toBeLessThanOrEqual(16)
   })
 
   it('nunca diz que a floresta primária não queima', () => {
