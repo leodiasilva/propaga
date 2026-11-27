@@ -58,6 +58,26 @@ A triagem acima sorteou eventos de 300 a 3.000 ha. A pedido do autor, para a vit
 
 Dois aceitos em dez. A pureza baixa nos grandes incêndios de fevereiro e março vem das queimadas vizinhas: no pico da seca, a imagem mostra outras áreas queimadas em volta do perímetro do evento. As cicatrizes dos dois aceitos têm 4.939 ha (6497033) e 2.973 ha (7151250). A vitrine passa a ter dez eventos, e na tela os de 2026 e os maiores vêm primeiro.
 
+### Os maiores de 2024 e de 2025
+
+A mesma triagem, repetida nos dez maiores de cada ano que a tela consegue reconstituir (em 2024 há 11 eventos maiores ainda, de até 122.720 ha, que passam do limite de cálculo da tela e não foram candidatos).
+
+| Ano | Evento | Início | Área | Cena antes → depois | Válidos | Cobertura | Pureza | Resultado |
+|---|---|---|---|---|---|---|---|---|
+| 2024 | 4441355 | 07/04 | 9.616 ha | 23/03 → 27/04 | 39% | 82% | 50% | recusado: nuvem |
+| 2024 | 4277134 | 12/02 | 8.962 ha | 12/02 → 13/03 | 49% | 79% | 72% | recusado: nuvem |
+| 2024 | 4341858 | 04/03 | 8.729 ha | 29/02 → 30/03 | 93% | 79% | 30% | recusado: pureza |
+| 2024 | 4290827 | 18/02 | 8.313 ha | 17/02 → 10/03 | 25% | 76% | 81% | recusado: nuvem |
+| 2024 | 4342159 | 04/03 | 7.732 ha | 22/02 → 07/04 | 59% | 90% | 33% | recusado: nuvem e pureza |
+| 2024 | 4264307 | 05/02 | 7.364 ha | 23/01 → 13/03 | 62% | 80% | 61% | recusado: nuvem |
+| 2024 | 4313013 | 24/02 | 6.190 ha | 24/02 → 09/04 | 99% | 74% | 51% | **aceito** |
+| 2024 | 4359320 | 10/03 | 5.725 ha | 29/02 → 09/04 | 92% | 80% | 45% | recusado: pureza |
+| 2024 | 4362837 | 11/03 | 5.331 ha | 17/02 → 07/04 | 58% | 88% | 36% | recusado: nuvem e pureza |
+| 2024 | 4345176 | 05/03 | 4.987 ha | | | | | sem cena antes ou depois |
+| 2025 | 5979108 | 20/09 | 1.826 ha | 16/09 → 03/10 | 91% | 82% | 62% | **aceito** |
+
+Em 2025, dos outros nove candidatos (de 1.360 a 3.358 ha), quatro não tinham cena antes ou depois e cinco foram recusados por nuvem ou pureza; o detalhe de cada um está em `dados/trabalho/triagem_sentinel/triagem_maiores_2025.json`, fora do repositório. O 4313013 passou com 45 dias entre as cenas, então a rebrota pode ter apagado parte do sinal. A vitrine fecha com doze eventos.
+
 ## Fonte e licença
 
 Dados Copernicus Sentinel, pelo índice STAC Earth Search (Element84), cenas em COG do catálogo AWS Open Data. Termos de uso do programa Copernicus: acesso livre, total e aberto (ver `docs/dados/fontes.md`). Até 26/11 só a cicatriz derivada era publicada, como contorno. Desde então cada evento de vitrine leva também um recorte da cena "depois" em falsa cor (B12, B8A e B4), em `public/dados/reconstituicao/imagens/`, para a tela mostrar a área queimada por baixo da simulação: o contorno sozinho sumia sob o fogo simulado. O aviso legal do programa Copernicus, lido em 26/11, permite reproduzir e distribuir, com o aviso de dados modificados.

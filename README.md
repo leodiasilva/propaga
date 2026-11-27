@@ -34,6 +34,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 **Projeção**
 
 - **Acha o fogo sem caçar no mapa:** a tela abre com a lista dos fogos de agora, os ativos e maiores primeiro, cada um com a localidade mais próxima. Um clique simula; "Todos os fogos" volta à lista, e um botão do mapa mostra Roraima inteira.
+- **"E se pegar fogo aqui?":** um clique em qualquer ponto de Roraima simula um fogo começando ali, agora. Serve também a quem vai fazer uma queima: clicar no próprio terreno mostra o que o fogo alcançaria se ela escapasse. Não substitui a autorização do órgão ambiental nem o aceiro.
 - **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula um fogo começando ali.
 - **Projeta 3, 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares. Depois de 3 horas, a tela marca o resultado como alcance possível, não previsão.
 - **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário provável e marca com listras o que só o pior caso alcança.
@@ -42,7 +43,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Incêndios passados**
 
-- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 10 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes. Entre eles estão dois dos maiores incêndios de 2026 (5.320 e 2.817 ha). Nesses 10, a simulação anda por cima da imagem de satélite de depois do fogo, onde se vê a área que queimou de verdade.
+- **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.651 eventos de Roraima, e 12 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes. Entre eles estão incêndios grandes de 2024, 2025 e 2026 (até 6.190 ha). Nesses 12, a simulação anda por cima da imagem de satélite de depois do fogo, onde se vê a área que queimou de verdade.
 
 **Confiança**
 
@@ -124,7 +125,7 @@ Só dados abertos. Nenhum dado pessoal e nenhum dado de incidente de órgão pú
 | Previsão do tempo e chuva recente | Open-Meteo (ao vivo) |
 | Cobertura e uso da terra | Projeto MapBiomas, coleção 11 (2025), no Brasil; ESA WorldCover 2021 fora dele |
 | Derrubada recente | DETER e PRODES, INPE |
-| Relevo | TOPODATA, INPE |
+| Relevo | TOPODATA, INPE (no cálculo); Terrain Tiles, AWS Open Data (só o sombreado do mapa) |
 | Terras indígenas e unidades de conservação | Funai, ICMBio e MMA |
 | Localidades, rodovias e vicinais | SIGGARR, FEMARH-RR |
 | População, escolas e limite estadual | IBGE (Grade Estatística do Censo 2022, CNEFE 2022 e malhas) |
@@ -184,4 +185,4 @@ O código é [MIT](LICENSE).
 
 Os dados em `public/dados/` são derivados de fontes abertas e seguem a licença de cada fonte, não a do código. A grade de combustível (`public/dados/combustivel/`) é distribuída sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br), por incluir dados do PRODES e do DETER.
 
-Créditos: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). PRODES e DETER, INPE/TerraBrasilis (CC BY-SA 4.0). TOPODATA e Programa Queimadas, INPE. Painel do Fogo, Censipam. Imagens dos incêndios passados: contém dados Copernicus Sentinel modificados (2024 e 2026). Funai, ICMBio e MMA. SIGGARR, FEMARH-RR. IBGE. CNES, Ministério da Saúde. EPE. Weather data by [Open-Meteo.com](https://open-meteo.com/). Mapa-base: [OpenFreeMap](https://openfreemap.org) [© OpenMapTiles](https://www.openmaptiles.org/), dados do [OpenStreetMap](https://www.openstreetmap.org/copyright).
+Créditos: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). PRODES e DETER, INPE/TerraBrasilis (CC BY-SA 4.0). TOPODATA e Programa Queimadas, INPE. Relevo sombreado: Terrain Tiles (Mapzen), AWS Open Data. Painel do Fogo, Censipam. Imagens dos incêndios passados: contém dados Copernicus Sentinel modificados (2024 a 2026). Funai, ICMBio e MMA. SIGGARR, FEMARH-RR. IBGE. CNES, Ministério da Saúde. EPE. Weather data by [Open-Meteo.com](https://open-meteo.com/). Mapa-base: [OpenFreeMap](https://openfreemap.org) [© OpenMapTiles](https://www.openmaptiles.org/), dados do [OpenStreetMap](https://www.openstreetmap.org/copyright).
