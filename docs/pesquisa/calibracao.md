@@ -189,7 +189,7 @@ Com 5 km em vez de 11, o quadro é o mesmo (78%; 44 contra 2). Dos 52 fogos-dia 
 
 O número por foco é o mesmo da grade do INPE que a calibração usou: em 1.094 focos de 2025 sorteados, igual em 60%, a até 1 dia em 87%, do mesmo lado dos 4 dias em 96%, com correlação de 0,94. O INPE preenche o número uma vez por dia, por volta das 8h UTC, para os focos da véspera; a camada de 48 h fica sem nenhum valor entre 0h e 8h UTC, e a do mês guarda os dias anteriores.
 
-**Proposta, no ramo `secura-pelo-inpe` (não está na `main`):** a tela passa a ler os dias sem chuva dos focos do INPE perto do ponto, pela camada do mês do WFS do TerraBrasilis (uma consulta de cerca de 2,5 KB, 0,4 a 0,7 s), e fica com o Open-Meteo como reserva quando não há foco perto ou o INPE não responde. Motor, calibração e números da aba Confiança não mudam: a tela passa a usar a entrada com que eles foram medidos.
+**Adotado no ramo `secura-pelo-inpe`:** a tela passa a ler os dias sem chuva dos focos do INPE perto do ponto, pela camada do mês do WFS do TerraBrasilis (uma consulta de cerca de 2,5 KB, 0,4 a 0,7 s), e fica com o Open-Meteo como reserva quando não há foco perto ou o INPE não responde. Motor, calibração e números da aba Confiança não mudam: a tela passa a usar a entrada com que eles foram medidos.
 
 ## Umidade do capim: McArthur contra o déficit de pressão de vapor
 

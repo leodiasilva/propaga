@@ -106,9 +106,11 @@ export function pontoCardeal(graus) {
  * Secura da mata pelos dias sem chuva. A mata passa do limiar de queima (23%)
  * com cerca de 4 dias sem chuva: é onde o fogo em floresta começa a aparecer
  * mais do que o esperado nos incêndios de Roraima (docs/pesquisa/calibracao.md).
- * No navegador, a chuva vem do Open-Meteo, e um dia só conta como chuvoso
- * acima de 3 mm: com esse limiar, a contagem concorda com a do INPE em 85% dos
- * casos quanto a passar ou não dos 4 dias.
+ * No navegador, os dias vêm primeiro do INPE (src/secura_inpe.js). Esta é a
+ * reserva: a chuva do Open-Meteo, em que um dia só conta como chuvoso acima de
+ * 3 mm. Com esse limiar, a contagem do ERA5 concordava com a do INPE em 85% dos
+ * casos da calibração; nos fogos ativos de novembro de 2026, a do Open-Meteo
+ * concordou em 79% e errou quase sempre para o lado úmido.
  */
 export const MATA_PELA_CHUVA = Object.freeze({ umida: 30, seca: 8, dias: 12, limiarChuva: 3 })
 

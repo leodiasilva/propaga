@@ -90,6 +90,12 @@ describe('textos da mata', () => {
     expect(semChuva.essencial + semChuva.detalhe).toBe(htmlNotaSemChuva())
   })
 
+  it('diz de onde veio o número de dias sem chuva, quando a tela sabe', () => {
+    expect(partesDaNotaDaMata({ dias: 21, seca: true, fonte: 'INPE' }).essencial).toContain('21 dias sem chuva aqui (INPE), seca')
+    expect(partesDaNotaDaMata({ dias: 2, seca: false, fonte: 'Open-Meteo' }).essencial).toContain('2 dias sem chuva aqui (Open-Meteo).')
+    expect(partesDaNotaDaMata({ dias: 2, seca: false }).essencial).toContain('2 dias sem chuva aqui. O cenário')
+  })
+
   it('o aviso da aba Confiança não muda', () => {
     expect(textoElNino().startsWith('Neste período há El Niño forte')).toBe(true)
     expect(textoElNinoComContraponto().startsWith('Mas neste período')).toBe(true)

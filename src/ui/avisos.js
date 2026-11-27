@@ -43,16 +43,18 @@ export const htmlNotaDaMata = (p) => juntar(partesDaNotaDaMata(p))
  * parado é a direção do erro perigoso; com a mata seca, o aviso geral desce para o detalhe.
  * @returns {{essencial: string, detalhe: string}}
  */
-export function partesDaNotaDaMata({ dias, seca }) {
+export function partesDaNotaDaMata({ dias, seca, fonte = null }) {
+  // de onde veio o número: o INPE nos focos perto do ponto, ou a chuva do Open-Meteo
+  const deOnde = fonte ? ` (${fonte})` : ''
   if (seca) {
     return {
-      essencial: `<p>Mata: ${quantosDias(dias)} sem chuva aqui, seca o bastante para queimar.</p>`,
+      essencial: `<p>Mata: ${quantosDias(dias)} sem chuva aqui${deOnde}, seca o bastante para queimar.</p>`,
       detalhe: `<p class="nota">${textoElNino()}</p>`,
     }
   }
   return {
     essencial:
-      `<p>Mata: ${quantosDias(dias)} sem chuva aqui. O cenário provável a trata como úmida o bastante para segurar o fogo.</p>` +
+      `<p>Mata: ${quantosDias(dias)} sem chuva aqui${deOnde}. O cenário provável a trata como úmida o bastante para segurar o fogo.</p>` +
       `<p class="nota">${textoElNinoComContraponto()}</p>`,
     detalhe: '',
   }

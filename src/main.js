@@ -12,6 +12,7 @@ import {
   MATA_PELA_CHUVA,
   mataPelaChuva,
   pontoCardeal,
+  umidadeDaMata,
   ventoMedioDe,
 } from './clima.js'
 import { buscarFocos, descreverSatelite, focosParaGeoJSON } from './focos.js'
@@ -44,6 +45,7 @@ import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
 import { celulasUrbanasDe } from './fogos_pequenos.js'
+import { buscarDiasSemChuvaDoInpe } from './secura_inpe.js'
 import { partesDaNotaDaMata, partesDaNotaSemChuva, textoElNino, textoElNinoCurto, textoMataSegura, textoMeiaVida, textoSeAMataEstiverSeca } from './ui/avisos.js'
 // os mesmos ajustes calibrados que o worker usa
 import calibracao from './motor/calibracao.json'
@@ -346,16 +348,25 @@ function climaManual(umidadeSerrapilheira) {
 
 /**
  * Umidade da mata: a escolhida na tela ou, no modo automático, a dos dias sem
- * chuva no ponto. Sem acesso à chuva, a mata conta como úmida.
+ * chuva no ponto. Os dias vêm do INPE, nos focos de calor perto do ponto (a
+ * fonte da calibração); sem foco perto ou sem resposta do INPE, da chuva do
+ * Open-Meteo. Sem nenhuma das duas, a mata conta como úmida.
  */
 async function obterMata(ponto) {
   if (el.mata.value !== 'auto') return { umidade: Number(el.mata.value), nota: { essencial: '', detalhe: '' }, dias: null }
-  try {
-    const { dias, umidade } = mataPelaChuva(await buscarChuvaRecente(ponto))
-    return { umidade, nota: partesDaNotaDaMata({ dias, seca: umidade < FLORESTA.LIMIAR_UMIDADE }), dias }
-  } catch {
-    return { umidade: MATA_PELA_CHUVA.umida, nota: partesDaNotaSemChuva(), dias: null }
+  const [inpe, chuva] = await Promise.allSettled([buscarDiasSemChuvaDoInpe(ponto), buscarChuvaRecente(ponto)])
+  let dias = null
+  let fonte = null
+  if (inpe.status === 'fulfilled' && inpe.value) {
+    dias = inpe.value.dias
+    fonte = 'INPE'
+  } else if (chuva.status === 'fulfilled') {
+    dias = mataPelaChuva(chuva.value).dias
+    fonte = 'Open-Meteo'
   }
+  if (dias == null) return { umidade: MATA_PELA_CHUVA.umida, nota: partesDaNotaSemChuva(), dias: null }
+  const umidade = umidadeDaMata(dias, MATA_PELA_CHUVA)
+  return { umidade, nota: partesDaNotaDaMata({ dias, seca: umidade < FLORESTA.LIMIAR_UMIDADE, fonte }), dias }
 }
 
 /** Clima da simulação: a previsão real hora a hora, ou os valores digitados. */
