@@ -7,8 +7,10 @@ export const HORAS_DE_PREVISAO = 13 // a hora atual e as 12 seguintes
 
 /**
  * Umidade do capim morto (%) a partir da temperatura (°C) e da umidade
- * relativa do ar (%). Relação de McArthur (1966) usada com o modelo de capim
- * da CSIRO. PROVISÓRIO: conferir no artigo e calibrar para o lavrado.
+ * relativa do ar (%). Tabela de McArthur (1960) posta em equação por Cheney,
+ * Gould e Hutchings (1989); o CSIRO Spark a cita como "McArthur (1966)".
+ * Conferida no boletim CSIRO PyroPage 19. O piso de 2% e o teto de 30% são
+ * escolha nossa. Vale para capim totalmente curado; não foi medida no lavrado.
  */
 export function umidadeDoCapim(temperatura, umidadeRelativa) {
   const umidade = 9.58 - 0.205 * temperatura + 0.138 * umidadeRelativa
@@ -54,9 +56,10 @@ export function deficitDePressaoDeVapor(temperatura, umidadeRelativa) {
 }
 
 /**
- * Alternativa em teste: umidade do material morto fino (%) pelo déficit de
- * pressão de vapor, na forma exponencial de Resco de Dios et al. (2015).
- * Coeficientes a conferir no artigo; a calibração decide qual das duas fica.
+ * Alternativa testada e não adotada (variante C da calibração): umidade do
+ * material morto fino (%) pelo déficit de pressão de vapor, na forma
+ * exponencial de Resco de Dios et al. (2015). Os coeficientes não foram
+ * conferidos no artigo. Fica só para repetir o teste; a tela não a usa.
  */
 export function umidadeDoCapimPorDpv(temperatura, umidadeRelativa) {
   const umidade = 5.43 + 52.91 * Math.exp(-0.64 * deficitDePressaoDeVapor(temperatura, umidadeRelativa))
@@ -114,7 +117,11 @@ export function pontoCardeal(graus) {
  */
 export const MATA_PELA_CHUVA = Object.freeze({ umida: 30, seca: 8, dias: 12, limiarChuva: 3 })
 
-/** Chuva diária (mm) dos últimos 30 dias, sem o dia de hoje. */
+/**
+ * Chuva diária (mm) dos últimos 30 dias, sem o dia de hoje. Um dia sem valor
+ * na resposta conta como sem chuva: erra para o lado seco (mata mais
+ * inflamável), que é o lado prudente do projeto.
+ */
 export async function buscarChuvaRecente({ lon, lat }) {
   const parametros = new URLSearchParams({
     latitude: lat.toFixed(3),

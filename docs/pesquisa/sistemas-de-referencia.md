@@ -1,5 +1,7 @@
 # Sistemas de referência e o que aprendemos com eles
 
+> **Notas de trabalho.** O levantamento bibliográfico foi feito com assistência de IA: a primeira pessoa ("li", "abri") e as siglas de confirmação indicam o que o agente abriu e leu. O autor revisou as conclusões que entraram no produto, não cada fonte.
+
 Pesquisa de 21/11/2026 sobre simuladores de propagação já em uso, para o Propaga seguir o que os sistemas operacionais fazem e não inventar um modelo sem base. Os números de artigos marcados com "conferir" precisam ser lidos na fonte original antes de entrar no código.
 
 ## Quem já faz isso

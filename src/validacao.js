@@ -1,5 +1,5 @@
 // Texto da validação do motor, mostrado na tela: quanto a simulação acerta
-// em passagens reais de satélite que a calibração não viu.
+// em passagens reais de satélite que não entraram no ajuste.
 
 import { VARIACOES } from './cenarios.js'
 
@@ -53,7 +53,7 @@ export function textoDaValidacao(calibracao) {
     const mata = v.condicaoDaMata === 'seca' ? ', com a mata em condição de queimar' : ''
     return (
       `Testado em ${inteiros(v.casos)} avanços reais de fogo vistos por satélite em Roraima ` +
-      `desde ${mesAno(v.desde)}, que a calibração não viu (intervalos de até ${v.maxHoras} h${mata}). ` +
+      `desde ${mesAno(v.desde)}, que não entraram no ajuste (intervalos de até ${v.maxHoras} h${mata}). ` +
       `Em ${pct(recorte.dentroDoDobro)} dos avanços que o satélite consegue medir, o avanço simulado ficou entre a metade e o dobro do real ` +
       `(${inteiros(recorte.casos)} casos acima da incerteza de posição de ${metros(recorte.metros)}). ` +
       `Contando todos os ${inteiros(v.casos)} casos, ${pct(v.dentroDoDobro)}; sem calibrar, ${pct(v.dentroDoDobroSemAjuste)}.`
@@ -61,7 +61,7 @@ export function textoDaValidacao(calibracao) {
   }
   return (
     `Testado em ${inteiros(v.casos)} avanços reais de fogo vistos por satélite em Roraima ` +
-    `desde ${mesAno(v.desde)}, que a calibração não viu (intervalos de até ${v.maxHoras} h). ` +
+    `desde ${mesAno(v.desde)}, que não entraram no ajuste (intervalos de até ${v.maxHoras} h). ` +
     `Em ${pct(v.dentroDoDobro)} deles, o avanço simulado ficou entre a metade e o dobro do observado ` +
     `(sem calibração: ${pct(v.dentroDoDobroSemAjuste)})` +
     (v.condicaoDaMata === 'seca' ? ', com a mata em condição de queimar.' : '.')
@@ -79,12 +79,12 @@ export function textoDaApresentacao(calibracao) {
   const recorte = recorteAcimaDaIncerteza(v)
   const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? pct(v.dentroDoDobroSemAjuste) : null
   const ate = v.maxHoras ? ` até ${v.maxHoras} h` : ''
-  const conferido = ` Em ${inteiros(v.casos)} avanços de incêndios reais que o modelo nunca viu.`
+  const conferido = ` Em ${inteiros(v.casos)} avanços de incêndios reais fora do ajuste do modelo.`
   if (recorte) {
     return {
       numero: pct(recorte.dentroDoDobro),
       texto:
-        `de acerto${ate}, onde o satélite consegue medir. ` +
+        `dentro do dobro${ate}, onde o satélite consegue medir. ` +
         `Contando todos os casos, ${pct(v.dentroDoDobro)}` +
         (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.') +
         conferido,
@@ -92,7 +92,7 @@ export function textoDaApresentacao(calibracao) {
   }
   return {
     numero: pct(v.dentroDoDobro),
-    texto: `de acerto${ate}.${semCalibrar ? ` Sem a calibração, eram ${semCalibrar}.` : ''}${conferido}`,
+    texto: `dentro do dobro${ate}.${semCalibrar ? ` Sem a calibração, eram ${semCalibrar}.` : ''}${conferido}`,
   }
 }
 
@@ -112,11 +112,11 @@ export function numerosDeConfianca(calibracao) {
   if (recorte) {
     numeros.push({
       numero: pct(recorte.dentroDoDobro),
-      curto: `de acerto${ate} (${pct(v.dentroDoDobro)} em todos os casos)`,
-      texto: `de acerto${ate}, onde o satélite consegue medir (${[`${pct(v.dentroDoDobro)} contando todos os casos`, semCalibrar].filter(Boolean).join('; ')})`,
+      curto: `dentro do dobro${ate} (${pct(v.dentroDoDobro)} em todos os casos)`,
+      texto: `dentro do dobro${ate}, onde o satélite consegue medir (${[`${pct(v.dentroDoDobro)} contando todos os casos`, semCalibrar].filter(Boolean).join('; ')})`,
     })
   } else {
-    numeros.push({ numero: pct(v.dentroDoDobro), curto: `de acerto${ate}`, texto: `de acerto${ate}${semCalibrar ? ` (${semCalibrar})` : ''}` })
+    numeros.push({ numero: pct(v.dentroDoDobro), curto: `dentro do dobro${ate}`, texto: `dentro do dobro${ate}${semCalibrar ? ` (${semCalibrar})` : ''}` })
   }
   if (ok(v.piorCasoCobre)) {
     numeros.push({
@@ -135,11 +135,11 @@ export function numerosDeConfianca(calibracao) {
   return numeros
 }
 
-/** O que "acerto" quer dizer, numa frase, para quem não conhece a medida. */
+/** O que "dentro do dobro" quer dizer, numa frase, para quem não conhece a medida. */
 export function definicaoDoAcerto(calibracao) {
   const v = calibracao?.validacao
   if (!v?.casos) return ''
-  return `Acerto: o avanço simulado ficou entre a metade e o dobro do real, em ${inteiros(v.casos)} avanços de incêndios reais que o modelo nunca viu.`
+  return `Dentro do dobro: o avanço simulado ficou entre a metade e o dobro do real, em ${inteiros(v.casos)} avanços de incêndios reais não usados no ajuste do modelo. Mede só a distância do avanço, não a direção nem a forma.`
 }
 
 /**

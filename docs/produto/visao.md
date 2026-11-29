@@ -1,6 +1,6 @@
 # Visão do produto
 
-O Propaga projeta para onde o fogo vai em 3, 6 e 12 horas, a partir de um foco de calor em Roraima, e mostra o que está no caminho.
+O Propaga projeta o avanço do fogo em 3 horas e o alcance possível em 6 e 12 horas, a partir de um foco de calor em Roraima, e mostra o que está no caminho.
 
 Este documento guarda a ideia e o escopo como foram escritos no primeiro dia (21/11/2026), com a situação de cada item em 23/11. O que a demo faz hoje está no [README](../../README.md).
 

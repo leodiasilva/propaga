@@ -2,6 +2,16 @@
 
 ## 29/11/2026
 
+- **Revisão de credibilidade depois de uma auditoria externa do repositório** (só textos e comentários; motor, ajustes e números do `calibracao.json` não mudam):
+  - **Hierarquia de 3 horas:** o README, a tela e a visão passam a dizer "avanço em 3 horas e alcance possível em 6 e 12 horas", em vez de pôr as três faixas no mesmo nível.
+  - **"Acerto" sai, "dentro do dobro" fica:** a tela e o README descrevem a medida ao pé da letra, com o número de incêndios por trás dos pares (469 pares de 431 incêndios) e o intervalo de 95% por evento (68% a 76%). "Que o modelo nunca viu" vira "não usados no ajuste", com as 43 consultas ao teste ditas no README.
+  - **Resultado desfavorável novo, publicado:** prever sempre 377 m, sem modelo, fica dentro do dobro em 75,1% dos 871 pares de teste, contra 61,5% do motor (`scripts/calibracao/linha_de_base_constante.mjs`; seção nova em `docs/pesquisa/calibracao.md`). A medida descreve o tamanho do erro, e não prova habilidade de previsão.
+  - **Limites no README:** direção e forma não foram validadas (erro mediano de direção de 80°); a velocidade da floresta parou no teto do otimizador (×12) e descreve fogo de borda, não de sub-bosque. A seção de validação ficou mais curta, com os limites numa lista só.
+  - **Tela:** a lista do caminho diz que é exposição possível (fogo a 500 m), as pessoas são moradores recenseados e não atingidos, o carbono é massa de carbono e o modelo é de vegetação, não de fogo entre edificações.
+  - **Comentários do motor:** saem os avisos de "provisório" já resolvidos pela conferência de 21/11. Entram a origem certa de cada equação (umidade do capim: McArthur 1960 por Cheney e outros 1989; elipse: sistema canadense FBP), o que é escolha do projeto (piso, teto e limite da elipse) e o que não foi confirmado (artigo de Cheney de 1998 não aberto; coeficientes da cura). `docs/referencias.md` ganhou a mesma ressalva, Ray et al. (2005) e a origem da elipse.
+  - **Autoria e IA:** o README e as referências dizem quem concebeu e dirigiu o produto e que o código foi escrito com IA; os documentos de levantamento bibliográfico levam uma nota dizendo que as leituras foram do agente.
+  - **Dados:** o README cita o teste exploratório da ADR 0005, feito fora do repositório e sem efeito no projeto.
+- Dívida anotada, fora desta revisão: dois nomes vindos de fonte externa entram no HTML sem escape (`src/main.js`, município do foco do INPE; `src/ui/lista_fogos.js`, nome da localidade); a chuva sem valor do Open-Meteo conta como dia seco, sem teste próprio; os scripts em Python não têm arquivo de dependências.
 - A pasta `docs/competicao/` (resumo do regulamento, cronograma, roteiro do vídeo e roteiro de publicação) sai do repositório e fica só na cópia local do autor. Os links para ela no README, em `docs/arquitetura.md`, `docs/referencias.md` e `docs/pesquisa/painel-do-fogo-censipam.md` foram retirados; as menções nas entradas antigas deste CHANGELOG ficam como registro.
 
 ## 27/11/2026

@@ -1,5 +1,7 @@
 # Artigos científicos: números e regras para o Propaga
 
+> **Notas de trabalho.** O levantamento bibliográfico foi feito com assistência de IA: a primeira pessoa ("li", "abri") e as siglas de confirmação indicam o que o agente abriu e leu. O autor revisou as conclusões que entraram no produto, não cada fonte.
+
 Pesquisa de 21/11/2026. Complementa [sistemas-de-referencia.md](sistemas-de-referencia.md) e não repete o que está lá.
 
 **Níveis de confirmação usados nas tabelas**

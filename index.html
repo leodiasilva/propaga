@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Propaga: para onde o fogo vai nas próximas 12 horas em Roraima, e quem está no caminho." />
+    <meta name="description" content="Propaga: o avanço do fogo nas próximas 3 horas em Roraima, o alcance possível em 6 e 12 horas, e quem está no caminho." />
     <meta name="theme-color" content="#EEF1EF" />
     <title>Propaga</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -19,7 +19,7 @@
       <div class="marca">
         <img src="/logo.svg" alt="" width="28" height="28" />
         <h1>Propaga</h1>
-        <p>Para onde o fogo vai nas próximas 12 horas em Roraima</p>
+        <p>O avanço do fogo em 3 horas e o alcance possível em 12, em Roraima</p>
       </div>
       <p id="eventos-info" class="situacao">Carregando os eventos de fogo…</p>
       <div class="modos" role="group" aria-label="O que mostrar">
@@ -205,10 +205,10 @@
 
         <div id="inicio" class="inicio">
           <h2 class="convite">Para onde o fogo vai, e quem está no caminho</h2>
-          <p class="o-que-e">Projeta o avanço dos incêndios de Roraima nas próximas 12 horas.</p>
+          <p class="o-que-e">Projeta o avanço dos incêndios de Roraima nas próximas 3 horas e mostra o alcance possível em 6 e 12.</p>
           <ol class="passos">
             <li><b>Escolha um fogo</b> na lista, ou <b id="dica-do-mapa">clique em qualquer ponto do mapa</b> para simular um.</li>
-            <li><b>Veja o avanço</b> em 3, 6 e 12 horas.</li>
+            <li><b>Veja o avanço</b> em 3 horas e o alcance possível em 6 e 12.</li>
             <li><b>Saiba o que avisar e proteger primeiro.</b></li>
           </ol>
           <p id="inicio-estado" class="alerta" role="status" hidden></p>
@@ -302,7 +302,8 @@
               <ul class="limites">
                 <li>Vento local: rajada e virada mudam a direção do fogo.</li>
                 <li>Combate: um fogo livre pode andar mais que o provável.</li>
-                <li>Fogo pequeno ou urbano: mais falso alarme.</li>
+                <li>Fogo pequeno ou urbano: mais falso alarme. O modelo é de vegetação, não de fogo entre edificações.</li>
+                <li>Direção e forma: o teste mede só a distância do avanço.</li>
                 <li id="limite-meia-vida" hidden></li>
                 <li id="el-nino-curto"></li>
               </ul>
@@ -313,6 +314,7 @@
               <p id="aviso-el-nino" class="validacao"></p>
               <p class="validacao">O combate: os incêndios do teste incluem fogo combatido. O vento: a previsão é a do ponto de ignição para toda a área e não vê rajada nem virada local. Fogo pequeno ou urbano: fica fora do painel oficial, e a camada própria tem mais falso alarme.</p>
               <p id="validacao" class="validacao"></p>
+              <p class="validacao">O que o teste não prova: ele mede só a distância do avanço. A direção e a forma não puderam ser validadas com estes dados, e prever sempre 377 m, sem modelo, fica dentro do dobro em 75% dos casos. O teste foi consultado 43 vezes para comparar variantes.</p>
               <p id="horizontes" class="validacao"></p>
               <p id="cenarios" class="validacao"></p>
               <div id="validacao-recente"></div>
@@ -324,7 +326,7 @@
 
     <dialog id="sobre" class="sobre" aria-labelledby="sobre-titulo">
       <h2 id="sobre-titulo">O que é o Propaga</h2>
-      <p>Um simulador que mostra para onde um incêndio vai nas próximas 12 horas em Roraima, e o que ele alcança primeiro.</p>
+      <p>Um simulador que projeta o avanço de um incêndio de vegetação nas próximas 3 horas em Roraima, mostra o alcance possível em 6 e 12 horas e o que ele pode alcançar primeiro.</p>
       <h3>Como ajuda</h3>
       <ul>
         <li>Os painéis de focos de calor mostram onde o fogo está. O Propaga projeta onde ele vai estar.</li>
@@ -336,8 +338,8 @@
       <ol>
         <li>Lê o fogo que o satélite acabou de ver.</li>
         <li>Junta a previsão do tempo, o tipo de vegetação e o relevo.</li>
-        <li>Calcula o avanço em 3, 6 e 12 horas, no cenário provável e no pior caso.</li>
-        <li>Mostra quanto acertou em incêndios reais, na aba Confiança e em "Incêndios passados".</li>
+        <li>Calcula o avanço provável em 3 horas e o alcance possível em 6 e 12 horas, sempre com o pior caso ao lado.</li>
+        <li>Mostra como foi conferido com incêndios reais e onde erra, na aba Confiança e em "Incêndios passados".</li>
       </ol>
       <details class="fontes">
       <summary>De onde vêm os dados</summary>

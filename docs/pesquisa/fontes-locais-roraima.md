@@ -1,5 +1,7 @@
 # Fontes locais de Roraima
 
+> **Notas de trabalho.** O levantamento bibliográfico foi feito com assistência de IA: a primeira pessoa ("li", "abri") e as siglas de confirmação indicam o que o agente abriu e leu. O autor revisou as conclusões que entraram no produto, não cada fonte.
+
 Pesquisa de 21/11/2026 no SIGGARR da FEMARH e nas publicações da Embrapa Roraima, indicados pelo autor. Os arquivos baixados estão em `dados/brutos/siggarr/`, fora do git.
 
 ## 1. SIGGARR (FEMARH)

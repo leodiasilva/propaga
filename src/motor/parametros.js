@@ -1,8 +1,10 @@
 // Parâmetros do motor de propagação. Tudo o que é calibrável fica aqui.
 //
-// PROVISÓRIO: os coeficientes abaixo vêm da literatura e ainda precisam ser
-// conferidos nos artigos originais e calibrados contra uma queimada real de
-// Roraima (ver docs/pesquisa/sistemas-de-referencia.md e ADR 0003).
+// Os coeficientes abaixo vêm da literatura. Foram conferidos em 21/11/2026
+// contra fontes secundárias abertas (código do CSIRO Spark, boletins CSIRO
+// PyroPage e pacote cffdrs), não contra os artigos originais, que são pagos:
+// docs/pesquisa/artigos-cientificos.md, seção 5. A velocidade de cada classe
+// é multiplicada pelo ajuste de src/motor/calibracao.json (ADR 0004).
 
 /** Classes de combustível de cada célula da grade. */
 export const CLASSE = Object.freeze({
@@ -29,14 +31,23 @@ export const CAPIM = Object.freeze({
 })
 
 // Floresta: fogo de sub-bosque. A mata só queima com a serrapilheira abaixo
-// do limiar de umidade (Ray et al., 2005); aí avança de 0,2 a 0,5 m/min.
+// do limiar de umidade de 23% (Ray, Nepstad e Moutinho, 2005). A rampa de 0,2
+// a 0,5 m/min é uma aproximação nossa da ordem de grandeza da literatura, não
+// a equação de Ray. Atenção: o multiplicador calibrado da floresta parou no
+// teto do otimizador (e^2,5 = 12,18), em pares dominados pela incerteza de
+// posição do satélite. A velocidade resultante (cerca de 3,7 m/min com a
+// serrapilheira a 15%) descreve o que o satélite vê em borda, capoeira e
+// corte pequeno; não é fogo de sub-bosque em mata fechada.
 export const FLORESTA = Object.freeze({
   LIMIAR_UMIDADE: 23, // % de umidade da serrapilheira
   TAXA_MINIMA: 0.2, // m/min, no limiar
   TAXA_MAXIMA: 0.5, // m/min, com serrapilheira totalmente seca
 })
 
-// Forma da elipse no capim: razão comprimento/largura em função do vento.
+// Forma da elipse no capim: razão comprimento/largura em função do vento,
+// 1,1·V^0,464. Vem do sistema canadense FBP, combustível O-1 (Forestry Canada,
+// 1992), lida no código do pacote cffdrs; não é de Cheney. O teto de 8 é
+// escolha nossa e só atua acima de 72 km/h de vento.
 export const ELIPSE = Object.freeze({
   FATOR: 1.1,
   EXPOENTE: 0.464,

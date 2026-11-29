@@ -1,5 +1,7 @@
 # Fontes de referência: o que cada uma oferece ao Propaga
 
+> **Notas de trabalho.** O levantamento bibliográfico foi feito com assistência de IA: a primeira pessoa ("li", "abri") e as siglas de confirmação indicam o que o agente abriu e leu. O autor revisou as conclusões que entraram no produto, não cada fonte.
+
 Pesquisa de 21/11/2026 em três portais e num artigo indicados pelo autor. Tudo o que está marcado como "testado" foi consultado de verdade nesta data, com resposta conferida.
 
 ## 1. O que muda no Propaga, por prioridade

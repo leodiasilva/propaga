@@ -33,14 +33,16 @@ Só dados abertos. A tabela completa, com a licença, a atribuição pedida e o 
 
 ## Literatura que está no motor e na tela
 
-Cada obra abaixo dá uma equação, um parâmetro ou um número que o Propaga usa ou mostra.
+Cada obra abaixo dá uma equação, um parâmetro ou um número que o Propaga usa ou mostra. As equações do motor foram conferidas em fontes secundárias abertas (código do CSIRO Spark, boletins CSIRO PyroPage e pacote cffdrs), não nos artigos originais, que são pagos; o que confere e o que ficou sem confirmação está em [artigos-cientificos.md](pesquisa/artigos-cientificos.md), seção 5.
 
 | Obra | Onde entra |
 |---|---|
-| Cheney, N. P.; Gould, J. S.; Catchpole, W. R. (1998). Prediction of fire spread in grasslands. *International Journal of Wildland Fire* 8(1): 1-13. DOI [10.1071/WF9980001](https://doi.org/10.1071/WF9980001) | Taxa de propagação no capim (lavrado, pasto, campo úmido, derrubada recente): `src/motor/taxa.js`, `src/motor/parametros.js` |
+| Cheney, N. P.; Gould, J. S.; Catchpole, W. R. (1998). Prediction of fire spread in grasslands. *International Journal of Wildland Fire* 8(1): 1-13. DOI [10.1071/WF9980001](https://doi.org/10.1071/WF9980001) | Taxa de propagação no capim (lavrado, pasto, campo úmido, derrubada recente): `src/motor/taxa.js`, `src/motor/parametros.js`. Artigo não aberto: coeficientes conferidos no código do CSIRO Spark; os da função de cura não foram achados em fonte aberta |
 | McArthur, A. G. (1960). *Fire danger rating tables for annual grasslands*. Forestry and Timber Bureau, Canberra; posta em equação por Cheney, N. P.; Gould, J. S.; Hutchings, P. T. (1989), *Prediction of fire spread in grassland*, CSIRO National Bushfire Research Unit. Dá a umidade do capim, `9,58 − 0,205·T + 0,138·UR`. O código, a tela e o CSIRO Spark escrevem "McArthur (1966)"; a origem pela tabela de 1960 está em [artigos-cientificos.md](pesquisa/artigos-cientificos.md) | Umidade do capim: `src/clima.js` |
 | Noble, I. R.; Bary, G. A. V.; Gill, A. M. (1980). McArthur's fire-danger meters expressed as equations. *Australian Journal of Ecology* 5: 201-203 | Forma em equação do efeito do aclive de McArthur (1967): `src/motor/taxa.js` |
 | McArthur, A. G. (1967). *Fire behaviour in eucalypt forests*. Forestry and Timber Bureau Leaflet 107 | Efeito da declividade: `src/motor/taxa.js` |
+| Forestry Canada Fire Danger Group (1992). *Development and structure of the Canadian Forest Fire Behavior Prediction System*. Relatório ST-X-3; equação lida no código do pacote cffdrs, do Serviço Florestal do Canadá | Razão comprimento/largura da elipse no capim (combustível O-1): `src/motor/parametros.js` |
+| Ray, D.; Nepstad, D.; Moutinho, P. (2005). Micrometeorological and canopy controls of fire susceptibility in a forested Amazon landscape. *Ecological Applications* 15(5): 1664-1678 | Limiar de 23% de umidade da serrapilheira, acima do qual a mata não queima: `src/motor/parametros.js` |
 | Sullivan, A. L.; Sharples, J. J.; Matthews, S.; Plucinski, M. P. (2014). A downslope fire spread correction factor based on landscape-scale fire behaviour. *Environmental Modelling & Software* 62: 153-163 | Correção da declividade na descida: `src/motor/taxa.js` |
 | Finney, M. A. (2002). Método do "minimum travel time" | Hora de chegada por caminho mínimo: `src/motor/propagacao.js` |
 | Simard (1968). Umidade de equilíbrio do combustível morto fino | Calibração: `scripts/calibracao/lib.mjs` |
@@ -82,4 +84,4 @@ O código do Propaga é próprio, escrito durante o evento. Nenhum código de te
 
 ## Inteligência artificial
 
-O Propaga foi desenvolvido com o Claude Code (Anthropic) como par de programação, sob direção e revisão do autor, como permite o item 6.4 do regulamento. Os commits trazem a linha `Co-Authored-By`. As regras dadas ao agente estão no [CLAUDE.md](../CLAUDE.md). A demo não usa IA generativa.
+O Propaga foi concebido e dirigido por Leonardo Dias, que definiu o problema, o modelo e os critérios de decisão. O código, os scripts e a documentação foram escritos com o Claude Code (Anthropic) como ferramenta de programação, sob sua direção e revisão, como permite o item 6.4 do regulamento. O levantamento bibliográfico também teve assistência de IA: os documentos de pesquisa indicam o que o agente abriu e leu. Os commits trazem a linha `Co-Authored-By`. As regras dadas ao agente estão no [CLAUDE.md](../CLAUDE.md). A demo não usa IA generativa.

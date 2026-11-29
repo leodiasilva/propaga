@@ -45,9 +45,9 @@ describe('textoDaValidacao', () => {
     it('a apresentação põe o recorte no número grande e o total ao lado', () => {
       const a = textoDaApresentacao(comRecorte)
       expect(a.numero).toBe('73%')
-      expect(a.texto).toContain('de acerto até 3 h, onde o satélite consegue medir')
+      expect(a.texto).toContain('dentro do dobro até 3 h, onde o satélite consegue medir')
       expect(a.texto).toContain('Contando todos os casos, 61%; sem calibrar, 29%')
-      expect(a.texto).toContain('Em 900 avanços de incêndios reais que o modelo nunca viu')
+      expect(a.texto).toContain('Em 900 avanços de incêndios reais fora do ajuste do modelo')
       // é a primeira coisa que o jurado lê: curto
       expect(a.texto.split(/\s+/).length).toBeLessThanOrEqual(30)
     })
@@ -62,7 +62,7 @@ describe('textoDaValidacao', () => {
       expect(n[2].texto).toContain('de 6 a 12 h')
       expect(n[2].texto).toContain('alcance possível')
       // a legenda que fica à vista é curta e mantém o total ao lado do recorte
-      expect(n.map((x) => x.curto)).toEqual(['de acerto até 3 h (61% em todos os casos)', 'dos casos dentro do pior caso', 'de exagero de 6 a 12 h'])
+      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os casos)', 'dos casos dentro do pior caso', 'de exagero de 6 a 12 h'])
     })
 
     it('os números que faltam no arquivo não aparecem, e sem recorte vale o total', () => {

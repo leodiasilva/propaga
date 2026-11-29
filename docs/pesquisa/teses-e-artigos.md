@@ -1,5 +1,7 @@
 # Teses, dissertações e artigos: o que orienta o Propaga
 
+> **Notas de trabalho.** O levantamento bibliográfico foi feito com assistência de IA: a primeira pessoa ("li", "abri") e as siglas de confirmação indicam o que o agente abriu e leu. O autor revisou as conclusões que entraram no produto, não cada fonte.
+
 Pesquisa de 22/11/2026. Complementa [artigos-cientificos.md](artigos-cientificos.md), [sistemas-de-referencia.md](sistemas-de-referencia.md), [calibracao.md](calibracao.md), [satelites-de-fogo.md](satelites-de-fogo.md) e [barreiras.md](barreiras.md), e não repete o que está lá.
 
 ## Como ler

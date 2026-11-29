@@ -1,5 +1,7 @@
 # Leituras de Xaud, Barni e da base da regra dos 4 dias (26/11/2026)
 
+> **Notas de trabalho.** O levantamento bibliográfico foi feito com assistência de IA: a primeira pessoa ("li", "abri") e as siglas de confirmação indicam o que o agente abriu e leu. O autor revisou as conclusões que entraram no produto, não cada fonte.
+
 Pedido do autor depois do parecer de uma pesquisadora de fogo na Amazônia (26/11): ler por inteiro os trabalhos de Haron Xaud (Embrapa Roraima) e Paulo Barni (UERR) que estavam só citados pelo resumo, e procurar neles e nas fontes primárias a base da regra da mata (a serrapilheira passa do limiar de queima com cerca de 4 dias sem chuva). Ela sugeriu também testar a regra com os dois; a consulta é do autor, e o rascunho das perguntas está no fim.
 
 **Critério fixado antes de ler:** mudança no motor só com fonte aberta e lida por inteiro, com o ano e a fase do ENOS da medida conferidos (2026 é El Niño forte), e só se melhorar o teste pelo critério já registrado. Resumo não sustenta mudança.

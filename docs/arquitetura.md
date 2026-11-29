@@ -44,7 +44,7 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 
 | Arquivo | Papel |
 |---|---|
-| `src/motor/parametros.js` | Classes de combustível e todos os coeficientes calibráveis, marcados como provisórios |
+| `src/motor/parametros.js` | Classes de combustível e todos os coeficientes calibráveis, com a origem de cada um e o que foi conferido |
 | `src/motor/taxa.js` | Taxa da cabeça do fogo (m/min) por classe e clima, e a taxa em cada direção da elipse |
 | `src/motor/propagacao.js` | Hora de chegada por caminho mínimo (Dijkstra) e área queimada |
 | `src/grade.js` | Escolhe a janela de simulação em torno do ponto clicado, alinhada à grade de combustível e deslocada a favor do vento |
@@ -100,4 +100,5 @@ Nenhuma continua aberta. Ficam aqui com o que foi decidido e onde está o motivo
 |---|---|---|
 | Métrica de acerto da validação | O avanço do fogo: a fração dos casos em que o avanço simulado fica entre a metade e o dobro do observado, e o erro logarítmico médio do avanço, que é o que a calibração minimiza. A sobreposição de áreas (Sørensen), prevista na ADR, foi medida e descartada: fica perto de zero porque os focos novos de uma passagem aparecem em pontos isolados da borda | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
 | Qual evento passado real usar | Nenhum evento escolhido à mão. A validação usa todos os pares de observações seguidas dos eventos do Painel do Fogo em Roraima, de junho de 2023 a novembro de 2026, com os casos a partir de julho de 2025 reservados para o teste | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
+| Como apresentar a validação (29/11) | A projeção é a de 3 horas; 6 e 12 horas são alcance possível. A tela e o README dizem "dentro do dobro" em vez de "acerto", com o número de incêndios, o intervalo e os limites: uma constante de 377 m supera o motor nessa medida, e direção e forma não foram validadas. Motor e números não mudam | [calibracao.md](pesquisa/calibracao.md), seção "O que a medida prova" |
 | Resolução da grade | Células de 0,001 grau (cerca de 111 m), numa janela de 801 × 801 células por simulação. A [ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md) deixou o tamanho para ser ajustado ao tempo de resposta; o valor adotado e o desempenho medido estão na seção Motor, acima | [ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md) e [fontes](dados/fontes.md) |

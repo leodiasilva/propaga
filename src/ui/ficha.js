@@ -220,8 +220,8 @@ export function htmlPopulacao(pessoas) {
       ? ''
       : `(${mudancas.map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`).join(', ')}). `
   const seLivre = livre > em12 ? `No pior caso, até ${inteiro.format(livre)}. ` : ''
-  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área em 12 h, no cenário provável.
-    <span class="nota">${detalhe}${seLivre}Censo 2022, IBGE.</span></p>`
+  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área que o fogo pode alcançar em 12 h, no cenário provável.
+    <span class="nota">${detalhe}${seLivre}Moradores recenseados (Censo 2022, IBGE), não pessoas atingidas.</span></p>`
 }
 
 /**
@@ -232,6 +232,7 @@ export function htmlCaminho({ itens, vegetacao, pessoas }, inicio, { razaoLonga 
   const comJanela = itens.some((item) => item.soNoPiorCaso || (item.minutosLivre ?? item.minutos) !== item.minutos)
   const alemDaPrevisao = exagera(razaoLonga) && itens.some((item) => item.minutos > HORAS_DE_PREVISAO * 60)
   const legenda =
+    '<p class="nota">Exposição possível, não dano: localidades, escolas e unidades de saúde entram quando o fogo chega a 500 m.</p>' +
     (comJanela ? '<p class="nota">pior: no pior caso · provável: cenário provável</p>' : '') +
     (alemDaPrevisao ? '<p class="nota">Chegadas depois de 3 h são alcance possível, não previsão: nesse horizonte a projeção tende a exagerar.</p>' : '')
   const lista = itens.length
@@ -250,7 +251,7 @@ export function htmlCaminho({ itens, vegetacao, pessoas }, inicio, { razaoLonga 
   if (vegetacao.lavradoHa >= 1) {
     const c = carbonoDoLavrado(vegetacao.lavradoHa)
     partes.push(
-      `${inteiro.format(vegetacao.lavradoHa)} ha de lavrado, que liberariam de ${inteiro.format(c.minimo)} a ${inteiro.format(c.maximo)} t de carbono`,
+      `${inteiro.format(vegetacao.lavradoHa)} ha de lavrado, que liberariam de ${inteiro.format(c.minimo)} a ${inteiro.format(c.maximo)} t de carbono (massa de carbono, não de CO₂)`,
     )
   }
   if (vegetacao.florestaHa >= 1) partes.push(`${inteiro.format(vegetacao.florestaHa)} ha de floresta`)
