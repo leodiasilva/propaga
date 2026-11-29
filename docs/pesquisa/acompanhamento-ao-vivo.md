@@ -71,3 +71,28 @@ O autor simulou o evento 7227805, a leste de Boa Vista, e viu a projeção cobri
 
 - 22/11, 15h43 (Boa Vista): primeira rodada, com 18 projeções de 33 eventos ativos (os outros 15 não tinham frente nas últimas 24 h) e 753 detecções guardadas.
 - Até o congelamento, em 27/11, dá para juntar de 4 a 5 dias de registro.
+
+## Avaliação prospectiva: regra fixada antes de medir (29/11/2026)
+
+Escrita e registrada em commit **antes** de rodar a conferência. Até aqui a conferência só tinha sido rodada uma vez, em 22/11, com uma rodada e nenhum horizonte vencido: ninguém viu o resultado destas projeções. É o único conjunto do projeto que nunca foi consultado.
+
+**O que entra.** As rodadas gravadas com os ajustes adotados (`versaoDosAjustes` igual à data do `src/motor/calibracao.json`, de 23/11/2026): 21 rodadas, de 23/11 às 18h21 UTC a 27/11 à 1h35 UTC. As 25 rodadas anteriores usaram ajustes que foram abandonados e ficam fora. Projeções de eventos são a medida principal; as de alertas do GOES saem à parte.
+
+**A medida,** como definida em 22/11 no `conferir.mjs`, sem mudança: para cada projeção e horizonte (3, 6 e 12 h) com o horizonte vencido e rodada posterior, contam as detecções novas (focos do INPE de todos os satélites e atividade do GOES) feitas depois do instante da projeção e até o horizonte, a até 10 km do ponto do evento e fora da área que ele já tinha. A detecção está "dentro" se a projeção alcança, até o horizonte, alguma célula a até 3 células dela (cerca de 330 m).
+
+**Três perguntas, nesta ordem:**
+
+1. **Cobertura.** Que fração das detecções novas caiu dentro do cenário provável e dentro do pior caso, em cada horizonte?
+2. **Custo da cobertura.** Quanta área cada cenário projetou para isso (hectares por projeção, mediana)? Uma mancha enorme cobre tudo sem prever nada.
+3. **Habilidade.** O motor cobre mais detecções do que um **anel de mesma área**? O anel é a referência sem modelo: cresce igual para todos os lados a partir da área que o evento já tinha, até ter o mesmo número de células novas que a projeção do motor naquele horizonte. Vento, vegetação e relevo não entram nele. A mesma tolerância de 3 células vale para os dois.
+
+**Como decidir a pergunta 3.** A diferença (cobertura do motor menos cobertura do anel) sai com intervalo de 95% por reamostragem dos **eventos** (4.000 vezes, semente fixa), porque as projeções de hora em hora do mesmo evento não são independentes. Se o intervalo ficar todo acima de zero, o motor mostrou habilidade de direção e forma nesse horizonte. Se incluir zero, a habilidade não foi mostrada. Se ficar todo abaixo de zero, o anel foi melhor. Vale para o provável e para o pior caso, separados.
+
+**O que fica dito de antemão:**
+
+- **O resultado é publicado como sair,** no README e na tela, inclusive se o anel empatar ou ganhar.
+- **Nada no motor muda por causa dele.** Não há adoção em jogo.
+- **Análises a mais** (só focos de órbita polar, sem o GOES de 2 km; por vegetação; por dia) podem ser feitas depois, e ficam marcadas como exploratórias, feitas depois de ver o resultado principal.
+- **Limites conhecidos antes de medir:** são 21 rodadas em cerca de três dias de novembro, no começo da seca, com intervalos irregulares; uma detecção a até 10 km pode ser outro fogo, o que conta como erro para o motor e para o anel; o fogo que não foi detectado não entra; projeções em que o provável não avança têm anel de raio zero e contam como estão.
+
+Script: `scripts/acompanhamento/conferir_prospectivo.mjs`.
