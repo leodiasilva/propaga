@@ -490,7 +490,25 @@ Os números publicados são do conjunto de teste (casos de 07/2025 em diante), q
 **O que foi escolhido olhando o teste, e o que não:**
 - Os parâmetros de cada variante e a meia-vida de 4 h saíram do treino.
 - A escolha entre variantes usou o teste como desempate, sempre com uma regra escrita antes de medir (por exemplo, a regra de adoção da meia-vida).
-- O fator ×2 do pior caso e a meta de 80% foram fixados no treino.
+- O fator ×2 do pior caso e a meta de 80% foram fixados no treino. A escolha final (22/11) pôs duas condições medidas no teste: 60% dentro do dobro nos curtos e 80% de cobertura do pior caso na seca de 2026. Os cinco candidatos cumpriram as duas, então elas não mudaram a escolha.
 
 Ao longo dessas escolhas, o número de 3 h chegou a 64,5% e o de 6 a 12 h, a 59,3%. A escolha final voltou ao B, com 61,5% e 7,5%, porque os números mais altos vinham em parte de reproduzir o piso de medida. Um conjunto de teste nunca consultado é a próxima validação: o **acompanhamento ao vivo** (`docs/pesquisa/acompanhamento-ao-vivo.md`) mede o motor em incêndios que ainda não aconteceram quando a projeção é gravada.
 
+## O que a medida prova: comparação com uma constante (29/11/2026)
+
+Revisão feita depois de uma auditoria externa do repositório. Três perguntas, respondidas nos pares curtos de teste com o motor adotado (`scripts/calibracao/linha_de_base_constante.mjs`).
+
+**1. Quantos incêndios há por trás dos pares.** Os 13.826 pares vêm de 5.130 eventos. Nos pares de até 3 h, o treino tem 1.046 eventos e o teste, 959; nenhum evento aparece dos dois lados da data de corte. Os 871 pares de teste que cresceram vêm de 752 eventos, e os 469 acima do piso, de 431, com no máximo 4 pares por evento.
+
+**2. A incerteza do número publicado.** Reamostrando os eventos (4.000 vezes), o intervalo de 95% do "dentro do dobro" é de 58,1% a 64,9% em todos os pares e de 68,5% a 76,4% acima do piso.
+
+**3. O motor contra uma previsão sem modelo.** Prever sempre o mesmo avanço, sem vento, vegetação nem relevo:
+
+| Pares curtos de teste | Motor adotado | Constante de 377 m (o piso) | Constante de 500 m |
+|---|---|---|---|
+| Todos os que cresceram (871) | 61,5% | **75,1%** | 73,6% |
+| Acima do piso (469) | 72,5% | 66,5% | **83,6%** |
+
+**Leitura.** A constante ganha do motor nos dois recortes. O avanço observado varia pouco de um par para outro (seção do piso de medida: a mediana quase não muda entre pares de 1 a 2 h e de 6 a 12 h), então qualquer previsão perto do centro dessa distribuição cai dentro do dobro na maior parte das vezes. O "dentro do dobro" descreve o tamanho do erro do motor, mas não mostra que ele prevê o avanço melhor que uma regra simples. Com estes dados, isso não pode ser mostrado nem negado: o que limita é a medida, que não separa fogo andando de ruído de posição.
+
+**O que isso não muda:** o motor, os ajustes e os números do `calibracao.json`. **O que muda:** o README e a tela deixam de chamar o número de "acerto" e dizem o que ele mede. A resposta de verdade continua sendo a das pendências: uma referência independente do perímetro do Painel do Fogo, uma medida que leve o piso em conta e o acompanhamento ao vivo.
