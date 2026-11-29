@@ -541,3 +541,26 @@ Dividindo os 871 pares em terços pelo avanço simulado, a mediana simulada vai 
 **Leitura.** Há sinal de direção, acima do acaso e fora do intervalo, e ele é pequeno: no melhor recorte, o lavrado acima do piso, 35% dos pares ficam a até 45°, contra 25% ao acaso. O motor tem alguma habilidade de ordenar e de apontar o lado no lavrado, onde o vento manda; na mata e no pasto, não mostrou nenhuma. Com a incerteza de posição do satélite, estes dados não dizem quanto dessa fraqueza é do motor e quanto é da medida.
 
 Com esta medida e a da linha de base constante, o conjunto de teste foi consultado 45 vezes.
+
+## Sensibilidade: e se a floresta andasse na velocidade da literatura? (29/11/2026)
+
+Experimento sem adoção, para saber quanto do exagero de 6 a 12 h vem do multiplicador da floresta, que parou no teto do otimizador (×12,18). Os demais ajustes ficam como estão; muda só a floresta (`scripts/calibracao/sensibilidade_floresta.mjs`, pares de teste, mata a 15%).
+
+| Medida (teste) | Adotado (×12,18) | Floresta ×3 | Literatura (×1) |
+|---|---|---|---|
+| Curtos, todos: dentro do dobro / razão / erro perigoso | 61,5% / 1,21 / 12,9% | 51,2% / 0,80 / 32,7% | 45,7% / 0,71 / 38,3% |
+| Curtos, acima do piso | 72,5% / 0,91 / 19,6% | 56,3% / 0,71 / 37,5% | 55,0% / 0,68 / 38,8% |
+| Curtos, só floresta (266) | 65,0% / 1,41 / 6,0% | 45,1% / 0,50 / 48,5% | 28,2% / 0,29 / 65,4% |
+| Longos, todos (1.870) | 7,5% / 6,65 / 2,7% | 28,3% / 3,00 / 4,1% | 37,4% / 1,96 / 13,5% |
+| Longos, só floresta (708) | 3,0% / 8,05 / 0,1% | 35,7% / 2,50 / 2,0% | 52,3% / 1,00 / 20,6% |
+| Longos, outras classes (1.162) | 10,2% / 5,73 / 4,3% | 23,8% / 3,51 / 5,4% | 28,4% / 3,08 / 9,1% |
+| Pior caso alcança o observado, curtos | 87,8% | 67,9% | 60,3% |
+
+**Leitura.**
+
+- **A floresta responde por boa parte do exagero de 6 a 12 h.** Com a velocidade da literatura, a razão dos pares longos cai de 6,65 para 1,96, e nos pares longos de floresta ela fica em 1,00.
+- **Mas a mesma troca estraga as primeiras horas.** Nos pares curtos de floresta o motor passa a andar 0,29 do observado, o erro perigoso de todos os curtos triplica (de 13% para 38%) e o pior caso deixa de alcançar a meta de 80% (60%).
+- **Os dois números não podem estar certos ao mesmo tempo,** e é isso que o piso de medida prevê: o avanço observado na mata é de cerca de 377 m tanto em 1 a 2 h quanto em 6 a 12 h. Uma velocidade alta acerta os pares curtos e exagera os longos; uma baixa faz o contrário. Nenhum valor único do multiplicador descreve o que o satélite mede, porque o que ele mede na mata é em boa parte posição, não avanço.
+- **Por que o valor adotado fica:** entre errar para mais nas faixas longas, marcadas como alcance possível, e errar para menos nas primeiras horas, o projeto escolheu o primeiro, pela regra do erro perigoso (escolha final). Este experimento não muda essa escolha; mostra o preço dela.
+
+O caminho depois do concurso segue o mesmo: pôr o piso dentro do modelo da medida, ou calibrar a mata com uma referência que não dependa da posição dos focos (cicatrizes do Sentinel-2).

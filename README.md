@@ -90,14 +90,17 @@ O pior caso alcançou o avanço observado em 87% dos casos de teste. Nos outros 
 **Limites conhecidos**
 
 - **A medida distingue pouco.** O avanço observado varia pouco de um par para outro, por causa do piso de medida. Prever sempre 377 m, sem modelo nenhum, fica dentro do dobro em 75% dos 871 pares, contra 62% do motor; acima do piso, uma constante de 500 m chega a 84%, contra 72%. O número de 72% descreve o tamanho do erro, e não prova que o motor prevê melhor que uma regra simples.
-- **Só a distância do avanço foi conferida.** A direção e a forma não puderam ser validadas com estes dados: o erro mediano de direção é de 80° e a sobreposição das áreas é quase nula, porque os focos novos aparecem em pontos espalhados da borda.
-- **A velocidade da floresta parou no teto do otimizador** (×12), em pares dominados pelo piso de medida. Ela descreve o que o satélite vê em borda, capoeira e corte pequeno, cerca de dez vezes o fogo de sub-bosque medido em mata fechada, e é a principal causa do exagero nas faixas longas.
+- **O motor ordena pouco e aponta pouco.** A relação entre o avanço simulado e o observado existe e é fraca (correlação de postos de 0,17; uma constante daria 0), e vem do lavrado: na floresta e no pasto ela é nula. Na direção, 29% dos pares ficam a até 45° do lado projetado, contra 25% ao acaso; no lavrado acima do piso, 35%.
+- **Em incêndios futuros, a direção não se mostrou melhor que um círculo.** De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário provável alcançou 21% em 3 h e o pior caso, 44% (70% em 12 h). Um anel de mesma área, crescendo igual para todos os lados, alcançou o mesmo tanto: a diferença não se distingue de zero em nenhum horizonte. São três dias e cerca de 50 incêndios com detecção nova; é a primeira evidência prospectiva, não a última ([detalhe](docs/pesquisa/acompanhamento-ao-vivo.md)).
+- **A velocidade da floresta parou no teto do otimizador** (×12), em pares dominados pelo piso de medida. Ela descreve o que o satélite vê em borda, capoeira e corte pequeno, cerca de dez vezes o fogo de sub-bosque medido em mata fechada, e é a principal causa do exagero nas faixas longas. Com a velocidade da literatura, o exagero de 6 a 12 h cai de 6,7 para 2 vezes, mas o erro perigoso das primeiras horas triplica (de 13% para 38%): os dados não fixam esse valor, e o projeto ficou com o lado que erra para mais.
 - **De 6 a 12 horas não é previsão.** A projeção supõe o fogo ativo o tempo todo e anda, na mediana, 6,7 vezes o observado. A tela marca essas faixas como alcance possível. Em ano de El Niño forte, como este (NOAA, boletim de 12/11/2026), é a suposição prudente.
 - **Os satélites veem o fogo com combate e manejo incluídos.** Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista.
-- **O conjunto de teste não é intocado.** Os casos de teste são posteriores a julho de 2025 e nenhum incêndio aparece dos dois lados, mas o teste foi consultado 43 vezes para comparar variantes, sempre com a regra escrita antes de medir. Uma avaliação em incêndios futuros está em andamento ([acompanhamento ao vivo](docs/pesquisa/acompanhamento-ao-vivo.md)).
+- **O conjunto de teste não é intocado.** Os casos de teste são posteriores a julho de 2025 e nenhum incêndio aparece dos dois lados, mas o teste foi consultado 45 vezes para comparar variantes e medidas. O único conjunto nunca consultado antes de medir é o dos incêndios futuros, no item acima.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área), o fogo entre edificações e o carbono da floresta (só o do lavrado é estimado).
 
 Os casos saem do Painel do Fogo, de junho de 2023 a novembro de 2026: 13.826 pares de 5.130 incêndios. O ajuste usou só os pares de até 3 horas anteriores a julho de 2025 (1.401).
+
+**Para conferir:** a tabela dos 1.206 pares de teste está no repositório, e `node scripts/reproducao/conferir_numeros.mjs` refaz em um segundo os números desta seção. O roteiro completo e as impressões digitais dos dados estão em [docs/reproducao/](docs/reproducao/LEIAME.md).
 
 Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md). O método e as variantes estão em [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) e [docs/pesquisa/satelites-de-fogo.md](docs/pesquisa/satelites-de-fogo.md). Os ajustes em uso estão em [src/motor/calibracao.json](src/motor/calibracao.json).
 
@@ -178,6 +181,8 @@ A demo em si não usa IA generativa. O motor é um modelo semiempírico com pouc
 | [docs/dados/fontes.md](docs/dados/fontes.md) | Fontes de dados, licenças e atribuição |
 | [docs/produto/reconstituicao.md](docs/produto/reconstituicao.md) | O modo Incêndios passados: desenho e medidas |
 | [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) | Como o motor foi ajustado e testado, passo a passo |
+| [docs/pesquisa/acompanhamento-ao-vivo.md](docs/pesquisa/acompanhamento-ao-vivo.md) | A avaliação em incêndios futuros: regra, resultado e limites |
+| [docs/reproducao/](docs/reproducao/LEIAME.md) | Como refazer os números: tabela dos pares de teste, roteiro e manifesto |
 | [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md) | O que foi testado e não entrou, e por quê |
 | [docs/pesquisa/](docs/pesquisa/) | Os demais estudos: satélites, fontes, artigos científicos e sistemas de referência |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |

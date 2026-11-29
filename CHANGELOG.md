@@ -2,6 +2,12 @@
 
 ## 29/11/2026
 
+- **Avaliação prospectiva, com a regra registrada antes de medir** ([acompanhamento ao vivo](docs/pesquisa/acompanhamento-ao-vivo.md); commits `00474bd`, a regra, e `666afd9`, o resultado). Nas 21 rodadas de 23 a 27/11 feitas com os ajustes adotados, o cenário provável alcançou 21% das detecções novas em 3 h e o pior caso, 44% (70% em 12 h). Um anel de mesma área alcançou o mesmo tanto em todos os horizontes: **a habilidade de direção e forma não foi mostrada.** Publicado como saiu, no README e na aba Confiança.
+- **Discriminação e direção nos pares de teste** (`scripts/calibracao/discriminacao.mjs`): correlação de postos de 0,17 entre o avanço simulado e o observado, vinda do lavrado e nula na floresta e no pasto; 29% dos pares a até 45° do lado projetado, contra 25% ao acaso (35% no lavrado acima do piso).
+- **Sensibilidade da floresta, sem adoção** (`scripts/calibracao/sensibilidade_floresta.mjs`): com a velocidade da literatura, o exagero de 6 a 12 h cai de 6,65 para 1,96 vezes, mas o erro perigoso das primeiras horas vai de 13% para 38% e o pior caso cai de 88% para 60%. Os dados não fixam o multiplicador; o adotado fica.
+- **Equações do capim conferidas em fonte aberta:** vento, umidade e cura de Cheney et al. (1998) conferem com as equações 3.5 a 3.9 do guia de Cruz e outros (2015), da CSIRO, inclusive os coeficientes da cura, que estavam como "não confirmado". O artigo original continua não aberto.
+- **Pacote de reprodução** ([docs/reproducao/](docs/reproducao/LEIAME.md)): a tabela dos 1.206 pares de teste, um script que refaz os números publicados a partir dela em um segundo, o roteiro das etapas e o manifesto com o SHA-256 dos arquivos intermediários e dos dados da demo.
+- O conjunto de teste passa a 45 consultas (linha de base constante e discriminação), dito no README e na tela.
 - **Revisão de credibilidade depois de uma auditoria externa do repositório** (só textos e comentários; motor, ajustes e números do `calibracao.json` não mudam):
   - **Hierarquia de 3 horas:** o README, a tela e a visão passam a dizer "avanço em 3 horas e alcance possível em 6 e 12 horas", em vez de pôr as três faixas no mesmo nível.
   - **"Acerto" sai, "dentro do dobro" fica:** a tela e o README descrevem a medida ao pé da letra, com o número de incêndios por trás dos pares (469 pares de 431 incêndios) e o intervalo de 95% por evento (68% a 76%). "Que o modelo nunca viu" vira "não usados no ajuste", com as 43 consultas ao teste ditas no README.
