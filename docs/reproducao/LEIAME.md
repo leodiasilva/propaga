@@ -10,7 +10,7 @@ A tabela [pares_de_teste.csv](pares_de_teste.csv) traz os 1.206 pares curtos de 
 node scripts/reproducao/conferir_numeros.mjs
 ```
 
-O script lê a tabela e imprime, ao lado do valor publicado em `src/motor/calibracao.json`: os pares e os incêndios de cada recorte, a parcela dentro do dobro, a razão mediana, o erro perigoso, a comparação com uma previsão constante, a correlação de postos, a direção e a cobertura do pior caso. Não precisa de dado bruto nem roda o motor.
+O script lê a tabela, sai com erro se algum número publicado não bater e imprime, ao lado do valor publicado em `src/motor/calibracao.json`: os pares e os incêndios de cada recorte, a parcela dentro do dobro, a razão mediana, o erro perigoso, a comparação com uma previsão constante, a correlação de postos, a direção e a cobertura do pior caso. Não precisa de dado bruto nem roda o motor.
 
 | Coluna | O que é |
 |---|---|
@@ -22,7 +22,17 @@ O script lê a tabela e imprime, ao lado do valor publicado em `src/motor/calibr
 | `avanco_pior_caso_m` | O mesmo no pior caso, com a mata na umidade da calibração (15%) |
 | `erro_direcao_graus` | Diferença de direção entre o crescimento observado e o simulado (0 a 180) |
 
-A tabela é derivada dos dados abertos do Painel do Fogo e segue a licença deles ([fontes](../dados/fontes.md)). É gerada por `scripts/reproducao/exportar_pares.mjs`.
+A tabela é derivada dos dados abertos do Painel do Fogo e segue a licença deles ([fontes](../dados/fontes.md)). É gerada por `scripts/reproducao/exportar_pares.mjs`. A mesma conferência roda nos testes (`src/reproducao.test.js`), e com eles na publicação da demo.
+
+**O que a tabela não refaz:** a geração das simulações. Ela traz o avanço já simulado; para simular de novo é preciso o nível 2. São 1.206 pares; a medida usa os 871 com avanço observado de pelo menos 111 m (uma célula), e 469 deles ficam acima do piso de 377 m. Os outros 335 estão na tabela, para quem quiser medir o avanço projetado onde o fogo não cresceu.
+
+**A avaliação em incêndios futuros** tem a sua tabela: [prospectivo_por_projecao.csv](prospectivo_por_projecao.csv), uma linha por projeção e horizonte, com as detecções novas e quantas o motor e o anel alcançaram, por fonte e por variante da referência.
+
+```bash
+node scripts/reproducao/resumir_prospectivo.mjs
+```
+
+Refaz as coberturas, as diferenças e os intervalos por evento do resultado registrado e da análise posterior ([acompanhamento ao vivo](../pesquisa/acompanhamento-ao-vivo.md)). As projeções gravadas e as detecções ficam fora do repositório, pelo tamanho.
 
 ## 2. Rodar o motor de novo nos casos reais
 
@@ -41,7 +51,7 @@ Precisa dos arquivos de `dados/trabalho/` (1,6 GB, fora do repositório), que os
 | Linha de base constante | `scripts/calibracao/linha_de_base_constante.mjs` | `linha_de_base_constante.json` |
 | Discriminação e direção | `scripts/calibracao/discriminacao.mjs` | `discriminacao.json` |
 | Sensibilidade da floresta | `scripts/calibracao/sensibilidade_floresta.mjs` | `sensibilidade_floresta.json` |
-| Avaliação prospectiva | `scripts/acompanhamento/registrar.mjs` (grava) e `conferir_prospectivo.mjs` (confere) | `dados/acompanhamento/` |
+| Avaliação prospectiva | `scripts/acompanhamento/registrar.mjs` (grava), `conferir_prospectivo.mjs` (resultado registrado) e `conferir_prospectivo_posterior.mjs` (análise posterior e tabela) | `dados/acompanhamento/` |
 
 Os argumentos de cada script estão no cabeçalho dele, e o que cada um decidiu, em [scripts/calibracao/LEIAME.md](../../scripts/calibracao/LEIAME.md) e [docs/pesquisa/calibracao.md](../pesquisa/calibracao.md). Avaliar todos os casos leva cerca de um minuto e meio em 14 núcleos.
 

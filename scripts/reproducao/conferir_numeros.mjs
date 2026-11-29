@@ -2,6 +2,10 @@
 // publicados da validação de até 3 h. Não precisa dos dados brutos nem roda o
 // motor: lê a tabela e conta. Revisão de 29/11/2026.
 //
+// Sai com código 1 se algum número publicado não bater com a tabela, dentro
+// do arredondamento do calibracao.json (0,0001 nas frações e 0,001 na razão).
+// A mesma conferência roda nos testes (src/reproducao.test.js).
+//
 // Uso: node scripts/reproducao/conferir_numeros.mjs
 
 import { readFileSync } from 'node:fs'
@@ -50,6 +54,10 @@ function correlacao(a, b) {
 }
 
 const publicado = calibracao.validacao
+const divergencias = []
+const confere = (nome, obtido, esperado, casas) => {
+  if (Math.abs(obtido - esperado) > 10 ** -casas) divergencias.push(`${nome}: obtido ${obtido}, publicado ${esperado}`)
+}
 console.log(`${pares.length} pares curtos de teste, de ${eventos(pares)} eventos`)
 for (const [nome, lista, esperado] of [
   ['todos os que cresceram', pares.filter((r) => r.obs >= CELULA), { casos: publicado.casos, dentroDoDobro: publicado.dentroDoDobro, erroPerigoso: publicado.erroPerigoso, razaoMediana: publicado.razaoMediana }],
@@ -60,6 +68,10 @@ for (const [nome, lista, esperado] of [
   const perigoso = razoes.filter((x) => x < 0.5).length / lista.length
   const constante = (m) => lista.filter((r) => m / r.obs >= 0.5 && m / r.obs <= 2).length / lista.length
   const comDirecao = lista.filter((r) => r.direcao != null)
+  confere(`${nome}, pares`, lista.length, esperado.casos, 6)
+  confere(`${nome}, dentro do dobro`, dobro, esperado.dentroDoDobro, 4)
+  confere(`${nome}, razão mediana`, mediana(razoes), esperado.razaoMediana, 3)
+  confere(`${nome}, erro perigoso`, perigoso, esperado.erroPerigoso, 4)
   console.log(`\n${nome}: ${lista.length} pares de ${eventos(lista)} eventos (publicado: ${esperado.casos})`)
   console.log(`  dentro do dobro:   ${pct(dobro)} (publicado: ${pct(esperado.dentroDoDobro)})`)
   console.log(`  razão mediana:     ${mediana(razoes).toFixed(3)} (publicado: ${esperado.razaoMediana})`)
@@ -69,3 +81,9 @@ for (const [nome, lista, esperado] of [
   console.log(`  direção a até 45°: ${pct(comDirecao.filter((r) => r.direcao <= 45).length / comDirecao.length)} de ${comDirecao.length} (ao acaso: 25%)`)
   console.log(`  pior caso (mata a 15%) alcança o observado: ${pct(lista.filter((r) => r.pior >= r.obs).length / lista.length)}`)
 }
+
+if (divergencias.length) {
+  console.error(`\nNÃO CONFERE:\n${divergencias.join('\n')}`)
+  process.exit(1)
+}
+console.log('\nTodos os números publicados conferem com a tabela.')

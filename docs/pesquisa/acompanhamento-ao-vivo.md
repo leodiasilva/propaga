@@ -123,7 +123,7 @@ Rodada depois do commit da regra (`00474bd`, 29/11 às 12h03 de Boa Vista), sem 
 2. **Custo.** O pior caso projeta cerca de quatro vezes a área do provável (880 contra 235 ha em 3 h; 8.263 contra 1.918 ha em 12 h).
 3. **Habilidade.** **Não foi mostrada.** Em nenhum horizonte o motor cobriu mais detecções que um anel de mesma área, nem no provável nem no pior caso: todos os intervalos das projeções de eventos incluem zero. Nos alertas, o anel foi melhor que o pior caso em 12 h (intervalo todo abaixo de zero).
 
-**O que isso quer dizer.** Nestes três dias, a direção e a forma que o vento, a vegetação e o relevo dão à mancha não fizeram o motor acertar mais do que crescer igual para todos os lados. O que a projeção acrescentou foi o tamanho da área, não o lado. É coerente com o que a calibração já tinha visto por outro caminho: o crescimento que o satélite registra entre passagens aparece num anel em volta do perímetro, e a maior parte fora do setor do vento ([calibracao.md](calibracao.md), escolha final).
+**O que isso quer dizer.** Nestes três dias, a direção e a forma que o vento, a vegetação e o relevo dão à mancha não fizeram o motor acertar mais do que crescer igual para todos os lados. O teste compara a forma com a de um anel que usa a área do próprio motor; por isso não diz se a área projetada está certa, só que a forma não ajudou. É coerente com o que a calibração já tinha visto por outro caminho: o crescimento que o satélite registra entre passagens aparece num anel em volta do perímetro, e a maior parte fora do setor do vento ([calibracao.md](calibracao.md), escolha final).
 
 **A cobertura do pior caso é bem menor aqui (44% em 3 h) do que no teste retrospectivo (87%).** As duas medidas não são a mesma coisa. Lá, conta se o avanço máximo simulado chegou à distância do avanço observado, em qualquer direção. Aqui, cada detecção precisa cair dentro da mancha, no lugar certo, e uma detecção a até 10 km que seja outro fogo conta como erro. A projeção também parte da última frente conhecida, que pode ter muitas horas.
 
@@ -132,3 +132,40 @@ Rodada depois do commit da regra (`00474bd`, 29/11 às 12h03 de Boa Vista), sem 
 **Exploratório, feito depois de ver o resultado:** tirando a média por evento em vez de somar as detecções (48 eventos, 3 h), o quadro é o mesmo: provável 25%, anel 33%, pior caso 44%. Em 128 das 1.112 projeções de 3 h o cenário provável não avançava.
 
 Arquivo: `dados/acompanhamento/conferencia_prospectiva.json`, fora do git.
+
+## Análise posterior: a referência corrigida (29/11/2026, à tarde)
+
+**Não é o resultado registrado.** Foi feita depois de ver o resultado acima, a pedido de uma segunda auditoria externa, que apontou dois defeitos no anel de referência. O resultado original fica como está; esta seção mede o tamanho dos defeitos e o que muda sem eles. Com ela, este conjunto deixa de ser "nunca consultado".
+
+**Os dois defeitos, confirmados** (`scripts/acompanhamento/conferir_prospectivo_posterior.mjs`):
+
+1. **O anel não tinha a mesma área.** O raio era a distância da última célula contada, e todas as células empatadas nessa distância entravam. No cenário provável em 3 h, o anel ficou 9% maior que a mancha do motor na soma das projeções (mediana de 4%; em uma de cada dez projeções, mais que o dobro, nas manchas pequenas). No pior caso e nos horizontes longos, a diferença é de 0% a 3%.
+2. **A tolerância favorecia o anel.** A detecção conta como alcançada se houver célula projetada a até 3 células dela. Na área que o evento já tinha, o anel sempre tinha célula; o motor só tinha perto da frente de fogo. Uma detecção colada no perímetro antigo contava para o anel mesmo com raio zero.
+
+**A comparação corrigida:** anel com exatamente o mesmo número de células novas (empates desfeitos pelo índice da célula) e, para os dois lados, só células fora da área que o evento já tinha.
+
+| Projeções de eventos | Provável: motor e anel | Diferença (95% por evento) | Publicado | Pior caso: motor e anel | Diferença (95% por evento) | Publicado |
+|---|---|---|---|---|---|---|
+| 3 h | 19,2% e 19,3% | −0,1 (−4,5 a +3,3) | −4,7 | 44,1% e 43,7% | +0,4 (−7,1 a +7,9) | −0,7 |
+| 6 h | 26,3% e 27,1% | −0,8 (−7,5 a +4,6) | −3,7 | 56,3% e 55,3% | +1,0 (−6,5 a +8,8) | +0,2 |
+| 12 h | 38,7% e 35,7% | +3,0 (−5,8 a +10,3) | +0,1 | 69,5% e 71,1% | −1,6 (−9,8 a +5,6) | −2,3 |
+
+Nos alertas do GOES, a correção muda pouco: o pior caso em 12 h continua abaixo do anel (−9,2; −23,7 a −0,2).
+
+**O que muda e o que não muda.** A desvantagem de quase 5 pontos do cenário provável em 3 h era, em boa parte, defeito da referência: corrigida, a diferença é praticamente zero. **A conclusão é a mesma:** em nenhum horizonte o motor cobriu mais detecções que o anel, e todos os intervalos das projeções de eventos incluem zero. A habilidade de direção e forma continua não mostrada.
+
+**Quantas observações há de fato.** As 21 rodadas guardaram 14.599 detecções, das quais 729 distintas entraram na medida. Cada uma conta em várias projeções (o mesmo evento é projetado de hora em hora, e cada projeção tem três horizontes): são 9.554 associações entre detecção, projeção e horizonte. A reamostragem por evento trata parte dessa dependência, não toda: eventos vizinhos podem dividir as mesmas detecções.
+
+**Por fonte da detecção** (exploratório). As detecções vêm de duas camadas: os focos do INPE de todos os satélites, que já incluem o GOES-19, e a atividade do GOES publicada pelo Censipam. O mesmo fogo pode aparecer nas duas. Separando, na comparação corrigida:
+
+| Projeções de eventos, cenário provável | Focos do INPE: diferença (95%) | GOES do Censipam: diferença (95%) |
+|---|---|---|
+| 3 h | +1,1 (−2,6 a +4,1), em 1.151 | −5,5 (−17,5 a +2,8), em 271 |
+| 6 h | 0,0 (−6,6 a +5,1), em 2.229 | −6,4 (−20,1 a +2,9), em 329 |
+| 12 h | +3,9 (−5,5 a +10,9), em 3.376 | −5,1 (−19,5 a +5,0), em 331 |
+
+O motor vai um pouco melhor contra os focos do INPE e pior contra o GOES do Censipam, cujo ponto é o centro de um polígono de cerca de 2 km. Nenhum intervalo sai de zero. A tolerância de 3 células é a mesma para os dois sensores, o que não reflete a incerteza de cada um; ela foi fixada em 22/11 e não foi mexida.
+
+**O que este teste não mede.** O anel usa a área que o próprio motor projetou. Por isso o teste compara só a forma: não diz se a área projetada está certa, nem se é melhor que a de uma referência independente.
+
+**Para refazer:** a tabela [prospectivo_por_projecao.csv](../reproducao/prospectivo_por_projecao.csv) tem uma linha por projeção e horizonte, com as contagens de cada variante e de cada fonte, e `node scripts/reproducao/resumir_prospectivo.mjs` refaz dela as tabelas e os intervalos desta seção e da anterior.
