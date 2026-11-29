@@ -1,0 +1,64 @@
+# Como refazer os números do Propaga
+
+Feito em 29/11/2026. Três níveis, do mais rápido ao completo.
+
+## 1. Em um segundo: refazer a validação de até 3 horas
+
+A tabela [pares_de_teste.csv](pares_de_teste.csv) traz os 1.206 pares curtos de teste, com o avanço observado pelo satélite e o simulado pelo motor adotado.
+
+```bash
+node scripts/reproducao/conferir_numeros.mjs
+```
+
+O script lê a tabela e imprime, ao lado do valor publicado em `src/motor/calibracao.json`: os pares e os incêndios de cada recorte, a parcela dentro do dobro, a razão mediana, o erro perigoso, a comparação com uma previsão constante, a correlação de postos, a direção e a cobertura do pior caso. Não precisa de dado bruto nem roda o motor.
+
+| Coluna | O que é |
+|---|---|
+| `evento` | Número do evento no Painel do Fogo (Censipam) |
+| `inicio_utc`, `horas` | Instante da primeira observação do par e o intervalo até a segunda |
+| `classe` | Vegetação na frente do fogo: 1 lavrado, 2 floresta, 3 pasto, 4 campo úmido, 5 derrubada recente |
+| `avanco_observado_m` | Avanço máximo do fogo além do perímetro inicial, pelo satélite |
+| `avanco_simulado_m` | O mesmo avanço no cenário provável do motor |
+| `avanco_pior_caso_m` | O mesmo no pior caso, com a mata na umidade da calibração (15%) |
+| `erro_direcao_graus` | Diferença de direção entre o crescimento observado e o simulado (0 a 180) |
+
+A tabela é derivada dos dados abertos do Painel do Fogo e segue a licença deles ([fontes](../dados/fontes.md)). É gerada por `scripts/reproducao/exportar_pares.mjs`.
+
+## 2. Rodar o motor de novo nos casos reais
+
+Precisa dos arquivos de `dados/trabalho/` (1,6 GB, fora do repositório), que os scripts montam a partir das fontes abertas. A ordem:
+
+| Etapa | Script | Sai em `dados/trabalho/` |
+|---|---|---|
+| Baixar a evolução dos eventos do Painel do Fogo | `scripts/calibracao/baixar_censipam.py` | (em `dados/brutos/censipam/`) |
+| Montar os pares de observações | `scripts/calibracao/montar_casos.mjs` | `casos.ndjson` |
+| Baixar o clima horário da época (ERA5, Open-Meteo) | `scripts/calibracao/baixar_clima.mjs` | clima de cada caso |
+| Juntar combustível, derrubada e altitude | `scripts/calibracao/montar_grade.py` | `combustivel.bin`, `derrubada.bin`, `altitude.bin` |
+| Calibrar (variante B) | `scripts/calibracao/calibrar.mjs --fixos vento,elipse` | `calibracao_B_fixos.json` |
+| Cobertura do pior caso | `scripts/calibracao/espalhamento.mjs` | `espalhamento_auto_mataseca.json` |
+| Piso de medida | `scripts/calibracao/piso_de_medida.mjs` | `piso_de_medida.json` |
+| Escolha final do motor | `scripts/calibracao/escolha_final.mjs` | `escolha_final.json` |
+| Linha de base constante | `scripts/calibracao/linha_de_base_constante.mjs` | `linha_de_base_constante.json` |
+| Discriminação e direção | `scripts/calibracao/discriminacao.mjs` | `discriminacao.json` |
+| Sensibilidade da floresta | `scripts/calibracao/sensibilidade_floresta.mjs` | `sensibilidade_floresta.json` |
+| Avaliação prospectiva | `scripts/acompanhamento/registrar.mjs` (grava) e `conferir_prospectivo.mjs` (confere) | `dados/acompanhamento/` |
+
+Os argumentos de cada script estão no cabeçalho dele, e o que cada um decidiu, em [scripts/calibracao/LEIAME.md](../../scripts/calibracao/LEIAME.md) e [docs/pesquisa/calibracao.md](../pesquisa/calibracao.md). Avaliar todos os casos leva cerca de um minuto e meio em 14 núcleos.
+
+**O que não se repete igual:** as fontes ao vivo mudam. O Painel do Fogo revisa eventos, o arquivo do ERA5 é atualizado e a avaliação prospectiva depende de projeções gravadas de 22 a 27/11/2026. Por isso o manifesto abaixo guarda a impressão digital dos arquivos que geraram os números publicados.
+
+## 3. O manifesto
+
+[manifesto.json](manifesto.json), gerado por `scripts/reproducao/gerar_manifesto.mjs`:
+
+- **`trabalho`:** cada arquivo intermediário de `dados/trabalho/`, com tamanho, data e SHA-256. Quem refizer as etapas compara os seus com estes.
+- **`brutos`:** cada pasta de `dados/brutos/` (3 GB), com o número de arquivos, o tamanho e o período em que foram baixados. A fonte e a licença de cada uma estão em [docs/dados/fontes.md](../dados/fontes.md).
+- **`publicos`:** cada arquivo de `public/dados/` que a demo carrega, com SHA-256.
+
+Os dados brutos e os intermediários não vão no repositório pelo tamanho, e porque cada fonte tem a sua licença de redistribuição.
+
+## Ambiente
+
+- Node 22 ou mais recente (os números publicados foram gerados com o Node registrado no manifesto) e `npm ci`.
+- Python 3.13 com os pacotes de [scripts/requirements.txt](../../scripts/requirements.txt), só para preparar os dados.
+- A demo e os testes (`npm test`) não precisam de nada disso: os dados prontos estão em `public/dados/`.

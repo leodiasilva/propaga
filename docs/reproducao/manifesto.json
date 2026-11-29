@@ -1,0 +1,807 @@
+{
+  "geradoEm": "2026-11-29T16:10:29.282Z",
+  "node": "v24.22.3",
+  "trabalho": [
+    {
+      "nome": "ajustes_I_meiavida.json",
+      "tamanhoBytes": 245,
+      "modificadoEm": "2026-11-22T22:13:56.129Z",
+      "sha256": "72ca0d581398d219ba4b6016bdf40171f7f9a37367797b215a77985c5eb37d98"
+    },
+    {
+      "nome": "altitude.bin",
+      "tamanhoBytes": 324000000,
+      "modificadoEm": "2026-11-21T23:38:28.631Z",
+      "sha256": "c241b792fa2622c74973f0524b5b817b029212a9e0e2a88b5533cb72fabae3bb"
+    },
+    {
+      "nome": "analise_fatores.json",
+      "tamanhoBytes": 33303,
+      "modificadoEm": "2026-11-22T15:42:12.712Z",
+      "sha256": "bade529a8a26f38d235420c2f89a9580f14097c57d75830100d91b740782a9f8"
+    },
+    {
+      "nome": "avaliacao_base.json",
+      "tamanhoBytes": 3787968,
+      "modificadoEm": "2026-11-21T23:24:20.070Z",
+      "sha256": "673e28e25f8b3e436e0d0d051996474ac8ab0fafb912c9b40834926b7c4b7b8a"
+    },
+    {
+      "nome": "barreiras.json",
+      "tamanhoBytes": 30991,
+      "modificadoEm": "2026-11-22T18:27:22.381Z",
+      "sha256": "612624724b27df608cc826de85e4cd379559677eb3fcfc959dad97d062e0329e"
+    },
+    {
+      "nome": "calibracao.json",
+      "tamanhoBytes": 30215,
+      "modificadoEm": "2026-11-22T00:06:33.262Z",
+      "sha256": "b2b447e79c15bdf52e65fffdb4450fed4fa0c9ce92f8cc73e69ace4f6c3ccefa"
+    },
+    {
+      "nome": "calibracao_A_livre.json",
+      "tamanhoBytes": 40445,
+      "modificadoEm": "2026-11-21T23:54:56.667Z",
+      "sha256": "b922a65caa9403bf2147081983c56589fe1ff1aac43ac485d8958cddaa4bd3f8"
+    },
+    {
+      "nome": "calibracao_B_fixos.json",
+      "tamanhoBytes": 30215,
+      "modificadoEm": "2026-11-22T00:06:33.478Z",
+      "sha256": "b2b447e79c15bdf52e65fffdb4450fed4fa0c9ce92f8cc73e69ace4f6c3ccefa"
+    },
+    {
+      "nome": "calibracao_C_dpv.json",
+      "tamanhoBytes": 31242,
+      "modificadoEm": "2026-11-22T03:25:51.202Z",
+      "sha256": "62aed0ddea2c1d4f8dc30585469c71577f0e86fc9981b50e26395e664f93b63f"
+    },
+    {
+      "nome": "calibracao_D_mata12.json",
+      "tamanhoBytes": 31416,
+      "modificadoEm": "2026-11-22T03:50:47.997Z",
+      "sha256": "01bba778e0f23e6e742fcd1ecc3d3986893416a516f80e3811aa3c576aa23595"
+    },
+    {
+      "nome": "calibracao_E_queima.json",
+      "tamanhoBytes": 37243,
+      "modificadoEm": "2026-11-22T16:03:31.244Z",
+      "sha256": "c2279bc9fba4a419deaf197d0d877ced9cb4fbbb21571de76a78a2440063d2a3"
+    },
+    {
+      "nome": "calibracao_F_cura_ndvi.json",
+      "tamanhoBytes": 33189,
+      "modificadoEm": "2026-11-22T16:03:05.794Z",
+      "sha256": "56cff2fd16950e083a1d0bd85671a1121ec019a274840838d3e8eb8b8145dd8c"
+    },
+    {
+      "nome": "calibracao_G2_equilibrado.json",
+      "tamanhoBytes": 35623,
+      "modificadoEm": "2026-11-22T19:46:14.282Z",
+      "sha256": "4a181284d5d4208302c0fccfb7350df12cc3f8382103e4fd149fab6d320d74a7"
+    },
+    {
+      "nome": "calibracao_G_ciclo12.json",
+      "tamanhoBytes": 39165,
+      "modificadoEm": "2026-11-22T18:12:34.381Z",
+      "sha256": "a393699f85fa8380407ef105b7d8069a591fcac7d65367b83142a09664d32c46"
+    },
+    {
+      "nome": "calibracao_H_linhas.json",
+      "tamanhoBytes": 35715,
+      "modificadoEm": "2026-11-22T19:56:03.833Z",
+      "sha256": "3c342494f6cc1a921bbe0795a26973aeee5ac5bf23ce7bd67c865835e4286dd1"
+    },
+    {
+      "nome": "calibracao_I_meiavida.json",
+      "tamanhoBytes": 34355,
+      "modificadoEm": "2026-11-22T22:12:54.433Z",
+      "sha256": "858b574758e6a9b2f612b2fad66097e41a264b330b4aba76a576ca1cb8a9facc"
+    },
+    {
+      "nome": "calibracao_mata_noite.json",
+      "tamanhoBytes": 3194,
+      "modificadoEm": "2026-11-23T21:13:41.425Z",
+      "sha256": "9bb3e5f98132c936a6aa944f36ade5f2387d2a65ec0cfb5bcd5b06d378ba8263"
+    },
+    {
+      "nome": "casos.ndjson",
+      "tamanhoBytes": 301483479,
+      "modificadoEm": "2026-11-21T22:47:31.991Z",
+      "sha256": "5af77c1dde8402938118da06e3ad14cd92a57c92a1d957a0ef5d06d4d9f7daf9"
+    },
+    {
+      "nome": "combustivel.bin",
+      "tamanhoBytes": 81000000,
+      "modificadoEm": "2026-11-21T23:38:25.250Z",
+      "sha256": "0b1953a4a515dda72a14f0201d1331069a0437daba5a2d3638da2dd0bd31516a"
+    },
+    {
+      "nome": "combustivel.meta.json",
+      "tamanhoBytes": 363,
+      "modificadoEm": "2026-11-21T23:38:25.250Z",
+      "sha256": "4adb45bc8efe76d4355442779a992ec8b2192b36ffa3f44856f947b11b2ca9b9"
+    },
+    {
+      "nome": "comparar_ciclo.json",
+      "tamanhoBytes": 2598,
+      "modificadoEm": "2026-11-22T22:13:45.984Z",
+      "sha256": "2c3620fc65409637192bd034fee92ca87d8b32bd5220b6f32514b71610fbe8c7"
+    },
+    {
+      "nome": "concordancia_chuva_ao_vivo.json",
+      "tamanhoBytes": 265,
+      "modificadoEm": "2026-11-27T01:48:51.025Z",
+      "sha256": "f29a53ea1d32e00080d88a19f9a6aa16bde9bb376be76aedb1e0601bc169de9f"
+    },
+    {
+      "nome": "cura_casos.json",
+      "tamanhoBytes": 362989,
+      "modificadoEm": "2026-11-22T15:39:18.931Z",
+      "sha256": "32955cddac7b72c6ab431353a7b27a473284ad3006a2f497d99a0f7d37f2270b"
+    },
+    {
+      "nome": "decaimento.json",
+      "tamanhoBytes": 15833,
+      "modificadoEm": "2026-11-22T20:24:26.193Z",
+      "sha256": "d9fabe1ec09b8d2ddd82576bb24a0922d0db738f8a497d985afb69fa12be3688"
+    },
+    {
+      "nome": "derrubada.bin",
+      "tamanhoBytes": 162000000,
+      "modificadoEm": "2026-11-21T23:36:41.444Z",
+      "sha256": "f5894eb8800a31b252298c1016befe8920190018a13a789a0628d42a100d535c"
+    },
+    {
+      "nome": "diagnostico_agregada.json",
+      "tamanhoBytes": 5576,
+      "modificadoEm": "2026-11-22T22:50:50.552Z",
+      "sha256": "7b7dfd56ec39690840df16322ca4a88a7dc8b1f9fa7cc4accffac64db0972da5"
+    },
+    {
+      "nome": "dias_sem_chuva_casos.json",
+      "tamanhoBytes": 421792,
+      "modificadoEm": "2026-11-27T02:29:33.803Z",
+      "sha256": "e5bb1e9454a4913f37af3a13edf2195e1220b82fb2bc230a603d502c494833e7"
+    },
+    {
+      "nome": "discriminacao.json",
+      "tamanhoBytes": 2637,
+      "modificadoEm": "2026-11-29T16:04:45.816Z",
+      "sha256": "c9763b80ea1ffb902b84122e1066c66871475a85d24c9fbd6d975d276f318908"
+    },
+    {
+      "nome": "escolha_final.json",
+      "tamanhoBytes": 5976,
+      "modificadoEm": "2026-11-23T01:09:26.017Z",
+      "sha256": "5d62e64af72e1a514ccfdac0f1aa473fdf5e55ff1bea13c799c408be7cbb0aee"
+    },
+    {
+      "nome": "espalhamento.json",
+      "tamanhoBytes": 9562,
+      "modificadoEm": "2026-11-22T03:13:41.237Z",
+      "sha256": "14bf0d36b0d5c239a2eb22129a9d0fb774a9c9d3bafb659ef90bb71fb5d84ea7"
+    },
+    {
+      "nome": "espalhamento_I_meiavida.json",
+      "tamanhoBytes": 3021,
+      "modificadoEm": "2026-11-22T22:17:33.960Z",
+      "sha256": "90baee7341fec752037420c904714c44d8e540e0152a131e5957ed65d1f3b261"
+    },
+    {
+      "nome": "espalhamento_auto.json",
+      "tamanhoBytes": 3042,
+      "modificadoEm": "2026-11-22T04:01:31.233Z",
+      "sha256": "29ebd787ab4c5a1b0260f2621d6718c42fc13fc74057de611ff368bb7d8fed3a"
+    },
+    {
+      "nome": "espalhamento_auto_mataseca.json",
+      "tamanhoBytes": 3021,
+      "modificadoEm": "2026-11-22T04:04:34.000Z",
+      "sha256": "f55ec9d185aea573f71ebb15a91aee6b7059005c85bdf3a2cd1c03c443157e64"
+    },
+    {
+      "nome": "espalhamento_decaimento4.json",
+      "tamanhoBytes": 3007,
+      "modificadoEm": "2026-11-22T20:28:34.390Z",
+      "sha256": "639a92959ce38b0f98992f375d028f5ea3162861bc6bfd8cacb9b30838083db2"
+    },
+    {
+      "nome": "espalhamento_escalas.json",
+      "tamanhoBytes": 8148,
+      "modificadoEm": "2026-11-22T03:07:36.340Z",
+      "sha256": "3c8d94cd909296450046200acde60905806cbe4e414e7302b4368ba63970ba33"
+    },
+    {
+      "nome": "espalhamento_passo0.json",
+      "tamanhoBytes": 3018,
+      "modificadoEm": "2026-11-22T20:37:24.583Z",
+      "sha256": "b5d135dd3d24b471e1486dd8ff1dc36ac5c6f732ea340e8a0539058fb7fa6435"
+    },
+    {
+      "nome": "espalhamento_velocidade.json",
+      "tamanhoBytes": 9562,
+      "modificadoEm": "2026-11-22T03:13:47.920Z",
+      "sha256": "14bf0d36b0d5c239a2eb22129a9d0fb774a9c9d3bafb659ef90bb71fb5d84ea7"
+    },
+    {
+      "nome": "gfa_censipam.json",
+      "tamanhoBytes": 240387,
+      "modificadoEm": "2026-11-27T01:59:28.705Z",
+      "sha256": "2957508a150d427751592ff78eb716c7b11749d026d27b2e595ee4f253d34537"
+    },
+    {
+      "nome": "gfa_incendios.json",
+      "tamanhoBytes": 3891382,
+      "modificadoEm": "2026-11-27T01:59:28.752Z",
+      "sha256": "170e1d2a911c122b47ee126e043e51318739ab924bb6ebcfc1a4e47d856c57d6"
+    },
+    {
+      "nome": "gfa_roraima.json",
+      "tamanhoBytes": 11127,
+      "modificadoEm": "2026-11-27T01:59:28.705Z",
+      "sha256": "7684436bb52791c21dd29762f079e3327355c1595d6e6939704b2e003e8f89d0"
+    },
+    {
+      "nome": "goes_casos.json",
+      "tamanhoBytes": 1482326,
+      "modificadoEm": "2026-11-22T15:47:50.253Z",
+      "sha256": "af7a4cef7b7ae6646e551a4e6d779899bdbd31f67dc548de7ffd715932c7b4df"
+    },
+    {
+      "nome": "linha_de_base_constante.json",
+      "tamanhoBytes": 611,
+      "modificadoEm": "2026-11-29T15:38:28.552Z",
+      "sha256": "8297088d600f42de8c0a849b5b4442e9b14120a453c8571b0a7c91ea90f5a05a"
+    },
+    {
+      "nome": "mata_a_noite_treino.json",
+      "tamanhoBytes": 9983,
+      "modificadoEm": "2026-11-23T21:54:44.979Z",
+      "sha256": "1c03ab660ea9a359cff2bf3af3e59c276e0e759146b9e2a559f33d73f95d166b"
+    },
+    {
+      "nome": "medida_agregada.json",
+      "tamanhoBytes": 126432,
+      "modificadoEm": "2026-11-23T11:19:34.077Z",
+      "sha256": "91a5974413ca053954086a3118e6fbf1628e32c08ca6006f5bd42c489a9e007f"
+    },
+    {
+      "nome": "modos_da_mata.json",
+      "tamanhoBytes": 5851,
+      "modificadoEm": "2026-11-22T03:58:26.816Z",
+      "sha256": "accc7b76404da010d4c70febdd74d0ad2f3f44cc9b6bdc0f21cd4bcf86a0f0f7"
+    },
+    {
+      "nome": "motor_calibracao_A_livre.json",
+      "tamanhoBytes": 385,
+      "modificadoEm": "2026-11-21T23:54:56.713Z",
+      "sha256": "a352a4285a0086fa986afe970d4d9fdcce1279fa2e57bf428330a76c1f18947b"
+    },
+    {
+      "nome": "piso_de_medida.json",
+      "tamanhoBytes": 5261,
+      "modificadoEm": "2026-11-22T22:54:27.099Z",
+      "sha256": "ef586b76bac9c167d78a2d0e5e6e24fb5bf68941f230d7c5ece066cc0cbb9ab5"
+    },
+    {
+      "nome": "piso_extra.json",
+      "tamanhoBytes": 3241,
+      "modificadoEm": "2026-11-22T23:16:46.939Z",
+      "sha256": "12b8611769ab3e8f99d591a60f382d8f5c99edb6cd7193d89ff3ff585e030d26"
+    },
+    {
+      "nome": "piso_temporada.json",
+      "tamanhoBytes": 12407,
+      "modificadoEm": "2026-11-22T23:36:38.249Z",
+      "sha256": "3e06026e414bb68916064cc3597082ab2d047b088aa13e158691c5f8c82bcda0"
+    },
+    {
+      "nome": "queimadas.bin",
+      "tamanhoBytes": 810000000,
+      "modificadoEm": "2026-11-22T15:38:48.461Z",
+      "sha256": "6c004fc5d4c5b062e5b350fc7ae2c13ace853794b86215abac65fb56809cd99d"
+    },
+    {
+      "nome": "queimadas.meta.json",
+      "tamanhoBytes": 554,
+      "modificadoEm": "2026-11-22T15:38:48.517Z",
+      "sha256": "65e112e941bcef20fed56e906ed8f74bc215df237a683df0381f4da8d76264b1"
+    },
+    {
+      "nome": "reconstituicao_6484309.json",
+      "tamanhoBytes": 8323,
+      "modificadoEm": "2026-11-22T21:28:13.600Z",
+      "sha256": "9f7d58cbd57417f0c1d3b1e3297b499237fd150fe87ecf64b32f62370a82aa7a"
+    },
+    {
+      "nome": "reconstituicao_6486251.json",
+      "tamanhoBytes": 12765,
+      "modificadoEm": "2026-11-22T21:59:54.153Z",
+      "sha256": "f353aeea79cadc18f3404abd9fac11db7a6068676c2b1da6197f356983369eb3"
+    },
+    {
+      "nome": "risco_fogo_casos.json",
+      "tamanhoBytes": 383473,
+      "modificadoEm": "2026-11-27T02:29:33.810Z",
+      "sha256": "6fb920b6cb826cb484ca5242510cd2777fe77ed807c07156dc62d18ae3971852"
+    },
+    {
+      "nome": "secura.json",
+      "tamanhoBytes": 3455,
+      "modificadoEm": "2026-11-22T04:07:04.030Z",
+      "sha256": "7205d6b0610bd13d3ecb621bb10eb787cb19c86723cb6d8438af4009b56d4500"
+    },
+    {
+      "nome": "secura_casos.json",
+      "tamanhoBytes": 178487,
+      "modificadoEm": "2026-11-22T04:07:04.030Z",
+      "sha256": "d27e3ceaf76e74ec6c413dc85aa9c38c3492a4a4e8771b0b823003f15abcbd8a"
+    },
+    {
+      "nome": "secura_fundo.json",
+      "tamanhoBytes": 2569,
+      "modificadoEm": "2026-11-22T04:07:08.641Z",
+      "sha256": "73b253688fdef7b44588c13afa69710820ae46aef0171c4586a0e826d05e16ea"
+    },
+    {
+      "nome": "secura_por_vizinhanca.json",
+      "tamanhoBytes": 4064,
+      "modificadoEm": "2026-11-27T02:29:44.701Z",
+      "sha256": "f648ad0883362e072e8a6969222c1b79a56fc1c456cbb7a3993bc172df4af51d"
+    },
+    {
+      "nome": "secura_reteste_2023-08-01_2026-03-31.json",
+      "tamanhoBytes": 8504,
+      "modificadoEm": "2026-11-27T02:29:56.137Z",
+      "sha256": "59954370cde020ecf58626e9fce1d6cf763c0c641a48e37b1d9f5201ee147fe3"
+    },
+    {
+      "nome": "secura_reteste_2026-04-01_2026-11-16.json",
+      "tamanhoBytes": 8460,
+      "modificadoEm": "2026-11-27T01:37:24.620Z",
+      "sha256": "0e8687734beb35d173f1cebd66e38b4567ef4f2a3992af399b1fcb29522d7283"
+    },
+    {
+      "nome": "secura_reteste_2026-04-01_2026-11-25.json",
+      "tamanhoBytes": 8443,
+      "modificadoEm": "2026-11-27T02:29:40.439Z",
+      "sha256": "8d49a1544299b6054f7dc52af34b32411cf47e66d08e6606400b56a37d11e6cf"
+    },
+    {
+      "nome": "sensibilidade_queima.json",
+      "tamanhoBytes": 2504,
+      "modificadoEm": "2026-11-22T16:10:52.420Z",
+      "sha256": "c8a1fa76b608faaf5140c6ed8bd8bb8be0e88d82567db832a933c0592c374df0"
+    },
+    {
+      "nome": "sensibilidade_queima_B.json",
+      "tamanhoBytes": 2498,
+      "modificadoEm": "2026-11-22T16:07:50.174Z",
+      "sha256": "c7e58ba8cde2ee6a5377aaa20623027e03f794c4239ec62801487f419278e8a1"
+    },
+    {
+      "nome": "sensibilidade_queima_E.json",
+      "tamanhoBytes": 2504,
+      "modificadoEm": "2026-11-22T16:10:52.563Z",
+      "sha256": "c8a1fa76b608faaf5140c6ed8bd8bb8be0e88d82567db832a933c0592c374df0"
+    },
+    {
+      "nome": "validacao_longos.json",
+      "tamanhoBytes": 522698,
+      "modificadoEm": "2026-11-22T16:07:33.398Z",
+      "sha256": "db52de0daba7204a373269970b96322f94f3e1d66500e267cdfd153926597398"
+    }
+  ],
+  "brutos": [
+    {
+      "nome": "bibliografia",
+      "arquivos": 180,
+      "tamanhoBytes": 277307164,
+      "modificadoMaisAntigoEm": "2026-11-22T21:43:50.458Z",
+      "modificadoMaisRecenteEm": "2026-11-22T22:34:34.779Z"
+    },
+    {
+      "nome": "censipam",
+      "arquivos": 43,
+      "tamanhoBytes": 350485045,
+      "modificadoMaisAntigoEm": "2026-11-21T22:44:40.869Z",
+      "modificadoMaisRecenteEm": "2026-11-27T01:08:37.366Z"
+    },
+    {
+      "nome": "clima",
+      "arquivos": 2175,
+      "tamanhoBytes": 57333709,
+      "modificadoMaisAntigoEm": "2026-11-21T22:47:40.108Z",
+      "modificadoMaisRecenteEm": "2026-11-21T23:03:10.565Z"
+    },
+    {
+      "nome": "cnes",
+      "arquivos": 1,
+      "tamanhoBytes": 3030440,
+      "modificadoMaisAntigoEm": "2026-11-22T15:42:59.999Z",
+      "modificadoMaisRecenteEm": "2026-11-22T15:42:59.999Z"
+    },
+    {
+      "nome": "desmatamento",
+      "arquivos": 2,
+      "tamanhoBytes": 50774211,
+      "modificadoMaisAntigoEm": "2026-11-21T23:36:31.226Z",
+      "modificadoMaisRecenteEm": "2026-11-21T23:36:37.646Z"
+    },
+    {
+      "nome": "dnit",
+      "arquivos": 1,
+      "tamanhoBytes": 131966224,
+      "modificadoMaisAntigoEm": "2026-11-22T18:24:16.826Z",
+      "modificadoMaisRecenteEm": "2026-11-22T18:24:16.826Z"
+    },
+    {
+      "nome": "epe",
+      "arquivos": 1,
+      "tamanhoBytes": 36475,
+      "modificadoMaisAntigoEm": "2026-11-22T15:40:49.519Z",
+      "modificadoMaisRecenteEm": "2026-11-22T15:40:49.519Z"
+    },
+    {
+      "nome": "gfa",
+      "arquivos": 1,
+      "tamanhoBytes": 801945706,
+      "modificadoMaisAntigoEm": "2026-11-27T01:58:27.520Z",
+      "modificadoMaisRecenteEm": "2026-11-27T01:58:27.520Z"
+    },
+    {
+      "nome": "goes",
+      "arquivos": 1733,
+      "tamanhoBytes": 33654426,
+      "modificadoMaisAntigoEm": "2026-11-22T15:36:16.795Z",
+      "modificadoMaisRecenteEm": "2026-11-22T15:47:15.282Z"
+    },
+    {
+      "nome": "hidrografia",
+      "arquivos": 1,
+      "tamanhoBytes": 4648201,
+      "modificadoMaisAntigoEm": "2026-11-22T20:32:51.954Z",
+      "modificadoMaisRecenteEm": "2026-11-22T20:32:51.954Z"
+    },
+    {
+      "nome": "ibama",
+      "arquivos": 2,
+      "tamanhoBytes": 283574059,
+      "modificadoMaisAntigoEm": "2026-11-21T23:41:20.919Z",
+      "modificadoMaisRecenteEm": "2026-11-21T23:41:21.358Z"
+    },
+    {
+      "nome": "ibge-cnefe",
+      "arquivos": 1,
+      "tamanhoBytes": 4520527,
+      "modificadoMaisAntigoEm": "2026-11-22T15:38:54.747Z",
+      "modificadoMaisRecenteEm": "2026-11-22T15:38:54.747Z"
+    },
+    {
+      "nome": "ibge-grade",
+      "arquivos": 18,
+      "tamanhoBytes": 72744220,
+      "modificadoMaisAntigoEm": "2025-02-24T18:42:58.000Z",
+      "modificadoMaisRecenteEm": "2026-11-22T15:31:27.518Z"
+    },
+    {
+      "nome": "ibge-municipios",
+      "arquivos": 2,
+      "tamanhoBytes": 38751,
+      "modificadoMaisAntigoEm": "2026-11-22T20:06:16.754Z",
+      "modificadoMaisRecenteEm": "2026-11-22T20:06:17.611Z"
+    },
+    {
+      "nome": "inpe",
+      "arquivos": 2084,
+      "tamanhoBytes": 81581814,
+      "modificadoMaisAntigoEm": "2026-11-22T03:09:55.607Z",
+      "modificadoMaisRecenteEm": "2026-11-27T02:29:16.643Z"
+    },
+    {
+      "nome": "inpe_focos",
+      "arquivos": 4,
+      "tamanhoBytes": 63199846,
+      "modificadoMaisAntigoEm": "2026-11-22T16:16:25.081Z",
+      "modificadoMaisRecenteEm": "2026-11-22T16:21:39.163Z"
+    },
+    {
+      "nome": "modis",
+      "arquivos": 2424,
+      "tamanhoBytes": 14170683,
+      "modificadoMaisAntigoEm": "2026-11-22T15:34:57.494Z",
+      "modificadoMaisRecenteEm": "2026-11-22T15:39:03.373Z"
+    },
+    {
+      "nome": "osm",
+      "arquivos": 1,
+      "tamanhoBytes": 18982742,
+      "modificadoMaisAntigoEm": "2026-11-22T18:16:34.106Z",
+      "modificadoMaisRecenteEm": "2026-11-22T18:16:34.106Z"
+    },
+    {
+      "nome": "sentinel2_painel",
+      "arquivos": 3304,
+      "tamanhoBytes": 709464069,
+      "modificadoMaisAntigoEm": "2026-11-22T22:07:05.252Z",
+      "modificadoMaisRecenteEm": "2026-11-27T01:36:26.664Z"
+    },
+    {
+      "nome": "siggarr",
+      "arquivos": 6,
+      "tamanhoBytes": 145648597,
+      "modificadoMaisAntigoEm": "2026-11-21T22:31:10.187Z",
+      "modificadoMaisRecenteEm": "2026-11-22T20:32:49.136Z"
+    }
+  ],
+  "publicos": [
+    {
+      "caminho": "public/dados/LEIAME.md",
+      "tamanhoBytes": 2527,
+      "sha256": "69e903c31b9b8c84660e25a81720d00081b6f27166c3f69a73401ddee0aa28e5"
+    },
+    {
+      "caminho": "public/dados/infraestrutura/escolas.geojson",
+      "tamanhoBytes": 158883,
+      "sha256": "98ad8cbdae4cab9f1275ba544339bcd8ff03eb37e9a2ee58a570cda66f474795"
+    },
+    {
+      "caminho": "public/dados/infraestrutura/linhas_transmissao.geojson",
+      "tamanhoBytes": 5138,
+      "sha256": "1b58f554488878934394003abdf547a3d56fcbb064e22e31b8e1d561727ded01"
+    },
+    {
+      "caminho": "public/dados/infraestrutura/populacao.json",
+      "tamanhoBytes": 351977,
+      "sha256": "8a74bb5743b42a4acae2b36d3385c9ee27e081ac18d56aba069c7748605225ed"
+    },
+    {
+      "caminho": "public/dados/infraestrutura/saude.geojson",
+      "tamanhoBytes": 73625,
+      "sha256": "e6f7fca055a24945b348fc61fd0cdd45c94cca46744f971e25ba454464d489db"
+    },
+    {
+      "caminho": "public/dados/painel_reserva.json",
+      "tamanhoBytes": 834046,
+      "sha256": "d6a42f2069885407927326291c70a98c4cf38d15b3bb8c8de0d2a6a340316127"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/catalogo.json",
+      "tamanhoBytes": 286475,
+      "sha256": "dbf951220262d9996c11c356705ddfc21501dc1af7734feefa8f426583ca1a04"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/4273479.geojson",
+      "tamanhoBytes": 3205,
+      "sha256": "b2563dba42a4455b93b4aa61b00175225ff77882d25044e0a8fa4a58b3fbb99b"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/4313013.geojson",
+      "tamanhoBytes": 23124,
+      "sha256": "907a999853bc3c71fa05d7d72023e2502012ba0cd90f5717e60a048c2338aa54"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/4345887.geojson",
+      "tamanhoBytes": 8563,
+      "sha256": "4738d4e68fba78289e8f12cdb3c54d03543270020c0d053f81fb71fdd164d0c1"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/4446709.geojson",
+      "tamanhoBytes": 8300,
+      "sha256": "af21232b6ca7035f82acf9902220893dd20d0813f483305a039ab32ccd43e05e"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/4998227.geojson",
+      "tamanhoBytes": 6793,
+      "sha256": "fecc8e43180a5de7fe4acb1ed13b068255d22b72c2ab01619480626d7275c906"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/5087901.geojson",
+      "tamanhoBytes": 7619,
+      "sha256": "a2ac77060bff5dc6617ead05a2a9893a0c7497ab80ba25898853028fa73063f1"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/5979108.geojson",
+      "tamanhoBytes": 6460,
+      "sha256": "bc4efca205ff64e27ac96725042068932b6ee7fb2e5752905b7bf0e9f8ec4147"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/6486251.geojson",
+      "tamanhoBytes": 9335,
+      "sha256": "346df1ace1069df483ad2966d14e6a4d6561ab11055e37ec5a4b2b388340da4e"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/6497033.geojson",
+      "tamanhoBytes": 23118,
+      "sha256": "f4d6e167d70d2eb2f122d5d4afcc9f1ccb29d413c0770947034505f51ba881b5"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/6606749.geojson",
+      "tamanhoBytes": 6236,
+      "sha256": "233acff0907cca61c421c2b4845bff1d2a0e9b716b346e0b5dd275b1308769db"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/7012682.geojson",
+      "tamanhoBytes": 1096,
+      "sha256": "82a5f04d23608ecb736e9646412b7cc0c62c8804bae1019e3d3d9f043c9c4cf4"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/cicatrizes/7151250.geojson",
+      "tamanhoBytes": 11938,
+      "sha256": "795bc5467fe4741f82285d33edb5158ba58ce885c456d2d7cfb3a433c13aed8d"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/4273479.jpg",
+      "tamanhoBytes": 84271,
+      "sha256": "81a9d9fe17e2edcdef7ff8135e6ae7865994273ad6930ce2adaa8bb512b1d182"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/4313013.jpg",
+      "tamanhoBytes": 274566,
+      "sha256": "19dd911bf2e922b952fc52c0dd53cec4c920c6b1dee47633ccf27e03442f0d66"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/4345887.jpg",
+      "tamanhoBytes": 73701,
+      "sha256": "4b78b50dec848499eef1651f194ef47942f0c766c6f5e72a3e36b8b584c00040"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/4446709.jpg",
+      "tamanhoBytes": 118287,
+      "sha256": "e0631127af764727745e158eadc1b8f1b7c6c86b15b830a8bc6a582e2be0fcb8"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/4998227.jpg",
+      "tamanhoBytes": 72056,
+      "sha256": "c5d1ebb651fa7b5a50d6322ac1e659857cf1af4482edd4116dcaf7552ca3e71b"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/5087901.jpg",
+      "tamanhoBytes": 113188,
+      "sha256": "91f78e5fd4cc58ab5e1345647dc55212b68ac1dfe07de26baf71ad1a9850b428"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/5979108.jpg",
+      "tamanhoBytes": 114333,
+      "sha256": "6dfaf035867d1b8451512f6f3f60f4f0ea20f9f4ef45101b338933aa4f7c08ef"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/6486251.jpg",
+      "tamanhoBytes": 124558,
+      "sha256": "7b2aac814292b20a28eff5b8eb87162b5a735b88bf914d351074d631fbaceddc"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/6497033.jpg",
+      "tamanhoBytes": 260998,
+      "sha256": "4d0a12c339ff53611e869a9c599f38d31c5a832a7ce1d1c1ae78b9c8d13fbd93"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/6606749.jpg",
+      "tamanhoBytes": 108913,
+      "sha256": "71e0a54603da85c1895ed988a05da8affbce2b27f74b35a9868d70841bdf9eff"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/7012682.jpg",
+      "tamanhoBytes": 49165,
+      "sha256": "0dc92e5a9bee7f5cbbdc6bf1dcb80498cfec84dc3fb0ddf08bce9d0b6a45dccc"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/7151250.jpg",
+      "tamanhoBytes": 142083,
+      "sha256": "13ba82c18f04b44887bda7eb95e3ea8a7358a04663ae1528eb43b6581181527a"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/imagens/indice.json",
+      "tamanhoBytes": 4145,
+      "sha256": "c5adeb3b8e4528e9feb1f9af40cbff77b6b9a6ca86c5c9447757bad76d216020"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/medida_agregada.json",
+      "tamanhoBytes": 1397,
+      "sha256": "fa496d01e9ddb5947cd993c964ad7f53ab34c2a9ead1cf9e1d3d4dd543c2f6ea"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/4273479.json",
+      "tamanhoBytes": 259629,
+      "sha256": "3d4c9e8221084ca9a8b093ff82e59ad2f545c3526eecdf289f3c6e062a1b9b33"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/4313013.json",
+      "tamanhoBytes": 1152594,
+      "sha256": "ddc394e89b5cc1d6ee03d8d0cf5de4a7aa3d25966c53ae6e88aca085a45f0a3a"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/4345887.json",
+      "tamanhoBytes": 152523,
+      "sha256": "12b03830533c3bccb4f64316bed54fab7e2bf70b19a51901ca9b9e9f9a661f43"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/4446709.json",
+      "tamanhoBytes": 114087,
+      "sha256": "0a65d6ed1883e593f9e30d3794a9ba6a95485fb72745dadd4c420a755c0d52d0"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/4998227.json",
+      "tamanhoBytes": 94346,
+      "sha256": "8583e7bdb464a84212f7c783a142d9463b2609775d62d85525713e9917a68dba"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/5087901.json",
+      "tamanhoBytes": 226296,
+      "sha256": "98e08e97d643c221c2bb307651345c103474fcd06b3c2cf0802e8a430a8b2f32"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/5979108.json",
+      "tamanhoBytes": 83529,
+      "sha256": "a4d991a2ab5a5e367230b477eef21fe47fb794f5607d48c7dd4d23a3bae993ad"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/6486251.json",
+      "tamanhoBytes": 317364,
+      "sha256": "842391e61c688b41126dc873f35b7a47bfaadd5f75647efc1b8c3658c571821f"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/6497033.json",
+      "tamanhoBytes": 401160,
+      "sha256": "a085a2fe890c0c3381d5e3d2af5a514b4002ef12e26eaf60878f0acbac8d4884"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/6606749.json",
+      "tamanhoBytes": 167722,
+      "sha256": "4b1762b05d1d2c2ae14bcd352d51c8ae8251f500b4ef5ecb52053345032e22d5"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/7012682.json",
+      "tamanhoBytes": 177507,
+      "sha256": "ab9055ea944fd7f6da0695d4e0fc2ded467a3b666d070c0b70b9f8244fe70c37"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/pacotes/7151250.json",
+      "tamanhoBytes": 210111,
+      "sha256": "11bdef179a67d021c3e3cc94344a682763b0d644f80ae2924165a747d898e47a"
+    },
+    {
+      "caminho": "public/dados/reconstituicao/vitrine.json",
+      "tamanhoBytes": 2279,
+      "sha256": "048c40eaded96d4455f1d0d69dbd0723dd1fd53bb8a5ed109764d4b10eb6edda"
+    },
+    {
+      "caminho": "public/dados/roraima.geojson",
+      "tamanhoBytes": 9944,
+      "sha256": "dc7156e8e9a1cb3d2cefac455b1ef9b78a39c8d5966d02fa6aac7befb7b8cea1"
+    },
+    {
+      "caminho": "public/dados/territorio/localidades.geojson",
+      "tamanhoBytes": 30329,
+      "sha256": "c319b79fcaac096263ce40a97110424db689d25827a14d3fbb065fa2bc545d21"
+    },
+    {
+      "caminho": "public/dados/territorio/rodovias.geojson",
+      "tamanhoBytes": 437104,
+      "sha256": "179b3151beeecdf6e6676f437b29fbc99a6cc0e2f264dd36c7ee24b2fb73f005"
+    },
+    {
+      "caminho": "public/dados/territorio/terras_indigenas.geojson",
+      "tamanhoBytes": 329055,
+      "sha256": "394480f22dbdc0d826f84a8e5ccd7d64c0e64461297d4d36f77e8d75f929ce23"
+    },
+    {
+      "caminho": "public/dados/territorio/unidades_conservacao.geojson",
+      "tamanhoBytes": 452993,
+      "sha256": "37cbedd8b3f86317d63edd3be84211b650748ef4d960041bd70262b20b7a66e6"
+    }
+  ],
+  "pastasPublicas": [
+    {
+      "caminho": "public/dados/combustivel",
+      "arquivos": 326,
+      "tamanhoBytes": 2988895
+    },
+    {
+      "caminho": "public/dados/relevo",
+      "arquivos": 277,
+      "tamanhoBytes": 45952930
+    }
+  ]
+}

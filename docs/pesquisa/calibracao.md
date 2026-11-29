@@ -512,3 +512,32 @@ Revisão feita depois de uma auditoria externa do repositório. Três perguntas,
 **Leitura.** A constante ganha do motor nos dois recortes. O avanço observado varia pouco de um par para outro (seção do piso de medida: a mediana quase não muda entre pares de 1 a 2 h e de 6 a 12 h), então qualquer previsão perto do centro dessa distribuição cai dentro do dobro na maior parte das vezes. O "dentro do dobro" descreve o tamanho do erro do motor, mas não mostra que ele prevê o avanço melhor que uma regra simples. Com estes dados, isso não pode ser mostrado nem negado: o que limita é a medida, que não separa fogo andando de ruído de posição.
 
 **O que isso não muda:** o motor, os ajustes e os números do `calibracao.json`. **O que muda:** o README e a tela deixam de chamar o número de "acerto" e dizem o que ele mede. A resposta de verdade continua sendo a das pendências: uma referência independente do perímetro do Painel do Fogo, uma medida que leve o piso em conta e o acompanhamento ao vivo.
+
+## Discriminação e direção nos pares de teste (29/11/2026)
+
+Duas medidas que uma previsão constante não consegue ganhar, nos mesmos pares curtos de teste (`scripts/calibracao/discriminacao.mjs`; intervalos de 95% por reamostragem dos eventos).
+
+**1. O motor ordena certo os fogos que andam mais e os que andam menos?** Correlação de postos de Spearman entre o avanço simulado e o observado (0 = nenhuma relação; 1 = ordem perfeita; uma constante dá 0):
+
+| Pares | Casos | Correlação | Intervalo de 95% |
+|---|---|---|---|
+| Todos os que cresceram | 871 | 0,17 | 0,10 a 0,24 |
+| Acima do piso | 469 | 0,19 | 0,09 a 0,28 |
+| Lavrado | 416 | 0,16 | 0,07 a 0,27 |
+| Floresta | 266 | 0,01 | −0,11 a 0,12 |
+| Pasto | 138 | −0,02 | −0,20 a 0,17 |
+
+Dividindo os 871 pares em terços pelo avanço simulado, a mediana simulada vai de 312 m a 937 m, e a observada, de 332 m a 442 m. A relação existe e é fraca: o motor triplica o avanço entre o terço menor e o maior, e o fogo observado cresce um terço. Ela vem do lavrado. **Na floresta e no pasto não há relação nenhuma.**
+
+**2. O crescimento observado cai do lado que o motor projeta?** Diferença de direção entre o centro do crescimento observado e o do simulado, a partir da frente inicial (`lib.mjs`). Ao acaso, 25% dos pares ficariam a até 45° e 50% a até 90°:
+
+| Pares | Casos | A até 45° | A até 90° |
+|---|---|---|---|
+| Todos os que cresceram | 854 | 29% (26% a 32%) | 55% (52% a 58%) |
+| Acima do piso | 467 | 33% (28% a 37%) | 59% (54% a 63%) |
+| Lavrado, acima do piso | 274 | 35% (30% a 41%) | 64% (58% a 69%) |
+| Ao acaso | | 25% | 50% |
+
+**Leitura.** Há sinal de direção, acima do acaso e fora do intervalo, e ele é pequeno: no melhor recorte, o lavrado acima do piso, 35% dos pares ficam a até 45°, contra 25% ao acaso. O motor tem alguma habilidade de ordenar e de apontar o lado no lavrado, onde o vento manda; na mata e no pasto, não mostrou nenhuma. Com a incerteza de posição do satélite, estes dados não dizem quanto dessa fraqueza é do motor e quanto é da medida.
+
+Com esta medida e a da linha de base constante, o conjunto de teste foi consultado 45 vezes.
