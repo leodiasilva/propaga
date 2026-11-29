@@ -13,9 +13,9 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 
 | Fogos de agora | Projeção de 3 horas e alcance em 6 e 12 | Incêndio passado sobre a imagem de satélite |
 |---|---|---|
-| ![Tela inicial: Roraima com os fogos de agora e a lista com o lugar de cada um](docs/imagens/tela-inicial.jpg) | ![Projeção de um incêndio ativo, com o cenário provável, o pior caso e o primeiro item no caminho](docs/imagens/projecao.jpg) | ![Incêndio de 5.320 ha de fevereiro de 2026: a simulação por cima da imagem do Sentinel-2 de depois do fogo](docs/imagens/incendio-passado.jpg) |
+| ![Tela inicial: Roraima com os fogos de agora e a lista com o lugar de cada um](docs/imagens/tela-inicial.jpg) | ![Projeção de um fogo simulado num ponto do lavrado, com o cenário de referência, os cenários adversos em listras e o primeiro item no caminho](docs/imagens/projecao.jpg) | ![Incêndio de 5.320 ha de fevereiro de 2026: a simulação por cima da imagem do Sentinel-2 de depois do fogo](docs/imagens/incendio-passado.jpg) |
 
-Capturas da tela em 29/11/2026, com os fogos reais daquele dia.
+Capturas da tela em 29/11/2026, com os fogos reais daquele dia. A do meio é um fogo simulado com um clique no mapa ("E se pegar fogo aqui?").
 
 ## A ideia, em um minuto
 
@@ -27,9 +27,9 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 1. **Roraima tem dois fogos, e um modelo só não serve.** No lavrado (a savana de Roraima) o capim seco queima depressa e o vento manda. Na floresta a mata úmida barra o fogo, e ele só anda quando o chão da mata seca. O Propaga trata os dois de forma diferente.
 2. **Um simulador só merece confiança se for conferido contra fogo de verdade.** O Propaga foi ajustado e conferido com cerca de 2.000 incêndios reais de Roraima vistos por satélite, e mostra na própria tela o que a conferência mediu e onde ele erra.
-3. **Quem decide precisa ver a incerteza, não um cenário só.** Cada simulação mostra o cenário provável e o pior caso, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é o aviso e a proteção chegarem tarde. Nenhum dos dois é limite: o fogo pode chegar antes.
+3. **Quem decide precisa ver a incerteza, não um cenário só.** Cada simulação mostra o cenário de referência e os cenários adversos, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é o aviso e a proteção chegarem tarde. Nenhum dos dois é limite: o fogo pode chegar antes.
 
-É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que avisar e proteger primeiro. O objetivo é reduzir a área de vegetação perdida e as emissões; esse benefício ainda não foi medido. **Não serve para posicionar equipes nem para escolher rota de fuga:** o vento no local pode mudar de repente, a previsão não vê isso, e o fogo pode passar do pior caso.
+É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que avisar e proteger primeiro. O objetivo é reduzir a área de vegetação perdida e as emissões; esse benefício ainda não foi medido. **Não serve para posicionar equipes nem para escolher rota de fuga:** o vento no local pode mudar de repente, a previsão não vê isso, e o fogo pode passar dos cenários adversos.
 
 ## O que a demo faz hoje
 
@@ -45,10 +45,10 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 - **"E se pegar fogo aqui?":** um clique em qualquer ponto de Roraima simula um fogo começando ali, agora. Serve também a quem vai fazer uma queima: clicar no próprio terreno mostra o que o fogo alcançaria se ela escapasse. Não substitui a autorização do órgão ambiental nem o aceiro.
 - **Simula com um clique:** num evento real, a projeção parte da frente de fogo e trata a área já queimada como sem combustível; em qualquer outro ponto de Roraima, simula um fogo começando ali.
 - **Projeta 3 horas e mostra o alcance possível em 6 e 12 horas** com o vento, a temperatura e a umidade previstos hora a hora para o lugar (Open-Meteo), o tipo de vegetação, a derrubada recente e o relevo. A área de cada faixa sai em hectares. Depois de 3 horas, a tela marca o resultado como alcance possível, não previsão.
-- **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário provável e marca com listras o que só o pior caso alcança.
+- **Mostra a incerteza:** cada simulação roda seis cenários. O mapa pinta o cenário de referência e marca com listras o que só os cenários adversos alcançam.
 - **Anima o avanço:** uma régua do tempo faz o fogo andar pelo mapa, de agora até 12 horas. Um botão liga o som do fogo queimando, gerado pelo próprio navegador; ele começa desligado.
 - **Copia o aviso:** um botão resume o fogo aberto em texto (onde está, quanto avança, o que alcança primeiro e a hora mais cedo), para mandar por mensagem a quem precisa ser avisado. No celular, abre o compartilhamento do aparelho.
-- **Lista quem está no caminho,** pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. A chegada vem como uma janela entre o pior caso e o provável. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
+- **Lista quem está no caminho,** pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. A chegada vem como uma janela entre os cenários adversos e o de referência. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
 
 **Incêndios passados**
 
@@ -56,7 +56,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 **Confiança**
 
-- **Diz quanto confiar:** a aba Confiança abre com três números (a parcela dentro do dobro até 3 horas, quanto o pior caso alcançou e o exagero de 6 a 12 horas) e o que o modelo não vê. O detalhe do teste fica a um clique.
+- **Diz quanto confiar:** a aba Confiança abre com três números (a parcela dentro do dobro até 3 horas, quanto os cenários adversos alcançaram e o exagero de 6 a 12 horas) e o que o modelo não vê. O detalhe do teste fica a um clique.
 - **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez, sem cópia, vê os fogos de um retrato guardado no próprio site, com a data à vista. A simulação num ponto clicado e os casos de destaque dos incêndios passados também seguem funcionando.
 - **Mostra só Roraima:** o uso do solo, o relevo, as estradas e os fogos aparecem recortados pelo contorno do estado.
 
@@ -87,16 +87,16 @@ Comparamos o avanço que o Propaga simulou com o que os satélites viram depois,
 
 **O que fica fora da tabela.** Os pares curtos de teste são 1.206. Em 335 deles o avanço observado foi menor que uma célula (111 m), e eles não entram na medida; em 173, o fogo não cresceu nada. Nesses 335, o motor simulou um avanço de 442 m na mediana: é avanço projetado onde o satélite não viu crescimento, e a tabela não conta esse erro.
 
-O pior caso alcançou a distância do avanço observado em 87% dos 496 pares de teste com o dado de chuva do INPE. Nos outros 13%, o fogo foi além dele: ele não é um limite. Essa medida é de distância, em qualquer direção; não é cobertura da área.
+Os cenários adversos alcançaram a distância do avanço observado em 87% dos 496 pares de teste com o dado de chuva do INPE. Nos outros 13%, o fogo foi além deles: eles não são um limite. Essa medida é de distância, em qualquer direção; não é cobertura da área.
 
 **Limites conhecidos**
 
 - **A medida distingue pouco.** O avanço observado varia pouco de um par para outro, por causa do piso de medida. Prever sempre 377 m, sem modelo nenhum, fica dentro do dobro em 75% dos 871 pares, contra 62% do motor; acima do piso, uma constante de 500 m chega a 84%, contra 72%. O número de 72% descreve o tamanho do erro, e não prova que o motor prevê melhor que uma regra simples.
 - **O motor ordena pouco e aponta pouco.** A relação entre o avanço simulado e o observado existe e é fraca (correlação de postos de 0,17 em 871 pares, com intervalo de 0,10 a 0,24; uma previsão constante não ordena nada), e vem do lavrado: na floresta e no pasto ela é nula. Na direção, 29% dos 854 pares com direção definida ficam a até 45° do lado projetado (intervalo de 26% a 32%), contra 25% se a direção fosse ao acaso; no lavrado acima do piso, 35%.
-- **Em incêndios futuros, a direção não se mostrou melhor que um círculo.** De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário provável alcançou 21% em 3 h e o pior caso, 44% (70% em 12 h). Um anel de mesma área, crescendo igual para todos os lados, alcançou o mesmo tanto: a diferença não se distingue de zero em nenhum horizonte. Uma análise posterior corrigiu a referência (o anel saía até 9% maior que a mancha do motor e levava vantagem na tolerância): a diferença em 3 h passa de −4,7 para −0,1 ponto, e a conclusão é a mesma. O teste compara a forma; não diz se a área projetada está certa. São três dias, cerca de 50 incêndios e 729 detecções distintas, cada uma contada em várias projeções; é a primeira evidência prospectiva, não a última ([detalhe](docs/pesquisa/acompanhamento-ao-vivo.md)).
+- **Em incêndios futuros, a direção não se mostrou melhor que um círculo.** De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário de referência alcançou 21% em 3 h e os cenários adversos, 44% (70% em 12 h). Um anel de mesma área, crescendo igual para todos os lados, alcançou o mesmo tanto: a diferença não se distingue de zero em nenhum horizonte. Uma análise posterior corrigiu a referência (o anel saía até 9% maior que a mancha do motor e levava vantagem na tolerância): a diferença em 3 h passa de −4,7 para −0,1 ponto, e a conclusão é a mesma. O teste compara a forma; não diz se a área projetada está certa. São três dias, cerca de 50 incêndios e 729 detecções distintas, cada uma contada em várias projeções; é a primeira evidência prospectiva, não a última ([detalhe](docs/pesquisa/acompanhamento-ao-vivo.md)).
 - **A velocidade da floresta parou no teto do otimizador** (×12), em pares dominados pelo piso de medida. O multiplicador pode refletir características dos incêndios observados e limitações dos dados (posição dos focos, classificação da vegetação, borda e mata alterada); não é uma taxa física validada de propagação em floresta fechada. A velocidade que resulta é cerca de dez vezes a do fogo de sub-bosque da literatura, e pesa muito no exagero das faixas longas. Com a velocidade da literatura, o exagero de 6 a 12 h cai de 6,7 para 2 vezes, mas o erro perigoso das primeiras horas triplica (de 13% para 38%): os dados não fixam esse valor, e o projeto ficou com o lado que erra para mais.
 - **De 6 a 12 horas não é previsão.** A projeção supõe o fogo ativo o tempo todo e anda, na mediana, 6,7 vezes o observado. A tela marca essas faixas como alcance possível. Em ano de El Niño forte, como este (NOAA, boletim de 12/11/2026), o projeto preferiu errar para mais nessas faixas. Isso também tem custo: o do alerta que não se confirma.
-- **Os satélites veem o fogo com combate e manejo incluídos.** Para um fogo livre num dia de vento forte, o cenário provável tende a ser otimista.
+- **Os satélites veem o fogo com combate e manejo incluídos.** Para um fogo livre num dia de vento forte, o cenário de referência tende a ser otimista.
 - **O conjunto de teste não é intocado.** Os casos de teste são posteriores a julho de 2025 e nenhum incêndio aparece dos dois lados, mas o teste foi consultado 45 vezes para comparar variantes e medidas. O conjunto dos incêndios futuros só foi consultado depois de a regra estar registrada; desde a análise posterior, ele também já foi visto.
 - **O que o modelo não vê:** o vento de cada lugar (vale a previsão do ponto de ignição para toda a área), o fogo entre edificações e o carbono da floresta (só o do lavrado é estimado).
 
@@ -114,8 +114,8 @@ Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [doc
 | **Foco de calor** | Um ponto em que o satélite detectou calor de fogo. Não diz o tamanho nem a direção do fogo |
 | **Evento de fogo** | Um conjunto de focos próximos, agrupado pelo Censipam como um mesmo incêndio, com área e frente |
 | **Passagem** | Cada vez que um satélite de órbita polar passa sobre o lugar e registra o fogo, algumas vezes por dia |
-| **Cenário provável** | A projeção com o tempo previsto e os ajustes medidos nos incêndios reais |
-| **Pior caso** | O que só os cenários mais desfavoráveis alcançam: vento mais forte ou virado, ar mais seco, mata seca, fogo mais rápido |
+| **Cenário de referência** | A projeção com o tempo previsto e os ajustes medidos nos incêndios reais. Chamado de "cenário provável" até 29/11/2026; o nome mudou porque os testes não mostram que ele seja o mais provável |
+| **Cenários adversos** | As cinco variações mais desfavoráveis (vento mais forte ou virado, ar mais seco, mata seca, fogo mais rápido), juntas numa área só. Chamados de "pior caso" até 29/11/2026; o nome mudou porque o fogo pode passar deles |
 | **Dentro do dobro** | O avanço simulado ficou entre a metade e o dobro do avanço real. É a medida usada na conferência; mede só a distância do avanço, não a direção nem a forma |
 | **Erro perigoso** | O simulado ficou abaixo da metade do real: o modelo disse que o fogo demoraria e ele chegou antes |
 | **Piso de medida** | A incerteza de posição do próprio satélite (cerca de 377 m). Avanço menor que isso não dá para medir |

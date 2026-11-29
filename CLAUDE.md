@@ -19,4 +19,4 @@ Este repositório será **público**. Tudo o que entra aqui o júri e qualquer p
 - Sempre que possível, mantenha a demo pública no ar a partir de 23/11. Antes de cada envio, teste em janela anônima.
 - Toda decisão de stack, de métrica ou de fonte de dados vai para `docs/arquitetura.md`, com o motivo.
 - O CHANGELOG e a situação no `docs/competicao/cronograma.md` são atualizados no mesmo commit.
-- O modelo é apoio à decisão: a interface sempre mostra a incerteza (cenário provável e pior caso) e a validação.
+- O modelo é apoio à decisão: a interface sempre mostra a incerteza (cenário de referência e cenários adversos; até 29/11, "cenário provável" e "pior caso") e a validação.

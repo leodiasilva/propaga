@@ -487,7 +487,7 @@ function classeDaIgnicao(classes, n, celulas, climas) {
 
 // ---------- resultado ----------
 
-/** A parte (0 a 1) da área nova de um cenário que é mata: de onde vem o número do pior caso. */
+/** A parte (0 a 1) da área nova de um cenário que é mata: de onde vem o número dos cenários adversos. */
 function parteDeMata(chegada, classes) {
   let total = 0
   let mata = 0
@@ -533,9 +533,9 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   const taxa = cabeca >= 10 ? inteiro.format(cabeca) : decimal.format(cabeca)
   const preso = fogoPresoNaOrigem(areas.at(-1), piorCasoHa)
   el.destaque.innerHTML = htmlDestaque({ itens: impacto.itens, inicio, areaHa12: areas.at(-1) })
-  // preso, a frase da cabeça já diz quanto do pior caso é mata; solto, a nota fica sob os números
+  // preso, a frase da cabeça já diz quanto dos cenários adversos é mata; solto, a nota fica sob os números
   const cabecaDoFogo = `<p>${textoDaCabeca({ classe: NOME_DA_CLASSE[classe], taxa, preso, mataPct: piorCasoMataPct, piorCasoHa, diasSemChuva })}</p>`
-  // à vista, só a tabela (com a marca "alcance possível" na linha) e, se o provável ficou parado, a frase que explica;
+  // à vista, só a tabela (com a marca "alcance possível" na linha) e, se o de referência ficou parado, a frase que explica;
   // as notas dos números vão para "Entenda esta projeção", para a ficha caber na tela
   const opcoesDasFaixas = { mataPct: preso ? 0 : piorCasoMataPct, razaoLonga }
   el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { ...opcoesDasFaixas, notas: false })}${preso ? cabecaDoFogo : ''}`
@@ -836,13 +836,13 @@ async function simularOrigemSemProtecao() {
     celula: janela.celula,
     horizonte: HORIZONTE_MIN,
   }
-  // tudo o que o pior caso alcança; a hora vem do cenário provável quando ele também alcança
+  // tudo o que os cenários adversos alcançam; a hora vem do cenário de referência quando ele também alcança
   // as duas horas de chegada de cada item (fogo típico e fogo livre), em ordem de chegada mais cedo
   const itens = fundirCenarios(
     noCaminhoDoFogo({ ...baseDaJanela, chegada }, territorio),
     noCaminhoDoFogo({ ...baseDaJanela, chegada: piorCaso }, territorio),
   )
-  // pessoas na área: cenário provável em 3, 6 e 12 h e o pior caso em 12 h
+  // pessoas na área: cenário de referência em 3, 6 e 12 h e os cenários adversos em 12 h
   const pessoas = populacao
     ? {
         provavel: pessoasNaArea({ ...baseDaJanela, chegada }, populacao, FAIXAS.map(({ horas }) => horas * 60)),

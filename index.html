@@ -57,7 +57,7 @@
           <li><span class="amostra" style="background: #b3261e"></span>Em 3 h</li>
           <li><span class="amostra" style="background: #e0662a"></span>Em 6 h</li>
           <li><span class="amostra" style="background: #f2b84b"></span>Em 12 h</li>
-          <li><span class="amostra listrada"></span>Só no pior caso</li>
+          <li><span class="amostra listrada"></span>Só nos cenários adversos</li>
         </ul>
 
         <section id="camadas" class="camadas" aria-label="Camadas do mapa" hidden>
@@ -226,7 +226,7 @@
           <div id="origem-texto"></div>
         </div>
         <section id="destaque" class="destaque" aria-live="polite" hidden></section>
-        <p id="aviso-seguranca" class="aviso-seguranca" hidden><strong>Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo passar do pior caso. A direção da mancha não foi validada.</strong></p>
+        <p id="aviso-seguranca" class="aviso-seguranca" hidden><strong>Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo passar dos cenários adversos. A direção da mancha não foi validada.</strong></p>
 
         <div id="ficha-corpo" class="ficha-corpo" hidden>
           <div class="abas" role="tablist" aria-label="Detalhes da projeção">
@@ -242,7 +242,7 @@
               <summary>Entenda esta projeção</summary>
               <div id="entenda-fogo"></div>
               <div id="entenda-tempo"></div>
-              <p class="nota">O mapa pinta o cenário provável; as listras são o que só o pior caso alcança (vento mais forte ou virado, ar mais seco, mata seca, fogo duas vezes mais rápido).</p>
+              <p class="nota">O mapa pinta o cenário de referência; as listras são o que só os cenários adversos alcançam (vento mais forte ou virado, ar mais seco, mata seca, fogo duas vezes mais rápido).</p>
             <details class="ajustes dentro">
               <summary>Mudar o clima e a condição da mata</summary>
               <form class="campos" onsubmit="return false">
@@ -301,7 +301,7 @@
               <summary>O que o modelo não vê</summary>
               <ul class="limites">
                 <li>Vento local: rajada e virada mudam a direção do fogo.</li>
-                <li>Combate: um fogo livre pode andar mais que o provável.</li>
+                <li>Combate: um fogo livre pode andar mais que o cenário de referência.</li>
                 <li>Fogo pequeno ou urbano: mais falso alarme. O modelo é de vegetação, não de fogo entre edificações.</li>
                 <li>Direção: nos testes, pouco melhor que o acaso. Leia a mancha como alcance, não como rumo certo.</li>
                 <li id="limite-meia-vida" hidden></li>
@@ -314,7 +314,7 @@
               <p id="aviso-el-nino" class="validacao"></p>
               <p class="validacao">O combate: os incêndios do teste incluem fogo combatido. O vento: a previsão é a do ponto de ignição para toda a área e não vê rajada nem virada local. Fogo pequeno ou urbano: fica fora do painel oficial, e a camada própria tem mais falso alarme.</p>
               <p id="validacao" class="validacao"></p>
-              <p class="validacao">O que o teste não prova: prever sempre 377 m, sem modelo, fica dentro do dobro em 75% dos casos. O motor ordena pouco os fogos que andam mais e menos (correlação de 0,17) e aponta o lado certo pouco acima do acaso (29% dos casos a até 45°, contra 25%). Em projeções gravadas antes do fogo, de 23 a 27/11/2026, o pior caso alcançou 44% das detecções novas em 3 h e 70% em 12 h, o mesmo que um círculo de mesma área. O teste foi consultado 45 vezes para comparar variantes.</p>
+              <p class="validacao">O que o teste não prova: prever sempre 377 m, sem modelo, fica dentro do dobro em 75% dos casos. O motor ordena pouco os fogos que andam mais e menos (correlação de 0,17) e aponta o lado certo pouco acima do acaso (29% dos casos a até 45°, contra 25%). Em projeções gravadas antes do fogo, de 23 a 27/11/2026, os cenários adversos alcançaram 44% das detecções novas em 3 h e 70% em 12 h, o mesmo que um círculo de mesma área. O teste foi consultado 45 vezes para comparar variantes.</p>
               <p id="horizontes" class="validacao"></p>
               <p id="cenarios" class="validacao"></p>
               <div id="validacao-recente"></div>
@@ -338,7 +338,7 @@
       <ol>
         <li>Lê o fogo que o satélite acabou de ver.</li>
         <li>Junta a previsão do tempo, o tipo de vegetação e o relevo.</li>
-        <li>Calcula o avanço provável em 3 horas e o alcance possível em 6 e 12 horas, sempre com o pior caso ao lado.</li>
+        <li>Calcula o avanço em 3 horas no cenário de referência e o alcance possível em 6 e 12 horas, sempre com os cenários adversos ao lado.</li>
         <li>Mostra como foi conferido com incêndios reais e onde erra, na aba Confiança e em "Incêndios passados".</li>
       </ol>
       <details class="fontes">

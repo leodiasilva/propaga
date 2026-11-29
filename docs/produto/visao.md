@@ -21,11 +21,11 @@ Essa distinção é o ponto de partida do projeto: um modelo único, feito para 
 
 Brigadistas, defesa civil e bombeiros, que precisam decidir o que avisar e proteger primeiro.
 
-Revisto em 26/11: o Propaga serve para priorizar, não para posicionar equipes nem escolher rota de fuga. O vento no local muda de repente, a previsão não vê isso, e o fogo pode passar do pior caso.
+Revisto em 26/11: o Propaga serve para priorizar, não para posicionar equipes nem escolher rota de fuga. O vento no local muda de repente, a previsão não vê isso, e o fogo pode passar dos cenários adversos.
 
 ## Posicionamento
 
-É **apoio à decisão**, não previsão exata. Por isso a interface mostra a incerteza com faixas de projeção (cenário provável e pior caso), em vez de uma linha única. A validação contra queimadas passadas deixa isso claro.
+É **apoio à decisão**, não previsão exata. Por isso a interface mostra a incerteza com faixas de projeção (cenário de referência e cenários adversos), em vez de uma linha única. A validação contra queimadas passadas deixa isso claro.
 
 ## Enquadramento na trilha
 
@@ -45,7 +45,7 @@ Em 9 dias, o MVP entrega um fluxo completo e funcionando: escolher um ponto de i
 | 2 | Grade de combustível por classe (savana, floresta, área aberta) a partir do uso do solo | Sim | Feito, com o MapBiomas e a derrubada recente do INPE |
 | 3 | Vento e umidade por hora, com previsão de curto prazo | Sim | Feito |
 | 4 | Efeito do relevo (declividade) na velocidade | Sim | Feito |
-| 5 | Projeção animada em 3, 6 e 12 horas, com área estimada em hectares | Sim | Feito, com cenário provável e pior caso |
+| 5 | Projeção animada em 3, 6 e 12 horas, com área estimada em hectares | Sim | Feito, com cenário de referência e cenários adversos |
 | 6 | Validação: comparação com um evento passado real, com a medida da validação exibida (chamada de "acerto" até 29/11) | Sim | Feito e ampliado: 13.826 casos reais, acerto na tela e o modo Incêndios passados |
 | 7 | Comunidades, estradas e terras indígenas dentro da área projetada | Sim, se sobrar tempo | Feito, com escolas, unidades de saúde, linhas de transmissão, população e janela de chegada |
 | 8 | Briefing em português gerado por IA a partir do resultado | Extra | Não feito |

@@ -31,19 +31,19 @@ export function horaDoRelogio(inicio, minutos = 0) {
   return `${partes.hour}h${partes.minute}`
 }
 
-/** O primeiro item que o cenário provável alcança (a lista já vem em ordem de chegada). */
+/** O primeiro item que o cenário de referência alcança (a lista já vem em ordem de chegada). */
 export const primeiroNoCaminho = (itens) => itens.find((item) => !item.soNoPiorCaso && item.minutos > 0) ?? null
 
 /**
  * Hora mais cedo (em minutos) em que o fogo pode chegar ao item: a menor entre
- * o cenário provável (`minutos`) e o pior caso (`minutosLivre`).
- * Um item que só o pior caso alcança tem a hora dele em `minutos`.
+ * o cenário de referência (`minutos`) e os cenários adversos (`minutosLivre`).
+ * Um item que só os cenários adversos alcançam tem a hora dele em `minutos`.
  */
 export const maisCedo = (item) => Math.min(item.soNoPiorCaso ? Infinity : item.minutos, item.minutosLivre ?? item.minutos)
 
 /**
- * A chegada ao item como janela: a hora mais cedo primeiro, do pior caso (fogo
- * mais rápido e mata mais seca) e do cenário provável. Com `curto`, os nomes
+ * A chegada ao item como janela: a hora mais cedo primeiro, dos cenários adversos (fogo
+ * mais rápido e mata mais seca) e do cenário de referência. Com `curto`, os nomes
  * saem abreviados (a lista traz a legenda uma vez no topo).
  */
 export function textoDaChegada(item, inicio, { curto = false } = {}) {
@@ -52,18 +52,18 @@ export function textoDaChegada(item, inicio, { curto = false } = {}) {
   if (tipico !== null && !(tipico > 0)) return 'já na área do fogo'
   if (tipico === null) {
     return curto
-      ? `a partir de ${duracao(livre)} (pior); fora do provável em 12 h`
-      : `a partir de ${duracao(livre)}, no pior caso; fora do cenário provável em 12 h`
+      ? `a partir de ${duracao(livre)} (adversos); fora da referência em 12 h`
+      : `a partir de ${duracao(livre)}, nos cenários adversos; fora do cenário de referência em 12 h`
   }
   if (duracao(livre) === duracao(tipico)) return `em ${duracao(tipico)}, às ${horaDoRelogio(inicio, tipico)}`
   return curto
-    ? `entre ${duracao(livre)} (pior) e ${duracao(tipico)} (provável)`
-    : `entre ${duracao(livre)} (no pior caso) e ${duracao(tipico)} (provável)`
+    ? `entre ${duracao(livre)} (adversos) e ${duracao(tipico)} (referência)`
+    : `entre ${duracao(livre)} (nos cenários adversos) e ${duracao(tipico)} (referência)`
 }
 
 /**
- * Junta o que o cenário provável e o pior caso alcançam numa lista só,
- * ordenada pela chegada mais cedo: o que só o pior caso alcança entra na ordem
+ * Junta o que o cenário de referência e os cenários adversos alcançamm numa lista só,
+ * ordenada pela chegada mais cedo: o que só os cenários adversos alcançam entra na ordem
  * pela hora dele (`soNoPiorCaso`), e o que os dois alcançam leva as duas horas.
  * @param {{tipo: string, nome: string, minutos: number}[]} provavel
  * @param {{tipo: string, nome: string, minutos: number}[]} livre
@@ -77,37 +77,37 @@ export function fundirCenarios(provavel, livre) {
     const p = doProvavel.get(chave(item))
     return p ? { ...p, minutosLivre: item.minutos } : { ...item, minutosLivre: item.minutos, soNoPiorCaso: true }
   })
-  // o pior caso contém o provável; por segurança, o que faltar nele entra com a hora do provável
+  // os cenários adversos contêm o de referência; por segurança, o que faltar nele entra com a hora do de referência
   for (const item of provavel) if (!visto.has(chave(item))) itens.push({ ...item, minutosLivre: item.minutos })
   return itens.sort((a, b) => maisCedo(a) - maisCedo(b) || a.minutos - b.minutos)
 }
 
-/** O que já está na área do fogo no começo, no cenário provável. */
+/** O que já está na área do fogo no começo, no cenário de referência. */
 const jaNaArea = (itens) => itens.find((item) => !item.soNoPiorCaso && !(item.minutos > 0)) ?? null
 
 /**
  * Destaque do topo da ficha, nesta ordem: o que já está na área do fogo; o
- * primeiro que o cenário provável alcança e quando; se o provável não alcança
- * nada, o primeiro do pior caso, dito como tal; sem nada mapeado, a área que
+ * primeiro que o cenário de referência alcança e quando; se o de referência não alcança
+ * nada, o primeiro dos cenários adversos, dito como tal; sem nada mapeado, a área que
  * o fogo toma em 12 h.
  */
 export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagacao, soNoCenarioProvavel = false, seAMataEstiverSeca = '' }) {
   if (semPropagacao) {
-    // origem em mata que o provável mantém parada: o título fala do pior caso, que é o que importa se a mata estiver seca
+    // origem em mata que o de referência mantém parada: o título fala dos cenários adversos, que é o que importa se a mata estiver seca
     if (soNoCenarioProvavel && piorCasoHa >= 1) {
-      return `<p class="destaque-rotulo">No pior caso, +${inteiro.format(piorCasoHa)} ha em 12 h</p><p class="destaque-nome">${escapar(semPropagacao)}</p>
+      return `<p class="destaque-rotulo">Nos cenários adversos, +${inteiro.format(piorCasoHa)} ha em 12 h</p><p class="destaque-nome">${escapar(semPropagacao)}</p>
         <p class="destaque-pior">${escapar(seAMataEstiverSeca)} ${escapar(orientacaoElNino())}</p>`
     }
-    return `<p class="destaque-rotulo">${soNoCenarioProvavel ? 'No cenário provável o fogo não avança aqui' : 'O fogo não se espalha aqui'}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
+    return `<p class="destaque-rotulo">${soNoCenarioProvavel ? 'No cenário de referência o fogo não avança aqui' : 'O fogo não se espalha aqui'}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
       piorCasoHa >= 1
-        ? `<p class="destaque-pior">No pior caso, que supõe a mata mais seca do que a estimada, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>`
+        ? `<p class="destaque-pior">Nos cenários adversos, que supõem a mata mais seca do que a estimada, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>`
         : ''
     }`
   }
   const nome = (item) => `<p class="destaque-nome">${escapar(item.nome)}</p><p class="destaque-tipo">${escapar(item.tipo)}</p>`
   const ja = jaNaArea(itens)
   if (ja) return `<p class="destaque-rotulo">Já na área do fogo</p>${nome(ja)}`
-  // o primeiro pela chegada mais cedo, com a janela entre o pior caso e o provável
+  // o primeiro pela chegada mais cedo, com a janela entre os cenários adversos e o de referência
   const primeiro = itens.reduce((a, b) => (a && maisCedo(a) <= maisCedo(b) ? a : b), null)
   if (primeiro) {
     const cedo = maisCedo(primeiro)
@@ -121,27 +121,27 @@ export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagaca
       <p class="destaque-numero"><span class="numero">+${inteiro.format(areaHa12)}</span> ha em 12 h</p>`
 }
 
-/** A parte do pior caso que é mata (0 a 1), para dizer de onde vem o número grande. */
+/** A parte dos cenários adversos que é mata (0 a 1), para dizer de onde vem o número grande. */
 export const FRACAO_DE_MATA_QUE_PESA = 0.5
 
 /**
- * O provável ficou preso perto da origem: abaixo de 5% do pior caso em 12 h.
- * Nesse caso a velocidade da cabeça na origem e a área do provável contam
+ * O de referência ficou preso perto da origem: abaixo de 5% dos cenários adversos em 12 h.
+ * Nesse caso a velocidade da cabeça na origem e a área do de referência contam
  * histórias diferentes, e a ficha precisa dizer por quê.
  */
-// limiar de 5% do pior caso: decisão da orquestração em 23/11
+// limiar de 5% dos cenários adversos: decisão da orquestração em 23/11
 export const fogoPresoNaOrigem = (areaHa12, piorCasoHa) => piorCasoHa >= 1 && areaHa12 < 0.05 * piorCasoHa
 
 /**
  * A frase da velocidade da cabeça. Ela é a da classe de combustível da origem;
- * se o provável fica parado ali, a frase diz o fato medido (a chuva), a incerteza
+ * se o de referência fica parado ali, a frase diz o fato medido (a chuva), a incerteza
  * (a mata pode estar mais seca) e a orientação, sem dizer que a mata não queima
- * nem tranquilizar: em ano de El Niño, o provável parado é a direção do erro perigoso.
+ * nem tranquilizar: em ano de El Niño, o de referência parado é a direção do erro perigoso.
  * @param {object} p
  * @param {string} p.classe
  * @param {string} p.taxa m/min, já formatada
  * @param {boolean} p.preso
- * @param {number} [p.mataPct] de 0 a 1: a parte do pior caso que é mata
+ * @param {number} [p.mataPct] de 0 a 1: a parte dos cenários adversos que é mata
  * @param {number} [p.piorCasoHa]
  * @param {number|null} [p.diasSemChuva] `null`: sem dado de chuva
  */
@@ -149,15 +149,15 @@ export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0
   if (!preso) return `Ignição em ${classe}. A cabeça do fogo chega a ${taxa} m/min.`
   const piorCaso = `+${inteiro.format(piorCasoHa)} ha em 12 h`
   if (mataPct < FRACAO_DE_MATA_QUE_PESA) {
-    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário provável o fogo não avança além de onde começa: em volta não há combustível que o leve adiante. No pior caso, ${piorCaso}.`
+    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário de referência o fogo não avança além de onde começa: em volta não há combustível que o leve adiante. Nos cenários adversos, ${piorCaso}.`
   }
   const fato =
     diasSemChuva == null
-      ? 'Sem dado de chuva recente, o cenário provável mantém'
-      : `${textoDaChuva(diasSemChuva)}; com a mata ainda úmida, o cenário provável mantém`
+      ? 'Sem dado de chuva recente, o cenário de referência mantém'
+      : `${textoDaChuva(diasSemChuva)}; com a mata ainda úmida, o cenário de referência mantém`
   return (
     `${fato} o fogo em ${classe}, onde a cabeça chega a ${taxa} m/min. ` +
-    `${textoSeAMataEstiverSeca(diasSemChuva)} No pior caso, ${piorCaso}, ${inteiro.format(Math.round(100 * mataPct))}% em mata. ` +
+    `${textoSeAMataEstiverSeca(diasSemChuva)} Nos cenários adversos, ${piorCaso}, ${inteiro.format(Math.round(100 * mataPct))}% em mata. ` +
     orientacaoElNino()
   )
 }
@@ -172,7 +172,7 @@ const exagera = (razaoLonga) => razaoLonga >= 1.5
 const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 /**
- * As notas que explicam os números das faixas: o exagero medido depois de 3 h e de onde vem o pior caso.
+ * As notas que explicam os números das faixas: o exagero medido depois de 3 h e de onde vêm os cenários adversos.
  * A marca "alcance possível" fica sempre na linha da faixa; a explicação pode ir para o detalhe.
  */
 export function htmlNotasDasFaixas(piorCasoHa, { soPiorCaso = false, mataPct = 0, razaoLonga = 0 } = {}) {
@@ -182,13 +182,13 @@ export function htmlNotasDasFaixas(piorCasoHa, { soPiorCaso = false, mataPct = 0
       : ''
   const deOndeVem =
     piorCasoHa >= 1 && mataPct >= FRACAO_DE_MATA_QUE_PESA
-      ? `<p class="nota">No pior caso, ${inteiro.format(Math.round(100 * mataPct))}% dessa área é mata queimando: ele supõe a mata mais seca do que a estimada.</p>`
+      ? `<p class="nota">Nos cenários adversos, ${inteiro.format(Math.round(100 * mataPct))}% dessa área é mata queimando: eles supõem a mata mais seca do que a estimada.</p>`
       : ''
   return alcance + deOndeVem
 }
 
 /**
- * Área nova em 3, 6 e 12 h, e o pior caso. `areas` em hectares, na ordem de FAIXAS.
+ * Área nova em 3, 6 e 12 h, e os cenários adversos. `areas` em hectares, na ordem de FAIXAS.
  * Com `notas: false`, só a tabela (as notas saem por `htmlNotasDasFaixas`).
  */
 export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0, razaoLonga = 0, notas = true } = {}) {
@@ -200,7 +200,7 @@ export function htmlFaixas(areas, piorCasoHa, { soPiorCaso = false, mataPct = 0,
   ).join('')
   const pior =
     piorCasoHa >= 1
-      ? `<li class="pior"><span class="amostra listrada"></span><span class="faixa-quando">pior caso, 12 h</span><span class="numero">+${inteiro.format(piorCasoHa)}</span><span class="unidade">ha</span></li>`
+      ? `<li class="pior"><span class="amostra listrada"></span><span class="faixa-quando">cenários adversos, 12 h</span><span class="numero">+${inteiro.format(piorCasoHa)}</span><span class="unidade">ha</span></li>`
       : ''
   return `<ul class="faixas">${linhas}${pior}</ul>${notas ? htmlNotasDasFaixas(piorCasoHa, { soPiorCaso, mataPct, razaoLonga }) : ''}`
 }
@@ -219,8 +219,8 @@ export function htmlPopulacao(pessoas) {
     mudancas.length === 0 || (mudancas.length === 1 && mudancas[0].horas === porFaixa.at(-1).horas)
       ? ''
       : `(${mudancas.map(({ horas, n }) => `${inteiro.format(n)} em ${horas} h`).join(', ')}). `
-  const seLivre = livre > em12 ? `No pior caso, até ${inteiro.format(livre)}. ` : ''
-  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área que o fogo pode alcançar em 12 h, no cenário provável.
+  const seLivre = livre > em12 ? `Nos cenários adversos, até ${inteiro.format(livre)}. ` : ''
+  return `<p class="pessoas"><span class="numero">${inteiro.format(em12)}</span> pessoas na área que o fogo pode alcançar em 12 h, no cenário de referência.
     <span class="nota">${detalhe}${seLivre}Moradores recenseados (Censo 2022, IBGE), não pessoas atingidas.</span></p>`
 }
 
@@ -234,7 +234,7 @@ export function htmlCaminho({ itens, vegetacao, pessoas }, inicio, { razaoLonga 
   // uma nota só: o que a lista é (exposição a 500 m), a legenda da janela e o limite depois de 3 h
   const legenda = `<p class="nota">${[
     'Exposição possível, não dano: conta o fogo a até 500 m de localidade, escola ou unidade de saúde.',
-    comJanela ? 'pior: no pior caso · provável: cenário provável.' : '',
+    comJanela ? 'adversos: cenários adversos · referência: cenário de referência.' : '',
     alemDaPrevisao ? 'Chegadas depois de 3 h são alcance possível, não previsão.' : '',
   ]
     .filter(Boolean)

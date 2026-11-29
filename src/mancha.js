@@ -5,7 +5,7 @@ export const FAIXAS = [
   { horas: 12, cor: [242, 184, 75] },
 ]
 
-// Área que só o pior caso alcança: listras em cinza de fumaça
+// Área que só os cenários adversos alcançam: listras em cinza de fumaça
 export const COR_PIOR_CASO = [124, 138, 143]
 
 const OPACIDADE = 150 // de 0 a 255
@@ -13,7 +13,7 @@ const OPACIDADE_PIOR_CASO = 120
 
 /**
  * Pinta a grade de hora de chegada num canvas, uma cor por faixa de tempo,
- * e devolve a imagem como URL de dados. Se vier o envelope do pior caso, o
+ * e devolve a imagem como URL de dados. Se vier o envelope dos cenários adversos, o
  * que só ele alcança até o horizonte aparece listrado por baixo.
  */
 export function pintarMancha(chegada, nx, ny, piorCaso = null) {

@@ -10,7 +10,7 @@ A tabela [pares_de_teste.csv](pares_de_teste.csv) traz os 1.206 pares curtos de 
 node scripts/reproducao/conferir_numeros.mjs
 ```
 
-O script lê a tabela, sai com erro se algum número publicado não bater e imprime, ao lado do valor publicado em `src/motor/calibracao.json`: os pares e os incêndios de cada recorte, a parcela dentro do dobro, a razão mediana, o erro perigoso, a comparação com uma previsão constante, a correlação de postos, a direção e a cobertura do pior caso. Não precisa de dado bruto nem roda o motor.
+O script lê a tabela, sai com erro se algum número publicado não bater e imprime, ao lado do valor publicado em `src/motor/calibracao.json`: os pares e os incêndios de cada recorte, a parcela dentro do dobro, a razão mediana, o erro perigoso, a comparação com uma previsão constante, a correlação de postos, a direção e a cobertura dos cenários adversos. Não precisa de dado bruto nem roda o motor.
 
 | Coluna | O que é |
 |---|---|
@@ -18,8 +18,8 @@ O script lê a tabela, sai com erro se algum número publicado não bater e impr
 | `inicio_utc`, `horas` | Instante da primeira observação do par e o intervalo até a segunda |
 | `classe` | Vegetação na frente do fogo: 1 lavrado, 2 floresta, 3 pasto, 4 campo úmido, 5 derrubada recente |
 | `avanco_observado_m` | Avanço máximo do fogo além do perímetro inicial, pelo satélite |
-| `avanco_simulado_m` | O mesmo avanço no cenário provável do motor |
-| `avanco_pior_caso_m` | O mesmo no pior caso, com a mata na umidade da calibração (15%) |
+| `avanco_simulado_m` | O mesmo avanço no cenário de referência do motor |
+| `avanco_pior_caso_m` | O mesmo nos cenários adversos (chamados de "pior caso" até 29/11; os nomes das colunas ficaram), com a mata na umidade da calibração (15%) |
 | `erro_direcao_graus` | Diferença de direção entre o crescimento observado e o simulado (0 a 180) |
 
 A tabela é derivada dos dados abertos do Painel do Fogo e segue a licença deles ([fontes](../dados/fontes.md)). É gerada por `scripts/reproducao/exportar_pares.mjs`. A mesma conferência roda nos testes (`src/reproducao.test.js`), e com eles na publicação da demo.
@@ -45,7 +45,7 @@ Precisa dos arquivos de `dados/trabalho/` (1,6 GB, fora do repositório), que os
 | Baixar o clima horário da época (ERA5, Open-Meteo) | `scripts/calibracao/baixar_clima.mjs` | clima de cada caso |
 | Juntar combustível, derrubada e altitude | `scripts/calibracao/montar_grade.py` | `combustivel.bin`, `derrubada.bin`, `altitude.bin` |
 | Calibrar (variante B) | `scripts/calibracao/calibrar.mjs --fixos vento,elipse` | `calibracao_B_fixos.json` |
-| Cobertura do pior caso | `scripts/calibracao/espalhamento.mjs` | `espalhamento_auto_mataseca.json` |
+| Cobertura dos cenários adversos | `scripts/calibracao/espalhamento.mjs` | `espalhamento_auto_mataseca.json` |
 | Piso de medida | `scripts/calibracao/piso_de_medida.mjs` | `piso_de_medida.json` |
 | Escolha final do motor | `scripts/calibracao/escolha_final.mjs` | `escolha_final.json` |
 | Linha de base constante | `scripts/calibracao/linha_de_base_constante.mjs` | `linha_de_base_constante.json` |

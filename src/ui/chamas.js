@@ -62,7 +62,7 @@ export const faixaPorDuracao = (duracaoMin) => (minutos) =>
 
 /**
  * Cor de uma célula no instante t: [r, g, b, a], ou null se ela não aparece.
- *  - à frente do fogo: nada (ou as listras do pior caso, se só ele chega);
+ *  - à frente do fogo: nada (ou as listras dos cenários adversos, se só ele chega);
  *  - na frente (chegou há menos de LARGURA_DA_FRENTE min): brasa;
  *  - queimada: a cor da faixa, escurecendo para fuligem com o tempo, se
  *    `cinzas` (durante a reprodução); sem `cinzas`, as faixas puras.
@@ -99,7 +99,7 @@ export function corNoInstante(
 
 /**
  * Pinta o recorte no instante t num vetor RGBA (largura x altura x 4).
- * O pior caso aparece em listras diagonais onde o cenário provável não chega.
+ * Os cenários adversos aparecem em listras diagonais onde o cenário de referência não chega.
  */
 export function pintarInstante(px, chegada, piorCaso, nx, recorte, t, { cinzas = true, horizonte = 720, ...escala } = {}) {
   const { c0, l0, largura, altura } = recorte

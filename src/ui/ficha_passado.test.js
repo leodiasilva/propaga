@@ -128,10 +128,10 @@ describe('htmlMedidas', () => {
   })
 
   it('com uma leitura só, mostra uma coluna e não fala em fogo típico nem em fogo livre', () => {
-    const unica = { rotulo: 'Provável', medidas: leituras.tipico.medidas }
+    const unica = { rotulo: 'Referência', medidas: leituras.tipico.medidas }
     const html = htmlMedidas({ tipico: unica, livre: unica, igual: true })
     expect(html.match(/<td>/g)).toHaveLength(4)
-    expect(html).toContain('Provável')
+    expect(html).toContain('Referência')
     expect(html).toContain('3,6 h')
     expect(html).not.toMatch(/Fogo típico|Fogo livre/)
   })
@@ -258,7 +258,7 @@ describe('leitura das medidas que assustam', () => {
 
   it('o número continua na tabela e a frase aparece junto', () => {
     const medidas = { erroDeHoraMedianaHoras: 101.4, acertoDaOrdem: 0.4, razaoDeVelocidade: 8.05, alcance: 0.3, observacoes: 51 }
-    const html = htmlMedidas({ tipico: { rotulo: 'Provável', medidas }, livre: { rotulo: 'Provável', medidas }, igual: true }, { intervaloH: 28 })
+    const html = htmlMedidas({ tipico: { rotulo: 'Referência', medidas }, livre: { rotulo: 'Referência', medidas }, igual: true }, { intervaloH: 28 })
     expect(html).toContain('<td>101,4 h</td>')
     expect(html.match(/class="nota leitura"/g)).toHaveLength(2)
   })

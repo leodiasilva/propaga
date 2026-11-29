@@ -41,7 +41,7 @@ describe('cor de cada célula no instante', () => {
     expect(corNoInstante(0, 5)[3]).toBe(165)
   })
 
-  it('o pior caso aparece em listra onde só ele chega', () => {
+  it('os cenários adversos aparecem em listra onde só eles chegam', () => {
     expect(corNoInstante(I, 100, { piorCaso: 300, listra: true })[3]).toBe(80)
     expect(corNoInstante(I, 100, { piorCaso: 300, listra: false })).toBeNull()
     expect(corNoInstante(I, 100, { piorCaso: 900, listra: true })).toBeNull()

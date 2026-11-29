@@ -1,5 +1,7 @@
 # Acompanhamento ao vivo
 
+> **Sobre os nomes.** Este documento usa "cenário provável" e "pior caso", os nomes da época. Desde 29/11/2026 a tela e o README dizem "cenário de referência" e "cenários adversos" ([ADR 0008](../produto/decisoes/0008-revisao-da-validacao-e-limites-de-uso.md)).
+
 Validação para a frente, começada em 22/11/2026: a projeção é gravada **antes** de o fogo acontecer e conferida depois contra o que os satélites viram. Sugestão do autor, depois de ver, no painel do Censipam, atividade de fogo onde a projeção apontava.
 
 ## Como funciona

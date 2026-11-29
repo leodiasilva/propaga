@@ -44,8 +44,8 @@ export function reconstituir({ observacoes, janela, classes, elevacao, climas, a
     const segmentos = corridaPorPassagem({ observacoes, janela, classes, elevacao, climas, dominio, ajustes: ajustesDaLeitura })
     return { rotulo, segmentos, medidas: medir({ segmentos, observacoes, observada }) }
   }
-  // com meia-vida nos ajustes há duas leituras (fogo típico e fogo livre); sem ela, é uma só, o cenário provável
-  const tipico = ler(ajustes.decaimento ? 'Fogo típico' : 'Provável', ajustes)
+  // com meia-vida nos ajustes há duas leituras (fogo típico e fogo livre); sem ela, é uma só, o cenário de referência
+  const tipico = ler(ajustes.decaimento ? 'Fogo típico' : 'Referência', ajustes)
   const livre = ajustes.decaimento ? ler('Fogo livre', semDecaimento(ajustes)) : tipico
   return { dominio, observada, leituras: { tipico, livre } }
 }

@@ -25,13 +25,13 @@ Tudo em `docs/pesquisa/calibracao.md` e `docs/pesquisa/acompanhamento-ao-vivo.md
 2. **Os resultados desfavoráveis são publicados** no README e na aba Confiança, com o mesmo destaque dos favoráveis.
 3. **A tela promete alcance, não rumo.** O título passa a "Até onde o fogo pode chegar, e quem está no caminho". A projeção é a de 3 horas; 6 e 12 horas são alcance possível.
 4. **"Acerto" sai do vocabulário.** A tela e o README dizem "dentro do dobro" e o que a medida não prova.
-5. **A tela descreve, não manda.** Saem as frases que mandavam planejar pela hora mais cedo ou pelo pior caso. A hora mais cedo continua na frente, dita como o que é: a chegada mais cedo entre os cenários simulados, que o fogo pode antecipar.
+5. **A tela descreve, não manda.** Saem as frases que mandavam planejar pela hora mais cedo ou pelo pior caso (hoje, cenários adversos). A hora mais cedo continua na frente, dita como o que é: a chegada mais cedo entre os cenários simulados, que o fogo pode antecipar.
 6. **O que a tela lista é exposição possível,** não dano: fogo a até 500 m, moradores recenseados (Censo 2022), carbono como massa de carbono.
-7. **Os números publicados têm verificação automática** (`src/reproducao.test.js`), que roda na publicação da demo.
+7. **Os cenários mudam de nome** (decisão do autor, 29/11 à tarde). "Cenário provável" passa a "cenário de referência" e "pior caso" passa a "cenários adversos", na tela, no texto copiado, no README e no roteiro do vídeo. Motivo: no teste prospectivo, o cenário provável alcançou de 21% a 39% das detecções novas, e o pior caso deixou mais da metade de fora em 3 horas. Os nomes antigos afirmavam uma probabilidade e um limite que os dados não sustentam. Os documentos de pesquisa anteriores, o CHANGELOG, as ADRs antigas e os nomes de campos no código e nos dados (`piorCasoCobre`, `avanco_pior_caso_m`) ficam com os nomes da época.
+8. **Os números publicados têm verificação automática** (`src/reproducao.test.js`), que roda na publicação da demo.
 
 ## O que fica em aberto
 
-- **Os nomes "cenário provável" e "pior caso".** O teste prospectivo mostra que eles afirmam mais do que os dados sustentam: o provável alcançou de 21% a 39% das detecções novas, e o pior caso deixou mais da metade de fora em 3 h. A troca toca a tela inteira, os testes, as capturas e o vídeo. Decisão do autor, pendente em 29/11.
 - **A área projetada não foi validada.** O teste prospectivo compara só a forma.
 - **Dado de chuva ausente** continua contado como dia seco, com a escolha documentada e testada; falta sinalizar a ausência na tela.
 - **Fogo sem frente das últimas 24 horas.** A projeção parte da última frente que o painel ainda guarda, que pode ter dias. A ficha passou a avisar (29/11); de onde partir nesses casos não foi decidido nem testado.

@@ -11,15 +11,15 @@ function mesAno(data) {
 }
 
 /**
- * Nota dos cenários, com a cobertura do pior caso medida nos casos de teste.
+ * Nota dos cenários, com a cobertura dos cenários adversos medida nos casos de teste.
  * @param {{validacao?: {piorCasoCobre?: number}}} calibracao
  */
 export function textoDosCenarios(calibracao) {
   const n = VARIACOES.length
   const cobre = calibracao?.validacao?.piorCasoCobre
   return (
-    `${n} cenários: o provável, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico, com a mata queimando pela borda.` +
-    (cobre ? ` Nos testes, o pior caso alcançou o avanço real em ${pct(cobre)} dos casos; nos outros ${pct(1 - cobre)}, o fogo foi além dele.` : '')
+    `${n} cenários: o de referência, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico, com a mata queimando pela borda.` +
+    (cobre ? ` Nos testes, os cenários adversos alcançaram o avanço real em ${pct(cobre)} dos casos; nos outros ${pct(1 - cobre)}, o fogo foi além deles.` : '')
   )
 }
 
@@ -99,7 +99,7 @@ export function textoDaApresentacao(calibracao) {
 
 /**
  * Os três números do topo da aba Confiança: o acerto de curto prazo, a cobertura
- * do pior caso e o exagero do horizonte longo. O detalhe fica em "Como foi testado".
+ * dos cenários adversos e o exagero do horizonte longo. O detalhe fica em "Como foi testado".
  * Cada número leva a legenda curta (`curto`), que fica à vista, e a frase inteira (`texto`), que vai para o detalhe.
  * @returns {{numero: string, curto: string, texto: string}[]}
  */
@@ -122,8 +122,8 @@ export function numerosDeConfianca(calibracao) {
   if (ok(v.piorCasoCobre)) {
     numeros.push({
       numero: pct(v.piorCasoCobre),
-      curto: 'dos casos dentro do pior caso',
-      texto: `dos casos: o pior caso alcançou o avanço real. Nos outros ${pct(1 - v.piorCasoCobre)}, o fogo foi além`,
+      curto: 'dos casos dentro dos cenários adversos',
+      texto: `dos casos: os cenários adversos alcançaram o avanço real. Nos outros ${pct(1 - v.piorCasoCobre)}, o fogo foi além`,
     })
   }
   if (ok(v.longos?.razaoMediana) && v.longos.razaoMediana >= 1.5) {
@@ -202,7 +202,7 @@ export function blocosDaValidacaoRecente(calibracao) {
     blocos.push({
       titulo: 'O erro que faz o aviso chegar tarde.',
       texto:
-        `Em ${pct(v.erroPerigoso)} dos casos o avanço provável ficou abaixo da metade do avanço real: é o erro que faz o aviso e a proteção chegarem tarde.${acimaDaIncerteza} ` +
+        `Em ${pct(v.erroPerigoso)} dos casos o avanço do cenário de referência ficou abaixo da metade do avanço real: é o erro que faz o aviso e a proteção chegarem tarde.${acimaDaIncerteza} ` +
         'Por isso a tela põe na frente a hora mais cedo entre os cenários. O fogo pode chegar antes dela: ela não é limite de segurança.',
     })
   }
@@ -227,7 +227,7 @@ export function blocosDaValidacaoRecente(calibracao) {
     const partes = Object.entries(elNino).map(([periodo, x]) => `${pct(x)} dos casos de ${periodo}`)
     blocos.push({
       titulo: 'El Niño.',
-      texto: `O pior caso alcançou o avanço real em ${partes.join(' e em ')}.`,
+      texto: `Os cenários adversos alcançaram o avanço real em ${partes.join(' e em ')}.`,
     })
   }
   return blocos

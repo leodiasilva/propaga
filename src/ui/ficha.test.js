@@ -27,7 +27,7 @@ describe('destaque', () => {
     { nome: 'Vila só no pior', tipo: 'Localidade', minutos: 100, soNoPiorCaso: true },
   ]
 
-  it('o primeiro no caminho é o primeiro que o cenário provável alcança depois de agora', () => {
+  it('o primeiro no caminho é o primeiro que o cenário de referência alcança depois de agora', () => {
     expect(primeiroNoCaminho(itens).nome).toBe('Escola <Teste>')
     expect(primeiroNoCaminho([itens[2]])).toBeNull()
   })
@@ -39,12 +39,12 @@ describe('destaque', () => {
     expect(html).toContain('às 17h40')
   })
 
-  it('sem nada no caminho, mostra a área; sem propagação, o motivo e o pior caso', () => {
+  it('sem nada no caminho, mostra a área; sem propagação, o motivo e os cenários adversos', () => {
     expect(htmlDestaque({ itens: [], inicio: INICIO, areaHa12: 775 })).toContain('+775')
     const parado = htmlDestaque({ itens: [], semPropagacao: 'A mata está úmida demais.', piorCasoHa: 7731 })
     expect(parado).toContain('A mata está úmida demais.')
     expect(parado).toContain('7.731 ha')
-    // o pior caso supõe uma mata mais seca que a estimada, e a frase diz isso
+    // os cenários adversos supõem uma mata mais seca que a estimada, e a frase diz isso
     expect(parado).toContain('mata mais seca')
   })
 
@@ -59,13 +59,13 @@ describe('destaque', () => {
     expect(html).not.toContain('Vicinal B')
   })
 
-  it('sem nada no cenário provável, mostra o primeiro do pior caso com a janela aberta para cima', () => {
+  it('sem nada no cenário de referência, mostra o primeiro dos cenários adversos com a janela aberta para cima', () => {
     const lista = [{ nome: 'Terra Indígena X', tipo: 'Terra indígena', minutos: 200, minutosLivre: 200, soNoPiorCaso: true }]
     const html = htmlDestaque({ itens: lista, inicio: INICIO, areaHa12: 100 })
     expect(html).toContain('Terra Indígena X')
     expect(html).toContain('a partir de 3 h 20')
-    expect(html).toContain('no pior caso')
-    expect(html).toContain('fora do cenário provável em 12 h')
+    expect(html).toContain('nos cenários adversos')
+    expect(html).toContain('fora do cenário de referência em 12 h')
     expect(html).not.toContain('Nada mapeado')
   })
 
@@ -85,14 +85,14 @@ describe('destaque', () => {
 describe('chegada como janela', () => {
   const item = (minutos, minutosLivre, extra = {}) => ({ nome: 'X', tipo: 'Escola', minutos, minutosLivre, ...extra })
 
-  it('dá a hora mais cedo primeiro, com o pior caso e o provável', () => {
+  it('dá a hora mais cedo primeiro, com os cenários adversos e o de referência', () => {
     const t = textoDaChegada(item(300, 120), INICIO)
-    expect(t).toBe('entre 2 h (no pior caso) e 5 h (provável)')
+    expect(t).toBe('entre 2 h (nos cenários adversos) e 5 h (referência)')
     expect(t.indexOf('2 h')).toBeLessThan(t.indexOf('5 h'))
   })
 
   it('na lista abreviada, a legenda vem uma vez no topo', () => {
-    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('entre 2 h (pior) e 5 h (provável)')
+    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('entre 2 h (adversos) e 5 h (referência)')
   })
 
   it('se as duas horas coincidem, mostra uma só, com o relógio', () => {
@@ -100,10 +100,10 @@ describe('chegada como janela', () => {
     expect(textoDaChegada(item(300, 303), INICIO)).toBe('em 5 h, às 19h00')
   })
 
-  it('se o provável não alcança em 12 h, diz a partir de quando, no pior caso', () => {
+  it('se o de referência não alcança em 12 h, diz a partir de quando, nos cenários adversos', () => {
     const t = textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO)
-    expect(t).toBe('a partir de 2 h, no pior caso; fora do cenário provável em 12 h')
-    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('a partir de 2 h (pior); fora do provável em 12 h')
+    expect(t).toBe('a partir de 2 h, nos cenários adversos; fora do cenário de referência em 12 h')
+    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('a partir de 2 h (adversos); fora da referência em 12 h')
   })
 
   it('o que já está na área do fogo continua assim', () => {
@@ -120,7 +120,7 @@ describe('chegada como janela', () => {
 describe('fundirCenarios', () => {
   const dado = (nome, minutos, tipo = 'Escola') => ({ nome, tipo, minutos })
 
-  it('junta o provável e o fogo livre, e ordena pela chegada mais cedo, sem deixar o que só o fogo livre alcança no fim', () => {
+  it('junta o de referência e o fogo livre, e ordena pela chegada mais cedo, sem deixar o que só o fogo livre alcança no fim', () => {
     const provavel = [dado('A', 300), dado('B', 500)]
     const livre = [dado('A', 120), dado('B', 480), dado('C', 90)] // C só o fogo livre alcança
     const itens = fundirCenarios(provavel, livre)
@@ -148,8 +148,8 @@ describe('fundirCenarios', () => {
 describe('lista com janela e pessoas em dupla', () => {
   it('a lista mostra a janela abreviada e a legenda uma vez', () => {
     const html = htmlCaminho({ itens: [{ nome: 'Vila', tipo: 'Localidade', minutos: 300, minutosLivre: 120 }], vegetacao: { lavradoHa: 0, florestaHa: 0 }, pessoas: null }, INICIO)
-    expect(html).toContain('entre 2 h (pior) e 5 h (provável)')
-    expect(html.match(/pior: no pior caso/g)).toHaveLength(1)
+    expect(html).toContain('entre 2 h (adversos) e 5 h (referência)')
+    expect(html.match(/adversos: cenários adversos/g)).toHaveLength(1)
   })
 
   it('o item que só o fogo livre alcança aparece pela hora dele, não como nota no fim', () => {
@@ -164,14 +164,14 @@ describe('lista com janela e pessoas em dupla', () => {
       },
       INICIO,
     )
-    expect(html).toContain('a partir de 1 h (pior); fora do provável em 12 h')
+    expect(html).toContain('a partir de 1 h (adversos); fora da referência em 12 h')
   })
 
-  it('pessoas: cenário provável e pior caso, sem zeros repetidos', () => {
+  it('pessoas: cenário de referência e cenários adversos, sem zeros repetidos', () => {
     const html = htmlPopulacao({ provavel: [0, 0, 120], piorCaso: 900 })
     expect(html).toContain('120')
-    expect(html).toContain('cenário provável')
-    expect(html).toContain('No pior caso')
+    expect(html).toContain('cenário de referência')
+    expect(html).toContain('Nos cenários adversos')
     expect(html).toContain('900')
     expect(html).not.toMatch(/0 em 3 h|0 em 6 h/)
   })
@@ -179,7 +179,7 @@ describe('lista com janela e pessoas em dupla', () => {
   it('pessoas: se só o total de 12 h existe, não repete o número entre parênteses', () => {
     const html = htmlPopulacao({ provavel: [0, 0, 60], piorCaso: 120 })
     expect(html).not.toContain('(60 em 12 h)')
-    expect(html).toContain('No pior caso, até 120')
+    expect(html).toContain('Nos cenários adversos, até 120')
   })
 
   it('pessoas: com mais de uma faixa, mostra onde o número muda', () => {
@@ -192,7 +192,7 @@ describe('lista com janela e pessoas em dupla', () => {
 })
 
 describe('faixas e caminho', () => {
-  it('três faixas e o pior caso', () => {
+  it('três faixas e os cenários adversos', () => {
     const html = htmlFaixas([49, 198, 775], 4483)
     expect(html.match(/<li/g)).toHaveLength(4)
     expect(html).toContain('+4.483')
@@ -234,7 +234,7 @@ describe('depois de 3 h é alcance possível, não previsão', () => {
     expect(htmlFaixas([49, 198, 775], 4483, opcoes)).toBe(tabela + notas)
   })
 
-  it('sem exagero medido, ou só com o pior caso, não marca nada', () => {
+  it('sem exagero medido, ou só com os cenários adversos, não marca nada', () => {
     const semMarca = [
       htmlFaixas([49, 198, 775], 4483),
       htmlFaixas([49, 198, 775], 4483, { razaoLonga: 1.2 }),
@@ -250,12 +250,12 @@ describe('depois de 3 h é alcance possível, não previsão', () => {
   })
 })
 
-describe('provável e pior caso contando a mesma história', () => {
-  it('o provável preso perto da origem: abaixo de 5% do pior caso em 12 h', () => {
+describe('cenário de referência e cenários adversos contando a mesma história', () => {
+  it('o de referência preso perto da origem: abaixo de 5% dos cenários adversos em 12 h', () => {
     expect(fogoPresoNaOrigem(0, 8527)).toBe(true) // evento 7211817
     expect(fogoPresoNaOrigem(284, 7386)).toBe(true) // pasto cercado de mata
     expect(fogoPresoNaOrigem(775, 4483)).toBe(false)
-    expect(fogoPresoNaOrigem(0, 0)).toBe(false) // sem pior caso, não há contraste
+    expect(fogoPresoNaOrigem(0, 0)).toBe(false) // sem cenários adversos, não há contraste
   })
 
   it('caso normal: a frase antiga fica intacta', () => {
@@ -265,10 +265,10 @@ describe('provável e pior caso contando a mesma história', () => {
   it('preso, com dado de chuva: o fato, a incerteza e a orientação, nesta ordem (o 7211817)', () => {
     const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.92, piorCasoHa: 8527, diasSemChuva: 2 })
     const ordem = [
-      'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário provável mantém o fogo em derrubada recente, onde a cabeça chega a 147 m/min.',
+      'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário de referência mantém o fogo em derrubada recente, onde a cabeça chega a 147 m/min.',
       'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela:'.replace(':', ''),
-      'No pior caso, +8.527 ha em 12 h, 92% em mata.',
-      'Em ano de El Niño forte, olhe também o pior caso',
+      'Nos cenários adversos, +8.527 ha em 12 h, 92% em mata.',
+      'Em ano de El Niño forte, olhe também os cenários adversos',
     ].map((trecho) => t.indexOf(trecho))
     expect(ordem.every((i) => i >= 0)).toBe(true)
     expect([...ordem].sort((x, y) => x - y)).toEqual(ordem)
@@ -276,7 +276,7 @@ describe('provável e pior caso contando a mesma história', () => {
 
   it('preso, sem dado de chuva: diz que não há dado, em vez de afirmar que a mata está úmida', () => {
     const t = textoDaCabeca({ classe: 'pasto ou lavoura', taxa: '11', preso: true, mataPct: 0.7, piorCasoHa: 7181, diasSemChuva: null })
-    expect(t).toContain('Sem dado de chuva recente, o cenário provável mantém o fogo em pasto ou lavoura')
+    expect(t).toContain('Sem dado de chuva recente, o cenário de referência mantém o fogo em pasto ou lavoura')
     expect(t).toContain('Se a mata estiver seca, o fogo entra nela.')
     expect(t).not.toContain('ainda úmida')
     expect(t).not.toContain('Choveu')
@@ -286,32 +286,32 @@ describe('provável e pior caso contando a mesma história', () => {
     for (const diasSemChuva of [null, 0, 1, 2, 40]) {
       const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.9, piorCasoHa: 8000, diasSemChuva })
       expect(t).not.toMatch(/não queima|fica preso|preso|não se espalha|em segurança/i)
-      expect(t).toContain('pior caso')
+      expect(t).toContain('cenários adversos')
     }
   })
 
-  it('preso sem mata no pior caso, não fala da mata', () => {
+  it('preso sem mata nos cenários adversos, não fala da mata', () => {
     const t = textoDaCabeca({ classe: 'lavrado', taxa: '11', preso: true, mataPct: 0.1, piorCasoHa: 500, diasSemChuva: 3 })
     expect(t).toContain('não há combustível')
-    expect(t).toContain('No pior caso, +500 ha em 12 h')
+    expect(t).toContain('Nos cenários adversos, +500 ha em 12 h')
     expect(t).not.toContain('mata')
   })
 
-  it('o pior caso que é quase todo mata diz isso logo abaixo dos números', () => {
+  it('os cenários adversos que são quase todo mata dizem isso logo abaixo dos números', () => {
     expect(htmlFaixas([0, 0, 0], 8527, { mataPct: 0.91 })).toContain('91% dessa área é mata queimando')
     expect(htmlFaixas([49, 198, 775], 4483, { mataPct: 0.2 })).not.toContain('mata queimando')
     expect(htmlFaixas([49, 198, 775], 4483)).not.toContain('mata queimando')
   })
 
-  it('origem em mata que o provável mantém parada, pior caso grande: o título fala do pior caso', () => {
+  it('origem em mata que o de referência mantém parada, cenários adversos grandes: o título fala dos cenários adversos', () => {
     const html = htmlDestaque({
       itens: [],
-      semPropagacao: 'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário provável mantém o fogo parado aqui.',
+      semPropagacao: 'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário de referência mantém o fogo parado aqui.',
       soNoCenarioProvavel: true,
       seAMataEstiverSeca: 'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela.',
       piorCasoHa: 7731,
     })
-    expect(html).toContain('No pior caso, +7.731 ha em 12 h')
+    expect(html).toContain('Nos cenários adversos, +7.731 ha em 12 h')
     expect(html).not.toContain('O fogo não se espalha aqui')
     expect(html).toContain('Choveu há 2 dias aqui')
     expect(html).toContain('Se a mata estiver mais seca')

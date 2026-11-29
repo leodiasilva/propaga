@@ -10,7 +10,7 @@ import { FUSO, maisCedo, textoDaChegada } from './ficha.js'
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 const MAXIMO_NO_CAMINHO = 5
 export const AVISO_DE_SEGURANCA =
-  'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar do pior caso. A direção da mancha não foi validada: leia como alcance possível.'
+  'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. A direção da mancha não foi validada: leia como alcance possível.'
 
 /** "26/11/2026, às 21h30", no fuso de Boa Vista. */
 function diaEHora(ms) {
@@ -25,8 +25,8 @@ function diaEHora(ms) {
  * @param {string} p.titulo o lugar do fogo (ou "E se pegar fogo aqui?")
  * @param {string} [p.detalhe] a linha de baixo do título
  * @param {number} p.inicio instante da projeção, em ms
- * @param {number[]|null} p.areas hectares novos em 3, 6 e 12 h no cenário provável; null se ele não avança
- * @param {number} p.piorCasoHa hectares novos em 12 h no pior caso
+ * @param {number[]|null} p.areas hectares novos em 3, 6 e 12 h no cenário de referência; null se ele não avança
+ * @param {number} p.piorCasoHa hectares novos em 12 h nos cenários adversos
  * @param {object[]} p.itens o que está no caminho, como na aba "No caminho"
  * @param {{provavel: number[], piorCaso: number}|null} [p.pessoas]
  * @param {{ventoKmh: number, ventoDe: number, temperatura?: number, umidadeRelativa?: number}|null} [p.clima] o tempo de agora
@@ -39,12 +39,12 @@ export function textoDoAviso({ titulo, detalhe = '', inicio, areas, piorCasoHa, 
   const avanco = []
   if (areas) {
     const [h3, h6, h12] = FAIXAS.map(({ horas }) => horas)
-    avanco.push(`Avanço provável: +${inteiro.format(areas[0])} ha em ${h3} h.`)
+    avanco.push(`Avanço no cenário de referência: +${inteiro.format(areas[0])} ha em ${h3} h.`)
     avanco.push(`Alcance possível: +${inteiro.format(areas[1])} ha em ${h6} h e +${inteiro.format(areas[2])} ha em ${h12} h.`)
   } else {
-    avanco.push('No cenário provável o fogo não avança a partir daqui.')
+    avanco.push('No cenário de referência o fogo não avança a partir daqui.')
   }
-  if (piorCasoHa >= 1) avanco.push(`Pior caso em 12 h: +${inteiro.format(piorCasoHa)} ha.`)
+  if (piorCasoHa >= 1) avanco.push(`Cenários adversos em 12 h: +${inteiro.format(piorCasoHa)} ha.`)
   linhas.push(avanco.join(' '), '')
 
   if (itens.length === 0) {
@@ -64,7 +64,7 @@ export function textoDoAviso({ titulo, detalhe = '', inicio, areas, piorCasoHa, 
     const provavel = arredondarPessoas(pessoas.provavel.at(-1))
     const pior = arredondarPessoas(pessoas.piorCaso)
     if (provavel >= 1 || pior >= 1) {
-      linhas.push(`Moradores recenseados na área em 12 h (Censo 2022): ${inteiro.format(provavel)} no cenário provável${pior > provavel ? `; até ${inteiro.format(pior)} no pior caso` : ''}.`)
+      linhas.push(`Moradores recenseados na área em 12 h (Censo 2022): ${inteiro.format(provavel)} no cenário de referência${pior > provavel ? `; até ${inteiro.format(pior)} nos cenários adversos` : ''}.`)
     }
   }
   if (clima && Number.isFinite(clima.ventoKmh)) {

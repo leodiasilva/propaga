@@ -10,14 +10,14 @@ describe('textoElNino', () => {
     expect(texto).toContain('12/11/2026')
   })
 
-  it('manda olhar o pior caso e diz que a floresta fechada também queima', () => {
-    expect(texto).toContain('pior caso')
+  it('manda olhar os cenários adversos e diz que a floresta fechada também queima', () => {
+    expect(texto).toContain('cenários adversos')
     expect(texto).toMatch(/floresta fechada também queima/)
     expect(texto).toMatch(/não apagar à noite/)
   })
 
-  it('fecha lembrando do pior caso, sem mandar planejar por ele', () => {
-    expect(texto).toContain('Olhe também o pior caso')
+  it('fecha lembrando dos cenários adversos, sem mandar planejar por ele', () => {
+    expect(texto).toContain('Olhe também os cenários adversos')
     expect(texto).not.toMatch(/planeje/i)
   })
 
@@ -25,7 +25,7 @@ describe('textoElNino', () => {
     const curto = textoElNinoCurto()
     expect(curto).toContain('NOAA, 12/11/2026')
     expect(curto).toContain('floresta fechada também queima')
-    expect(curto).toContain('pior caso')
+    expect(curto).toContain('cenários adversos')
     expect(curto.split(/\s+/).length).toBeLessThanOrEqual(16)
   })
 
@@ -38,7 +38,7 @@ describe('textoMeiaVida', () => {
   it('lê a meia-vida dos ajustes, com vírgula decimal', () => {
     expect(textoMeiaVida(1.2)).toContain('a cada 1,2 h')
     expect(textoMeiaVida(4)).toContain('a cada 4 h')
-    expect(textoMeiaVida(4)).toContain('O pior caso não tem esse enfraquecimento')
+    expect(textoMeiaVida(4)).toContain('Os cenários adversos não têm esse enfraquecimento')
   })
 
   it('sem meia-vida nos ajustes, não escreve nada', () => {
@@ -49,10 +49,10 @@ describe('textoMeiaVida', () => {
 })
 
 describe('textos da mata', () => {
-  it('mata úmida: diz que é o que o cenário provável supõe e abre o El Niño com "Mas"', () => {
+  it('mata úmida: diz que é o que o cenário de referência supõe e abre o El Niño com "Mas"', () => {
     const html = htmlNotaDaMata({ dias: 2, seca: false })
     expect(html).toContain('2 dias sem chuva')
-    expect(html).toContain('O cenário provável a trata como úmida')
+    expect(html).toContain('O cenário de referência a trata como úmida')
     expect(html).toContain('Mas neste período há El Niño')
     expect(html).not.toContain('segura o fogo.</p><p class="nota">Neste')
   })
@@ -64,10 +64,10 @@ describe('textos da mata', () => {
     expect(html).not.toContain('Mas ')
   })
 
-  it('sem dado de chuva, não afirma que a mata está úmida: diz que não sabe e aponta o pior caso', () => {
+  it('sem dado de chuva, não afirma que a mata está úmida: diz que não sabe e aponta os cenários adversos', () => {
     const html = htmlNotaSemChuva()
     expect(html).toContain('não dá para saber se a mata está seca')
-    expect(html).toContain('Olhe o pior caso')
+    expect(html).toContain('Olhe os cenários adversos')
     expect(htmlNotaSemChuva()).not.toContain('foi considerada úmida')
     expect(textoMataSegura(null)).toContain('Sem dado de chuva recente')
     expect(textoMataSegura(null)).not.toContain('úmida')
@@ -84,7 +84,7 @@ describe('textos da mata', () => {
     expect(seca.essencial).not.toContain('El Niño')
     expect(seca.detalhe).toContain('El Niño')
     const semChuva = partesDaNotaSemChuva()
-    expect(semChuva.essencial).toContain('Olhe o pior caso')
+    expect(semChuva.essencial).toContain('Olhe os cenários adversos')
     expect(semChuva.detalhe).toContain('El Niño')
     // as duas partes juntas são a nota inteira de antes
     expect(seca.essencial + seca.detalhe).toBe(htmlNotaDaMata({ dias: 10, seca: true }))
@@ -115,7 +115,7 @@ describe('o fato medido da chuva', () => {
   it('a incerteza e a orientação reaproveitam o aviso de El Niño, sem inventar outro', () => {
     expect(textoSeAMataEstiverSeca(3)).toContain('mais seca do que a chuva recente indica')
     expect(textoSeAMataEstiverSeca(null)).toContain('Se a mata estiver seca')
-    expect(orientacaoElNino()).toContain('olhe também o pior caso')
-    expect(textoElNino()).toContain('Olhe também o pior caso')
+    expect(orientacaoElNino()).toContain('olhe também os cenários adversos')
+    expect(textoElNino()).toContain('Olhe também os cenários adversos')
   })
 })

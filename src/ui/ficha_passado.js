@@ -149,7 +149,7 @@ export function htmlMedidas({ tipico, livre, igual = false }, { intervaloH = nul
     ' Ordem de chegada: 1 quando os pontos do mapa queimaram na mesma ordem em que o satélite os viu, 0 quando não há relação.' +
     ' Área nova observada coberta a tempo: a parte da área que o satélite viu crescer no intervalo e que a simulação alcançou até a passagem seguinte.'
   return `<table class="medidas">
-      <caption class="visualmente-oculto">Acerto da reconstituição em ${inteiro.format(n)} passagens de satélite</caption>
+      <caption class="visualmente-oculto">Medidas da reconstituição em ${inteiro.format(n)} passagens de satélite</caption>
       <thead><tr><th></th>${colunas.map((l) => `<th scope="col">${escapar(l.rotulo)}</th>`).join('')}</tr></thead>
       <tbody>
         ${linha('Erro de hora (mediana)', horas, 'erroDeHoraMedianaHoras')}

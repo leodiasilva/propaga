@@ -69,8 +69,8 @@ describe('resumirLeitura', () => {
   it('resume cada segmento sem levar os vetores da grade', () => {
     const { leituras } = reconstituir({ observacoes, janela, classes: classes(), climas })
     const resumo = resumirLeitura(leituras.tipico)
-    // sem meia-vida nos ajustes, a leitura é uma só: o cenário provável
-    expect(resumo.rotulo).toBe('Provável')
+    // sem meia-vida nos ajustes, a leitura é uma só: o cenário de referência
+    expect(resumo.rotulo).toBe('Referência')
     expect(resumo.medidas).toEqual(leituras.tipico.medidas)
     expect(resumo.segmentos).toHaveLength(2)
     expect(resumo.segmentos[0]).toMatchObject({ k: 1, de: 0, ate: 3 * HORA, horas: 3 })
@@ -118,7 +118,7 @@ describe('as duas partes, em separado', () => {
     const m = reconstituirMedidas({ ...entrada(), ajustes: {} })
     expect(m.igual).toBe(true)
     expect(m.livre).toBe(m.tipico)
-    expect(m.tipico.rotulo).toBe('Provável')
+    expect(m.tipico.rotulo).toBe('Referência')
   })
 
   it('com meia-vida nos ajustes, são duas leituras diferentes, e o código segue preparado para elas', () => {

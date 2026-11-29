@@ -54,7 +54,7 @@ describe('textoDaValidacao', () => {
       expect(a.texto.split(/\s+/).length).toBeLessThanOrEqual(50)
     })
 
-    it('a aba Confiança abre com três números: acerto, cobertura do pior caso e exagero do horizonte longo', () => {
+    it('a aba Confiança abre com três números: acerto, cobertura dos cenários adversos e exagero do horizonte longo', () => {
       const n = numerosDeConfianca({
         validacao: { ...comRecorte.validacao, piorCasoCobre: 0.87, longos: { horas: '6 a 12', casos: 1870, dentroDoDobro: 0.075, razaoMediana: 6.651 } },
       })
@@ -64,7 +64,7 @@ describe('textoDaValidacao', () => {
       expect(n[2].texto).toContain('de 6 a 12 h')
       expect(n[2].texto).toContain('alcance possível')
       // a legenda que fica à vista é curta e mantém o total ao lado do recorte
-      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os que cresceram)', 'dos casos dentro do pior caso', 'de exagero de 6 a 12 h'])
+      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os que cresceram)', 'dos casos dentro dos cenários adversos', 'de exagero de 6 a 12 h'])
     })
 
     it('os números que faltam no arquivo não aparecem, e sem recorte vale o total', () => {
@@ -114,7 +114,7 @@ describe('textoDaValidacao', () => {
     })
   })
 
-  it('a nota dos cenários diz quanto o pior caso cobriu nos testes', () => {
+  it('a nota dos cenários diz quanto os cenários adversos cobriram nos testes', () => {
     expect(textoDosCenarios({ validacao: { piorCasoCobre: 0.878 } })).toContain('em 88% dos casos; nos outros 12%, o fogo foi além dele')
     expect(textoDosCenarios({})).toMatch(/^6 cenários/)
     expect(textoDosCenarios({})).not.toContain('Nos testes')
@@ -189,7 +189,7 @@ describe('validação recente: incerteza de medida, erro perigoso e temporada', 
     expect(t).toContain('poucos pares para medir')
   })
 
-  it('dá a cobertura do pior caso no El Niño', () => {
+  it('dá a cobertura dos cenários adversos no El Niño', () => {
     const t = texto('El Niño')
     expect(t).toContain('94%')
     expect(t).toContain('80%')

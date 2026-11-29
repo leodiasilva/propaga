@@ -6,8 +6,8 @@ import { comportamento } from './motor/taxa.js'
 describe('cenários da projeção', () => {
   const climas = [{ ventoKmh: 10, ventoDe: 350, umidadeCapim: 8, curaCapim: 95 }]
 
-  it('o primeiro cenário é o provável e não muda nada', () => {
-    expect(VARIACOES[0].nome).toBe('provável')
+  it('o primeiro cenário é o de referência e não muda nada', () => {
+    expect(VARIACOES[0].nome).toBe('referência')
     expect(aplicarVariacao(climas, VARIACOES[0])).toEqual(climas)
   })
 
@@ -53,7 +53,7 @@ describe('cenários da projeção', () => {
   })
 })
 
-describe('estradas e rios no pior caso', () => {
+describe('estradas e rios nos cenários adversos', () => {
   it('o cenário de fogo mais rápido tira o atrito das linhas', () => {
     const ajustes = { velocidade: {}, linhas: { 1: 5 } }
     const rapido = VARIACOES.find((v) => v.velocidade === 2)
@@ -62,8 +62,8 @@ describe('estradas e rios no pior caso', () => {
   })
 })
 
-describe('enfraquecimento no pior caso', () => {
-  it('só o provável enfraquece; todas as variações do pior caso são fogo livre', () => {
+describe('enfraquecimento nos cenários adversos', () => {
+  it('só o de referência enfraquece; todas as variações dos cenários adversos são fogo livre', () => {
     const ajustes = { velocidade: {}, decaimento: { meiaVidaHoras: 4 } }
     expect(ajustesDaVariacao(ajustes, VARIACOES[0]).decaimento).toEqual({ meiaVidaHoras: 4 })
     for (const v of VARIACOES.slice(1)) expect(ajustesDaVariacao(ajustes, v).decaimento).toBeUndefined()

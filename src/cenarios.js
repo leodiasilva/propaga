@@ -1,27 +1,27 @@
-// Cenários da projeção: o provável, variações dentro do erro típico da
+// Cenários da projeção: o de referência, variações dentro do erro típico da
 // previsão do tempo (da ordem de 20% no vento e 20 graus na direção) e um fogo
-// mais rápido que o típico calibrado. O "pior caso" é tudo o que algum
+// mais rápido que o típico calibrado. Os "cenários adversos" são tudo o que algum
 // cenário alcança.
 //
 // O fogo mais rápido vem do espalhamento medido nos incêndios reais
 // (scripts/calibracao/espalhamento.mjs): só o tempo não basta, porque o erro
 // do motor é maior que o da previsão. Com ×2 e a mata queimando pela borda,
-// o pior caso alcança o avanço observado em 81% dos casos de treino e 87% dos
+// os cenários adversos alcançam o avanço observado em 81% dos casos de treino e 87% dos
 // de teste, com a mata automática pelos dias sem chuva (o padrão da tela).
 // A meia-vida (o fogo típico enfraquecendo com as horas) foi testada e não
 // adotada na escolha final de 22/11 (docs/pesquisa/calibracao.md). Se um dia
-// voltar, só o cenário provável a leva: as variações do pior caso são fogo
-// livre. Nas secas de El Niño, o pior caso cobre 80% (2023-24) e 94% (2026).
+// voltar, só o cenário de referência a leva: as variações dos cenários adversos são fogo
+// livre. Nas secas de El Niño, os cenários adversos cobrem 80% (2023-24) e 94% (2026).
 // Aumentar só o vento e a umidade, mesmo com o triplo das amplitudes, cobria
 // 75% do treino e quase nada mudava na mata.
 
 import { CLASSE } from './motor/parametros.js'
 
 export const VARIACOES = Object.freeze([
-  // o provável usa os ajustes calibrados como estão. `tipico: true` marca o
+  // o de referência usa os ajustes calibrados como estão. `tipico: true` marca o
   // único cenário que levaria um enfraquecimento com as horas (`ajustes.decaimento`)
   // se ele existisse; o motor adotado (variante B) não tem, e a marca fica sem efeito
-  { nome: 'provável', vento: 1, giro: 0, umidade: 1, tipico: true },
+  { nome: 'referência', vento: 1, giro: 0, umidade: 1, tipico: true },
   { nome: 'vento mais forte e ar mais seco', vento: 1.25, giro: 0, umidade: 0.85 },
   { nome: 'vento girando à esquerda', vento: 1.1, giro: -20, umidade: 0.9 },
   { nome: 'vento girando à direita', vento: 1.1, giro: 20, umidade: 0.9 },
@@ -39,7 +39,7 @@ export const VARIACOES = Object.freeze([
 export function ajustesDaVariacao(ajustes = {}, variacao) {
   const fator = variacao.velocidade ?? 1
   // se os ajustes tiverem enfraquecimento com as horas (meia-vida, testada e não
-  // adotada), só o provável o leva: as variações do pior caso são fogo livre.
+  // adotada), só o de referência o leva: as variações dos cenários adversos são fogo livre.
   // Com o motor adotado, sem `decaimento`, este trecho não age
   if (!variacao.tipico && ajustes.decaimento) {
     const { decaimento, ...resto } = ajustes
@@ -73,7 +73,7 @@ export function aplicarVariacao(climas, variacao) {
 
 /**
  * Junta os cenários: para cada célula, a menor hora de chegada entre todos.
- * É o envelope do pior caso.
+ * É o envelope dos cenários adversos.
  */
 export function envelope(chegadas) {
   const saida = new Float64Array(chegadas[0].length).fill(Infinity)
