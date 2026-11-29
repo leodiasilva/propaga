@@ -793,7 +793,7 @@ async function simularOrigemSemProtecao() {
   dadosDoAviso = null
   el.copiarAviso.disabled = true // até a projeção terminar
   mostrarFicha(true)
-  el.destaque.innerHTML = '<p class="destaque-rotulo">Calculando para onde o fogo vai…</p>'
+  el.destaque.innerHTML = '<p class="destaque-rotulo">Calculando até onde o fogo pode chegar…</p>'
 
   const climas = await obterClimas(ponto)
   if (estaRodada !== rodada) return // o usuário já pediu outra simulação
