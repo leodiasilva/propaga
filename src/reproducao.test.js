@@ -10,8 +10,8 @@ import calibracao from './motor/calibracao.json'
 
 const [, ...linhas] = readFileSync(new URL('../docs/reproducao/pares_de_teste.csv', import.meta.url), 'utf8').trim().split(/\r?\n/)
 const pares = linhas.map((l) => {
-  const [evento, , , , obs, sim, pior] = l.split(',')
-  return { evento, obs: Number(obs), sim: Number(sim), pior: Number(pior) }
+  const [evento, , , classe, obs, sim, pior] = l.split(',')
+  return { evento, classe: Number(classe), obs: Number(obs), sim: Number(sim), pior: Number(pior) }
 })
 const CELULA = 111
 // valor medido do piso (dados/trabalho/piso_de_medida.json); o publicado é arredondado para 377 m
@@ -50,6 +50,14 @@ describe('números publicados da validação, refeitos da tabela dos pares de te
     expect(m.dentroDoDobro).toBeCloseTo(v.acimaDoPiso.dentroDoDobro, 4)
     expect(m.erroPerigoso).toBeCloseTo(v.acimaDoPiso.erroPerigoso, 4)
     expect(m.razaoMediana).toBeCloseTo(v.acimaDoPiso.razaoMediana, 3)
+  })
+
+  it('derrubada recente: o exagero que a tela e o README declaram', () => {
+    const m = medir(pares.filter((x) => x.classe === 5 && x.obs >= CELULA))
+    expect(m.casos).toBe(8)
+    expect(m.razaoMediana).toBeGreaterThan(3.5)
+    expect(m.razaoMediana).toBeLessThan(4.5)
+    expect(m.dentroDoDobro).toBeCloseTo(0.25, 2)
   })
 
   it('uma previsão constante de 377 m fica dentro do dobro mais vezes que o motor', () => {

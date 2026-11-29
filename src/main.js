@@ -32,7 +32,7 @@ import {
   textoDosCenarios,
   textoDosHorizontes,
 } from './validacao.js'
-import { FUSO, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, textoDaCabeca } from './ui/ficha.js'
+import { FUSO, avisoDaClasse, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, textoDaCabeca } from './ui/ficha.js'
 import { criarRegua } from './ui/regua.js'
 import { criarSomDoFogo } from './ui/som.js'
 import { textoDoAviso } from './ui/aviso_texto.js'
@@ -502,9 +502,10 @@ function parteDeMata(chegada, classes) {
 // o que a projeção na tela diz, para o botão "Copiar aviso" (src/ui/aviso_texto.js)
 let dadosDoAviso = null
 
-function guardarAviso({ areas, piorCasoHa, impacto, climas, inicio }) {
+function guardarAviso({ areas, piorCasoHa, impacto, climas, inicio, limite = '' }) {
   const [titulo = '', detalhe = ''] = el.origemTexto.innerText.split(NOVA_LINHA).map((linha) => linha.trim()).filter(Boolean)
-  const alerta = el.origemTexto.querySelector('.alerta')?.textContent.trim() ?? ''
+  // o que a ficha avisa vai junto na mensagem: a frente antiga e o limite da classe de origem
+  const alerta = [el.origemTexto.querySelector('.alerta')?.textContent.trim(), limite].filter(Boolean).join(' ')
   dadosDoAviso = { titulo, detalhe, alerta, inicio, areas, piorCasoHa, itens: impacto.itens, pessoas: impacto.pessoas, clima: climas[0] ?? null }
   el.copiarAviso.disabled = false
 }
@@ -541,7 +542,9 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   const opcoesDasFaixas = { mataPct: preso ? 0 : piorCasoMataPct, razaoLonga }
   el.resultado.innerHTML = `${htmlFaixas(areas, piorCasoHa, { ...opcoesDasFaixas, notas: false })}${preso ? cabecaDoFogo : ''}`
   el.entendaFogo.innerHTML = `${preso ? '' : cabecaDoFogo}${htmlNotasDasFaixas(piorCasoHa, opcoesDasFaixas)}`
-  guardarAviso({ areas, piorCasoHa, impacto, climas, inicio })
+  const limite = avisoDaClasse(classe)
+  if (limite) el.resultado.insertAdjacentHTML('afterbegin', `<p class="alerta">${limite}</p>`)
+  guardarAviso({ areas, piorCasoHa, impacto, climas, inicio, limite })
 }
 
 /** Acende na lista e no mapa o que o fogo já alcançou no instante t. */

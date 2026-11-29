@@ -4,6 +4,7 @@
 
 import { arredondarPessoas, carbonoDoLavrado } from '../impacto.js'
 import { FAIXAS } from '../mancha.js'
+import { CLASSE } from '../motor/parametros.js'
 import { orientacaoElNino, textoDaChuva, textoSeAMataEstiverSeca } from './avisos.js'
 
 export const FUSO = 'America/Boa_Vista'
@@ -149,7 +150,7 @@ export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0
   if (!preso) return `Ignição em ${classe}. A cabeça do fogo chega a ${taxa} m/min.`
   const piorCaso = `+${inteiro.format(piorCasoHa)} ha em 12 h`
   if (mataPct < FRACAO_DE_MATA_QUE_PESA) {
-    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário de referência o fogo não avança além de onde começa: pelo mapa de vegetação, em volta não há combustível que o leve adiante. Nos cenários adversos, ${piorCaso}.`
+    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário de referência o fogo quase não avança a partir daqui. Pode haver, na direção do vento, algo que não queima no mapa de vegetação (água ou solo exposto, por exemplo), e para os lados e para trás o fogo anda muito devagar. Nos cenários adversos, ${piorCaso}.`
   }
   const fato =
     diasSemChuva == null
@@ -161,6 +162,16 @@ export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0
     orientacaoElNino()
   )
 }
+
+/**
+ * O limite medido da classe onde o fogo começa. Só a derrubada recente tem um:
+ * nos pares de teste, o simulado ficou em cerca de 4 vezes o observado, em 8
+ * casos (conferido em src/reproducao.test.js). `''` nas demais.
+ */
+export const avisoDaClasse = (classe) =>
+  classe === CLASSE.DERRUBADA
+    ? 'Começa em derrubada recente: nos testes até 3 h, o modelo exagerou nessa vegetação (na mediana, cerca de 4 vezes o observado), em só 8 casos. Leia o alcance com reserva.'
+    : ''
 
 /**
  * Depois de 3 h a validação mostra a projeção exagerando: as faixas seguintes e

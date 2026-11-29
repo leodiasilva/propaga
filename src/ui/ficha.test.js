@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { duracao, escapar, fogoPresoNaOrigem, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaCabeca, textoDaChegada } from './ficha.js'
+import { CLASSE } from '../motor/parametros.js'
+import { avisoDaClasse, duracao, escapar, fogoPresoNaOrigem, fundirCenarios, horaDoRelogio, htmlCaminho, htmlDestaque, htmlFaixas, htmlNotasDasFaixas, htmlPopulacao, maisCedo, primeiroNoCaminho, textoDaCabeca, textoDaChegada } from './ficha.js'
 
 // 22/11/2026 14h00 em Boa Vista (UTC-4)
 const INICIO = Date.parse('2026-11-22T18:00:00Z')
@@ -292,7 +293,11 @@ describe('cenário de referência e cenários adversos contando a mesma históri
 
   it('preso sem mata nos cenários adversos, não fala da mata', () => {
     const t = textoDaCabeca({ classe: 'lavrado', taxa: '11', preso: true, mataPct: 0.1, piorCasoHa: 500, diasSemChuva: 3 })
-    expect(t).toContain('não há combustível')
+    // diz o que se sabe, sem afirmar que não há combustível em volta: o bloqueio pode ser só na direção do vento
+    expect(t).toContain('o fogo quase não avança a partir daqui')
+    expect(t).toContain('Pode haver, na direção do vento, algo que não queima no mapa de vegetação')
+    expect(t).toContain('para os lados e para trás o fogo anda muito devagar')
+    expect(t).not.toContain('não há combustível')
     expect(t).toContain('Nos cenários adversos, +500 ha em 12 h')
     expect(t).not.toContain('mata')
   })
@@ -320,5 +325,20 @@ describe('cenário de referência e cenários adversos contando a mesma históri
 
   it('sem combustível de verdade (água, cidade), o título antigo fica', () => {
     expect(htmlDestaque({ itens: [], semPropagacao: 'Aqui não há combustível.' })).toContain('O modelo não projeta avanço aqui')
+  })
+})
+
+describe('aviso da classe de origem', () => {
+  it('na derrubada recente, diz que o modelo exagerou e em quantos casos foi medido', () => {
+    const aviso = avisoDaClasse(CLASSE.DERRUBADA)
+    expect(aviso).toContain('derrubada recente')
+    expect(aviso).toContain('cerca de 4 vezes o observado')
+    expect(aviso).toContain('só 8 casos')
+  })
+
+  it('nas outras classes não há aviso', () => {
+    for (const classe of [CLASSE.LAVRADO, CLASSE.FLORESTA, CLASSE.PASTO, CLASSE.CAMPO_UMIDO, CLASSE.NAO_QUEIMA]) {
+      expect(avisoDaClasse(classe)).toBe('')
+    }
   })
 })

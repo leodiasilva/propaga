@@ -2,6 +2,9 @@
 
 ## 29/11/2026
 
+- **Duas verificações na tela.** Motor não muda.
+  - Quando a referência quase não avança fora da mata, a frase deixa de afirmar que não há combustível em volta: diz que pode haver, na direção do vento, algo que não queima no mapa, e que para os lados o fogo anda devagar. Caso reproduzido: 4,9 ha em 12 h com as células que não queimam ao sul do ponto, 226 ha sem elas.
+  - Fogo que começa em **derrubada recente** ganha aviso na ficha e no texto copiado: nos 8 casos de teste, o simulado ficou em cerca de 4 vezes o observado. O limite entra no README e é conferido em `src/reproducao.test.js`.
 - **Barra do topo:** "Propaga", a frase, a contagem de eventos e os botões passam a ter linhas de base próximas (antes, o texto pequeno ficava cerca de 6 px acima do nome).
 - **Terceira auditoria externa, à noite.** Motor e números do `calibracao.json` não mudam.
   - **Texto copiado:** o alerta de frente antiga ou ausente vai junto na mensagem.
