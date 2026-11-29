@@ -2,6 +2,7 @@
 
 ## 29/11/2026
 
+- **Documentação para o envio:** "dados públicos" no lugar de "dados abertos" onde se falava do conjunto (SIGGARR e Painel do Fogo não declaram licença); captura da projeção refeita com o aviso atual; nomes dos cenários atualizados nos documentos de produto; os limites da derrubada, da forma da mancha e da mata registrados na ADR 0008, com o motivo de o motor não mudar antes do envio.
 - **Duas verificações na tela.** Motor não muda.
   - Quando a referência quase não avança fora da mata, a frase deixa de afirmar que não há combustível em volta: diz que pode haver, na direção do vento, algo que não queima no mapa, e que para os lados o fogo anda devagar. Caso reproduzido: 4,9 ha em 12 h com as células que não queimam ao sul do ponto, 226 ha sem elas.
   - Fogo que começa em **derrubada recente** ganha aviso na ficha e no texto copiado: nos 8 casos de teste, o simulado ficou em cerca de 4 vezes o observado. O limite entra no README e é conferido em `src/reproducao.test.js`.

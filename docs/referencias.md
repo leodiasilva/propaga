@@ -8,7 +8,7 @@ Todas as fontes do Propaga num lugar só: as regras do concurso, os dados, a lit
 
 ## Dados
 
-Só dados abertos. A tabela completa, com a licença, a atribuição pedida e o que ainda falta confirmar de cada fonte, está em [dados/fontes.md](dados/fontes.md).
+Só dados públicos, a maior parte com licença aberta. A tabela completa, com a licença, a atribuição pedida e o que ainda falta confirmar de cada fonte, está em [dados/fontes.md](dados/fontes.md).
 
 | Fonte | Para quê |
 |---|---|

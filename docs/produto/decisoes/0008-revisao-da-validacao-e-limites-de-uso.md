@@ -35,6 +35,10 @@ Tudo em `docs/pesquisa/calibracao.md` e `docs/pesquisa/acompanhamento-ao-vivo.md
 - **A área projetada não foi validada.** O teste prospectivo compara só a forma.
 - **Dado de chuva ausente** continua contado como dia seco, com a escolha documentada e testada; falta sinalizar a ausência na tela.
 - **Fogo sem frente das últimas 24 horas.** A projeção parte da última frente que o painel ainda guarda, que pode ter dias. A ficha passou a avisar (29/11), e o aviso vai junto no texto copiado; de onde partir nesses casos não foi decidido nem testado. Hoje a simulação parte só da frente mais nova que restou; se o evento não tem frente nenhuma, o polígono inteiro entra como área em chamas no começo, sem área já queimada.
+- **Derrubada recente:** nos 8 casos de teste até 3 h em que o fogo cresceu, o simulado ficou na mediana em cerca de 4 vezes o observado. A tela e o README avisam; a velocidade não foi recalibrada, por falta de casos.
+- **Forma da mancha no capim:** muito estreita. Para os lados e para trás o fogo anda pouco, e poucas células que não queimam na direção do vento quase param o cenário de referência (caso reproduzido em 29/11: 4,9 ha em 12 h com elas, 226 ha sem elas).
+- **Mata em círculo:** sob o dossel o vento não entra no modelo, e a velocidade calibrada é alta; com vento fraco, o fogo de mata aparece como anéis em volta do perímetro.
+- **O motor não foi mudado antes do envio** (29/11): mudar mudaria os números publicados e deixaria o teste prospectivo, feito com o motor atual, sem valer para o novo. Os três pontos acima são a fila de trabalho do motor, cada um com regra de adoção fixada antes de medir.
 - **Licenças:** as pendências de `docs/dados/fontes.md` (SIGGARR sem licença escrita; Open-Meteo gratuito só para uso não comercial) seguem abertas.
 
 ## Critérios para chamar o produto de apoio operacional

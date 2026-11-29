@@ -1,10 +1,10 @@
 # Arquitetura
 
-Os dados abertos entram, o simulador projeta e a validação calibra os parâmetros.
+Os dados públicos entram, o simulador projeta e a validação calibra os parâmetros.
 
 ```mermaid
 flowchart LR
-    D["Dados abertos<br/>Fogo ativo: Censipam e INPE<br/>Clima: Open-Meteo<br/>Solo: MapBiomas e WorldCover<br/>Relevo: TOPODATA"]
+    D["Dados públicos<br/>Fogo ativo: Censipam e INPE<br/>Clima: Open-Meteo<br/>Solo: MapBiomas e WorldCover<br/>Relevo: TOPODATA"]
     P["Preparação<br/>Grade de células de 111 m<br/>Classe de combustível<br/>Altitude<br/>Vento e umidade por hora"]
     S["Simulador<br/>Taxa de propagação<br/>Hora de chegada<br/>Lavrado e floresta<br/>Seis cenários"]
     I["Interface<br/>Mapa e clique<br/>Projeção 3, 6 e 12 h<br/>O que está no caminho"]
@@ -15,7 +15,7 @@ flowchart LR
 
 ## Etapas
 
-1. **Dados abertos:** eventos de fogo e focos de calor, previsão do tempo, uso do solo, derrubada recente e relevo de Roraima ([fontes](dados/fontes.md)).
+1. **Dados públicos:** eventos de fogo e focos de calor, previsão do tempo, uso do solo, derrubada recente e relevo de Roraima ([fontes](dados/fontes.md)).
 2. **Preparação:** os scripts de `scripts/` montam antes uma grade de células de 111 m, publicada como arquivos estáticos. Cada célula tem a classe de combustível (lavrado, floresta, pasto, campo úmido, derrubada recente ou não queima) e a altitude. O vento e a umidade por hora chegam na hora da simulação.
 3. **Simulador:** taxa de propagação por célula e hora de chegada por caminho mínimo, com um modelo para o capim do lavrado e outro para a floresta ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)). A partir da frente de fogo ou do ponto de ignição, gera as manchas de 3, 6 e 12 horas, com cenário de referência e cenários adversos.
 4. **Interface:** mapa de Roraima, escolha de um evento de fogo real ou de um ponto por clique, projeção animada, área em hectares e lista do que está no caminho, em ordem de chegada.

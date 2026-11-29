@@ -25,7 +25,7 @@ Proposta de 22/11/2026 para a versão de apresentação do Propaga, aprovada pel
 | Brasa, até 3 h | `#B3261E` | faixa de 3 h e frente ativa |
 | Chama, até 6 h | `#E0662A` | faixa de 6 h |
 | Âmbar, até 12 h | `#F2B84B` | faixa de 12 h |
-| Fumaça | `#7C8A8F` | pior caso (hachurado) e área já queimada |
+| Fumaça | `#7C8A8F` | cenários adversos (hachurado) e área já queimada |
 | Pessoas | `#3F5BA8` | população, escolas e saúde: o que se protege, em contraste frio com o fogo |
 
 **Tipografia:**
@@ -62,7 +62,7 @@ Os rótulos ficam em caixa normal. Não usar fonte monoespaçada nem caixa-alta.
 
 | Aba | O que mostra |
 |---|---|
-| **Projeção** | Hectares novos em 3, 6 e 12 h e no pior caso, vento, condição da mata |
+| **Projeção** | Hectares novos em 3, 6 e 12 h e nos cenários adversos, vento, condição da mata |
 | **No caminho** | Lista em ordem de chegada (pessoas, escolas, saúde, localidades, terras indígenas, rodovias, linhas de transmissão), cada item com a hora |
 | **Confiança** | 62% dentro do dobro, 87% de alcance em distância dos cenários adversos e o que o modelo não vê (combate, noite, vento local), em linguagem simples |
 
@@ -83,7 +83,7 @@ Os rótulos ficam em caixa normal. Não usar fonte monoespaçada nem caixa-alta.
 - **Chamas:** pequenas chamas desenhadas num canvas sobre o mapa, nas células da frente. Cada uma tem um tremor próprio e se inclina a favor do vento daquela hora. Na madrugada ficam menores e mais lentas, porque o fogo quase para (ciclo diário).
 - **Itens no caminho:** quando a frente chega a uma escola, um posto de saúde ou uma localidade, o marcador acende e o item da aba "No caminho" se destaca.
 - **Controle:** a régua pode ser arrastada para qualquer hora. Barra de espaço toca e pausa.
-- **Pior caso:** fica hachurado em fumaça por trás de tudo, parado.
+- **Cenários adversos:** ficam hachurados em fumaça por trás de tudo, parado.
 - **Movimento reduzido:** quem pede menos movimento no sistema vê as faixas paradas, e a régua continua funcionando sem chamas.
 
 **Como fazer sem pesar:**

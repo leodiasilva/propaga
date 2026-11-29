@@ -4,7 +4,7 @@
 
 **O avanço do fogo nas próximas 3 horas em Roraima, o alcance possível em 6 e 12 horas, e quem está no caminho.**
 
-Simulador experimental de propagação de incêndios florestais que roda inteiro no navegador, com dados abertos e a previsão do tempo de agora. Projeto do time **Ignis Propaga** no **Hack Brasil 2026**, trilha **Meio ambiente e economia verde**.
+Simulador experimental de propagação de incêndios florestais que roda inteiro no navegador, com dados públicos e a previsão do tempo de agora. Projeto do time **Ignis Propaga** no **Hack Brasil 2026**, trilha **Meio ambiente e economia verde**.
 
 | | |
 |---|---|
@@ -125,7 +125,7 @@ Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [doc
 
 ## Dados
 
-Só dados abertos. Nenhum dado pessoal e nenhum dado de incidente de órgão público. Um teste exploratório com registros de combate foi feito fora do repositório e deu negativo: nenhum dado, ajuste ou número do Propaga depende dele ([ADR 0005](docs/produto/decisoes/0005-dados-de-combate-na-calibracao.md)).
+Só dados públicos, a maior parte com licença aberta. Nenhum dado pessoal e nenhum dado de incidente de órgão público. Um teste exploratório com registros de combate foi feito fora do repositório e deu negativo: nenhum dado, ajuste ou número do Propaga depende dele ([ADR 0005](docs/produto/decisoes/0005-dados-de-combate-na-calibracao.md)).
 
 | O quê | Fonte |
 |---|---|
