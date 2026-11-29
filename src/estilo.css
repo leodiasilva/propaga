@@ -99,7 +99,7 @@ select {
 
 .marca {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   min-width: 0;
 }

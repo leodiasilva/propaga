@@ -15,7 +15,7 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 |---|---|---|
 | ![Tela inicial: Roraima com os fogos de agora e a lista com o lugar de cada um](docs/imagens/tela-inicial.jpg) | ![Projeção de um incêndio ativo, com o cenário provável, o pior caso e o primeiro item no caminho](docs/imagens/projecao.jpg) | ![Incêndio de 5.320 ha de fevereiro de 2026: a simulação por cima da imagem do Sentinel-2 de depois do fogo](docs/imagens/incendio-passado.jpg) |
 
-Capturas da tela em 26/11/2026, com os fogos reais daquela noite.
+Capturas da tela em 29/11/2026, com os fogos reais daquele dia.
 
 ## A ideia, em um minuto
 

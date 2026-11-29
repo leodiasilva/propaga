@@ -2,6 +2,7 @@
 
 ## 29/11/2026
 
+- Barra do topo: a frase ao lado do nome ficou mais curta e alinhada pelo centro com a contagem de fogos, que deixou de ser cortada. As três capturas do README foram refeitas com a tela atual.
 - **Avaliação prospectiva, com a regra registrada antes de medir** ([acompanhamento ao vivo](docs/pesquisa/acompanhamento-ao-vivo.md); commits `00474bd`, a regra, e `666afd9`, o resultado). Nas 21 rodadas de 23 a 27/11 feitas com os ajustes adotados, o cenário provável alcançou 21% das detecções novas em 3 h e o pior caso, 44% (70% em 12 h). Um anel de mesma área alcançou o mesmo tanto em todos os horizontes: **a habilidade de direção e forma não foi mostrada.** Publicado como saiu, no README e na aba Confiança.
 - **Discriminação e direção nos pares de teste** (`scripts/calibracao/discriminacao.mjs`): correlação de postos de 0,17 entre o avanço simulado e o observado, vinda do lavrado e nula na floresta e no pasto; 29% dos pares a até 45° do lado projetado, contra 25% ao acaso (35% no lavrado acima do piso).
 - **Sensibilidade da floresta, sem adoção** (`scripts/calibracao/sensibilidade_floresta.mjs`): com a velocidade da literatura, o exagero de 6 a 12 h cai de 6,65 para 1,96 vezes, mas o erro perigoso das primeiras horas vai de 13% para 38% e o pior caso cai de 88% para 60%. Os dados não fixam o multiplicador; o adotado fica.
