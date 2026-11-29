@@ -37,8 +37,9 @@ export const CAPIM = Object.freeze({
 // a equação de Ray. Atenção: o multiplicador calibrado da floresta parou no
 // teto do otimizador (e^2,5 = 12,18), em pares dominados pela incerteza de
 // posição do satélite. A velocidade resultante (cerca de 3,7 m/min com a
-// serrapilheira a 15%) descreve o que o satélite vê em borda, capoeira e
-// corte pequeno; não é fogo de sub-bosque em mata fechada.
+// serrapilheira a 15%) pode refletir os incêndios observados e os limites
+// dos dados (posição dos focos, classificação, borda e mata alterada). Não é
+// uma taxa física validada de propagação em floresta fechada.
 export const FLORESTA = Object.freeze({
   LIMIAR_UMIDADE: 23, // % de umidade da serrapilheira
   TAXA_MINIMA: 0.2, // m/min, no limiar

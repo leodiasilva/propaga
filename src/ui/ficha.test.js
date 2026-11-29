@@ -268,7 +268,7 @@ describe('provável e pior caso contando a mesma história', () => {
       'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário provável mantém o fogo em derrubada recente, onde a cabeça chega a 147 m/min.',
       'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela:'.replace(':', ''),
       'No pior caso, +8.527 ha em 12 h, 92% em mata.',
-      'Em ano de El Niño forte, olhe o pior caso e planeje pela hora mais cedo',
+      'Em ano de El Niño forte, olhe também o pior caso',
     ].map((trecho) => t.indexOf(trecho))
     expect(ordem.every((i) => i >= 0)).toBe(true)
     expect([...ordem].sort((x, y) => x - y)).toEqual(ordem)

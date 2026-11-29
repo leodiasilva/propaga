@@ -56,7 +56,7 @@ export function textoDaValidacao(calibracao) {
       `desde ${mesAno(v.desde)}, que não entraram no ajuste (intervalos de até ${v.maxHoras} h${mata}). ` +
       `Em ${pct(recorte.dentroDoDobro)} dos avanços que o satélite consegue medir, o avanço simulado ficou entre a metade e o dobro do real ` +
       `(${inteiros(recorte.casos)} casos acima da incerteza de posição de ${metros(recorte.metros)}). ` +
-      `Contando todos os ${inteiros(v.casos)} casos, ${pct(v.dentroDoDobro)}; sem calibrar, ${pct(v.dentroDoDobroSemAjuste)}.`
+      `Contando todos os ${inteiros(v.casos)} em que o fogo cresceu, ${pct(v.dentroDoDobro)}; sem calibrar, ${pct(v.dentroDoDobroSemAjuste)}.`
     )
   }
   return (
@@ -79,13 +79,13 @@ export function textoDaApresentacao(calibracao) {
   const recorte = recorteAcimaDaIncerteza(v)
   const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? pct(v.dentroDoDobroSemAjuste) : null
   const ate = v.maxHoras ? ` até ${v.maxHoras} h` : ''
-  const conferido = ` Em ${inteiros(v.casos)} avanços de incêndios reais fora do ajuste do modelo.`
+  const conferido = ` Em ${inteiros(v.casos)} avanços de incêndios reais fora do ajuste.`
   if (recorte) {
     return {
       numero: pct(recorte.dentroDoDobro),
       texto:
         `dentro do dobro${ate}, onde o satélite consegue medir. ` +
-        `Contando todos os casos, ${pct(v.dentroDoDobro)}` +
+        `Em todos os que cresceram, ${pct(v.dentroDoDobro)}` +
         (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.') +
         conferido,
     }
@@ -112,8 +112,8 @@ export function numerosDeConfianca(calibracao) {
   if (recorte) {
     numeros.push({
       numero: pct(recorte.dentroDoDobro),
-      curto: `dentro do dobro${ate} (${pct(v.dentroDoDobro)} em todos os casos)`,
-      texto: `dentro do dobro${ate}, onde o satélite consegue medir (${[`${pct(v.dentroDoDobro)} contando todos os casos`, semCalibrar].filter(Boolean).join('; ')})`,
+      curto: `dentro do dobro${ate} (${pct(v.dentroDoDobro)} em todos os que cresceram)`,
+      texto: `dentro do dobro${ate}, onde o satélite consegue medir (${[`${pct(v.dentroDoDobro)} contando todos os avanços em que o fogo cresceu`, semCalibrar].filter(Boolean).join('; ')})`,
     })
   } else {
     numeros.push({ numero: pct(v.dentroDoDobro), curto: `dentro do dobro${ate}`, texto: `dentro do dobro${ate}${semCalibrar ? ` (${semCalibrar})` : ''}` })
@@ -159,7 +159,7 @@ export function textoDosHorizontes(calibracao) {
       : ''
   const recorte = recorteAcimaDaIncerteza(v)
   const curtos = recorte
-    ? `Até ${v.maxHoras} h: ${pct(recorte.dentroDoDobro)} acima da incerteza de posição do satélite (${pct(v.dentroDoDobro)} contando todos os ${inteiros(v.casos)} casos). `
+    ? `Até ${v.maxHoras} h: ${pct(recorte.dentroDoDobro)} acima da incerteza de posição do satélite (${pct(v.dentroDoDobro)} contando todos os ${inteiros(v.casos)} em que o fogo cresceu). `
     : `Até ${v.maxHoras} h: ${pct(v.dentroDoDobro)} dos avanços simulados ficaram entre a metade e o dobro do real (${inteiros(v.casos)} casos). `
   return `${curtos}De ${l.horas} h: ${pct(l.dentroDoDobro)} (${inteiros(l.casos)} casos).${exagero}`
 }
@@ -202,7 +202,7 @@ export function blocosDaValidacaoRecente(calibracao) {
       titulo: 'O erro que faz o aviso chegar tarde.',
       texto:
         `Em ${pct(v.erroPerigoso)} dos casos o avanço provável ficou abaixo da metade do avanço real: é o erro que faz o aviso e a proteção chegarem tarde.${acimaDaIncerteza} ` +
-        'Por isso, planeje pela hora mais cedo (o pior caso), e não só pela hora provável.',
+        'Por isso a tela põe na frente a hora mais cedo entre os cenários. O fogo pode chegar antes dela: ela não é limite de segurança.',
     })
   }
 

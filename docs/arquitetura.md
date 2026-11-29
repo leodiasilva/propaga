@@ -71,7 +71,7 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 | `scripts/preparar_territorio.py` | Gera as camadas de território (Painel do Fogo e SIGGARR) |
 | `scripts/preparar_infraestrutura.py` | Gera as camadas de população (Grade Estatística do Censo 2022), escolas (CNEFE 2022), saúde (CNES) e linhas de transmissão (EPE) ([pesquisa](pesquisa/infraestrutura-no-caminho.md)) |
 | `scripts/preparar_relevo.py` | Gera a grade de altitude a partir do TOPODATA (INPE) |
-| `scripts/calibracao/` | Monta os casos reais, mede o acerto e calibra os ajustes do motor (ADR 0004) |
+| `scripts/calibracao/` | Monta os casos reais, mede o erro do avanço e calibra os ajustes do motor (ADR 0004) |
 
 - **Vizinhança de 96 direções** (raio de 6 células). O caminho mínimo só anda nas direções dos vizinhos, então a mancha é um polígono inscrito na elipse real. Com 16 direções e vento de 15 km/h a área saía 41% menor que a teórica; com 96, o erro fica entre 1% e 8%.
 - **O tempo de cada passo soma o combustível de todas as células atravessadas.** Uma faixa estreita de mata atrasa o fogo e uma barreira de uma célula o segura, inclusive em diagonal.
@@ -98,7 +98,7 @@ Nenhuma continua aberta. Ficam aqui com o que foi decidido e onde está o motivo
 
 | Decisão | O que ficou | Onde está |
 |---|---|---|
-| Métrica de acerto da validação | O avanço do fogo: a fração dos casos em que o avanço simulado fica entre a metade e o dobro do observado, e o erro logarítmico médio do avanço, que é o que a calibração minimiza. A sobreposição de áreas (Sørensen), prevista na ADR, foi medida e descartada: fica perto de zero porque os focos novos de uma passagem aparecem em pontos isolados da borda | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
+| Medida da validação (chamada de "acerto" até 29/11; ver [ADR 0008](produto/decisoes/0008-revisao-da-validacao-e-limites-de-uso.md)) | O avanço do fogo: a fração dos casos em que o avanço simulado fica entre a metade e o dobro do observado, e o erro logarítmico médio do avanço, que é o que a calibração minimiza. A sobreposição de áreas (Sørensen), prevista na ADR, foi medida e descartada: fica perto de zero porque os focos novos de uma passagem aparecem em pontos isolados da borda | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
 | Qual evento passado real usar | Nenhum evento escolhido à mão. A validação usa todos os pares de observações seguidas dos eventos do Painel do Fogo em Roraima, de junho de 2023 a novembro de 2026, com os casos a partir de julho de 2025 reservados para o teste | [ADR 0004](produto/decisoes/0004-calibracao-com-eventos-reais.md) e [calibração](pesquisa/calibracao.md) |
 | Como apresentar a validação (29/11) | A projeção é a de 3 horas; 6 e 12 horas são alcance possível. A tela e o README dizem "dentro do dobro" em vez de "acerto", com o número de incêndios, o intervalo e os limites: uma constante de 377 m supera o motor nessa medida, e direção e forma não foram validadas. Motor e números não mudam | [calibracao.md](pesquisa/calibracao.md), seção "O que a medida prova" |
 | Avaliação em incêndios futuros (29/11) | Regra escrita e registrada em commit antes de medir: cobertura das detecções novas, área projetada e comparação com um anel de mesma área, com intervalo por evento. O resultado entra no README e na tela como sair | [acompanhamento-ao-vivo.md](pesquisa/acompanhamento-ao-vivo.md) |

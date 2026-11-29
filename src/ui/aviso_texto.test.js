@@ -22,7 +22,7 @@ describe('texto do aviso para copiar', () => {
 
   it('abre dizendo o que é e de qual fogo, com a hora da projeção em Boa Vista', () => {
     const linhas = texto.split('\n')
-    expect(linhas[0]).toBe('PROPAGA · projeção de fogo (apoio à decisão, não previsão exata)')
+    expect(linhas[0]).toBe('PROPAGA · simulação de fogo (experimental: apoio à decisão, não previsão exata)')
     expect(linhas[1]).toBe('A 15 km de Tezão (Bonfim)')
     expect(linhas[2]).toBe('Evento 7215602, ativo · 14,6 km² em 8 dias · última detecção há 12 h')
     expect(texto).toContain('Projeção feita em 26/11/2026, às 21h30 (hora de Boa Vista).')
@@ -41,9 +41,9 @@ describe('texto do aviso para copiar', () => {
   })
 
   it('diz as pessoas na área, o tempo de agora e fecha com o aviso de segurança', () => {
-    expect(texto).toContain('Pessoas na área em 12 h: 120 no cenário provável; até 900 no pior caso.')
+    expect(texto).toContain('Moradores recenseados na área em 12 h (Censo 2022): 120 no cenário provável; até 900 no pior caso.')
     expect(texto).toContain('Vento de 11 km/h do leste, 33 °C, umidade do ar de 51%.')
-    expect(texto.trim().split('\n').at(-1)).toBe('Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar do pior caso.')
+    expect(texto.trim().split('\n').at(-1)).toBe('Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar do pior caso. A direção da mancha não foi validada: leia como alcance possível.')
   })
 
   it('sem nada no caminho, diz isso; com muitos itens, mostra os cinco primeiros e conta o resto', () => {
@@ -65,6 +65,6 @@ describe('texto do aviso para copiar', () => {
   it('sem previsão do tempo nem população, as linhas correspondentes não aparecem', () => {
     const curto = textoDoAviso({ ...base, clima: null, pessoas: null })
     expect(curto).not.toContain('Vento de')
-    expect(curto).not.toContain('Pessoas na área')
+    expect(curto).not.toContain('Moradores recenseados')
   })
 })

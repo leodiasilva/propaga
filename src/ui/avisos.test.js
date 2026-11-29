@@ -16,8 +16,9 @@ describe('textoElNino', () => {
     expect(texto).toMatch(/não apagar à noite/)
   })
 
-  it('fecha com a orientação: planeje pela hora mais cedo', () => {
-    expect(texto).toContain('planeje pela hora mais cedo')
+  it('fecha lembrando do pior caso, sem mandar planejar por ele', () => {
+    expect(texto).toContain('Olhe também o pior caso')
+    expect(texto).not.toMatch(/planeje/i)
   })
 
   it('em uma linha, mantém a fonte, a data e a orientação', () => {
@@ -114,7 +115,7 @@ describe('o fato medido da chuva', () => {
   it('a incerteza e a orientação reaproveitam o aviso de El Niño, sem inventar outro', () => {
     expect(textoSeAMataEstiverSeca(3)).toContain('mais seca do que a chuva recente indica')
     expect(textoSeAMataEstiverSeca(null)).toContain('Se a mata estiver seca')
-    expect(orientacaoElNino()).toContain('planeje pela hora mais cedo')
-    expect(textoElNino()).toContain('planeje pela hora mais cedo')
+    expect(orientacaoElNino()).toContain('olhe também o pior caso')
+    expect(textoElNino()).toContain('Olhe também o pior caso')
   })
 })

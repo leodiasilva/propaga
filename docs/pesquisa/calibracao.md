@@ -67,7 +67,7 @@ Por isso adotamos a **variante B**:
 | Lavrado | ×0,28 | o modelo australiano de capim anda cerca de 3,5 vezes o fogo observado no lavrado, que é ralo, entremeado de solo exposto e, muitas vezes, combatido |
 | Pasto e lavoura | ×0,29 | o mesmo padrão |
 | Campo úmido | ×0,35 | o mesmo padrão |
-| Floresta (com a mata seca) | ×12, no limite | de 2,4 a 6 m/min: o que o satélite vê "na floresta" é sobretudo borda, capoeira e corte pequeno que o DETER e o PRODES não mapeiam; não é fogo de sub-bosque em mata fechada |
+| Floresta (com a mata seca) | ×12, no limite | de 2,4 a 6 m/min: a hipótese é que o que o satélite vê "na floresta" seja sobretudo borda, capoeira e corte pequeno que o DETER e o PRODES não mapeiam; não é fogo de sub-bosque em mata fechada |
 | Derrubada recente | ×3,8 | só 8 casos com crescimento no teste; número frágil |
 
 Na tela, o padrão é a mata automática pelos dias sem chuva (desde 22/11): ela barra o fogo até cerca de 4 dias sem chuva e depois queima com este multiplicador. O usuário também pode escolher "úmida" (sempre barra) ou "seca" (sempre queima).
@@ -517,7 +517,7 @@ Revisão feita depois de uma auditoria externa do repositório. Três perguntas,
 
 Duas medidas que uma previsão constante não consegue ganhar, nos mesmos pares curtos de teste (`scripts/calibracao/discriminacao.mjs`; intervalos de 95% por reamostragem dos eventos).
 
-**1. O motor ordena certo os fogos que andam mais e os que andam menos?** Correlação de postos de Spearman entre o avanço simulado e o observado (0 = nenhuma relação; 1 = ordem perfeita; uma constante dá 0):
+**1. O motor ordena certo os fogos que andam mais e os que andam menos?** Correlação de postos de Spearman entre o avanço simulado e o observado (0 = nenhuma relação; 1 = ordem perfeita; uma previsão constante não ordena nada, e para ela a correlação nem se define):
 
 | Pares | Casos | Correlação | Intervalo de 95% |
 |---|---|---|---|

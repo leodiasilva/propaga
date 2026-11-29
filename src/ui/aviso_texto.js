@@ -9,7 +9,8 @@ import { FUSO, maisCedo, textoDaChegada } from './ficha.js'
 
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 const MAXIMO_NO_CAMINHO = 5
-export const AVISO_DE_SEGURANCA = 'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar do pior caso.'
+export const AVISO_DE_SEGURANCA =
+  'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar do pior caso. A direção da mancha não foi validada: leia como alcance possível.'
 
 /** "26/11/2026, às 21h30", no fuso de Boa Vista. */
 function diaEHora(ms) {
@@ -31,7 +32,7 @@ function diaEHora(ms) {
  * @param {{ventoKmh: number, ventoDe: number, temperatura?: number, umidadeRelativa?: number}|null} [p.clima] o tempo de agora
  */
 export function textoDoAviso({ titulo, detalhe = '', inicio, areas, piorCasoHa, itens, pessoas = null, clima = null }) {
-  const linhas = ['PROPAGA · projeção de fogo (apoio à decisão, não previsão exata)', titulo]
+  const linhas = ['PROPAGA · simulação de fogo (experimental: apoio à decisão, não previsão exata)', titulo]
   if (detalhe) linhas.push(detalhe)
   linhas.push(`Projeção feita em ${diaEHora(inicio)} (hora de Boa Vista).`, '')
 
@@ -47,7 +48,7 @@ export function textoDoAviso({ titulo, detalhe = '', inicio, areas, piorCasoHa, 
   linhas.push(avanco.join(' '), '')
 
   if (itens.length === 0) {
-    linhas.push('Nada mapeado no caminho em 12 h.')
+    linhas.push('Nada mapeado no caminho em 12 h. Isso não quer dizer que a área esteja segura.')
   } else {
     linhas.push('No caminho, pela hora mais cedo:')
     const ordenados = [...itens].sort((a, b) => maisCedo(a) - maisCedo(b))
@@ -63,7 +64,7 @@ export function textoDoAviso({ titulo, detalhe = '', inicio, areas, piorCasoHa, 
     const provavel = arredondarPessoas(pessoas.provavel.at(-1))
     const pior = arredondarPessoas(pessoas.piorCaso)
     if (provavel >= 1 || pior >= 1) {
-      linhas.push(`Pessoas na área em 12 h: ${inteiro.format(provavel)} no cenário provável${pior > provavel ? `; até ${inteiro.format(pior)} no pior caso` : ''}.`)
+      linhas.push(`Moradores recenseados na área em 12 h (Censo 2022): ${inteiro.format(provavel)} no cenário provável${pior > provavel ? `; até ${inteiro.format(pior)} no pior caso` : ''}.`)
     }
   }
   if (clima && Number.isFinite(clima.ventoKmh)) {

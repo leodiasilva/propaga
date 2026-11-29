@@ -9,12 +9,12 @@ const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
  */
 const EL_NINO =
   'neste período há El Niño forte a muito forte (boletim da NOAA de 12/11/2026): em anos assim a floresta fechada também queima ' +
-  'e o fogo pode não apagar à noite. Olhe o pior caso e planeje pela hora mais cedo.'
+  'e o fogo pode não apagar à noite. Olhe também o pior caso: o fogo pode chegar antes da hora provável, e até antes da hora mais cedo mostrada.'
 
 export const textoElNino = () => `N${EL_NINO.slice(1)}`
 
 /** O mesmo aviso em uma linha, com a fonte e a data; o texto inteiro fica no detalhe da aba Confiança. */
-export const textoElNinoCurto = () => 'El Niño forte (NOAA, 12/11/2026): a floresta fechada também queima. Planeje pelo pior caso.'
+export const textoElNinoCurto = () => 'El Niño forte (NOAA, 12/11/2026): a floresta fechada também queima. Olhe também o pior caso.'
 
 /** O mesmo aviso, logo depois de uma frase que diz que a mata segura o fogo: abre com "Mas". */
 export const textoElNinoComContraponto = () => `Mas ${EL_NINO}`
@@ -96,5 +96,5 @@ export const textoSeAMataEstiverSeca = (dias) =>
     ? 'Se a mata estiver seca, o fogo entra nela.'
     : 'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela.'
 
-/** A orientação, a mesma do aviso de El Niño que a tela já mostra mais abaixo. */
-export const orientacaoElNino = () => 'Em ano de El Niño forte, olhe o pior caso e planeje pela hora mais cedo (aviso abaixo).'
+/** O lembrete, o mesmo do aviso de El Niño que a tela já mostra mais abaixo. Descreve; não manda planejar. */
+export const orientacaoElNino = () => 'Em ano de El Niño forte, olhe também o pior caso: o fogo pode chegar antes da hora provável (aviso abaixo).'

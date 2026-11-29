@@ -46,7 +46,7 @@ Em 9 dias, o MVP entrega um fluxo completo e funcionando: escolher um ponto de i
 | 3 | Vento e umidade por hora, com previsão de curto prazo | Sim | Feito |
 | 4 | Efeito do relevo (declividade) na velocidade | Sim | Feito |
 | 5 | Projeção animada em 3, 6 e 12 horas, com área estimada em hectares | Sim | Feito, com cenário provável e pior caso |
-| 6 | Validação: comparação com um evento passado real, com a métrica de acerto exibida | Sim | Feito e ampliado: 13.826 casos reais, acerto na tela e o modo Incêndios passados |
+| 6 | Validação: comparação com um evento passado real, com a medida da validação exibida (chamada de "acerto" até 29/11) | Sim | Feito e ampliado: 13.826 casos reais, acerto na tela e o modo Incêndios passados |
 | 7 | Comunidades, estradas e terras indígenas dentro da área projetada | Sim, se sobrar tempo | Feito, com escolas, unidades de saúde, linhas de transmissão, população e janela de chegada |
 | 8 | Briefing em português gerado por IA a partir do resultado | Extra | Não feito |
 | 9 | Alertas por Telegram ou WhatsApp | Fora do MVP | Fora |

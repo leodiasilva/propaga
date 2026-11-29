@@ -37,7 +37,7 @@ describe('textoDaValidacao', () => {
       const t = textoDaValidacao(comRecorte)
       expect(t).toContain('Em 73% dos avanços que o satélite consegue medir')
       expect(t).toContain('(450 casos acima da incerteza de posição de 350 m)')
-      expect(t).toContain('Contando todos os 900 casos, 61%; sem calibrar, 29%')
+      expect(t).toContain('Contando todos os 900 em que o fogo cresceu, 61%; sem calibrar, 29%')
       expect(t.indexOf('73%')).toBeLessThan(t.indexOf('61%'))
       expect(t).toContain('mata em condição de queimar')
     })
@@ -46,8 +46,8 @@ describe('textoDaValidacao', () => {
       const a = textoDaApresentacao(comRecorte)
       expect(a.numero).toBe('73%')
       expect(a.texto).toContain('dentro do dobro até 3 h, onde o satélite consegue medir')
-      expect(a.texto).toContain('Contando todos os casos, 61%; sem calibrar, 29%')
-      expect(a.texto).toContain('Em 900 avanços de incêndios reais fora do ajuste do modelo')
+      expect(a.texto).toContain('Em todos os que cresceram, 61%; sem calibrar, 29%')
+      expect(a.texto).toContain('Em 900 avanços de incêndios reais fora do ajuste.')
       // é a primeira coisa que o jurado lê: curto
       expect(a.texto.split(/\s+/).length).toBeLessThanOrEqual(30)
     })
@@ -57,12 +57,12 @@ describe('textoDaValidacao', () => {
         validacao: { ...comRecorte.validacao, piorCasoCobre: 0.87, longos: { horas: '6 a 12', casos: 1870, dentroDoDobro: 0.075, razaoMediana: 6.651 } },
       })
       expect(n.map((x) => x.numero)).toEqual(['73%', '87%', '6,7×'])
-      expect(n[0].texto).toContain('61% contando todos os casos; 29% sem calibrar')
+      expect(n[0].texto).toContain('61% contando todos os avanços em que o fogo cresceu; 29% sem calibrar')
       expect(n[1].texto).toContain('Nos outros 13%, o fogo foi além')
       expect(n[2].texto).toContain('de 6 a 12 h')
       expect(n[2].texto).toContain('alcance possível')
       // a legenda que fica à vista é curta e mantém o total ao lado do recorte
-      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os casos)', 'dos casos dentro do pior caso', 'de exagero de 6 a 12 h'])
+      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os que cresceram)', 'dos casos dentro do pior caso', 'de exagero de 6 a 12 h'])
     })
 
     it('os números que faltam no arquivo não aparecem, e sem recorte vale o total', () => {
@@ -82,7 +82,7 @@ describe('textoDaValidacao', () => {
       const t = textoDosHorizontes({
         validacao: { ...comRecorte.validacao, longos: { horas: '6 a 12', casos: 1870, dentroDoDobro: 0.075, razaoMediana: 6.65 } },
       })
-      expect(t).toContain('Até 3 h: 73% acima da incerteza de posição do satélite (61% contando todos os 900 casos)')
+      expect(t).toContain('Até 3 h: 73% acima da incerteza de posição do satélite (61% contando todos os 900 em que o fogo cresceu)')
       expect(t).toContain('De 6 a 12 h: 8% (1.870 casos)')
     })
 
@@ -169,7 +169,7 @@ describe('validação recente: incerteza de medida, erro perigoso e temporada', 
     expect(t).not.toContain('entre a metade e o dobro')
   })
 
-  it('liga o erro que faz o aviso chegar tarde à orientação de planejar pela hora mais cedo', () => {
+  it('liga o erro que faz o aviso chegar tarde à hora mais cedo, sem mandar planejar por ela', () => {
     const t = texto('O erro que faz o aviso chegar tarde')
     expect(t).toContain('10%')
     expect(t).toContain('20%')
