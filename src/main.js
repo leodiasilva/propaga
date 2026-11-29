@@ -40,7 +40,7 @@ import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
 import { margensDoMapa } from './ui/enquadro.js'
 import { pluralizar } from './ui/erros.js'
-import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDoLugar, textoDoTempo } from './ui/lista_fogos.js'
+import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -425,9 +425,8 @@ function prepararOrigem() {
     const lugar = textoDoLugar(lugarMaisProximo(centroDasGeometrias([origem.geometria]), territorio.localidades))
     // com cópia guardada, a idade da detecção conta desde o instante em que a cópia foi tirada
     const idadeDaCopiaH = painel.doCache ? Math.max(0, (Date.now() - Date.parse(painel.quando)) / 3600_000) : 0
-    const horasAteAgora = horas === null ? null : horas + idadeDaCopiaH
-    const visto = textoDoTempo(Date.now() - (horasAteAgora ?? NaN) * 3600_000, Date.now())
-    const ignicao = horas === null ? 'sem frente registrada' : recentes && horasAteAgora <= 24 ? `última detecção ${visto}` : `sem detecção ${visto}`
+    // a última detecção é a do evento, como na lista; a frente só diz de onde a projeção parte
+    const frente = textoDaFrente({ horasDaFrente: horas, recentes, ultimaDeteccao: Date.parse(p.dt_maxima), agora: Date.now(), idadeDaCopiaH })
     const duracao = p.persistencia_dias >= 2 ? `em ${inteiro.format(p.persistencia_dias)} dias` : p.persistencia_dias >= 1 ? 'em 1 dia' : 'em menos de 1 dia'
     return {
       geometrias,
@@ -435,7 +434,7 @@ function prepararOrigem() {
       jaQueimado: frentes.length ? [origem.geometria] : [],
       ponto,
       texto: `<h2 class="origem-titulo">${lugar ? escapar(lugar) : `Evento de fogo ${escapar(p.id_evento)}`}</h2>
-        <p class="nota">${lugar ? `Evento ${escapar(p.id_evento)}, ${situacao} · ` : `${situacao[0].toUpperCase()}${situacao.slice(1)} · `}${decimal.format(p.area_total_evento)} km² ${duracao} · ${ignicao}</p>`,
+        <p class="nota">${lugar ? `Evento ${escapar(p.id_evento)}, ${situacao} · ` : `${situacao[0].toUpperCase()}${situacao.slice(1)} · `}${decimal.format(p.area_total_evento)} km² ${duracao} · ${frente.nota}</p>${frente.alerta ? `<p class="alerta">${frente.alerta}</p>` : ''}`,
     }
   }
   if (origem.tipo === 'alerta') {

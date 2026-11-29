@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distanciaKm, fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDoLugar, textoDoTempo } from './lista_fogos.js'
+import { distanciaKm, fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar, textoDoTempo } from './lista_fogos.js'
 
 const AGORA = Date.parse('2026-11-26T20:00:00Z')
 const localidade = (nome, municipio, lon, lat) => ({ geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { nome, municipio } })
@@ -92,5 +92,37 @@ describe('lista de fogos', () => {
 
   it('sem fogo nenhum, diz o que fazer', () => {
     expect(htmlListaDeFogos([], { agora: AGORA })).toContain('Nenhum evento de fogo')
+  })
+})
+
+describe('de onde a projeção parte e quando o fogo foi visto', () => {
+  const H = 3600_000
+  it('com frente das últimas 24 h, diz só a última detecção do evento', () => {
+    const t = textoDaFrente({ horasDaFrente: 5, recentes: true, ultimaDeteccao: AGORA - 5 * H, agora: AGORA })
+    expect(t).toEqual({ nota: 'última detecção há 5 h', alerta: '' })
+  })
+
+  it('sem frente recente, a última detecção é a do evento, não a idade da frente antiga', () => {
+    // o caso do evento 7232520 em 29/11/2026: visto há 25 h, e a frente que sobrou na camada tinha 157 h
+    const t = textoDaFrente({ horasDaFrente: 157, recentes: false, ultimaDeteccao: AGORA - 25 * H, agora: AGORA })
+    expect(t.nota).toBe('última detecção há 25 h · sem frente nas últimas 24 h')
+    expect(t.nota).not.toContain('7 dias')
+    expect(t.alerta).toBe('Sem frente de fogo nas últimas 24 horas: este fogo pode já estar apagado. A projeção parte da última frente registrada, de há 7 dias.')
+  })
+
+  it('a cópia guardada envelhece a frente: a de 20 h deixa de ser recente depois de 6 h', () => {
+    const t = textoDaFrente({ horasDaFrente: 20, recentes: true, ultimaDeteccao: AGORA - 26 * H, agora: AGORA, idadeDaCopiaH: 6 })
+    expect(t.nota).toBe('última detecção há 26 h · sem frente nas últimas 24 h')
+    expect(t.alerta).toContain('de há 26 h')
+  })
+
+  it('sem frente nenhuma, avisa que a projeção parte do perímetro inteiro', () => {
+    const t = textoDaFrente({ horasDaFrente: null, recentes: false, ultimaDeteccao: AGORA - 30 * H, agora: AGORA })
+    expect(t.nota).toBe('última detecção há 30 h · sem frente registrada')
+    expect(t.alerta).toContain('perímetro inteiro do evento')
+  })
+
+  it('sem data no evento, usa a idade da frente', () => {
+    expect(textoDaFrente({ horasDaFrente: 3, recentes: true, ultimaDeteccao: NaN, agora: AGORA }).nota).toBe('última detecção há 3 h')
   })
 })

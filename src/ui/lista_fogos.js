@@ -49,6 +49,35 @@ export function textoDoTempo(instante, agora) {
 }
 
 /**
+ * De onde a projeção de um evento parte e quando ele foi visto pela última vez.
+ * A última detecção é a do evento (`ultimaDeteccao`, em ms), a mesma da lista:
+ * a camada de frentes do Censipam perde as frentes com mais de 24 h, e a que
+ * sobra pode ter dias. Sem frente das últimas 24 h, o fogo pode já ter apagado
+ * e a projeção parte de uma frente antiga: a ficha avisa.
+ * @param {object} p
+ * @param {number|null} p.horasDaFrente idade da frente mais nova do evento, em horas; null sem frente
+ * @param {boolean} p.recentes há frente das últimas 24 h
+ * @param {number} p.ultimaDeteccao instante da última detecção do evento, em ms
+ * @param {number} p.agora
+ * @param {number} [p.idadeDaCopiaH] horas desde que a cópia guardada do painel foi tirada
+ * @returns {{nota: string, alerta: string}}
+ */
+export function textoDaFrente({ horasDaFrente, recentes, ultimaDeteccao, agora, idadeDaCopiaH = 0 }) {
+  const frenteH = horasDaFrente === null || horasDaFrente === undefined ? null : horasDaFrente + idadeDaCopiaH
+  const daFrente = frenteH === null ? '' : textoDoTempo(agora - frenteH * 3600_000, agora)
+  const visto = textoDoTempo(ultimaDeteccao, agora) || daFrente
+  const ultima = visto ? `última detecção ${visto}` : 'sem detecção datada'
+  if (frenteH === null) {
+    return { nota: `${ultima} · sem frente registrada`, alerta: 'Sem frente de fogo registrada: a projeção parte do perímetro inteiro do evento.' }
+  }
+  if (recentes && frenteH <= 24) return { nota: ultima, alerta: '' }
+  return {
+    nota: `${ultima} · sem frente nas últimas 24 h`,
+    alerta: `Sem frente de fogo nas últimas 24 horas: este fogo pode já estar apagado. A projeção parte da última frente registrada, de ${daFrente}.`,
+  }
+}
+
+/**
  * Os fogos na ordem da lista: os ativos primeiro e, entre eles, os maiores.
  * @param {{id: number|string, ativo: boolean, areaKm2: number, dias: number, ultima: number,
  *   centro: {lon: number, lat: number}|null}[]} fogos

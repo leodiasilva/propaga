@@ -34,6 +34,7 @@ Tudo em `docs/pesquisa/calibracao.md` e `docs/pesquisa/acompanhamento-ao-vivo.md
 - **Os nomes "cenário provável" e "pior caso".** O teste prospectivo mostra que eles afirmam mais do que os dados sustentam: o provável alcançou de 21% a 39% das detecções novas, e o pior caso deixou mais da metade de fora em 3 h. A troca toca a tela inteira, os testes, as capturas e o vídeo. Decisão do autor, pendente em 29/11.
 - **A área projetada não foi validada.** O teste prospectivo compara só a forma.
 - **Dado de chuva ausente** continua contado como dia seco, com a escolha documentada e testada; falta sinalizar a ausência na tela.
+- **Fogo sem frente das últimas 24 horas.** A projeção parte da última frente que o painel ainda guarda, que pode ter dias. A ficha passou a avisar (29/11); de onde partir nesses casos não foi decidido nem testado.
 - **Licenças:** as pendências de `docs/dados/fontes.md` (SIGGARR sem licença escrita; Open-Meteo gratuito só para uso não comercial) seguem abertas.
 
 ## Critérios para chamar o produto de apoio operacional

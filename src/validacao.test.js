@@ -45,11 +45,13 @@ describe('textoDaValidacao', () => {
     it('a apresentação põe o recorte no número grande e o total ao lado', () => {
       const a = textoDaApresentacao(comRecorte)
       expect(a.numero).toBe('73%')
-      expect(a.texto).toContain('dentro do dobro até 3 h, onde o satélite consegue medir')
-      expect(a.texto).toContain('Em todos os que cresceram, 61%; sem calibrar, 29%')
-      expect(a.texto).toContain('Em 900 avanços de incêndios reais fora do ajuste.')
-      // é a primeira coisa que o jurado lê: curto
-      expect(a.texto.split(/\s+/).length).toBeLessThanOrEqual(30)
+      expect(a.texto).toContain('das simulações de até 3 horas ficaram entre a metade e o dobro do avanço que o satélite mediu depois')
+      expect(a.texto).toContain('avanços grandes o bastante para medir bem.')
+      expect(a.texto).toContain('Contando também os avanços menores, 61% de 900. São incêndios reais de Roraima.')
+      expect(a.texto).toContain('Os limites estão na aba Confiança.')
+      // a primeira coisa que o jurado lê: frase inteira, sem jargão e ainda curta
+      expect(a.texto).not.toMatch(/dentro do dobro|fora do ajuste|que cresceram/)
+      expect(a.texto.split(/\s+/).length).toBeLessThanOrEqual(50)
     })
 
     it('a aba Confiança abre com três números: acerto, cobertura do pior caso e exagero do horizonte longo', () => {

@@ -78,21 +78,22 @@ export function textoDaApresentacao(calibracao) {
   if (!v?.casos) return null
   const recorte = recorteAcimaDaIncerteza(v)
   const semCalibrar = ok(v.dentroDoDobroSemAjuste) ? pct(v.dentroDoDobroSemAjuste) : null
-  const ate = v.maxHoras ? ` até ${v.maxHoras} h` : ''
-  const conferido = ` Em ${inteiros(v.casos)} avanços de incêndios reais fora do ajuste.`
+  const ate = v.maxHoras ? ` de até ${v.maxHoras} horas` : ''
+  // frase inteira, em palavras comuns: o que o número é, o total ao lado e onde estão os limites
+  const medida = `das simulações${ate} ficaram entre a metade e o dobro do avanço que o satélite mediu depois`
+  const limites = ' Os limites estão na aba Confiança.'
   if (recorte) {
     return {
       numero: pct(recorte.dentroDoDobro),
       texto:
-        `dentro do dobro${ate}, onde o satélite consegue medir. ` +
-        `Em todos os que cresceram, ${pct(v.dentroDoDobro)}` +
-        (semCalibrar ? `; sem calibrar, ${semCalibrar}.` : '.') +
-        conferido,
+        `${medida}, nos ${inteiros(recorte.casos)} avanços grandes o bastante para medir bem. ` +
+        `Contando também os avanços menores, ${pct(v.dentroDoDobro)} de ${inteiros(v.casos)}. São incêndios reais de Roraima.` +
+        limites,
     }
   }
   return {
     numero: pct(v.dentroDoDobro),
-    texto: `dentro do dobro${ate}.${semCalibrar ? ` Sem a calibração, eram ${semCalibrar}.` : ''}${conferido}`,
+    texto: `${medida}, em ${inteiros(v.casos)} avanços de incêndios reais de Roraima.${semCalibrar ? ` Sem a calibração, eram ${semCalibrar}.` : ''}${limites}`,
   }
 }
 
