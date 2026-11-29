@@ -117,6 +117,8 @@ Passagem do lavrado para a mata, com taxa ou limiar medido em Roraima: **não en
 
 ## 5. Conferência dos coeficientes
 
+**Atualização de 29/11/2026:** as equações de vento, umidade e cura de Cheney et al. (1998) foram conferidas no guia aberto de Cruz, Gould, Alexander, Sullivan, McCaw e Matthews (2015), *A guide to rate of fire spread models for Australian vegetation* (CSIRO e AFAC, <https://research.csiro.au/firemodelsguide>), p. 28 a 30, equações 3.5 a 3.9. Todas conferem com o código, inclusive os três coeficientes da função de cura (equação 3.9), que abaixo aparecem como "não confirmado". O guia atribui a equação da umidade do capim (3.8) ao gráfico de McArthur (1966), e não à tabela de 1960. O texto abaixo é o de 21/11.
+
 O artigo de Cheney, Gould e Catchpole (1998) é pago e não abriu. A conferência foi feita contra a biblioteca de modelos do CSIRO Spark (código oficial da mesma instituição) e contra os boletins CSIRO PyroPage. É fonte secundária confiável, mas não é o artigo.
 
 ### (a) Modelo de capim de Cheney et al. (1998)

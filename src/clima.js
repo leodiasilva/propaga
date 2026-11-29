@@ -7,10 +7,12 @@ export const HORAS_DE_PREVISAO = 13 // a hora atual e as 12 seguintes
 
 /**
  * Umidade do capim morto (%) a partir da temperatura (°C) e da umidade
- * relativa do ar (%). Tabela de McArthur (1960) posta em equação por Cheney,
- * Gould e Hutchings (1989); o CSIRO Spark a cita como "McArthur (1966)".
- * Conferida no boletim CSIRO PyroPage 19. O piso de 2% e o teto de 30% são
- * escolha nossa. Vale para capim totalmente curado; não foi medida no lavrado.
+ * relativa do ar (%). É a relação de McArthur usada no medidor de fogo em
+ * capim da CSIRO: equação 3.8 de Cruz e outros (2015), que a atribui ao
+ * gráfico de McArthur (1966); o boletim CSIRO PyroPage 19 a atribui à tabela
+ * de McArthur (1960) posta em equação por Cheney e outros (1989). O piso de
+ * 2% e o teto de 30% são escolha nossa. Vale para capim totalmente curado;
+ * não foi medida no lavrado.
  */
 export function umidadeDoCapim(temperatura, umidadeRelativa) {
   const umidade = 9.58 - 0.205 * temperatura + 0.138 * umidadeRelativa

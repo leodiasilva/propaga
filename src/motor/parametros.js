@@ -1,9 +1,10 @@
 // Parâmetros do motor de propagação. Tudo o que é calibrável fica aqui.
 //
-// Os coeficientes abaixo vêm da literatura. Foram conferidos em 21/11/2026
-// contra fontes secundárias abertas (código do CSIRO Spark, boletins CSIRO
-// PyroPage e pacote cffdrs), não contra os artigos originais, que são pagos:
-// docs/pesquisa/artigos-cientificos.md, seção 5. A velocidade de cada classe
+// Os coeficientes abaixo vêm da literatura. Foram conferidos contra fontes
+// abertas da própria CSIRO e do Serviço Florestal do Canadá, não contra os
+// artigos originais, que são pagos: o guia de Cruz e outros (2015), equações
+// 3.5 a 3.9 (em 29/11/2026), o código do CSIRO Spark, os boletins PyroPage e
+// o pacote cffdrs (docs/pesquisa/artigos-cientificos.md, seção 5). A velocidade de cada classe
 // é multiplicada pelo ajuste de src/motor/calibracao.json (ADR 0004).
 
 /** Classes de combustível de cada célula da grade. */

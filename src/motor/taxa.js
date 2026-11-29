@@ -37,8 +37,10 @@ function fatorUmidadeCapim(umidade, ventoKmh) {
 
 /**
  * Efeito da cura do capim: 100% é capim todo seco; abaixo de ~50% quase não
- * propaga. Função de Cheney et al. (1998); os três coeficientes não foram
- * achados em fonte aberta. A tela usa cura fixa de 95%, em que o fator é 0,92.
+ * propaga. Função de Cheney et al. (1998), conferida na equação 3.9 de Cruz
+ * e outros (2015). O mesmo guia dá uma função mais nova (equação 3.10), que
+ * deixa o fogo andar mais com o capim meio verde; não foi adotada. A tela usa
+ * cura fixa de 95%, em que o fator desta função é 0,92.
  */
 function fatorCura(cura) {
   return 1.12 / (1 + 59.2 * Math.exp(-0.124 * (cura - 50)))
