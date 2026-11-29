@@ -1,0 +1,19 @@
+# Dependências dos scripts em Python de scripts/ (preparação dos dados e
+# pesquisa). A demo não precisa de nada disto: os dados prontos estão em
+# public/dados/. Versões da máquina em que os dados foram gerados
+# (Python 3.13, novembro de 2026).
+#
+#   python -m venv .venv
+#   .venv/bin/pip install -r scripts/requirements.txt   (Windows: .venv\Scripts\pip)
+
+numpy==2.2.6
+rasterio==1.4.3
+shapely==2.1.2
+pillow==12.1.0
+scipy==1.16.3
+pyogrio==0.11.1
+netCDF4==1.7.3
+
+# Só para scripts/gpu/ (motor de pesquisa na GPU, fora da demo). A versão com
+# CUDA se instala pelo índice do PyTorch: https://pytorch.org/get-started/locally/
+# torch==2.13.0

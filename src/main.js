@@ -461,7 +461,7 @@ function prepararOrigem() {
     return {
       geometrias: [],
       ponto: origem.ponto,
-      texto: `<h2 class="origem-titulo">Foco de calor em ${p.municipio}</h2>
+      texto: `<h2 class="origem-titulo">Foco de calor em ${escapar(p.municipio)}</h2>
         <p class="nota">Satélite ${descreverSatelite(p.satelite)}, detectado em ${horaLocal(p.hora, DIA_E_HORA)}.</p>`,
     }
   }

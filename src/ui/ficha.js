@@ -231,10 +231,14 @@ export function htmlPopulacao(pessoas) {
 export function htmlCaminho({ itens, vegetacao, pessoas }, inicio, { razaoLonga = 0 } = {}) {
   const comJanela = itens.some((item) => item.soNoPiorCaso || (item.minutosLivre ?? item.minutos) !== item.minutos)
   const alemDaPrevisao = exagera(razaoLonga) && itens.some((item) => item.minutos > HORAS_DE_PREVISAO * 60)
-  const legenda =
-    '<p class="nota">Exposição possível, não dano: localidades, escolas e unidades de saúde entram quando o fogo chega a 500 m.</p>' +
-    (comJanela ? '<p class="nota">pior: no pior caso · provável: cenário provável</p>' : '') +
-    (alemDaPrevisao ? '<p class="nota">Chegadas depois de 3 h são alcance possível, não previsão: nesse horizonte a projeção tende a exagerar.</p>' : '')
+  // uma nota só: o que a lista é (exposição a 500 m), a legenda da janela e o limite depois de 3 h
+  const legenda = `<p class="nota">${[
+    'Exposição possível, não dano: conta o fogo a até 500 m de localidade, escola ou unidade de saúde.',
+    comJanela ? 'pior: no pior caso · provável: cenário provável.' : '',
+    alemDaPrevisao ? 'Chegadas depois de 3 h são alcance possível, não previsão.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')}</p>`
   const lista = itens.length
     ? `${legenda}<ol class="caminho">${itens
         .map((item) => {

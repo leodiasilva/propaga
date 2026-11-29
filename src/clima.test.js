@@ -156,6 +156,22 @@ describe('tempo-limite do Open-Meteo', () => {
     await expect(promessa).rejects.toMatchObject({ name: 'TimeoutError' })
   })
 
+  it('dia sem valor de chuva conta como dia seco (erra para o lado prudente)', async () => {
+    const responder = (serie) => vi.stubGlobal('fetch', vi.fn(async () => Response.json({ daily: { precipitation_sum: serie } })))
+    // o último valor é o dia de hoje, que não entra
+    responder([5, null, undefined, 'x', 0])
+    const chuvas = await buscarChuvaRecente(PONTO)
+    expect(chuvas).toEqual([5, 0, 0, 0])
+    expect(diasSemChuva(chuvas, 3)).toBe(3)
+    responder([null, null, null])
+    expect(diasSemChuva(await buscarChuvaRecente(PONTO), 3)).toBe(2)
+  })
+
+  it('resposta sem a série de chuva é falha, não seca', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({})))
+    await expect(buscarChuvaRecente(PONTO)).rejects.toThrow()
+  })
+
   it('com a rede funcionando, devolve o mesmo de antes', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ daily: { precipitation_sum: [0, null, 4.2, 9] } })))
     expect(await buscarChuvaRecente(PONTO)).toEqual([0, 0, 4.2])

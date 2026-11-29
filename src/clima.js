@@ -135,7 +135,7 @@ export async function buscarChuvaRecente({ lon, lat }) {
   if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`)
   const { daily } = await resposta.json()
   // o último valor é hoje, ainda incompleto
-  return daily.precipitation_sum.slice(0, -1).map((v) => v ?? 0)
+  return daily.precipitation_sum.slice(0, -1).map((v) => (Number.isFinite(v) ? v : 0))
 }
 
 /** Umidade da serrapilheira e dias sem chuva a partir da chuva diária. */
