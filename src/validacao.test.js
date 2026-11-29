@@ -64,7 +64,7 @@ describe('textoDaValidacao', () => {
       expect(n[2].texto).toContain('de 6 a 12 h')
       expect(n[2].texto).toContain('alcance possível')
       // a legenda que fica à vista é curta e mantém o total ao lado do recorte
-      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os que cresceram)', 'dos casos dentro dos cenários adversos', 'de exagero de 6 a 12 h'])
+      expect(n.map((x) => x.curto)).toEqual(['dentro do dobro até 3 h (61% em todos os que cresceram)', 'dos casos: adversos alcançaram a distância real', 'de exagero de 6 a 12 h'])
     })
 
     it('os números que faltam no arquivo não aparecem, e sem recorte vale o total', () => {

@@ -10,7 +10,7 @@ import { FUSO, maisCedo, textoDaChegada } from './ficha.js'
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 const MAXIMO_NO_CAMINHO = 5
 export const AVISO_DE_SEGURANCA =
-  'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. A direção da mancha não foi validada: leia como alcance possível.'
+  'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. Direção, área e horários de chegada não foram validados para uso operacional: leia como alcance possível.'
 
 /** "26/11/2026, às 21h30", no fuso de Boa Vista. */
 function diaEHora(ms) {
@@ -24,6 +24,7 @@ function diaEHora(ms) {
  * @param {object} p
  * @param {string} p.titulo o lugar do fogo (ou "E se pegar fogo aqui?")
  * @param {string} [p.detalhe] a linha de baixo do título
+ * @param {string} [p.alerta] o alerta da ficha (frente antiga ou ausente), que vai junto na mensagem
  * @param {number} p.inicio instante da projeção, em ms
  * @param {number[]|null} p.areas hectares novos em 3, 6 e 12 h no cenário de referência; null se ele não avança
  * @param {number} p.piorCasoHa hectares novos em 12 h nos cenários adversos
@@ -31,9 +32,10 @@ function diaEHora(ms) {
  * @param {{provavel: number[], piorCaso: number}|null} [p.pessoas]
  * @param {{ventoKmh: number, ventoDe: number, temperatura?: number, umidadeRelativa?: number}|null} [p.clima] o tempo de agora
  */
-export function textoDoAviso({ titulo, detalhe = '', inicio, areas, piorCasoHa, itens, pessoas = null, clima = null }) {
+export function textoDoAviso({ titulo, detalhe = '', alerta = '', inicio, areas, piorCasoHa, itens, pessoas = null, clima = null }) {
   const linhas = ['PROPAGA · simulação de fogo (experimental: apoio à decisão, não previsão exata)', titulo]
   if (detalhe) linhas.push(detalhe)
+  if (alerta) linhas.push(`ATENÇÃO: ${alerta}`)
   linhas.push(`Projeção feita em ${diaEHora(inicio)} (hora de Boa Vista).`, '')
 
   const avanco = []

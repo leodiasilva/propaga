@@ -504,7 +504,8 @@ let dadosDoAviso = null
 
 function guardarAviso({ areas, piorCasoHa, impacto, climas, inicio }) {
   const [titulo = '', detalhe = ''] = el.origemTexto.innerText.split(NOVA_LINHA).map((linha) => linha.trim()).filter(Boolean)
-  dadosDoAviso = { titulo, detalhe, inicio, areas, piorCasoHa, itens: impacto.itens, pessoas: impacto.pessoas, clima: climas[0] ?? null }
+  const alerta = el.origemTexto.querySelector('.alerta')?.textContent.trim() ?? ''
+  dadosDoAviso = { titulo, detalhe, alerta, inicio, areas, piorCasoHa, itens: impacto.itens, pessoas: impacto.pessoas, clima: climas[0] ?? null }
   el.copiarAviso.disabled = false
 }
 
@@ -515,7 +516,7 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
   el.caminho.innerHTML = htmlCaminho(impacto, inicio, { razaoLonga })
   if (!(cabeca > 0)) {
     const mata = classe === CLASSE.FLORESTA
-    const motivo = mata ? textoMataSegura(diasSemChuva) : 'Aqui não há combustível.'
+    const motivo = mata ? textoMataSegura(diasSemChuva) : 'O mapa de vegetação não mostra o que queimar neste ponto.'
     el.destaque.innerHTML = htmlDestaque({
       itens: [],
       semPropagacao: motivo,

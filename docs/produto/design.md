@@ -64,7 +64,7 @@ Os rótulos ficam em caixa normal. Não usar fonte monoespaçada nem caixa-alta.
 |---|---|
 | **Projeção** | Hectares novos em 3, 6 e 12 h e no pior caso, vento, condição da mata |
 | **No caminho** | Lista em ordem de chegada (pessoas, escolas, saúde, localidades, terras indígenas, rodovias, linhas de transmissão), cada item com a hora |
-| **Confiança** | 62% dentro do dobro, cobertura de 87% do pior caso e o que o modelo não vê (combate, noite, vento local), em linguagem simples |
+| **Confiança** | 62% dentro do dobro, 87% de alcance em distância dos cenários adversos e o que o modelo não vê (combate, noite, vento local), em linguagem simples |
 
 - **Camadas** viram um botão que abre um painel por cima do mapa, sem ocupar a coluna.
 - **Créditos e fontes** vão para "Sobre os dados", aberto por um link no rodapé do mapa.

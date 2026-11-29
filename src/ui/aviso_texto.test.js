@@ -43,7 +43,7 @@ describe('texto do aviso para copiar', () => {
   it('diz as pessoas na área, o tempo de agora e fecha com o aviso de segurança', () => {
     expect(texto).toContain('Moradores recenseados na área em 12 h (Censo 2022): 120 no cenário de referência; até 900 nos cenários adversos.')
     expect(texto).toContain('Vento de 11 km/h do leste, 33 °C, umidade do ar de 51%.')
-    expect(texto.trim().split('\n').at(-1)).toBe('Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. A direção da mancha não foi validada: leia como alcance possível.')
+    expect(texto.trim().split('\n').at(-1)).toBe('Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. Direção, área e horários de chegada não foram validados para uso operacional: leia como alcance possível.')
   })
 
   it('sem nada no caminho, diz isso; com muitos itens, mostra os cinco primeiros e conta o resto', () => {
@@ -60,6 +60,13 @@ describe('texto do aviso para copiar', () => {
     expect(parado).toContain('No cenário de referência o fogo não avança a partir daqui.')
     expect(parado).toContain('Cenários adversos em 12 h: +5.157 ha.')
     expect(parado).not.toContain('Avanço no cenário de referência')
+  })
+
+  it('leva o alerta de frente antiga para a mensagem, logo abaixo do detalhe', () => {
+    const alerta = 'Sem frente de fogo nas últimas 24 horas: este fogo pode já estar apagado.'
+    const linhas = textoDoAviso({ ...base, alerta }).split('\n')
+    expect(linhas[3]).toBe(`ATENÇÃO: ${alerta}`)
+    expect(textoDoAviso(base)).not.toContain('ATENÇÃO')
   })
 
   it('sem previsão do tempo nem população, as linhas correspondentes não aparecem', () => {

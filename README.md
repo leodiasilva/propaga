@@ -19,9 +19,9 @@ Capturas da tela em 29/11/2026, com os fogos reais daquele dia. A do meio é um 
 
 ## A ideia, em um minuto
 
-Quando um incêndio começa em Roraima, quem coordena a resposta tem uma pergunta só: **para onde o fogo vai, e o que ele alcança primeiro?** Os mapas que existem hoje mostram onde o fogo **está**, pelos focos de calor que os satélites detectam. Não conhecemos um que mostre, para Roraima, onde ele **vai estar** daqui a algumas horas.
+Quando um incêndio começa em Roraima, quem coordena a resposta tem uma pergunta só: **para onde o fogo vai, e o que ele alcança primeiro?** Os mapas que existem hoje mostram onde o fogo **está**, pelos focos de calor que os satélites detectam. Não conhecemos um que mostre, para Roraima, **até onde ele pode chegar** nas próximas horas.
 
-O Propaga faz essa conta. Pega o fogo que o satélite acabou de ver, a previsão do tempo de agora, o tipo de vegetação e o relevo, e desenha no mapa o avanço esperado em 3 horas e o alcance possível em 6 e 12 horas. Depois lista o que está no caminho (comunidades, terras indígenas, unidades de conservação, estradas, escolas, postos de saúde, linhas de energia), com a hora em que o fogo pode chegar a cada um.
+O Propaga é uma tentativa experimental de responder a essa pergunta. Pega o fogo que o satélite acabou de ver, a previsão do tempo de agora, o tipo de vegetação e o relevo, e desenha no mapa o avanço esperado em 3 horas e o alcance possível em 6 e 12 horas. Depois lista o que está no caminho (comunidades, terras indígenas, unidades de conservação, estradas, escolas, postos de saúde, linhas de energia), com a hora em que o fogo pode chegar a cada um.
 
 A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em três convicções:
 
@@ -29,7 +29,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 2. **Um simulador só merece confiança se for conferido contra fogo de verdade.** O Propaga foi ajustado e conferido com cerca de 2.000 incêndios reais de Roraima vistos por satélite, e mostra na própria tela o que a conferência mediu e onde ele erra.
 3. **Quem decide precisa ver a incerteza, não um cenário só.** Cada simulação mostra o cenário de referência e os cenários adversos, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é o aviso e a proteção chegarem tarde. Nenhum dos dois é limite: o fogo pode chegar antes.
 
-É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que avisar e proteger primeiro. O objetivo é reduzir a área de vegetação perdida e as emissões; esse benefício ainda não foi medido. **Não serve para posicionar equipes nem para escolher rota de fuga:** o vento no local pode mudar de repente, a previsão não vê isso, e o fogo pode passar dos cenários adversos.
+É **apoio à decisão**, não previsão exata. Serve a brigadas, defesa civil, bombeiros e gestores de áreas protegidas, para decidir cedo o que avisar e proteger primeiro. O objetivo é reduzir a área de vegetação perdida e as emissões; esse benefício ainda não foi medido. **Não serve para posicionar equipes nem para escolher rota de fuga:** o vento no local pode mudar de repente, a previsão não vê isso, e o fogo pode passar dos cenários adversos. A direção, a área e os horários de chegada ainda não foram validados para uso operacional.
 
 ## O que a demo faz hoje
 
@@ -93,7 +93,7 @@ Os cenários adversos alcançaram a distância do avanço observado em 87% dos 4
 
 - **A medida distingue pouco.** O avanço observado varia pouco de um par para outro, por causa do piso de medida. Prever sempre 377 m, sem modelo nenhum, fica dentro do dobro em 75% dos 871 pares, contra 62% do motor; acima do piso, uma constante de 500 m chega a 84%, contra 72%. O número de 72% descreve o tamanho do erro, e não prova que o motor prevê melhor que uma regra simples.
 - **O motor ordena pouco e aponta pouco.** A relação entre o avanço simulado e o observado existe e é fraca (correlação de postos de 0,17 em 871 pares, com intervalo de 0,10 a 0,24; uma previsão constante não ordena nada), e vem do lavrado: na floresta e no pasto ela é nula. Na direção, 29% dos 854 pares com direção definida ficam a até 45° do lado projetado (intervalo de 26% a 32%), contra 25% se a direção fosse ao acaso; no lavrado acima do piso, 35%.
-- **Em incêndios futuros, a direção não se mostrou melhor que um círculo.** De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário de referência alcançou 21% em 3 h e os cenários adversos, 44% (70% em 12 h). Um anel de mesma área, crescendo igual para todos os lados, alcançou o mesmo tanto: a diferença não se distingue de zero em nenhum horizonte. Uma análise posterior corrigiu a referência (o anel saía até 9% maior que a mancha do motor e levava vantagem na tolerância): a diferença em 3 h passa de −4,7 para −0,1 ponto, e a conclusão é a mesma. O teste compara a forma; não diz se a área projetada está certa. São três dias, cerca de 50 incêndios e 729 detecções distintas, cada uma contada em várias projeções; é a primeira evidência prospectiva, não a última ([detalhe](docs/pesquisa/acompanhamento-ao-vivo.md)).
+- **Em incêndios futuros, a direção não se mostrou melhor que um círculo.** De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário de referência alcançou 21% em 3 h e os cenários adversos, 44% (70% em 12 h). Contra um anel de mesma área, crescendo igual para todos os lados, a diferença não se distingue de zero em nenhum horizonte. Isso não prova que os dois sejam iguais: os intervalos são largos (em 3 h, no cenário de referência, de −14 a +2 pontos). Uma análise posterior corrigiu a referência (o anel saía até 9% maior que a mancha do motor e levava vantagem na tolerância): a diferença em 3 h passa de −4,7 para −0,1 ponto, e a conclusão é a mesma. O teste compara a forma; não diz se a área projetada está certa. São três dias, cerca de 50 incêndios e 729 detecções distintas, cada uma contada em várias projeções; é a primeira evidência prospectiva, não a última ([detalhe](docs/pesquisa/acompanhamento-ao-vivo.md)).
 - **A velocidade da floresta parou no teto do otimizador** (×12), em pares dominados pelo piso de medida. O multiplicador pode refletir características dos incêndios observados e limitações dos dados (posição dos focos, classificação da vegetação, borda e mata alterada); não é uma taxa física validada de propagação em floresta fechada. A velocidade que resulta é cerca de dez vezes a do fogo de sub-bosque da literatura, e pesa muito no exagero das faixas longas. Com a velocidade da literatura, o exagero de 6 a 12 h cai de 6,7 para 2 vezes, mas o erro perigoso das primeiras horas triplica (de 13% para 38%): os dados não fixam esse valor, e o projeto ficou com o lado que erra para mais.
 - **De 6 a 12 horas não é previsão.** A projeção supõe o fogo ativo o tempo todo e anda, na mediana, 6,7 vezes o observado. A tela marca essas faixas como alcance possível. Em ano de El Niño forte, como este (NOAA, boletim de 12/11/2026), o projeto preferiu errar para mais nessas faixas. Isso também tem custo: o do alerta que não se confirma.
 - **Os satélites veem o fogo com combate e manejo incluídos.** Para um fogo livre num dia de vento forte, o cenário de referência tende a ser otimista.
@@ -102,7 +102,7 @@ Os cenários adversos alcançaram a distância do avanço observado em 87% dos 4
 
 Os casos saem do Painel do Fogo, de junho de 2023 a novembro de 2026: 13.826 pares de 5.130 incêndios. O ajuste usou só os pares de até 3 horas anteriores a julho de 2025 (1.401).
 
-**Para conferir:** a tabela dos 1.206 pares de teste está no repositório, e `node scripts/reproducao/conferir_numeros.mjs` refaz em um segundo os números desta seção. O roteiro completo e as impressões digitais dos dados estão em [docs/reproducao/](docs/reproducao/LEIAME.md).
+**Para conferir:** a tabela dos 1.206 pares de teste está no repositório, e `node scripts/reproducao/conferir_numeros.mjs` refaz em um segundo as linhas de até 3 horas da tabela acima e falha se os pares, o "dentro do dobro", a razão mediana ou o erro perigoso não baterem. A constante, a correlação e a direção saem impressas, sem conferência automática. A linha de 6 a 12 horas, o intervalo de 95% e os 87% dos cenários adversos não saem dessa tabela. O roteiro completo e as impressões digitais dos dados estão em [docs/reproducao/](docs/reproducao/LEIAME.md).
 
 Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md). O método e as variantes estão em [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) e [docs/pesquisa/satelites-de-fogo.md](docs/pesquisa/satelites-de-fogo.md). Os ajustes em uso estão em [src/motor/calibracao.json](src/motor/calibracao.json).
 
@@ -115,7 +115,7 @@ Tudo o que foi testado e não entrou, com o motivo de cada recusa, está em [doc
 | **Evento de fogo** | Um conjunto de focos próximos, agrupado pelo Censipam como um mesmo incêndio, com área e frente |
 | **Passagem** | Cada vez que um satélite de órbita polar passa sobre o lugar e registra o fogo, algumas vezes por dia |
 | **Cenário de referência** | A projeção com o tempo previsto e os ajustes medidos nos incêndios reais. Chamado de "cenário provável" até 29/11/2026; o nome mudou porque os testes não mostram que ele seja o mais provável |
-| **Cenários adversos** | As cinco variações mais desfavoráveis (vento mais forte ou virado, ar mais seco, mata seca, fogo mais rápido), juntas numa área só. Chamados de "pior caso" até 29/11/2026; o nome mudou porque o fogo pode passar deles |
+| **Cenários adversos** | Tudo o que algum dos seis cenários alcança, numa área só: o de referência e cinco variações (vento mais forte e ar mais seco; vento girado para cada lado; vento mais fraco e ar mais úmido; fogo duas vezes mais rápido, com a mata queimando pela borda). Chamados de "pior caso" até 29/11/2026; o nome mudou porque o fogo pode passar deles |
 | **Dentro do dobro** | O avanço simulado ficou entre a metade e o dobro do avanço real. É a medida usada na conferência; mede só a distância do avanço, não a direção nem a forma |
 | **Erro perigoso** | O simulado ficou abaixo da metade do real: o modelo disse que o fogo demoraria e ele chegou antes |
 | **Piso de medida** | A incerteza de posição do próprio satélite (cerca de 377 m). Avanço menor que isso não dá para medir |
@@ -142,7 +142,7 @@ Só dados abertos. Nenhum dado pessoal e nenhum dado de incidente de órgão pú
 | Fogo ativo a cada 10 minutos (só na validação) | GOES-East, NOAA |
 | Mapa-base | OpenFreeMap, com dados © OpenStreetMap |
 
-A licença, a atribuição e o que ainda falta confirmar de cada fonte estão em [docs/dados/fontes.md](docs/dados/fontes.md).
+Nem toda fonte pública declara licença por escrito (é o caso do SIGGARR e do Painel do Fogo). A licença, a atribuição e o que ainda falta confirmar de cada fonte estão em [docs/dados/fontes.md](docs/dados/fontes.md).
 
 ## Arquitetura
 

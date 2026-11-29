@@ -2,6 +2,12 @@
 // publicados da validação de até 3 h. Não precisa dos dados brutos nem roda o
 // motor: lê a tabela e conta. Revisão de 29/11/2026.
 //
+// Confere sozinho, nos dois recortes: o número de pares, a parcela dentro do
+// dobro, a razão mediana e o erro perigoso. A constante, a correlação, a
+// direção e o alcance dos cenários adversos são só impressos. Ficam fora da
+// tabela, e portanto deste script: os 87% dos cenários adversos (496 pares), o
+// horizonte de 6 a 12 h e o intervalo de 95%.
+//
 // Sai com código 1 se algum número publicado não bater com a tabela, dentro
 // do arredondamento do calibracao.json (0,0001 nas frações e 0,001 na razão).
 // A mesma conferência roda nos testes (src/reproducao.test.js).
@@ -55,8 +61,10 @@ function correlacao(a, b) {
 
 const publicado = calibracao.validacao
 const divergencias = []
+// a negação pega o NaN (valor ausente no calibracao.json ou lista vazia), que
+// passaria calado numa comparação com ">"
 const confere = (nome, obtido, esperado, casas) => {
-  if (Math.abs(obtido - esperado) > 10 ** -casas) divergencias.push(`${nome}: obtido ${obtido}, publicado ${esperado}`)
+  if (!(Math.abs(obtido - esperado) <= 10 ** -casas)) divergencias.push(`${nome}: obtido ${obtido}, publicado ${esperado}`)
 }
 console.log(`${pares.length} pares curtos de teste, de ${eventos(pares)} eventos`)
 for (const [nome, lista, esperado] of [
@@ -79,11 +87,11 @@ for (const [nome, lista, esperado] of [
   console.log(`  constante de 377 m: ${pct(constante(PISO))}; de 500 m: ${pct(constante(500))}`)
   console.log(`  correlação de postos (Spearman): ${correlacao(postos(lista.map((r) => r.sim)), postos(lista.map((r) => r.obs))).toFixed(3)}`)
   console.log(`  direção a até 45°: ${pct(comDirecao.filter((r) => r.direcao <= 45).length / comDirecao.length)} de ${comDirecao.length} (ao acaso: 25%)`)
-  console.log(`  pior caso (mata a 15%) alcança o observado: ${pct(lista.filter((r) => r.pior >= r.obs).length / lista.length)}`)
+  console.log(`  cenários adversos com a mata a 15% alcançam o observado (só impresso): ${pct(lista.filter((r) => r.pior >= r.obs).length / lista.length)}`)
 }
 
 if (divergencias.length) {
   console.error(`\nNÃO CONFERE:\n${divergencias.join('\n')}`)
   process.exit(1)
 }
-console.log('\nTodos os números publicados conferem com a tabela.')
+console.log('\nPares, dentro do dobro, razão mediana e erro perigoso conferem com o publicado.')

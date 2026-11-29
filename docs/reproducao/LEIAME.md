@@ -10,7 +10,11 @@ A tabela [pares_de_teste.csv](pares_de_teste.csv) traz os 1.206 pares curtos de 
 node scripts/reproducao/conferir_numeros.mjs
 ```
 
-O script lê a tabela, sai com erro se algum número publicado não bater e imprime, ao lado do valor publicado em `src/motor/calibracao.json`: os pares e os incêndios de cada recorte, a parcela dentro do dobro, a razão mediana, o erro perigoso, a comparação com uma previsão constante, a correlação de postos, a direção e a cobertura dos cenários adversos. Não precisa de dado bruto nem roda o motor.
+O script lê a tabela e não precisa de dado bruto nem roda o motor.
+
+- **Conferido automaticamente** (sai com erro se não bater com `src/motor/calibracao.json`, inclusive se o valor faltar): o número de pares, a parcela dentro do dobro, a razão mediana e o erro perigoso, nos dois recortes.
+- **Só impresso**, para comparar à mão: os incêndios de cada recorte, a previsão constante, a correlação de postos, a direção e o alcance dos cenários adversos com a mata a 15%.
+- **Fora da tabela:** os 87% dos cenários adversos (medidos nos 496 pares com dado de chuva, com a mata automática; por isso não são o número impresso acima), o horizonte de 6 a 12 h e o intervalo de 95%.
 
 | Coluna | O que é |
 |---|---|
@@ -32,7 +36,7 @@ A tabela é derivada dos dados abertos do Painel do Fogo e segue a licença dele
 node scripts/reproducao/resumir_prospectivo.mjs
 ```
 
-Refaz as coberturas, as diferenças e os intervalos por evento do resultado registrado e da análise posterior ([acompanhamento ao vivo](../pesquisa/acompanhamento-ao-vivo.md)). As projeções gravadas e as detecções ficam fora do repositório, pelo tamanho.
+Imprime as coberturas, as diferenças e os intervalos por evento (4.000 reamostragens, a mesma semente do script registrado) do resultado registrado e da análise posterior. Não compara sozinho com o texto publicado. Os números estão em [acompanhamento ao vivo](../pesquisa/acompanhamento-ao-vivo.md). As projeções gravadas e as detecções ficam fora do repositório, pelo tamanho.
 
 ## 2. Rodar o motor de novo nos casos reais
 

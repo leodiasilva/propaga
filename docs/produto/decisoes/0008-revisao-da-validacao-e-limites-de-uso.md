@@ -34,7 +34,7 @@ Tudo em `docs/pesquisa/calibracao.md` e `docs/pesquisa/acompanhamento-ao-vivo.md
 
 - **A área projetada não foi validada.** O teste prospectivo compara só a forma.
 - **Dado de chuva ausente** continua contado como dia seco, com a escolha documentada e testada; falta sinalizar a ausência na tela.
-- **Fogo sem frente das últimas 24 horas.** A projeção parte da última frente que o painel ainda guarda, que pode ter dias. A ficha passou a avisar (29/11); de onde partir nesses casos não foi decidido nem testado.
+- **Fogo sem frente das últimas 24 horas.** A projeção parte da última frente que o painel ainda guarda, que pode ter dias. A ficha passou a avisar (29/11), e o aviso vai junto no texto copiado; de onde partir nesses casos não foi decidido nem testado. Hoje a simulação parte só da frente mais nova que restou; se o evento não tem frente nenhuma, o polígono inteiro entra como área em chamas no começo, sem área já queimada.
 - **Licenças:** as pendências de `docs/dados/fontes.md` (SIGGARR sem licença escrita; Open-Meteo gratuito só para uso não comercial) seguem abertas.
 
 ## Critérios para chamar o produto de apoio operacional

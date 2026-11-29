@@ -148,13 +148,13 @@ Arquivo: `dados/acompanhamento/conferencia_prospectiva.json`, fora do git.
 
 | Projeções de eventos | Provável: motor e anel | Diferença (95% por evento) | Publicado | Pior caso: motor e anel | Diferença (95% por evento) | Publicado |
 |---|---|---|---|---|---|---|
-| 3 h | 19,2% e 19,3% | −0,1 (−4,5 a +3,3) | −4,7 | 44,1% e 43,7% | +0,4 (−7,1 a +7,9) | −0,7 |
-| 6 h | 26,3% e 27,1% | −0,8 (−7,5 a +4,6) | −3,7 | 56,3% e 55,3% | +1,0 (−6,5 a +8,8) | +0,2 |
-| 12 h | 38,7% e 35,7% | +3,0 (−5,8 a +10,3) | +0,1 | 69,5% e 71,1% | −1,6 (−9,8 a +5,6) | −2,3 |
+| 3 h | 19,2% e 19,3% | −0,1 (−4,5 a +3,3) | −4,7 | 44,1% e 43,7% | +0,4 (−7,1 a +8,0) | −0,7 |
+| 6 h | 26,3% e 27,1% | −0,8 (−7,5 a +4,6) | −3,7 | 56,3% e 55,3% | +1,0 (−6,5 a +8,9) | +0,2 |
+| 12 h | 38,7% e 35,7% | +3,0 (−5,8 a +10,0) | +0,1 | 69,5% e 71,1% | −1,6 (−9,8 a +5,8) | −2,3 |
 
-Nos alertas do GOES, a correção muda pouco: o pior caso em 12 h continua abaixo do anel (−9,2; −23,7 a −0,2).
+Nos alertas do GOES, a correção muda pouco: o pior caso em 12 h continua abaixo do anel (−9,2; −23,5 a −0,2).
 
-**O que muda e o que não muda.** A desvantagem de quase 5 pontos do cenário provável em 3 h era, em boa parte, defeito da referência: corrigida, a diferença é praticamente zero. **A conclusão é a mesma:** em nenhum horizonte o motor cobriu mais detecções que o anel, e todos os intervalos das projeções de eventos incluem zero. A habilidade de direção e forma continua não mostrada.
+**O que muda e o que não muda.** A desvantagem de quase 5 pontos do cenário provável em 3 h era, em boa parte, defeito da referência: corrigida, a diferença fica perto de zero, o que não prova que os dois sejam iguais. **A conclusão é a mesma:** em nenhum horizonte o motor cobriu mais detecções que o anel, e todos os intervalos das projeções de eventos incluem zero. A habilidade de direção e forma continua não mostrada.
 
 **Quantas observações há de fato.** As 21 rodadas guardaram 14.599 detecções, das quais 729 distintas entraram na medida. Cada uma conta em várias projeções (o mesmo evento é projetado de hora em hora, e cada projeção tem três horizontes): são 9.554 associações entre detecção, projeção e horizonte. A reamostragem por evento trata parte dessa dependência, não toda: eventos vizinhos podem dividir as mesmas detecções.
 
@@ -162,12 +162,12 @@ Nos alertas do GOES, a correção muda pouco: o pior caso em 12 h continua abaix
 
 | Projeções de eventos, cenário provável | Focos do INPE: diferença (95%) | GOES do Censipam: diferença (95%) |
 |---|---|---|
-| 3 h | +1,1 (−2,6 a +4,1), em 1.151 | −5,5 (−17,5 a +2,8), em 271 |
-| 6 h | 0,0 (−6,6 a +5,1), em 2.229 | −6,4 (−20,1 a +2,9), em 329 |
-| 12 h | +3,9 (−5,5 a +10,9), em 3.376 | −5,1 (−19,5 a +5,0), em 331 |
+| 3 h | +1,1 (−2,6 a +4,1), em 1.151 | −5,5 (−18,0 a +2,9), em 271 |
+| 6 h | 0,0 (−6,7 a +5,1), em 2.229 | −6,4 (−20,1 a +2,9), em 329 |
+| 12 h | +3,9 (−5,4 a +11,1), em 3.376 | −5,1 (−19,5 a +5,2), em 331 |
 
 O motor vai um pouco melhor contra os focos do INPE e pior contra o GOES do Censipam, cujo ponto é o centro de um polígono de cerca de 2 km. Nenhum intervalo sai de zero. A tolerância de 3 células é a mesma para os dois sensores, o que não reflete a incerteza de cada um; ela foi fixada em 22/11 e não foi mexida.
 
 **O que este teste não mede.** O anel usa a área que o próprio motor projetou. Por isso o teste compara só a forma: não diz se a área projetada está certa, nem se é melhor que a de uma referência independente.
 
-**Para refazer:** a tabela [prospectivo_por_projecao.csv](../reproducao/prospectivo_por_projecao.csv) tem uma linha por projeção e horizonte, com as contagens de cada variante e de cada fonte, e `node scripts/reproducao/resumir_prospectivo.mjs` refaz dela as tabelas e os intervalos desta seção e da anterior.
+**Para refazer:** a tabela [prospectivo_por_projecao.csv](../reproducao/prospectivo_por_projecao.csv) tem uma linha por projeção e horizonte, com as contagens de cada variante e de cada fonte, e `node scripts/reproducao/resumir_prospectivo.mjs` refaz dela as tabelas e os intervalos desta seção e da anterior. Em 29/11 à tarde, os intervalos da análise posterior foram recalculados com 4.000 reamostragens, como os do resultado registrado (antes, 3.000): mudaram até 0,5 ponto, e nenhuma conclusão.

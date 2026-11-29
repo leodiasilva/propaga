@@ -62,7 +62,7 @@ export function textoDaChegada(item, inicio, { curto = false } = {}) {
 }
 
 /**
- * Junta o que o cenário de referência e os cenários adversos alcançamm numa lista só,
+ * Junta o que o cenário de referência e os cenários adversos alcançam numa lista só,
  * ordenada pela chegada mais cedo: o que só os cenários adversos alcançam entra na ordem
  * pela hora dele (`soNoPiorCaso`), e o que os dois alcançam leva as duas horas.
  * @param {{tipo: string, nome: string, minutos: number}[]} provavel
@@ -98,7 +98,7 @@ export function htmlDestaque({ itens, inicio, areaHa12, piorCasoHa, semPropagaca
       return `<p class="destaque-rotulo">Nos cenários adversos, +${inteiro.format(piorCasoHa)} ha em 12 h</p><p class="destaque-nome">${escapar(semPropagacao)}</p>
         <p class="destaque-pior">${escapar(seAMataEstiverSeca)} ${escapar(orientacaoElNino())}</p>`
     }
-    return `<p class="destaque-rotulo">${soNoCenarioProvavel ? 'No cenário de referência o fogo não avança aqui' : 'O fogo não se espalha aqui'}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
+    return `<p class="destaque-rotulo">${soNoCenarioProvavel ? 'No cenário de referência o fogo não avança aqui' : 'O modelo não projeta avanço aqui'}</p><p class="destaque-nome">${escapar(semPropagacao)}</p>${
       piorCasoHa >= 1
         ? `<p class="destaque-pior">Nos cenários adversos, que supõem a mata mais seca do que a estimada, até ${inteiro.format(piorCasoHa)} ha em 12 h.</p>`
         : ''
@@ -149,7 +149,7 @@ export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0
   if (!preso) return `Ignição em ${classe}. A cabeça do fogo chega a ${taxa} m/min.`
   const piorCaso = `+${inteiro.format(piorCasoHa)} ha em 12 h`
   if (mataPct < FRACAO_DE_MATA_QUE_PESA) {
-    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário de referência o fogo não avança além de onde começa: em volta não há combustível que o leve adiante. Nos cenários adversos, ${piorCaso}.`
+    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário de referência o fogo não avança além de onde começa: pelo mapa de vegetação, em volta não há combustível que o leve adiante. Nos cenários adversos, ${piorCaso}.`
   }
   const fato =
     diasSemChuva == null

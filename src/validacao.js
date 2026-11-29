@@ -19,7 +19,7 @@ export function textoDosCenarios(calibracao) {
   const cobre = calibracao?.validacao?.piorCasoCobre
   return (
     `${n} cenários: o de referência, vento e umidade dentro do erro da previsão e fogo duas vezes mais rápido que o típico, com a mata queimando pela borda.` +
-    (cobre ? ` Nos testes, os cenários adversos alcançaram o avanço real em ${pct(cobre)} dos casos; nos outros ${pct(1 - cobre)}, o fogo foi além deles.` : '')
+    (cobre ? ` Nos testes, os cenários adversos alcançaram a distância do avanço real em ${pct(cobre)} dos casos; nos outros ${pct(1 - cobre)}, o fogo foi além deles. É uma medida de distância, não de área coberta.` : '')
   )
 }
 
@@ -122,8 +122,8 @@ export function numerosDeConfianca(calibracao) {
   if (ok(v.piorCasoCobre)) {
     numeros.push({
       numero: pct(v.piorCasoCobre),
-      curto: 'dos casos dentro dos cenários adversos',
-      texto: `dos casos: os cenários adversos alcançaram o avanço real. Nos outros ${pct(1 - v.piorCasoCobre)}, o fogo foi além`,
+      curto: 'dos casos: adversos alcançaram a distância real',
+      texto: `dos casos: os cenários adversos alcançaram a distância do avanço real, em qualquer direção (não é cobertura de área). Nos outros ${pct(1 - v.piorCasoCobre)}, o fogo foi além`,
     })
   }
   if (ok(v.longos?.razaoMediana) && v.longos.razaoMediana >= 1.5) {
@@ -227,7 +227,7 @@ export function blocosDaValidacaoRecente(calibracao) {
     const partes = Object.entries(elNino).map(([periodo, x]) => `${pct(x)} dos casos de ${periodo}`)
     blocos.push({
       titulo: 'El Niño.',
-      texto: `Os cenários adversos alcançaram o avanço real em ${partes.join(' e em ')}.`,
+      texto: `Os cenários adversos alcançaram a distância do avanço real em ${partes.join(' e em ')}.`,
     })
   }
   return blocos

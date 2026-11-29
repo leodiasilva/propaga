@@ -312,13 +312,13 @@ describe('cenário de referência e cenários adversos contando a mesma históri
       piorCasoHa: 7731,
     })
     expect(html).toContain('Nos cenários adversos, +7.731 ha em 12 h')
-    expect(html).not.toContain('O fogo não se espalha aqui')
+    expect(html).not.toContain('O modelo não projeta avanço aqui')
     expect(html).toContain('Choveu há 2 dias aqui')
     expect(html).toContain('Se a mata estiver mais seca')
     expect(html).toContain('Em ano de El Niño forte')
   })
 
   it('sem combustível de verdade (água, cidade), o título antigo fica', () => {
-    expect(htmlDestaque({ itens: [], semPropagacao: 'Aqui não há combustível.' })).toContain('O fogo não se espalha aqui')
+    expect(htmlDestaque({ itens: [], semPropagacao: 'Aqui não há combustível.' })).toContain('O modelo não projeta avanço aqui')
   })
 })
