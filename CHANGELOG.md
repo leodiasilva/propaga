@@ -2,6 +2,7 @@
 
 ## 29/11/2026
 
+- **Barra do topo:** "Propaga", a frase, a contagem de eventos e os botões passam a ter linhas de base próximas (antes, o texto pequeno ficava cerca de 6 px acima do nome).
 - **Terceira auditoria externa, à noite.** Motor e números do `calibracao.json` não mudam.
   - **Texto copiado:** o alerta de frente antiga ou ausente vai junto na mensagem.
   - **Tela:** o aviso de segurança diz que direção, área e horários de chegada não foram validados para uso operacional; os 87% aparecem como alcance em distância, não cobertura de área; "O fogo não se espalha aqui" vira "O modelo não projeta avanço aqui"; a diferença para o círculo é dita como não distinguida de zero, não como igualdade.

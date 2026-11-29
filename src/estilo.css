@@ -2094,3 +2094,18 @@ body[data-modo='passado'] #convite-do-mapa {
     display: none;
   }
 }
+
+/* ---------- topo: os textos numa linha de base comum ---------- */
+
+/* O flex centra as caixas, não as letras. O "Propaga" (Barlow, maior) cai abaixo do meio
+   e o texto pequeno ficava 6 px acima dele: os dois se encontram, junto da linha dos botões. */
+.marca h1 {
+  position: relative;
+  top: -0.15em;
+}
+
+.marca p,
+.situacao {
+  position: relative;
+  top: 1.5px;
+}
