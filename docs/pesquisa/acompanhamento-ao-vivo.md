@@ -96,3 +96,39 @@ Escrita e registrada em commit **antes** de rodar a conferência. Até aqui a co
 - **Limites conhecidos antes de medir:** são 21 rodadas em cerca de três dias de novembro, no começo da seca, com intervalos irregulares; uma detecção a até 10 km pode ser outro fogo, o que conta como erro para o motor e para o anel; o fogo que não foi detectado não entra; projeções em que o provável não avança têm anel de raio zero e contam como estão.
 
 Script: `scripts/acompanhamento/conferir_prospectivo.mjs`.
+
+## Avaliação prospectiva: resultado (29/11/2026)
+
+Rodada depois do commit da regra (`00474bd`, 29/11 às 12h03 de Boa Vista), sem mudança no script. 21 rodadas com os ajustes adotados, 14.599 detecções guardadas.
+
+**Projeções de eventos** (medida principal):
+
+| Horizonte | Projeções e eventos | Detecções novas | Área projetada, mediana: provável e pior caso | Provável: motor e anel | Diferença (95% por evento) | Pior caso: motor e anel | Diferença (95% por evento) |
+|---|---|---|---|---|---|---|---|
+| 3 h | 1.112 de 146 | 1.422, em 48 eventos | 235 e 880 ha | 20,8% e 25,5% | −4,7 pontos (−14,4 a +1,5) | 44,1% e 44,8% | −0,7 (−8,6 a +7,2) |
+| 6 h | 1.073 de 129 | 2.558, em 49 | 641 e 2.658 ha | 27,2% e 31,0% | −3,7 (−13,0 a +3,1) | 56,3% e 56,1% | +0,2 (−7,8 a +8,3) |
+| 12 h | 1.073 de 129 | 3.707, em 52 | 1.918 e 8.263 ha | 39,2% e 39,1% | +0,1 (−10,1 a +7,4) | 69,5% e 71,9% | −2,3 (−10,8 a +5,3) |
+
+**Projeções de alertas do GOES** (à parte; 278 projeções de 83 alertas):
+
+| Horizonte | Detecções novas | Provável: motor e anel | Diferença (95%) | Pior caso: motor e anel | Diferença (95%) |
+|---|---|---|---|---|---|
+| 3 h | 361, em 24 alertas | 24,7% e 18,8% | +5,8 (−7,7 a +16,7) | 58,7% e 64,5% | −5,8 (−19,4 a +5,3) |
+| 6 h | 600, em 29 | 40,3% e 30,7% | +9,7 (−3,4 a +19,9) | 63,3% e 72,7% | −9,3 (−22,0 a +0,7) |
+| 12 h | 906, em 31 | 53,1% e 52,2% | +0,9 (−8,9 a +15,4) | 75,6% e 84,8% | −9,2 (−23,5 a −0,2) |
+
+**Resposta às três perguntas, pela regra:**
+
+1. **Cobertura.** Das detecções novas a até 10 km, o cenário provável alcançou 21% em 3 h, 27% em 6 h e 39% em 12 h. O pior caso alcançou 44%, 56% e 70%.
+2. **Custo.** O pior caso projeta cerca de quatro vezes a área do provável (880 contra 235 ha em 3 h; 8.263 contra 1.918 ha em 12 h).
+3. **Habilidade.** **Não foi mostrada.** Em nenhum horizonte o motor cobriu mais detecções que um anel de mesma área, nem no provável nem no pior caso: todos os intervalos das projeções de eventos incluem zero. Nos alertas, o anel foi melhor que o pior caso em 12 h (intervalo todo abaixo de zero).
+
+**O que isso quer dizer.** Nestes três dias, a direção e a forma que o vento, a vegetação e o relevo dão à mancha não fizeram o motor acertar mais do que crescer igual para todos os lados. O que a projeção acrescentou foi o tamanho da área, não o lado. É coerente com o que a calibração já tinha visto por outro caminho: o crescimento que o satélite registra entre passagens aparece num anel em volta do perímetro, e a maior parte fora do setor do vento ([calibracao.md](calibracao.md), escolha final).
+
+**A cobertura do pior caso é bem menor aqui (44% em 3 h) do que no teste retrospectivo (87%).** As duas medidas não são a mesma coisa. Lá, conta se o avanço máximo simulado chegou à distância do avanço observado, em qualquer direção. Aqui, cada detecção precisa cair dentro da mancha, no lugar certo, e uma detecção a até 10 km que seja outro fogo conta como erro. A projeção também parte da última frente conhecida, que pode ter muitas horas.
+
+**Limites, os mesmos escritos antes de medir:** três dias de novembro, 48 a 52 eventos com detecção nova, intervalos largos. O resultado diz que a habilidade de direção não foi mostrada; não diz que ela não existe.
+
+**Exploratório, feito depois de ver o resultado:** tirando a média por evento em vez de somar as detecções (48 eventos, 3 h), o quadro é o mesmo: provável 25%, anel 33%, pior caso 44%. Em 128 das 1.112 projeções de 3 h o cenário provável não avançava.
+
+Arquivo: `dados/acompanhamento/conferencia_prospectiva.json`, fora do git.
