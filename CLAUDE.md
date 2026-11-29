@@ -1,6 +1,6 @@
 # Propaga: regras do Claude
 
-Simulador de propagação de incêndios em Roraima (projeções de 3, 6 e 12 h), feito para o **Hack Brasil 2026**, trilha Meio ambiente e economia verde. Prazo final: **30/11/2026, 23h59 (Brasília)**. Visão em `docs/produto/visao.md`, regras em `docs/competicao/regulamento.md`, plano em `docs/competicao/cronograma.md`.
+Simulador de propagação de incêndios em Roraima (projeções de 3, 6 e 12 h), feito para o **Hack Brasil 2026**, trilha Meio ambiente e economia verde. Prazo final: **30/11/2026, 23h59 (Brasília)**. Visão em `docs/produto/visao.md`, regras em `docs/competicao/regulamento.md`, plano em `docs/competicao/cronograma.md` (a pasta `docs/competicao/` é só local, fora do git desde 29/11).
 
 Este repositório será **público**. Tudo o que entra aqui o júri e qualquer pessoa leem.
 

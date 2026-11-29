@@ -187,7 +187,6 @@ A demo em si não usa IA generativa. O motor é um modelo físico com poucos par
 | [docs/pesquisa/calibracao.md](docs/pesquisa/calibracao.md) | Como o motor foi ajustado e testado, passo a passo |
 | [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md) | O que foi testado e não entrou, e por quê |
 | [docs/pesquisa/](docs/pesquisa/) | Os demais estudos: satélites, fontes, artigos científicos e sistemas de referência |
-| [docs/competicao/](docs/competicao/) | Regras do Hack Brasil, cronograma, roteiro do vídeo e roteiro de publicação |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 
 ## Licença

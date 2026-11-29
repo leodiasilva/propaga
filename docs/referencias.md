@@ -4,7 +4,7 @@ Todas as fontes do Propaga num lugar só: as regras do concurso, os dados, a lit
 
 ## Concurso
 
-- Hack Brasil 2026. Regulamento, versão de 27/11/2026. <https://hackbrasil.com/regulamento>. Resumo e checklist em [competicao/regulamento.md](competicao/regulamento.md).
+- Hack Brasil 2026. Regulamento, versão de 27/11/2026. <https://hackbrasil.com/regulamento>.
 
 ## Dados
 

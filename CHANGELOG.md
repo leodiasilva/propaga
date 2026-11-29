@@ -1,5 +1,9 @@
 # Changelog
 
+## 29/11/2026
+
+- A pasta `docs/competicao/` (resumo do regulamento, cronograma, roteiro do vídeo e roteiro de publicação) sai do repositório e fica só na cópia local do autor. Os links para ela no README, em `docs/arquitetura.md`, `docs/referencias.md` e `docs/pesquisa/painel-do-fogo-censipam.md` foram retirados; as menções nas entradas antigas deste CHANGELOG ficam como registro.
+
 ## 27/11/2026
 
 - **Revisão final antes da publicação.** Regulamento relido na versão de 27/11/2026: nada do que mudou cria restrição para o Propaga, e o resumo em `docs/competicao/regulamento.md` ganhou o enquadramento na trilha (5.4 e 5.5), a licença (6.6), o prazo do repositório público (6.7) e os temas proibidos (6.8). Histórico dos 137 commits varrido: um só endereço de e-mail (noreply), nenhum segredo, chave, endereço de servidor, dado pessoal ou código de outro sistema; a pasta `dados/` e as exportações do MapBiomas nunca entraram no git.

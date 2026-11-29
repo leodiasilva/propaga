@@ -59,7 +59,7 @@ Modelado pelo método multicritério MACBETH, com consulta a quem combate o fogo
 
 A pergunta 14 descreve uma camada com as notificações de combate registradas pelo CBM-RR e processadas pelo sistema IGNIS nas últimas 24 horas, fruto de parceria entre o Censipam e o Corpo de Bombeiros de Roraima.
 
-**Não usamos essa camada no Propaga.** São dados operacionais de um órgão público, de um sistema do próprio autor, e a regra do projeto deixa de fora os dados do IGNIS e do CBMRR. O regulamento do Hack Brasil não veda dado real de incidente: a restrição do item 6.9 é a dado pessoal na demo, e a do 6.2, a código anterior não público (leitura corrigida em `docs/competicao/regulamento.md`). A decisão de mencionar ou usar essa integração é do autor.
+**Não usamos essa camada no Propaga.** São dados operacionais de um órgão público, de um sistema do próprio autor, e a regra do projeto deixa de fora os dados do IGNIS e do CBMRR. O regulamento do Hack Brasil não veda dado real de incidente: a restrição do item 6.9 é a dado pessoal na demo, e a do 6.2, a código anterior não público. A decisão de mencionar ou usar essa integração é do autor.
 
 ## O que muda no Propaga
 
