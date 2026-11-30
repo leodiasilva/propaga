@@ -1,5 +1,9 @@
 # Changelog
 
+## 30/11/2026
+
+- **README e visão:** sai "Roraima tem dois fogos". O texto passa a dizer que o fogo não se comporta igual em todo lugar e que o simulador usa um modelo para o capim e outro para a mata.
+
 ## 29/11/2026
 
 - **Documentação para o envio:** "dados públicos" no lugar de "dados abertos" onde se falava do conjunto (SIGGARR e Painel do Fogo não declaram licença); captura da projeção refeita com o aviso atual; nomes dos cenários atualizados nos documentos de produto; os limites da derrubada, da forma da mancha e da mata registrados na ADR 0008, com o motivo de o motor não mudar antes do envio.

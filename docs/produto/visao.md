@@ -8,7 +8,7 @@ Este documento guarda a ideia e o escopo como foram escritos no primeiro dia (21
 
 O usuário clica no mapa ou escolhe um foco real de satélite. O sistema cruza vento, umidade, relevo e tipo de vegetação, desenha a mancha projetada e lista as comunidades, estradas e terras indígenas dentro dela.
 
-Roraima tem dois regimes de fogo muito diferentes, e o simulador usa parâmetros distintos para cada um:
+O fogo se comporta de formas muito diferentes no lavrado e na floresta, e o simulador usa parâmetros distintos para cada um:
 
 | Regime | Comportamento | O que manda |
 |---|---|---|

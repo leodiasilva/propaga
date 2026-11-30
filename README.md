@@ -25,7 +25,7 @@ O Propaga é uma tentativa experimental de responder a essa pergunta. Pega o fog
 
 A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em três convicções:
 
-1. **Roraima tem dois fogos, e um modelo só não serve.** No lavrado (a savana de Roraima) o capim seco queima depressa e o vento manda. Na floresta a mata úmida barra o fogo, e ele só anda quando o chão da mata seca. O Propaga trata os dois de forma diferente.
+1. **O fogo não se comporta igual em todo lugar, e um modelo só não serve.** No lavrado (a savana de Roraima) o capim seco queima depressa e o vento manda. Na floresta a mata úmida barra o fogo, e ele só anda quando o chão da mata seca. O Propaga calcula o fogo no campo e o fogo na mata de formas diferentes.
 2. **Um simulador só merece confiança se for conferido contra fogo de verdade.** O Propaga foi ajustado e conferido com cerca de 2.000 incêndios reais de Roraima vistos por satélite, e mostra na própria tela o que a conferência mediu e onde ele erra.
 3. **Quem decide precisa ver a incerteza, não um cenário só.** Cada simulação mostra o cenário de referência e os cenários adversos, e a hora de chegada vem como uma janela, com a hora mais cedo na frente, porque o erro que custa caro é o aviso e a proteção chegarem tarde. Nenhum dos dois é limite: o fogo pode chegar antes.
 
@@ -60,9 +60,9 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 - **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez, sem cópia, vê os fogos de um retrato guardado no próprio site, com a data à vista. A simulação num ponto clicado e os casos de destaque dos incêndios passados também seguem funcionando.
 - **Mostra só Roraima:** o uso do solo, o relevo, as estradas e os fogos aparecem recortados pelo contorno do estado.
 
-## Os dois regimes de fogo
+## Como o Propaga trata o lavrado e a mata
 
-Roraima tem dois fogos diferentes, e o Propaga trata cada um com seu modelo.
+O fogo não se comporta igual em todo lugar. O Propaga usa um modelo para o fogo de capim e outro para o fogo na mata.
 
 | Regime | Como queima | O que manda | No Propaga |
 |---|---|---|---|
@@ -169,7 +169,7 @@ Os dados da demo já estão em `public/dados/`. Os scripts em Python e em Node d
 
 ## Uso de IA no desenvolvimento
 
-O Propaga foi concebido e dirigido por Leonardo Dias, bombeiro em Roraima, que definiu o problema, o modelo de dois regimes de fogo, os critérios de decisão e o que entrou ou não no produto. O código, os scripts e a documentação foram escritos com o Claude Code (Anthropic) como ferramenta de programação, sob sua direção e revisão. O levantamento bibliográfico também teve assistência de IA: os documentos de pesquisa indicam o que o agente abriu e leu. Os commits trazem a linha `Co-Authored-By`, as regras dadas ao agente estão em [CLAUDE.md](CLAUDE.md) e cada decisão tem o motivo registrado nas ADRs.
+O Propaga foi concebido e dirigido por Leonardo Dias, bombeiro em Roraima, que definiu o problema, o tratamento separado do fogo no lavrado e na mata, os critérios de decisão e o que entrou ou não no produto. O código, os scripts e a documentação foram escritos com o Claude Code (Anthropic) como ferramenta de programação, sob sua direção e revisão. O levantamento bibliográfico também teve assistência de IA: os documentos de pesquisa indicam o que o agente abriu e leu. Os commits trazem a linha `Co-Authored-By`, as regras dadas ao agente estão em [CLAUDE.md](CLAUDE.md) e cada decisão tem o motivo registrado nas ADRs.
 
 A demo em si não usa IA generativa. O motor é um modelo semiempírico com poucos parâmetros: fórmulas da literatura e um multiplicador de velocidade por tipo de vegetação, ajustado com incêndios reais.
 
