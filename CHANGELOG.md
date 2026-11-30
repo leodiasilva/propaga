@@ -2,6 +2,8 @@
 
 ## 30/11/2026
 
+- **Vídeo publicado** e ligado no topo do README (2 min 36 s, com o autor na câmera no começo e no fim e a demo gravada no dia).
+
 - **README e visão:** sai "Roraima tem dois fogos". O texto passa a dizer que o fogo não se comporta igual em todo lugar e que o simulador usa um modelo para o capim e outro para a mata.
 
 ## 29/11/2026

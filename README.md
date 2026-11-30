@@ -9,7 +9,7 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 | | |
 |---|---|
 | **Demo** | <https://leodiasilva.github.io/propaga/> |
-| **Vídeo (3 min)** | *a publicar* |
+| **Vídeo (2 min 36 s)** | <https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view> |
 
 | Fogos de agora | Projeção de 3 horas e alcance em 6 e 12 | Incêndio passado sobre a imagem de satélite |
 |---|---|---|
