@@ -90,7 +90,7 @@
       <p>Nesta opção, você informa um telefone ou um e-mail. O contato e o texto do aviso vão ao serviço de envio do Propaga, um serviço pequeno hospedado na Cloudflare, e ao provedor da mensagem: o Resend, no e-mail, e o WhatsApp, pela Evolution API.</p>
       <ul>
         <li>O Propaga usa o contato só para aquele envio e não o guarda.</li>
-        <li>O serviço de envio guarda só a contagem de envios do dia.</li>
+        <li>O serviço de envio guarda só a contagem de envios do dia. Quando um envio falha, ele registra o canal (e-mail ou WhatsApp) e o código do erro, sem o contato e sem o texto.</li>
         <li>O endereço de internet (IP) é usado na hora, para limitar abuso.</li>
         <li>O que os provedores registram segue as regras deles.</li>
       </ul>
