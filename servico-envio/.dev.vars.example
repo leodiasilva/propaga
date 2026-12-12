@@ -1,0 +1,10 @@
+# Exemplo para teste local com `wrangler dev`: copie para .dev.vars (ignorado
+# pelo git) e troque os valores. Nunca ponha valor real neste arquivo.
+RESEND_CHAVE=re_EXEMPLO_TROQUE
+RESEND_REMETENTE=Propaga <aviso@exemplo.com>
+EVOLUTION_URL=https://evolution.exemplo.com
+EVOLUTION_INSTANCIA=nome-da-instancia
+EVOLUTION_CHAVE=CHAVE_DE_EXEMPLO_TROQUE
+ORIGENS_PERMITIDAS=http://localhost:5173
+# Opcional: só preencha se for usar o Turnstile.
+# TURNSTILE_SEGREDO=SEGREDO_DE_EXEMPLO_TROQUE

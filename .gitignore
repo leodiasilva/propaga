@@ -38,3 +38,7 @@ dados/acompanhamento/
 
 # sobra de ferramenta de teste de tela
 .playwright-mcp/
+
+# segredos locais do serviço de envio (servico-envio/)
+.dev.vars
+.wrangler/
