@@ -15,11 +15,11 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 | **Políticas** | [Privacidade](https://leodiasilva.github.io/propaga/privacidade/) · [Termos de uso](https://leodiasilva.github.io/propaga/termos/) · [Perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/) |
 | **Testes** | [![Testes e build](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml/badge.svg)](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml) |
 
-| Fogos de agora | Projeção de 3 horas e alcance em 6 e 12 | Incêndio passado sobre a imagem de satélite |
+| Fogos de agora | Projeção de 3 horas e alcance em 6 e 12 | Incêndio passado, ao lado do que o satélite viu |
 |---|---|---|
-| ![Tela inicial: Roraima com os fogos de agora e a lista com o lugar de cada um](docs/imagens/tela-inicial.jpg) | ![Projeção de um fogo simulado num ponto do lavrado, com o cenário de referência, os cenários adversos em listras e o primeiro item no caminho](docs/imagens/projecao.jpg) | ![Incêndio de 5.320 ha de fevereiro de 2026: a simulação por cima da imagem do Sentinel-2 de depois do fogo](docs/imagens/incendio-passado.jpg) |
+| ![Tela inicial: Roraima com os fogos de agora e a lista com o lugar de cada um](docs/imagens/tela-inicial.jpg) | ![Projeção de um evento real a 18 km de Anzol (Boa Vista), com as faixas de 3, 6 e 12 horas, os cenários adversos em listras e o que já está na área do fogo](docs/imagens/projecao.jpg) | ![Incêndio de 5.320 ha de fevereiro de 2026: o fogo simulado, o perímetro que o satélite viu e a cicatriz medida no Sentinel-2](docs/imagens/incendio-passado.jpg) |
 
-Capturas da tela em 29/11/2026, com os fogos reais daquele dia. A do meio é um fogo simulado com um clique no mapa ("E se pegar fogo aqui?").
+Capturas da tela em 12/12/2026, com os fogos reais daquele dia. A do meio é a projeção de um evento real do Painel do Fogo.
 
 ## A ideia, em um minuto
 
