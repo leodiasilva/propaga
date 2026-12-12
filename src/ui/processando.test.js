@@ -10,6 +10,7 @@ import {
   criarIndicador,
   dizerNoPedido,
   fraseDoClima,
+  fraseDoTerreno,
   htmlDaMarca,
   oQueMostrar,
   terminarPedido,
@@ -268,6 +269,12 @@ describe('frases dos passos', () => {
     expect(fraseDoClima({ previsao: true, diasSemChuva: false })).toBe(PASSOS.soPrevisao)
     expect(fraseDoClima({ previsao: false, diasSemChuva: true })).toBe(PASSOS.soChuva)
     expect(fraseDoClima({ previsao: false, diasSemChuva: false })).toBe(PASSOS.climaEscolhido)
+  })
+
+  it('a frase do terreno só fala do relevo quando ele vai ser lido', () => {
+    expect(fraseDoTerreno(true)).toBe(PASSOS.terreno)
+    expect(fraseDoTerreno(false)).toBe(PASSOS.soVegetacao)
+    expect(PASSOS.soVegetacao).not.toMatch(/relevo/i)
   })
 
   it('são curtas e não usam o vocabulário vetado', () => {

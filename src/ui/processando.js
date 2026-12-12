@@ -22,6 +22,7 @@ export const PASSOS = {
   soChuva: 'Buscando os dias sem chuva no lugar…',
   climaEscolhido: 'Usando o clima que você escolheu…',
   terreno: 'Lendo a vegetação e o relevo do lugar…',
+  soVegetacao: 'Lendo a vegetação do lugar…',
   cenarios: 'Calculando os seis cenários do fogo…',
   comAceiro: 'Calculando os seis cenários com o aceiro…',
   semAceiro: 'Calculando os cenários sem o aceiro, para comparar…',
@@ -38,6 +39,15 @@ export function fraseDoClima({ previsao, diasSemChuva }) {
   if (previsao && diasSemChuva) return PASSOS.clima
   if (previsao) return PASSOS.soPrevisao
   return diasSemChuva ? PASSOS.soChuva : PASSOS.climaEscolhido
+}
+
+/**
+ * A frase do segundo passo só fala do relevo quando ele vai ser lido: se os
+ * dados do relevo não carregaram, a projeção roda só com a vegetação.
+ * @param {boolean} comRelevo
+ */
+export function fraseDoTerreno(comRelevo) {
+  return comRelevo ? PASSOS.terreno : PASSOS.soVegetacao
 }
 
 // ---------- os pedidos, em funções puras ----------
