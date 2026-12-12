@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/leodiasilva/propaga/security/advisories/new
+    about: Não abra issue pública. Use o relato privado de vulnerabilidade do GitHub.
+  - name: Como contribuir
+    url: https://github.com/leodiasilva/propaga/blob/main/CONTRIBUTING.md
+    about: Como rodar, testar e propor uma mudança.

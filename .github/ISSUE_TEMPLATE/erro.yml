@@ -1,0 +1,47 @@
+name: Erro
+description: Algo na demo ou no código não funciona como deveria.
+title: "Erro: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar. Não cole dado pessoal (nome, telefone, e-mail, endereço) nem chave ou senha, no texto ou em captura de tela.
+
+        Falha de segurança não entra aqui: siga o [SECURITY.md](https://github.com/leodiasilva/propaga/blob/main/SECURITY.md).
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+      description: O que você viu na tela ou no terminal.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: repetir
+    attributes:
+      label: Como repetir
+      description: Os passos, um por linha.
+      placeholder: |
+        1. Abri a demo
+        2. Toquei em um fogo da lista
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: onde
+    attributes:
+      label: Onde aconteceu
+      description: Navegador e aparelho (por exemplo, Chrome no Android). Se foi no terminal, a versão do Node.
+  - type: checkboxes
+    id: conferencia
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Conferi que o texto e as imagens não têm dado pessoal, chave nem senha.
+          required: true
