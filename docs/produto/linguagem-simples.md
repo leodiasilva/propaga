@@ -28,6 +28,8 @@ A frase de segurança não foi alterada: "Não use para posicionar equipe nem ro
 | E-mail, corpo | o mesmo texto do aviso | O corpo é o aviso compartilhado. No botão E-mail, o aviso que não cabe no endereço é cortado em linha inteira, e a frase de segurança fica |
 | Avisos da tela: dados ao vivo indisponíveis | `src/main.js` (topo e lista), `src/ui/resumo_estadual.js` | Dizem o que aconteceu, a data dos registros e a fonte |
 | Avisos da ficha: chegada e velocidade | `src/ui/ficha.js`, `src/main.js` | "pode chegar entre…" no destaque e na lista; "O fogo começa em…"; cabeça do fogo explicada; "metros por minuto" |
+| Avisos dos fogos pequenos e urbanos | `src/ui/fogos_pequenos_tela.js` | "falso alarme" no lugar de "falso positivo", como a aba Confiança já dizia; "o modelo não foi ajustado" no lugar de "o motor não foi calibrado" |
+| Lista dos fogos de agora | `src/ui/lista_fogos.js` | Lida e mantida |
 | Mensagens de erro | `src/ui/erros.js`, `src/localizacao.js`, `src/ui/envio_servico.js`, `src/ui/envio_direto_tela.js`, `src/envio_regras.js`, `servico-envio/src/index.js` | Lidas e mantidas: já dizem o que houve e o que a pessoa pode fazer. A mensagem de serviço fora do ar ainda mostra o código do erro entre parênteses, para quem for relatar o problema |
 
 O envio de e-mail em si (provedor, chaves, limites) ficou fora desta revisão.
@@ -35,7 +37,7 @@ O envio de e-mail em si (provedor, chaves, limites) ficou fora desta revisão.
 ### O que não foi revisto nesta rodada
 
 - Os textos da aba Confiança (`src/validacao.js`) e os avisos de El Niño e da mata (`src/ui/avisos.js`). Levam números da validação e avisos de limite, e pedem uma revisão com mais calma. Falta explicar "El Niño" e "NOAA" na primeira vez.
-- A lista de fogos, a ficha dos incêndios passados, os fogos pequenos, o Risco de Fogo e os aceiros (`src/ui/lista_fogos.js`, `ficha_passado.js`, `fogos_pequenos_tela.js`, `risco_fogo.js`, `aceiro_tela.js`).
+- A ficha dos incêndios passados, o Risco de Fogo e os aceiros (`src/ui/ficha_passado.js`, `risco_fogo.js`, `aceiro_tela.js`).
 - Os textos fixos do `index.html`. Na parte lida (o topo, a tela inicial e as abas da ficha) não houve mudança; o painel de camadas e a busca dos incêndios passados não foram lidos.
 - A sigla Censipam (Centro Gestor e Operacional do Sistema de Proteção da Amazônia) ainda aparece sem explicação na tela.
 
@@ -57,13 +59,14 @@ Na barra do topo, antes: "Censipam fora do ar: fogos de 11/12, 18:05". Depois: "
 
 Quando os registros vêm do retrato publicado com o site, o fim da frase é "publicados junto com o site".
 
-### 2. Avisos da ficha: chegada e velocidade
+### 2. Avisos da ficha: chegada, velocidade e fogos pequenos
 
 | Antes | Depois |
 |---|---|
 | entre 9 h 10 (nos cenários adversos) e 11 h (referência) | pode chegar entre 9 h 10 (nos cenários adversos) e 11 h (no cenário de referência) |
 | a partir de 2 h, nos cenários adversos; fora do cenário de referência em 12 h | pode chegar a partir de 2 h, só nos cenários adversos; no cenário de referência, o fogo não chega em 12 h |
 | Ignição em pasto ou lavoura. A cabeça do fogo chega a 11 m/min. | O fogo começa em pasto ou lavoura. A cabeça do fogo, que é a parte que avança mais rápido, chega a 11 metros por minuto. |
+| 1 detecção: pode ser falso positivo | 1 detecção: pode ser falso alarme |
 
 ### 3. Mensagem compartilhada
 
