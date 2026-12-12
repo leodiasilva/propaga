@@ -65,12 +65,14 @@ O formato dos arquivos (dois espaços, UTF-8, fim de linha LF) está no `.editor
 
 O Propaga é apoio à decisão, não previsão exata. Por isso o vocabulário é fixo:
 
-| Diga | Não diga | Motivo |
-|---|---|---|
-| cenário de referência | cenário provável | os testes não mostram que ele seja o mais provável |
-| cenários adversos | pior caso | o fogo pode passar deles |
-| dentro do dobro | acerto, precisão | a medida diz o tamanho do erro: o avanço simulado ficou entre a metade e o dobro do observado |
-| alcance possível (6 e 12 horas) | projeção de 6 ou 12 horas | só a faixa de 3 horas é projeção |
+| Termo | O que quer dizer |
+|---|---|
+| cenário de referência | a projeção com o tempo previsto e os ajustes medidos nos incêndios reais |
+| cenários adversos | tudo o que algum dos seis cenários alcança; o fogo ainda pode passar deles |
+| dentro do dobro | o avanço simulado ficou entre a metade e o dobro do avanço real |
+| alcance possível | até onde o fogo pode chegar em 6 e 12 horas; só a faixa de 3 horas é projeção |
+
+O significado completo de cada termo está no [README](README.md#palavras-usadas-aqui). Os termos que o projeto deixou de usar, e o motivo, estão no [AGENTS.md](AGENTS.md#o-que-a-tela-pode-e-não-pode-dizer).
 
 A tela descreve e não manda. Ela informa o que o fogo pode alcançar. Não diz para onde ir, por onde fugir nem onde pôr equipe.
 
