@@ -23,20 +23,21 @@ describe('htmlOrigemFogoPequeno', () => {
     expect(html).toContain('18:40')
   })
 
-  it('é honesto: não passou pelo filtro do Censipam, tem mais falso positivo e o motor não foi calibrado com fogo urbano', () => {
+  it('é honesto: não passou pelo filtro do Censipam, tem mais falso alarme e o modelo não foi ajustado com fogo urbano', () => {
     const html = htmlOrigemFogoPequeno(fogo(), hora)
     expect(html).toContain('não passaram pelo filtro do Painel do Fogo')
-    expect(html).toContain('falso positivo')
-    expect(html).toContain('não foi calibrado com fogo urbano')
+    expect(html).toContain('falso alarme')
+    expect(html).not.toContain('falso positivo')
+    expect(html).toContain('O modelo não foi ajustado com fogo urbano')
   })
 
   it('um foco sozinho é marcado como tal', () => {
     const html = htmlOrigemFogoPequeno(fogo({ deteccoes: 1, umaSo: true, primeira: '2026-11-22T17:10:00Z', ultima: '2026-11-22T17:10:00Z' }), hora)
-    expect(html).toContain('1 detecção: pode ser falso positivo')
+    expect(html).toContain('1 detecção: pode ser falso alarme')
     expect(html).not.toContain('1 detecções')
   })
 
-  it('dentro da cidade, avisa que há mais falso positivo ali', () => {
+  it('dentro da cidade, avisa que há mais falso alarme ali', () => {
     expect(htmlOrigemFogoPequeno(fogo({ urbano: true }), hora)).toContain('Dentro de área urbana')
     expect(htmlOrigemFogoPequeno(fogo({ urbano: false }), hora)).not.toContain('Dentro de área urbana')
   })

@@ -12,8 +12,8 @@ const COR_RURAL = '#e0662a'
 const COR_URBANO = '#1f2a2e'
 
 const AVISO_DO_FILTRO =
-  'Estes fogos não passaram pelo filtro do Painel do Fogo (3 focos ou mais, 1 km² e fora de área urbana): há mais falso positivo, ' +
-  'sobretudo dentro da cidade (telhado quente, indústria, queima controlada). Um foco sozinho vem marcado. O motor não foi calibrado com fogo urbano.'
+  'Estes fogos não passaram pelo filtro do Painel do Fogo (3 focos ou mais, 1 km² e fora de área urbana): há mais falso alarme, ' +
+  'sobretudo dentro da cidade (telhado quente, indústria, queima controlada). Um foco sozinho vem marcado. O modelo não foi ajustado com fogo urbano.'
 
 /**
  * Texto da ficha quando a projeção parte de um fogo pequeno ou urbano.
@@ -21,9 +21,9 @@ const AVISO_DO_FILTRO =
  * @param {(iso: string) => string} formatarHora hora local de Boa Vista
  */
 export function htmlOrigemFogoPequeno(fogo, formatarHora) {
-  const quantas = fogo.umaSo ? '1 detecção: pode ser falso positivo' : `${fogo.deteccoes} detecções`
+  const quantas = fogo.umaSo ? '1 detecção: pode ser falso alarme' : `${fogo.deteccoes} detecções`
   const quando = fogo.primeira === fogo.ultima ? formatarHora(fogo.primeira) : `de ${formatarHora(fogo.primeira)} a ${formatarHora(fogo.ultima)}`
-  const urbano = fogo.urbano ? ' Dentro de área urbana: mais falso positivo ali.' : ''
+  const urbano = fogo.urbano ? ' Dentro de área urbana: mais falso alarme ali.' : ''
   const vizinho =
     fogo.eventoVizinho !== null
       ? ` Fica a menos de 1 km do evento ${escapar(fogo.eventoVizinho)}: provável borda dele.`
