@@ -67,8 +67,11 @@ describe('lerSitemap', () => {
   })
 
   it('o sitemap publicado tem pelo menos a página da demo', () => {
-    const urls = lerSitemap(readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8'))
-    expect(urls.length).toBeGreaterThan(0)
+    const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8')
+    // o endereço da demo é o "homepage" do package.json
+    const demo = JSON.parse(ler('../../package.json')).homepage
+    const urls = lerSitemap(ler('../../public/sitemap.xml'))
+    expect(urls).toContain(demo)
     for (const url of urls) expect(url).toMatch(/^https:\/\//)
   })
 })
