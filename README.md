@@ -10,7 +10,7 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 |---|---|
 | **Demo** | <https://leodiasilva.github.io/propaga/> |
 | **Vídeo (2 min 36 s)** | <https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view> |
-| **Slides do pitch (PDF)** | <https://drive.google.com/file/d/1UfJjjV6lvnr4jMYmAtsIgydsz4nyOi0r/view?usp=sharing> |
+| **Slides do pitch (PDF)** | <https://drive.google.com/file/d/1gPxqtSFXYT4_i0wvO7FsKGSrwClgLftT/view?usp=sharing> |
 | **Para que serve e quem usa** | <https://leodiasilva.github.io/propaga/para-quem/> |
 | **Políticas** | [Privacidade](https://leodiasilva.github.io/propaga/privacidade/) · [Termos de uso](https://leodiasilva.github.io/propaga/termos/) · [Perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/) |
 | **Testes** | [![Testes e build](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml/badge.svg)](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml) |
@@ -272,7 +272,7 @@ A demo em si não usa IA generativa. O motor é um modelo semiempírico com pouc
 | [docs/pesquisa/conferencia-do-site.md](docs/pesquisa/conferencia-do-site.md) | O que um rastreador de IA lê do site, antes e depois da final |
 | [docs/pesquisa/mercado.md](docs/pesquisa/mercado.md) | Pesquisa de mercado com fontes: números do pitch conferidos, por que agora, mercado em reais como hipótese, custo de operação e caminhos de contratação |
 | [scripts/LEIAME.md](scripts/LEIAME.md) | O que cada pasta de scripts faz |
-| [pitch/](pitch/roteiro.md) | Roteiro do pitch, com a fonte de cada número. A apresentação da final, em PDF, está em <https://drive.google.com/file/d/1UfJjjV6lvnr4jMYmAtsIgydsz4nyOi0r/view?usp=sharing> |
+| [pitch/](pitch/roteiro.md) | Roteiro do pitch, com a fonte de cada número. A apresentação da final, em PDF, está em <https://drive.google.com/file/d/1gPxqtSFXYT4_i0wvO7FsKGSrwClgLftT/view?usp=sharing> |
 | [docs/produto/linguagem-simples.md](docs/produto/linguagem-simples.md) | As regras de linguagem simples e os exemplos de antes e depois |
 | [servico-envio/](servico-envio/LEIAME.md) | Serviço opcional de envio do aviso: o que faz e como publicar |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
