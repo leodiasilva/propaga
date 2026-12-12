@@ -1,0 +1,150 @@
+/* Simulador de aceiros (src/ui/aceiro_tela.js) */
+
+.aceiro {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+}
+
+.aceiro-titulo {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.aceiro p {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+}
+
+.aceiro-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.aceiro .botao:disabled,
+.aceiro-barra .botao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.aceiro-tabela {
+  width: 100%;
+  margin: 0 0 10px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.84rem;
+}
+
+.aceiro-tabela caption {
+  padding: 4px 0;
+  font-weight: 700;
+  text-align: left;
+}
+
+.aceiro-tabela th,
+.aceiro-tabela td {
+  padding: 4px 6px 4px 0;
+  border-top: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.aceiro-tabela th:first-child {
+  width: 30%;
+}
+
+.aceiro-tabela th:last-child {
+  width: 30%;
+}
+
+.aceiro-tabela thead th {
+  border-top: 0;
+  color: var(--suave);
+  font-size: 0.78rem;
+}
+
+.aceiro-tabela td {
+  font-family: var(--numeros);
+  font-variant-numeric: tabular-nums;
+}
+
+.aceiro-tabela .alcance {
+  display: block;
+  color: var(--suave);
+  font-size: 0.74rem;
+}
+
+.aceiro p.aceiro-aviso {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--brasa);
+  background: var(--papel);
+  font-size: 0.84rem;
+}
+
+/* barra sobre o mapa enquanto a linha é desenhada */
+.aceiro-barra {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 8px 12px;
+  transform: translateX(-50%);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+  box-shadow: 0 6px 18px rgb(31 42 46 / 28%);
+  font-size: 0.86rem;
+}
+
+.aceiro-barra[hidden] {
+  display: none;
+}
+
+.aceiro-barra .aceiro-botoes {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .aceiro-barra {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    top: 6px;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .aceiro-barra .aceiro-botoes {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .aceiro-barra .botao {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  /* alvos de toque folgados */
+  .aceiro .botao {
+    min-height: 40px;
+  }
+
+  .aceiro-barra .botao {
+    min-height: 36px;
+  }
+}
