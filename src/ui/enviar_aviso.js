@@ -109,14 +109,17 @@ export function enviar(canal, texto, { assunto, abrir = abrirEmNovaAba } = {}) {
  * @param {Record<string, HTMLButtonElement>} p.botoes por canal
  * @param {() => {texto: string, lugar: string}|null} p.aviso o aviso da projeção na tela
  */
-export function ligarEnvio({ referencia, botoes, aviso }) {
+export function ligarEnvio({ referencia, botoes, aviso, antes = null }) {
   const espelhar = () => Object.values(botoes).forEach((botao) => (botao.disabled = referencia.disabled))
   new MutationObserver(espelhar).observe(referencia, { attributes: true, attributeFilter: ['disabled'] })
   espelhar()
   for (const [canal, botao] of Object.entries(botoes)) {
     botao.addEventListener('click', () => {
       const atual = aviso()
-      if (atual) enviar(canal, atual.texto, { assunto: assuntoDoAviso(atual.lugar) })
+      if (!atual) return
+      // com o serviço de envio ligado, o botão abre o envio direto (WhatsApp pela Evolution API, e-mail pelo Resend)
+      if (antes && antes(canal)) return
+      enviar(canal, atual.texto, { assunto: assuntoDoAviso(atual.lugar) })
     })
   }
 }

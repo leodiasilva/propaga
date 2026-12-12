@@ -724,17 +724,30 @@ el.copiarAviso.addEventListener('click', async () => {
 
 // "WhatsApp" e "E-mail": o mesmo texto do "Copiar aviso", aberto no aplicativo da pessoa, que escolhe
 // o destinatário e envia. Habilitados junto com o "Copiar aviso" (specs/08-enviar-e-localizacao.md).
+// Envio direto pelo serviço de envio, só quando ele está configurado (specs/10-envio-do-aviso.md).
+const envioDireto = ligarEnvioDireto({
+  depoisDe: $('origem-texto'),
+  referencia: el.copiarAviso,
+  aviso: () => (dadosDoAviso ? { texto: textoDoAviso(dadosDoAviso), lugar: dadosDoAviso.titulo } : null),
+})
+
+// "WhatsApp" e "E-mail": com o serviço de envio ligado, abrem o envio direto já no canal escolhido, e o
+// Propaga manda o aviso (WhatsApp pela Evolution API, e-mail pelo Resend). Sem o serviço, abrem o
+// aplicativo da própria pessoa com o texto pronto (specs/08-enviar-e-localizacao.md).
 ligarEnvio({
   referencia: el.copiarAviso,
   botoes: { whatsapp: $('enviar-whatsapp'), email: $('enviar-email') },
   aviso: () => (dadosDoAviso ? { texto: textoDoAviso(dadosDoAviso), lugar: dadosDoAviso.titulo } : null),
-})
-
-// Envio direto pelo serviço de envio, só quando ele está configurado (specs/10-envio-do-aviso.md).
-ligarEnvioDireto({
-  depoisDe: $('origem-texto'),
-  referencia: el.copiarAviso,
-  aviso: () => (dadosDoAviso ? { texto: textoDoAviso(dadosDoAviso), lugar: dadosDoAviso.titulo } : null),
+  antes: (canal) => {
+    if (!envioDireto) return false
+    const seletor = envioDireto.querySelector('select[name="canal"]')
+    seletor.value = canal
+    seletor.dispatchEvent(new Event('change'))
+    envioDireto.open = true
+    el.ficha.scrollTop = 0 // o bloco fica no alto da ficha; rolar só a ficha, não a página
+    envioDireto.querySelector('input[name="destino"]').focus({ preventScroll: true })
+    return true
+  },
 })
 
 // "Usar minha localização": um fogo começando onde a pessoa está, pelo caminho do clique no mapa.
