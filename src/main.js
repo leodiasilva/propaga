@@ -41,6 +41,7 @@ import { criarModoPassado } from './ui/passado.js'
 import { margensDoMapa } from './ui/enquadro.js'
 import { pluralizar } from './ui/erros.js'
 import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
+import { htmlResumoEstadual, resumoEstadual } from './ui/resumo_estadual.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -122,6 +123,7 @@ const el = {
   inicio: $('inicio'),
   inicioEstado: $('inicio-estado'),
   listaDeFogos: $('lista-de-fogos'),
+  resumoEstadual: $('resumo-estadual'),
   origem: $('origem'),
   origemTexto: $('origem-texto'),
   voltar: $('voltar'),
@@ -748,7 +750,22 @@ function atualizarListaDeFogos() {
     centro: centroDasGeometrias([f.geometry]),
   }))
   listaDeFogos = fogosParaLista(fogosDoPainel, territorio.localidades)
+  desenharResumoEstadual(fogosDoPainel)
   desenharListaDeFogos()
+}
+
+/** O resumo de Roraima no topo da ficha inicial (src/ui/resumo_estadual.js); se falhar, a lista segue sem ele. */
+function desenharResumoEstadual(fogosDoPainel) {
+  if (!el.resumoEstadual) return
+  try {
+    const resumo = resumoEstadual({ fogos: fogosDoPainel, alertas: painel.alertas.features.length, ...territorio })
+    const quando = horaLocal(painel.quando, painel.doCache ? DIA_E_HORA : SO_HORA)
+    el.resumoEstadual.innerHTML = htmlResumoEstadual(resumo, { quando, doCache: painel.doCache, daReserva: painel.daReserva })
+  } catch (erro) {
+    console.error(erro)
+    el.resumoEstadual.innerHTML = ''
+  }
+  el.resumoEstadual.hidden = el.resumoEstadual.innerHTML === ''
 }
 
 el.listaDeFogos.addEventListener('click', (evento) => {
