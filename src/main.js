@@ -43,6 +43,7 @@ import { criarAceiro } from './ui/aceiro_tela.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
 import { margensDoMapa } from './ui/enquadro.js'
+import { ROTULOS_DO_MAPA } from './ui/rotulos_do_mapa.js'
 import { pluralizar } from './ui/erros.js'
 import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
 import { htmlResumoEstadual, resumoEstadual } from './ui/resumo_estadual.js'
@@ -206,6 +207,7 @@ if (apresentacao) {
 
 const mapa = new maplibregl.Map({
   container: 'mapa',
+  locale: ROTULOS_DO_MAPA,
   // Mapa-base aberto (OpenFreeMap, dados OpenStreetMap), sem chave de API
   style: 'https://tiles.openfreemap.org/styles/positron',
   // o enquadramento de Roraima é feito depois, quando o mapa já tem tamanho (ver `enquadrarRoraima`)
