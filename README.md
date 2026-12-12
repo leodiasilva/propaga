@@ -10,6 +10,9 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 |---|---|
 | **Demo** | <https://leodiasilva.github.io/propaga/> |
 | **Vídeo (2 min 36 s)** | <https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view> |
+| **Para que serve e quem usa** | <https://leodiasilva.github.io/propaga/para-quem/> |
+| **Políticas** | [Privacidade](https://leodiasilva.github.io/propaga/privacidade/) · [Termos de uso](https://leodiasilva.github.io/propaga/termos/) · [Perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/) |
+| **Testes** | [![Testes e build](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml/badge.svg)](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml) |
 
 | Fogos de agora | Projeção de 3 horas e alcance em 6 e 12 | Incêndio passado sobre a imagem de satélite |
 |---|---|---|
@@ -57,6 +60,9 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 - **Manda o aviso por WhatsApp ou e-mail:** dois botões abrem o aplicativo da própria pessoa com o texto pronto. Com uma projeção aberta, "Enviar o aviso direto pelo Propaga" manda o texto a um telefone ou e-mail informado na hora, por um serviço pequeno publicado à parte (`servico-envio/`), que guarda as chaves fora do site. O telefone ou e-mail é usado só para aquele envio: passa pelo serviço e pelo provedor da mensagem (Resend ou WhatsApp) e não é guardado pelo Propaga. Se o serviço não responder, ficam os dois botões.
 - **Resumo de Roraima** no topo da tela: quantos eventos ativos, a área somada, os alertas e quantos eventos estão perto de terra indígena, unidade de conservação ou localidade.
 - **Risco de Fogo do INPE** como camada opcional, com crédito e data. É dado do INPE (Programa Queimadas), não é modelo do Propaga.
+- **Busca de lugar ou endereço:** ao lado de "Usar minha localização", um campo procura primeiro nas localidades de Roraima que o próprio site publica, sem sair do aparelho. Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim), só dentro de Roraima. A tela diz isso junto do campo.
+- **Indicador de processamento:** enquanto o Propaga calcula, um cartão animado no centro do mapa diz o passo (o vento e a umidade, a vegetação e o relevo, os seis cenários) e some no resultado ou no erro.
+- **Páginas de política:** [para que serve e quem usa](https://leodiasilva.github.io/propaga/para-quem/), [privacidade](https://leodiasilva.github.io/propaga/privacidade/), [termos de uso](https://leodiasilva.github.io/propaga/termos/) e [perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/), estáticas e sem JavaScript, todas no sitemap.
 
 **Incêndios passados**
 
@@ -161,6 +167,25 @@ Nem toda fonte pública declara licença por escrito (é o caso do SIGGARR e do 
 - **Calibração** ([ADR 0004](docs/produto/decisoes/0004-calibracao-com-eventos-reais.md)): `scripts/calibracao/` monta os casos reais, mede o erro do avanço e ajusta só a velocidade de cada vegetação. O vento e a forma da elipse ficam no valor da literatura.
 - As outras decisões, inclusive o que foi proposto e não adotado, estão em [docs/produto/decisoes/](docs/produto/decisoes/). O detalhe por arquivo está em [docs/arquitetura.md](docs/arquitetura.md).
 
+## Serviços usados
+
+O que o Propaga usa de terceiros, e para quê. Nenhuma chave desses serviços está no repositório: as do envio ficam nos segredos do serviço, e a do Firecrawl vem do ambiente de quem roda a conferência (`.env.example`).
+
+| Serviço | Para quê | Onde aparece |
+|---|---|---|
+| GitHub Pages e GitHub Actions | Hospedam o site e rodam os testes e o build antes de publicar | `.github/workflows/` |
+| Cloudflare Workers | Hospeda o serviço de envio do aviso, que guarda as chaves fora do site | [servico-envio/](servico-envio/LEIAME.md) |
+| Resend | Entrega o e-mail do aviso | [spec 10](specs/10-envio-do-aviso.md) |
+| Evolution API | Entrega o aviso por WhatsApp | [spec 10](specs/10-envio-do-aviso.md) |
+| Firecrawl | Confere o que um rastreador de IA lê do site publicado, página por página do sitemap | [conferência do site](docs/pesquisa/conferencia-do-site.md) e `scripts/site/conferir_rastreio.mjs` |
+| Nominatim, do OpenStreetMap | Busca de endereço, quando a lista de lugares do site não acha | [spec 11](specs/11-busca-de-lugar.md) |
+| OpenFreeMap, com dados do OpenStreetMap | Mapa de fundo | [fontes](docs/dados/fontes.md) |
+| Open-Meteo | Previsão do tempo e chuva recente | [fontes](docs/dados/fontes.md) |
+| Painel do Fogo (Censipam) e Programa Queimadas (INPE) | Fogo ativo, dias sem chuva e Risco de Fogo | [fontes](docs/dados/fontes.md) |
+| Google Fonts | Letras da página principal | `index.html` |
+
+O Resend e o Firecrawl estão entre os parceiros do Hack Brasil 2026 (hackbrasil.com, consulta em 12/12/2026).
+
 ## Como rodar e testar
 
 Requer Node 22 ou mais recente.
@@ -171,7 +196,10 @@ npm run dev      # abre em http://localhost:5173
 npm test         # testes automatizados (Vitest)
 npm run build    # gera o site estático em dist/
 npm run preview  # serve o dist/ em http://localhost:4173
+npm run conferir:rastreio  # confere o site publicado com o Firecrawl (pede FIRECRAWL_API_KEY)
 ```
+
+Para propor uma mudança, veja [CONTRIBUTING.md](CONTRIBUTING.md). Para avisar de uma falha de segurança, [SECURITY.md](SECURITY.md).
 
 Os dados da demo já estão em `public/dados/`. Os scripts em Python e em Node de `scripts/` só são necessários para gerá-los de novo ou para repetir a calibração.
 
@@ -198,6 +226,9 @@ A demo em si não usa IA generativa. O motor é um modelo semiempírico com pouc
 | [docs/pesquisa/](docs/pesquisa/) | Os demais estudos: satélites, fontes, artigos científicos e sistemas de referência |
 | [specs/](specs/README.md) | O que cada parte da demo tem de fazer, com critérios de aceite |
 | [AGENTS.md](AGENTS.md) | Regras para agentes e pessoas que mexem no repositório |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Como contribuir, como avisar de uma falha e o código de conduta |
+| [docs/pesquisa/conferencia-do-site.md](docs/pesquisa/conferencia-do-site.md) | O que um rastreador de IA lê do site, antes e depois da final |
+| [scripts/LEIAME.md](scripts/LEIAME.md) | O que cada pasta de scripts faz |
 | [pitch/](pitch/roteiro.md) | Slides do pitch e a fonte de cada número |
 | [servico-envio/](servico-envio/LEIAME.md) | Serviço opcional de envio do aviso: o que faz e como publicar |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |

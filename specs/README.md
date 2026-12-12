@@ -18,8 +18,10 @@ Cada arquivo desta pasta diz o que uma parte da demo tem de fazer, o que fica de
 | [08](08-enviar-e-localizacao.md) | Aviso por WhatsApp e e-mail, e localização do aparelho | Entregue em 12/12 |
 | [09](09-resumo-estadual-e-risco.md) | Resumo de Roraima e Risco de Fogo do INPE | Entregue em 12/12 |
 | [10](10-envio-do-aviso.md) | Serviço opcional de envio do aviso | Entregue em 12/12; serviço publicado e ligado na demo |
+| [11](11-busca-de-lugar.md) | Busca de lugar ou endereço | Entregue em 12/12 |
+| [12](12-paginas-e-politicas.md) | Páginas de política, perguntas frequentes e sitemap | Entregue em 12/12 |
 
-As specs 01 a 06 descrevem o que foi entregue na fase online (até 30/11/2026). As specs 07 a 10 são da final e foram escritas junto com o código ([ADR 0009](../docs/produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)).
+As specs 01 a 06 descrevem o que foi entregue na fase online (até 30/11/2026). As specs 07 a 12 são da final e foram escritas junto com o código ([ADR 0009](../docs/produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)).
 
 ## Formato
 
