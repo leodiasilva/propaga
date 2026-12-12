@@ -64,6 +64,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 - **Busca de lugar ou endereço:** ao lado de "Usar minha localização", um campo procura primeiro nas localidades de Roraima que o próprio site publica, sem sair do aparelho. Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim), só dentro de Roraima. A tela diz isso junto do campo.
 - **Indicador de processamento:** enquanto o Propaga calcula, um cartão animado no centro do mapa diz o passo (o vento e a umidade, a vegetação e o relevo, os seis cenários) e some no resultado ou no erro.
 - **Páginas de política:** [para que serve e quem usa](https://leodiasilva.github.io/propaga/para-quem/), [privacidade](https://leodiasilva.github.io/propaga/privacidade/), [termos de uso](https://leodiasilva.github.io/propaga/termos/) e [perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/), estáticas e sem JavaScript, todas no sitemap.
+- **Para rastreadores e agentes de IA:** [sitemap.xml](https://leodiasilva.github.io/propaga/sitemap.xml), [robots.txt](https://leodiasilva.github.io/propaga/robots.txt) e [llms.txt](https://leodiasilva.github.io/propaga/llms.txt), com a data da atualização (12/12/2026) e o período dos dados (junho de 2023 a novembro de 2026). O `robots.txt` e o `llms.txt` também respondem na raiz do domínio ([como](scripts/site/raiz-do-dominio/LEIAME.md)).
 
 **Incêndios passados**
 
@@ -203,6 +204,19 @@ npm run conferir:rastreio  # confere o site publicado com o Firecrawl (pede FIRE
 Para propor uma mudança, veja [CONTRIBUTING.md](CONTRIBUTING.md). Para avisar de uma falha de segurança, [SECURITY.md](SECURITY.md).
 
 Os dados da demo já estão em `public/dados/`. Os scripts em Python e em Node de `scripts/` só são necessários para gerá-los de novo ou para repetir a calibração.
+
+## Time
+
+O time Ignis Propaga é formado por quatro bombeiros militares de Roraima. Durante o concurso, o Propaga foi demonstrado internamente no Corpo de Bombeiros Militar de Roraima, do qual o time faz parte. Não houve uso operacional, e nenhum dado da corporação entrou no projeto.
+
+| Quem | Papel no time | Formação |
+|---|---|---|
+| **Leonardo Dias da Silva** | Líder: produto, modelo e código | Bacharel em Administração, bombeiro militar, especialista em incêndio florestal e desenvolvedor |
+| **Eduardo Ribeiro** | Finanças e custos | Bacharel em Contabilidade, bombeiro militar, especialista em incêndio florestal e estrutural |
+| **Adriane Rocha** | Gestão pública e parcerias | Bacharel em Segurança Pública, bombeiro militar, especialista em gestão pública |
+| **Jennifer Rêgo** | Validação em campo e infraestrutura | Bacharel em Engenharia Civil, bombeiro militar, especialista em incêndio florestal e estrutural |
+
+O que o time ainda não tem: alguém dedicado a negócios e vendas para empresas. Informações do time em 12/12/2026.
 
 ## Uso de IA no desenvolvimento
 

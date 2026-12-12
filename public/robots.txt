@@ -1,3 +1,5 @@
+# Propaga: o site inteiro pode ser rastreado, também por agentes de IA.
+# Resumo do projeto em texto, para modelos de linguagem: https://leodiasilva.github.io/propaga/llms.txt
 User-agent: *
 Allow: /
 

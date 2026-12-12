@@ -2,6 +2,8 @@
 
 > Simulador gratuito e de código aberto que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, mostra o alcance possível em 6 e 12 horas e lista o que está no caminho do fogo. É apoio à decisão, não previsão exata.
 
+Atualizado em 12/12/2026 (12 de dezembro de 2026, dia da final do Hack Brasil 2026). Todas as datas citadas neste arquivo são anteriores a essa atualização: nenhuma é data futura. Os dados da conferência são passagens de satélite já registradas, de junho de 2023 a novembro de 2026; o catálogo de incêndios passados vai até 26/11/2026. Nenhum número da conferência é projeção nem dado sintético: todos foram medidos em incêndios que já aconteceram. No "teste em incêndios futuros", "futuros" quer dizer que a projeção foi gravada antes de o fogo acontecer; as datas desse teste também já passaram.
+
 A simulação roda inteira no navegador, sem servidor, com dados públicos e a previsão do tempo de agora. Lê os eventos de fogo do Painel do Fogo (Censipam), junta a previsão do tempo (Open-Meteo), o tipo de vegetação (MapBiomas) e o relevo (TOPODATA, INPE), e desenha no mapa o cenário de referência e os cenários adversos. O lavrado (a savana de Roraima) e a floresta são calculados de formas diferentes. Só a faixa de 3 horas é projeção; as de 6 e 12 horas são alcance possível.
 
 Projeto do time Ignis Propaga, finalista do Hack Brasil 2026 na trilha Meio ambiente e economia verde. Código sob licença MIT; os dados seguem a licença de cada fonte.
@@ -35,3 +37,5 @@ Números congelados em 23/11/2026, com contagens e intervalo de 29/11/2026. Caso
 - [Reprodução dos números](https://github.com/leodiasilva/propaga/blob/main/docs/reproducao/LEIAME.md): tabela dos pares de teste e roteiro
 - [Fontes de dados](https://github.com/leodiasilva/propaga/blob/main/docs/dados/fontes.md): licença e atribuição de cada fonte
 - [Vídeo de demonstração](https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view): 2 min 36 s
+- [Mapa do site](https://leodiasilva.github.io/propaga/sitemap.xml): as cinco páginas, com a data da última atualização de cada uma (12/12/2026)
+- [robots.txt](https://leodiasilva.github.io/propaga/robots.txt): o site inteiro pode ser rastreado

@@ -1,0 +1,7 @@
+# Raiz de leodiasilva.github.io. O site publicado aqui é o Propaga, em /propaga/.
+# Resumo para agentes de IA: https://leodiasilva.github.io/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://leodiasilva.github.io/sitemap.xml
+Sitemap: https://leodiasilva.github.io/propaga/sitemap.xml

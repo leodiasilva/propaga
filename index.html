@@ -7,7 +7,10 @@
     <meta name="description" content="Simulador gratuito e de código aberto que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, o alcance possível em 6 e 12 horas e quem está no caminho." />
     <meta name="theme-color" content="#EEF1EF" />
     <link rel="canonical" href="https://leodiasilva.github.io/propaga/" />
+    <link rel="sitemap" type="application/xml" title="Mapa do site" href="https://leodiasilva.github.io/propaga/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="https://leodiasilva.github.io/propaga/llms.txt" />
     <meta property="og:type" content="website" />
+    <meta property="og:updated_time" content="2026-12-12" />
     <meta property="og:site_name" content="Propaga" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://leodiasilva.github.io/propaga/" />
@@ -38,6 +41,8 @@
         "url": "https://leodiasilva.github.io/propaga/",
         "description": "Simulador experimental que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, mostra o alcance possível em 6 e 12 horas e lista o que está no caminho. É apoio à decisão, não previsão exata.",
         "inLanguage": "pt-BR",
+        "datePublished": "2026-11-27",
+        "dateModified": "2026-12-12",
         "applicationCategory": "Simulador de propagação de incêndios florestais",
         "operatingSystem": "Qualquer um, em navegador atual",
         "browserRequirements": "Requer JavaScript e WebGL",
@@ -47,6 +52,21 @@
         "author": { "@type": "Organization", "name": "Ignis Propaga" },
         "image": "https://leodiasilva.github.io/propaga/imagem-social.jpg",
         "sameAs": "https://github.com/leodiasilva/propaga"
+      }
+    </script>
+    <!-- A base da seção "Como foi conferido": dado observado, já registrado. As datas são as do texto visível. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "Base de conferência do Propaga com incêndios reais de Roraima",
+        "description": "Pares de observações seguidas do mesmo incêndio, por passagem de satélite, tirados do Painel do Fogo, do Censipam: 13.826 pares de 5.130 incêndios, de junho de 2023 a novembro de 2026. São dados observados, registrados antes da atualização desta página, em 12 de dezembro de 2026. Não são dados sintéticos nem projeção. A tabela dos 1.206 pares de teste de até 3 horas e o roteiro para refazer os números estão no repositório.",
+        "url": "https://github.com/leodiasilva/propaga/blob/main/docs/reproducao/LEIAME.md",
+        "inLanguage": "pt-BR",
+        "temporalCoverage": "2023-06/2026-11",
+        "spatialCoverage": { "@type": "Place", "name": "Roraima, Brasil" },
+        "isAccessibleForFree": true,
+        "creator": { "@type": "Organization", "name": "Ignis Propaga" }
       }
     </script>
     <!-- Página "Sobre o Propaga", abaixo do mapa: o aplicativo ocupa a primeira tela e o texto vem na rolagem. -->
@@ -528,7 +548,8 @@
         </ul>
 
         <h3>Como foi conferido</h3>
-        <p>Comparamos o avanço que o Propaga simulou com o que os satélites viram depois, em incêndios reais de Roraima que não entraram no ajuste. Os casos saem do Painel do Fogo, do Censipam, de junho de 2023 a novembro de 2026: 13.826 pares de observações de 5.130 incêndios. O ajuste usou 1.401 pares de até 3 horas, anteriores a julho de 2025; os casos de teste são posteriores. "Dentro do dobro" quer dizer que o avanço simulado ficou entre a metade e o dobro do observado.</p>
+        <p>Comparamos o avanço que o Propaga simulou com o que os satélites viram depois, em incêndios reais de Roraima que não entraram no ajuste. Os casos saem do Painel do Fogo, do Censipam, de <time datetime="2023-06">junho de 2023</time> a <time datetime="2026-11">novembro de 2026</time>: 13.826 pares de observações de 5.130 incêndios. O ajuste usou 1.401 pares de até 3 horas, anteriores a <time datetime="2025-07">julho de 2025</time>; os casos de teste são posteriores. "Dentro do dobro" quer dizer que o avanço simulado ficou entre a metade e o dobro do observado.</p>
+        <p id="datas-da-conferencia"><strong>Sobre as datas.</strong> Esta página foi atualizada em <time datetime="2026-12-12">12 de dezembro de 2026</time>, dia da final do Hack Brasil 2026. Todas as datas citadas aqui são anteriores a essa atualização: nenhuma é data futura. Os dados são passagens de satélite já registradas, de <time datetime="2023-06">junho de 2023</time> a <time datetime="2026-11">novembro de 2026</time>. O catálogo de incêndios passados vai até <time datetime="2026-11-26">26 de novembro de 2026</time>. Nenhum número desta seção é projeção nem dado sintético: todos foram medidos em incêndios que já aconteceram. No "teste em incêndios futuros", mais abaixo, "futuros" quer dizer que a projeção foi gravada antes de o fogo acontecer; as datas desse teste também já passaram.</p>
         <div class="pagina-tabela">
           <table>
             <thead>
@@ -541,9 +562,9 @@
             </tbody>
           </table>
         </div>
-        <p class="fonte">"Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que faz o aviso chegar tarde. O piso de medida é a incerteza de posição do satélite, de cerca de 377 m. Números congelados em 23/11/2026; contagens e intervalo de 29/11/2026.</p>
+        <p class="fonte">"Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que faz o aviso chegar tarde. O piso de medida é a incerteza de posição do satélite, de cerca de 377 m. Números congelados em <time datetime="2026-11-23">23/11/2026</time>; contagens e intervalo de <time datetime="2026-11-29">29/11/2026</time>.</p>
         <p>Os cenários adversos alcançaram a distância do avanço observado em 87% dos 496 pares de teste com o dado de chuva do INPE. Nos outros 13%, o fogo foi além deles: eles não são um limite.</p>
-        <p><strong>Teste em incêndios futuros.</strong> De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário de referência alcançou 21% em 3 horas e os cenários adversos, 44% (70% em 12 horas). Contra um círculo de mesma área, a diferença não se distinguiu de zero. Foram cerca de 50 incêndios e 729 detecções: é a primeira evidência prospectiva, não a última.</p>
+        <p><strong>Teste em incêndios futuros.</strong> De <time datetime="2026-11-23">23</time> a <time datetime="2026-11-27">27/11/2026</time> gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário de referência alcançou 21% em 3 horas e os cenários adversos, 44% (70% em 12 horas). Contra um círculo de mesma área, a diferença não se distinguiu de zero. Foram cerca de 50 incêndios e 729 detecções: é a primeira evidência prospectiva, não a última.</p>
         <p>Qualquer pessoa pode refazer os números de até 3 horas: a tabela dos 1.206 pares de teste e o roteiro estão <a href="https://github.com/leodiasilva/propaga/blob/main/docs/reproducao/LEIAME.md" rel="noopener">no repositório</a>.</p>
 
         <h3>Limites</h3>
@@ -568,7 +589,7 @@
         <p>Não há cadastro, cookies, anúncios nem medição de audiência. O que sai do aparelho, e para onde vai, está na <a href="privacidade/">Política de privacidade</a>.</p>
 
         <h3>Quem fez</h3>
-        <p>O Propaga é do time Ignis Propaga e nasceu da experiência de um bombeiro em Roraima. É finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto, com licença MIT; os dados seguem a licença de cada fonte. O código foi escrito com assistência de IA (Claude Code), sob direção e revisão do autor; o simulador em si não usa IA generativa.</p>
+        <p>O Propaga é do time Ignis Propaga, formado por quatro bombeiros militares de Roraima, e nasceu da experiência deles com o fogo no estado. É finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto, com licença MIT; os dados seguem a licença de cada fonte. O código foi escrito com assistência de IA (Claude Code), sob direção e revisão do autor; o simulador em si não usa IA generativa.</p>
         <ul>
           <li><a href="https://github.com/leodiasilva/propaga" rel="noopener">Código, documentação e histórico no GitHub</a></li>
           <li><a href="https://github.com/leodiasilva/propaga#como-foi-conferido" rel="noopener">A conferência por extenso, com todos os limites</a></li>
@@ -588,7 +609,8 @@
               <li><a href="https://github.com/leodiasilva/propaga/issues" rel="noopener">Contato</a></li>
             </ul>
           </nav>
-          <p class="fonte">Propaga, do time Ignis Propaga. Simulador experimental: apoio à decisão, não previsão exata. Atualizado em 12/12/2026.</p>
+          <p class="fonte">Para rastreadores e agentes de IA: <a href="sitemap.xml">sitemap.xml</a>, <a href="robots.txt">robots.txt</a> e <a href="llms.txt">llms.txt</a>, o resumo do projeto em texto.</p>
+          <p class="fonte">Propaga, do time Ignis Propaga. Simulador experimental: apoio à decisão, não previsão exata. Atualizado em <time datetime="2026-12-12">12/12/2026</time>.</p>
         </footer>
       </div>
     </article>

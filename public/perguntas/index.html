@@ -7,7 +7,11 @@
     <meta name="description" content="Respostas curtas sobre o Propaga: o que é, para quem é, se é gratuito, de onde vêm os dados, quanto dá para confiar, privacidade e uso em emergência." />
     <meta name="theme-color" content="#EEF1EF" />
     <link rel="canonical" href="https://leodiasilva.github.io/propaga/perguntas/" />
+    <link rel="sitemap" type="application/xml" title="Mapa do site" href="https://leodiasilva.github.io/propaga/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="https://leodiasilva.github.io/propaga/llms.txt" />
     <meta property="og:type" content="article" />
+    <meta property="article:published_time" content="2026-12-12" />
+    <meta property="article:modified_time" content="2026-12-12" />
     <meta property="og:site_name" content="Propaga" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://leodiasilva.github.io/propaga/perguntas/" />
@@ -29,6 +33,7 @@
         "name": "Perguntas frequentes sobre o Propaga",
         "description": "Respostas curtas sobre o Propaga: o que é, para quem é, se é gratuito, de onde vêm os dados, quanto dá para confiar, privacidade e uso em emergência.",
         "inLanguage": "pt-BR",
+        "datePublished": "2026-12-12",
         "dateModified": "2026-12-12",
         "isPartOf": { "@type": "WebSite", "name": "Propaga", "url": "https://leodiasilva.github.io/propaga/" },
         "publisher": { "@type": "Organization", "name": "Ignis Propaga" },
@@ -63,7 +68,7 @@
           {
             "@type": "Question",
             "name": "De onde vêm os dados?",
-            "acceptedAnswer": { "@type": "Answer", "text": "De fontes públicas. Os fogos vêm do Painel do Fogo, do Censipam, e do Programa Queimadas, do INPE. A previsão do tempo vem do Open-Meteo. O mapa de fundo é do OpenFreeMap, com dados do OpenStreetMap. A lista completa, com a licença de cada fonte, está no repositório do projeto." }
+            "acceptedAnswer": { "@type": "Answer", "text": "De fontes públicas. Os fogos vêm do Painel do Fogo, do Censipam, e do Programa Queimadas, do INPE. A previsão do tempo vem do Open-Meteo. O mapa de fundo é do OpenFreeMap, com dados do OpenStreetMap. A lista completa, com a licença de cada fonte, está no repositório do projeto. Os incêndios usados na conferência são passagens de satélite já registradas, de junho de 2023 a novembro de 2026. Esta página foi atualizada em 12 de dezembro de 2026, dia da final do Hack Brasil 2026: todas as datas citadas aqui são anteriores a essa atualização. Nenhum número da conferência é projeção nem dado sintético: todos foram medidos em incêndios que já aconteceram." }
           },
           {
             "@type": "Question",
@@ -98,7 +103,7 @@
           {
             "@type": "Question",
             "name": "Quem fez o Propaga?",
-            "acceptedAnswer": { "@type": "Answer", "text": "O time Ignis Propaga. O projeto nasceu da experiência de um bombeiro em Roraima e é finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto e está no GitHub." }
+            "acceptedAnswer": { "@type": "Answer", "text": "O time Ignis Propaga, formado por quatro bombeiros militares de Roraima. O projeto nasceu da experiência deles com o fogo no estado e é finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto e está no GitHub." }
           }
         ]
       }
@@ -129,10 +134,10 @@
         <p>Não com exatidão. Ele é apoio à decisão, não previsão exata. Só a faixa de 3 horas é projeção. As faixas de 6 e 12 horas são alcance possível: mostram até onde o fogo pode chegar. O mapa pinta o cenário de referência e marca com listras o que só os cenários adversos alcançam. O fogo pode passar dos cenários adversos.</p>
 
         <h2>De onde vêm os dados?</h2>
-        <p>De fontes públicas. Os fogos vêm do Painel do Fogo, do Censipam, e do Programa Queimadas, do INPE. A previsão do tempo vem do Open-Meteo. O mapa de fundo é do OpenFreeMap, com dados do OpenStreetMap. A lista completa, com a licença de cada fonte, está no <a href="https://github.com/leodiasilva/propaga/blob/main/docs/dados/fontes.md" rel="noopener">repositório do projeto</a>.</p>
+        <p>De fontes públicas. Os fogos vêm do Painel do Fogo, do Censipam, e do Programa Queimadas, do INPE. A previsão do tempo vem do Open-Meteo. O mapa de fundo é do OpenFreeMap, com dados do OpenStreetMap. A lista completa, com a licença de cada fonte, está no <a href="https://github.com/leodiasilva/propaga/blob/main/docs/dados/fontes.md" rel="noopener">repositório do projeto</a>. Os incêndios usados na conferência são passagens de satélite já registradas, de <time datetime="2023-06">junho de 2023</time> a <time datetime="2026-11">novembro de 2026</time>. Esta página foi atualizada em <time datetime="2026-12-12">12 de dezembro de 2026</time>, dia da final do Hack Brasil 2026: todas as datas citadas aqui são anteriores a essa atualização. Nenhum número da conferência é projeção nem dado sintético: todos foram medidos em incêndios que já aconteceram.</p>
 
         <h2>Quanto dá para confiar?</h2>
-        <p>Comparamos o avanço simulado com o que os satélites viram depois, em incêndios reais de Roraima. Em 469 pares de teste de até 3 horas, acima do piso de medida do satélite (a incerteza de posição, de cerca de 377 m), o avanço simulado ficou dentro do dobro em 72% dos casos (intervalo de 95%: 68% a 76%). "Dentro do dobro" quer dizer entre a metade e o dobro do avanço observado. Esse número descreve o tamanho do erro e não prova que o modelo prevê melhor que uma regra simples: prever sempre 500 m, sem modelo nenhum, fica dentro do dobro em 84% dos casos. A direção é fraca: 29% dos casos ficam a até 45° do lado projetado, contra 25% ao acaso. Números congelados em 23/11/2026; contagens e intervalo de 29/11/2026.</p>
+        <p>Comparamos o avanço simulado com o que os satélites viram depois, em incêndios reais de Roraima. Em 469 pares de teste de até 3 horas, acima do piso de medida do satélite (a incerteza de posição, de cerca de 377 m), o avanço simulado ficou dentro do dobro em 72% dos casos (intervalo de 95%: 68% a 76%). "Dentro do dobro" quer dizer entre a metade e o dobro do avanço observado. Esse número descreve o tamanho do erro e não prova que o modelo prevê melhor que uma regra simples: prever sempre 500 m, sem modelo nenhum, fica dentro do dobro em 84% dos casos. A direção é fraca: 29% dos casos ficam a até 45° do lado projetado, contra 25% ao acaso. Números congelados em <time datetime="2026-11-23">23/11/2026</time>; contagens e intervalo de <time datetime="2026-11-29">29/11/2026</time>.</p>
 
         <h2>O Propaga guarda os meus dados?</h2>
         <p>Não há cadastro, cookies, anúncios nem ferramenta de medição de audiência. O navegador guarda uma coisa só: uma cópia dos dados de fogo do Painel do Fogo, para mostrar quando a fonte está fora do ar. A localização só é pedida quando você toca em "Usar minha localização", e não é guardada. Os detalhes estão na <a href="../privacidade/">Política de privacidade</a>.</p>
@@ -150,7 +155,7 @@
         <p>Com uma projeção aberta, o botão "Copiar aviso" copia o resumo do fogo em texto. Os botões "WhatsApp" e "E-mail" mandam o aviso pelo Propaga para o telefone ou o e-mail que você informar. Envie só para quem pediu ou autorizou receber.</p>
 
         <h2>Quem fez o Propaga?</h2>
-        <p>O time Ignis Propaga. O projeto nasceu da experiência de um bombeiro em Roraima e é finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto e está no <a href="https://github.com/leodiasilva/propaga" rel="noopener">GitHub</a>.</p>
+        <p>O time Ignis Propaga, formado por quatro bombeiros militares de Roraima. O projeto nasceu da experiência deles com o fogo no estado e é finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto e está no <a href="https://github.com/leodiasilva/propaga" rel="noopener">GitHub</a>.</p>
       </section>
 
       <h2>Não achou a resposta?</h2>
@@ -169,7 +174,8 @@
           <li><a href="https://github.com/leodiasilva/propaga/issues" rel="noopener">Contato</a></li>
         </ul>
       </nav>
-      <p>Propaga, do time Ignis Propaga. Simulador experimental: apoio à decisão, não previsão exata. Atualizado em 12/12/2026.</p>
+      <p>Para rastreadores e agentes de IA: <a href="../sitemap.xml">sitemap.xml</a>, <a href="../robots.txt">robots.txt</a> e <a href="../llms.txt">llms.txt</a>, o resumo do projeto em texto.</p>
+      <p>Propaga, do time Ignis Propaga. Simulador experimental: apoio à decisão, não previsão exata. Atualizado em <time datetime="2026-12-12">12/12/2026</time>.</p>
     </footer>
   </body>
 </html>

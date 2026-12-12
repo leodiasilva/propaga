@@ -13,6 +13,11 @@ const SITE = 'https://leodiasilva.github.io/propaga/'
 const REPOSITORIO = 'https://github.com/leodiasilva/propaga'
 const PAGINAS_NOVAS = ['para-quem', 'perguntas', 'privacidade', 'termos']
 const PALAVRAS_PROIBIDAS = ['acerto', 'pior caso', 'cenário provável', 'precisão']
+// o dia da última atualização do site (a final do Hack Brasil 2026) e o dia em que a demo foi ao ar (CHANGELOG, 27/11/2026)
+const ATUALIZADO_EM = '2026-12-12'
+const PUBLICADO_EM = '2026-11-27'
+const ARQUIVOS_DE_RASTREIO = ['sitemap.xml', 'robots.txt', 'llms.txt']
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
 const ler = (caminho) => readFileSync(new URL(caminho, RAIZ), 'utf8')
 const existe = (caminho) => existsSync(new URL(caminho, RAIZ))
@@ -52,6 +57,38 @@ function blocosDeDadosEstruturados(html) {
 
 /** O texto que a pessoa lê num trecho de HTML: sem as marcas e com os espaços juntados. */
 const textoVisivel = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+
+/** As datas marcadas com <time> num trecho de HTML: o valor para a máquina e o texto que a pessoa lê. */
+function datasMarcadas(html) {
+  return [...html.matchAll(/<time datetime="([^"]*)">([\s\S]*?)<\/time>/g)].map(([, datetime, texto]) => ({ datetime, texto: textoVisivel(texto) }))
+}
+
+/** Os jeitos de escrever, em português, a data de um datetime (ano-mês ou ano-mês-dia). Vazio se o formato for outro. */
+function jeitosDeEscrever(datetime) {
+  const partes = datetime.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/)
+  if (!partes) return []
+  const [, ano, mes, dia] = partes
+  const nomeDoMes = MESES[Number(mes) - 1]
+  if (!nomeDoMes) return []
+  if (!dia) return [`${nomeDoMes} de ${ano}`]
+  // o dia sozinho vale para o começo de um intervalo, como em "de 23 a 27/11/2026"
+  return [`${dia}/${mes}/${ano}`, `${Number(dia)} de ${nomeDoMes} de ${ano}`, dia]
+}
+
+/** As marcas de um trecho de HTML que abrem e não fecham, ou fecham sem abrir. Devolve as que achar. */
+function marcasSemPar(html) {
+  const semPar = []
+  const abertas = []
+  const vazias = new Set(['br', 'hr', 'img', 'input', 'link', 'meta'])
+  for (const [, fecha, nome] of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi)) {
+    const marca = nome.toLowerCase()
+    if (vazias.has(marca)) continue
+    if (!fecha) abertas.push(marca)
+    else if (abertas.at(-1) === marca) abertas.pop()
+    else semPar.push(`</${marca}>`)
+  }
+  return [...semPar, ...abertas.map((marca) => `<${marca}>`)]
+}
 
 /** As perguntas e respostas visíveis da página de perguntas, na ordem. */
 function perguntasVisiveis(html) {
@@ -93,6 +130,23 @@ describe('as funções que leem as páginas', () => {
     expect(arquivoDoLinkRelativo('../#sobre-o-propaga')).toBe('index.html')
     expect(arquivoDoLinkRelativo('../perguntas/')).toBe('public/perguntas/index.html')
     expect(arquivoDoLinkRelativo('/perguntas/')).toBeNull()
+  })
+
+  it('leem as datas marcadas e sabem como cada uma se escreve', () => {
+    expect(datasMarcadas('em <time datetime="2026-11-23">23/11/2026</time> e <time datetime="2023-06">junho de 2023</time>')).toEqual([
+      { datetime: '2026-11-23', texto: '23/11/2026' },
+      { datetime: '2023-06', texto: 'junho de 2023' },
+    ])
+    expect(jeitosDeEscrever('2026-12-12')).toEqual(['12/12/2026', '12 de dezembro de 2026', '12'])
+    expect(jeitosDeEscrever('2023-06')).toEqual(['junho de 2023'])
+    expect(jeitosDeEscrever('12/12/2026')).toEqual([])
+    expect(jeitosDeEscrever('2026-13')).toEqual([])
+  })
+
+  it('reconhecem marca que abre e não fecha', () => {
+    expect(marcasSemPar('<p>a <time datetime="2026-12-12">b</time> <a href="x">c</a><br /></p>')).toEqual([])
+    expect(marcasSemPar('<p>a <time datetime="2026-12-12">b</p>')).toEqual(['</p>', '<p>', '<time>'])
+    expect(marcasSemPar('<ul><li>a</li></ul></p>')).toEqual(['</p>'])
   })
 
   it('reconhecem texto escondido', () => {
@@ -137,6 +191,33 @@ describe('sitemap, robots.txt e llms.txt', () => {
     const llms = ler('public/llms.txt')
     for (const { loc } of paginasDoSitemap) expect(llms, loc).toContain(`(${loc})`)
   })
+
+  it('o sitemap dá a data da última atualização nas cinco páginas', () => {
+    for (const endereco of [SITE, ...PAGINAS_NOVAS.map((nome) => `${SITE}${nome}/`)]) {
+      expect(sitemap.find(({ loc }) => loc === endereco)?.lastmod, endereco).toBe(ATUALIZADO_EM)
+    }
+  })
+
+  it('o robots.txt libera o site inteiro e aponta para o llms.txt', () => {
+    const robots = ler('public/robots.txt')
+    expect(robots).toMatch(/^User-agent: \*\r?\nAllow: \/\r?$/m)
+    expect(robots).not.toMatch(/^Disallow:/m)
+    expect(robots).toMatch(new RegExp(`^# .*${SITE}llms\\.txt`, 'm'))
+  })
+
+  it('o llms.txt diz, logo no começo, quando foi atualizado e que as datas citadas já passaram', () => {
+    const comeco = ler('public/llms.txt').split(/\r?\n/).slice(0, 6).join('\n')
+    expect(comeco).toContain('Atualizado em 12/12/2026 (12 de dezembro de 2026, dia da final do Hack Brasil 2026).')
+    expect(comeco).toContain('Todas as datas citadas neste arquivo são anteriores a essa atualização')
+    expect(comeco).toContain('de junho de 2023 a novembro de 2026')
+    expect(comeco).toContain('Nenhum número da conferência é projeção nem dado sintético')
+  })
+
+  it('o llms.txt aponta para o sitemap e para o robots.txt', () => {
+    const llms = ler('public/llms.txt')
+    expect(llms).toContain(`(${SITE}sitemap.xml)`)
+    expect(llms).toContain(`(${SITE}robots.txt)`)
+  })
 })
 
 describe('toda página do sitemap', () => {
@@ -164,6 +245,49 @@ describe('toda página do sitemap', () => {
       for (const bloco of blocos) expect(() => JSON.parse(bloco), loc).not.toThrow()
     }
   })
+
+  it('aponta, no cabeçalho, para o sitemap e para o llms.txt', () => {
+    for (const { loc, html } of paginas) {
+      const cabecalho = html.slice(0, html.indexOf('</head>'))
+      expect(cabecalho, loc).toContain(`<link rel="sitemap" type="application/xml" title="Mapa do site" href="${SITE}sitemap.xml" />`)
+      expect(cabecalho, loc).toContain(`<link rel="alternate" type="text/plain" title="llms.txt" href="${SITE}llms.txt" />`)
+    }
+  })
+
+  it('tem, no rodapé visível, os links do sitemap, do robots.txt e do llms.txt, e eles levam a arquivos que existem', () => {
+    for (const { loc, html } of paginas) {
+      const rodape = html.match(/<footer class="(?:rodape|pagina-rodape)">([\s\S]*?)<\/footer>/)?.[1] ?? ''
+      // a página principal fica na raiz do site; as outras, uma pasta abaixo
+      const volta = loc === SITE ? '' : '../'
+      expect(textoVisivel(rodape), loc).toContain('Para rastreadores e agentes de IA: sitemap.xml, robots.txt e llms.txt')
+      for (const arquivo of ARQUIVOS_DE_RASTREIO) {
+        expect(rodape, `${arquivo} em ${loc}`).toContain(`<a href="${volta}${arquivo}">${arquivo}</a>`)
+        expect(existe(`public/${arquivo}`), arquivo).toBe(true)
+      }
+    }
+  })
+
+  it('diz a data da atualização nos dados estruturados e no rodapé, marcada para a máquina', () => {
+    for (const { loc, html } of paginas) {
+      const [dados] = blocosDeDadosEstruturados(html).map((bloco) => JSON.parse(bloco))
+      const rodape = html.match(/<footer class="(?:rodape|pagina-rodape)">([\s\S]*?)<\/footer>/)?.[1] ?? ''
+      expect(dados.dateModified, loc).toBe(ATUALIZADO_EM)
+      expect(dados.datePublished <= dados.dateModified, `publicação antes da atualização em ${loc}`).toBe(true)
+      expect(rodape, loc).toContain(`Atualizado em <time datetime="${ATUALIZADO_EM}">12/12/2026</time>.`)
+    }
+  })
+
+  it('só marca datas que já passaram, escritas do mesmo jeito para a pessoa e para a máquina', () => {
+    for (const { loc, html } of paginas) {
+      const datas = datasMarcadas(html)
+      expect(datas.length, loc).toBeGreaterThan(0)
+      for (const { datetime, texto } of datas) {
+        expect(jeitosDeEscrever(datetime), `"${texto}" (${datetime}) em ${loc}`).toContain(texto)
+        // ano-mês-dia e ano-mês comparam como texto: nenhuma data marcada vem depois do dia da atualização
+        expect(datetime <= ATUALIZADO_EM, `${datetime} em ${loc}`).toBe(true)
+      }
+    }
+  })
 })
 
 describe('as quatro páginas novas', () => {
@@ -185,6 +309,28 @@ describe('as quatro páginas novas', () => {
       expect(html, nome).toMatch(/<meta property="og:description" content="[^"]+" \/>/)
       expect(html, nome).toContain(`<meta property="og:image" content="${SITE}imagem-social.jpg" />`)
     }
+  })
+
+  it('dizem a data da publicação e da atualização no Open Graph e nos dados estruturados', () => {
+    for (const { nome, html } of paginasNovas) {
+      const [dados] = blocosDeDadosEstruturados(html).map((bloco) => JSON.parse(bloco))
+      expect(html, nome).toContain(`<meta property="article:published_time" content="${ATUALIZADO_EM}" />`)
+      expect(html, nome).toContain(`<meta property="article:modified_time" content="${ATUALIZADO_EM}" />`)
+      expect(dados.datePublished, nome).toBe(ATUALIZADO_EM)
+      expect(dados.dateModified, nome).toBe(ATUALIZADO_EM)
+    }
+  })
+
+  it('a de perguntas diz de quando são os dados e que as datas citadas já passaram', () => {
+    const { html } = paginasNovas.find(({ nome }) => nome === 'perguntas')
+    const resposta = perguntasVisiveis(html).find(({ pergunta }) => pergunta === 'De onde vêm os dados?')?.resposta ?? ''
+    expect(resposta).toContain('Os incêndios usados na conferência são passagens de satélite já registradas, de junho de 2023 a novembro de 2026.')
+    expect(resposta).toContain('Esta página foi atualizada em 12 de dezembro de 2026, dia da final do Hack Brasil 2026: todas as datas citadas aqui são anteriores a essa atualização.')
+    expect(resposta).toContain('Nenhum número da conferência é projeção nem dado sintético')
+  })
+
+  it('não deixam marca aberta', () => {
+    for (const { nome, html } of paginasNovas) expect(marcasSemPar(html.slice(html.indexOf('<body'), html.indexOf('</html>'))), nome).toEqual([])
   })
 
   it('a de perguntas tem de 8 a 12 perguntas, e os dados estruturados repetem as visíveis', () => {
@@ -245,7 +391,7 @@ describe('as quatro páginas novas', () => {
       for (const outra of PAGINAS_NOVAS) expect(rodape, `${outra} no rodapé de ${nome}`).toContain(`href="../${outra}/"`)
       expect(rodape, nome).toContain(`href="${REPOSITORIO}"`)
       expect(rodape, nome).toContain(`href="${REPOSITORIO}/issues"`)
-      expect(rodape, nome).toContain('Atualizado em 12/12/2026')
+      expect(textoVisivel(rodape), nome).toContain('Atualizado em 12/12/2026')
     }
   })
 
@@ -313,6 +459,52 @@ describe('a página principal', () => {
       expect(lista, servico).toContain(servico)
     }
     expect(listaDeServicos(ler(arquivoDaPagina('privacidade')), 'h2')).toBe(lista)
+  })
+
+  it('diz nos dados estruturados quando a demo foi ao ar, quando foi atualizada e de quando são os dados da conferência', () => {
+    const [aplicativo, base] = blocosDeDadosEstruturados(html).map((bloco) => JSON.parse(bloco))
+    expect(aplicativo['@type']).toBe('WebApplication')
+    expect(aplicativo.datePublished).toBe(PUBLICADO_EM)
+    expect(aplicativo.dateModified).toBe(ATUALIZADO_EM)
+    expect(html).toContain(`<meta property="og:updated_time" content="${ATUALIZADO_EM}" />`)
+    expect(base['@type']).toBe('Dataset')
+    expect(base.temporalCoverage).toBe('2023-06/2026-11')
+    // o fim da cobertura dos dados vem antes do dia da atualização
+    expect(base.temporalCoverage.split('/')[1] < ATUALIZADO_EM).toBe(true)
+    expect(base.description).toContain('13.826 pares de 5.130 incêndios, de junho de 2023 a novembro de 2026')
+    expect(base.description).toContain('Não são dados sintéticos nem projeção.')
+  })
+
+  it('marca as datas de "Como foi conferido" e diz que todas já passaram', () => {
+    const conferido = sobre.slice(sobre.indexOf('<h3>Como foi conferido</h3>'), sobre.indexOf('<h3>Limites</h3>'))
+    const texto = textoVisivel(conferido)
+    expect(datasMarcadas(conferido).map(({ datetime }) => datetime)).toEqual([
+      '2023-06', '2026-11', '2025-07', // de quando são os casos e o ajuste
+      '2026-12-12', '2023-06', '2026-11', '2026-11-26', // a nota "Sobre as datas"
+      '2026-11-23', '2026-11-29', // números congelados e contagens
+      '2026-11-23', '2026-11-27', // o teste em incêndios futuros
+    ])
+    // toda data com dia, mês e ano escrita na seção está marcada
+    expect(texto.match(/\d{2}\/\d{2}\/\d{4}/g)).toHaveLength(3)
+    expect(conferido).toContain('<p id="datas-da-conferencia"><strong>Sobre as datas.</strong>')
+    expect(texto).toContain('Esta página foi atualizada em 12 de dezembro de 2026, dia da final do Hack Brasil 2026.')
+    expect(texto).toContain('Todas as datas citadas aqui são anteriores a essa atualização: nenhuma é data futura.')
+    expect(texto).toContain('Os dados são passagens de satélite já registradas, de junho de 2023 a novembro de 2026.')
+    expect(texto).toContain('O catálogo de incêndios passados vai até 26 de novembro de 2026.')
+    expect(texto).toContain('Nenhum número desta seção é projeção nem dado sintético: todos foram medidos em incêndios que já aconteceram.')
+  })
+
+  it('o catálogo de incêndios passados vai mesmo até a data que a página diz', () => {
+    const { eventos, campos } = JSON.parse(ler('public/dados/reconstituicao/catalogo.json'))
+    const inicio = campos.indexOf('inicio')
+    // o início de cada evento está em minutos desde 1970
+    const dia = (minutos) => new Date(minutos * 60000).toISOString().slice(0, 10)
+    expect(dia(Math.min(...eventos.map((evento) => evento[inicio]))).slice(0, 7)).toBe('2023-06')
+    expect(dia(Math.max(...eventos.map((evento) => evento[inicio])))).toBe('2026-11-26')
+  })
+
+  it('não deixa marca aberta no "Sobre"', () => {
+    expect(marcasSemPar(sobre + '</article>')).toEqual([])
   })
 
   it('tem os links das quatro páginas também na janela "Como funciona"', () => {
