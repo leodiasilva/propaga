@@ -36,6 +36,7 @@ import { FUSO, avisoDaClasse, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCa
 import { criarRegua } from './ui/regua.js'
 import { criarSomDoFogo } from './ui/som.js'
 import { textoDoAviso } from './ui/aviso_texto.js'
+import { criarAceiro } from './ui/aceiro_tela.js'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
 import { margensDoMapa } from './ui/enquadro.js'
@@ -584,6 +585,8 @@ function simularCenarios(grade, climas, ignicao) {
 
 const antesDaMancha = () => (mapa.getLayer('roraima-contorno') ? 'roraima-contorno' : undefined)
 const animacao = criarAnimacao(mapa, antesDaMancha)
+// simulador de aceiros: a linha riscada no mapa vira faixa sem combustível (src/ui/aceiro_tela.js)
+const aceiro = criarAceiro({ mapa, raiz: $('aceiro'), aoMudar: () => simularOrigem(), aoDesenhar: () => abrirFolha(false) })
 // o som do fogo, gerado no navegador e desligado até a pessoa ligar no botão da régua (src/ui/som.js)
 const som = criarSomDoFogo()
 const regua = criarRegua(
@@ -634,6 +637,7 @@ const passado = criarModoPassado({
       return
     }
     rodada++ // uma simulação em andamento é descartada
+    aceiro.esquecer()
     animacao.limpar()
     regua.esconder()
     marcador.remove()
@@ -665,6 +669,7 @@ function voltarAoInicio() {
   rodada++ // uma simulação em andamento é descartada
   pontoDaOrigem = null
   itensComPonto = []
+  aceiro.esquecer()
   animacao.limpar()
   regua.esconder()
   marcador.remove()
@@ -788,6 +793,7 @@ async function simularOrigem() {
 async function simularOrigemSemProtecao() {
   if (!origem || !meta) return
   const estaRodada = ++rodada
+  aceiro.paraOrigem(origem) // o aceiro vale só para o fogo em que foi desenhado
   const { geometrias, jaQueimado = [], ponto, texto } = prepararOrigem()
   pontoDaOrigem = [ponto.lon, ponto.lat]
   imagem.atualizar()
@@ -816,9 +822,17 @@ async function simularOrigemSemProtecao() {
       if (!naFrente.has(i)) classes[i] = CLASSE.NAO_QUEIMA
     }
   }
-  const grade = { nx: janela.n, ny: janela.n, celula: janela.celula, classes, ...(elevacao ? { elevacao } : {}) }
+  const gradeSemAceiro = { nx: janela.n, ny: janela.n, celula: janela.celula, classes, ...(elevacao ? { elevacao } : {}) }
+  // sem aceiro desenhado, `grade` é a própria grade de sempre
+  const grade = aceiro.aplicar(gradeSemAceiro, janela, ignicao)
   const { provavel: chegada, piorCaso } = await simularCenarios(grade, climas, ignicao)
   if (estaRodada !== rodada) return
+  if (grade !== gradeSemAceiro) {
+    // com aceiro, a projeção sem ele roda também, para a ficha comparar as duas
+    const semAceiro = await simularCenarios(gradeSemAceiro, climas, ignicao)
+    if (estaRodada !== rodada) return
+    aceiro.comparar(semAceiro, { provavel: chegada, piorCaso }, grade)
+  }
   const inicio = Date.now()
 
   if (geometrias.length) marcador.remove()
@@ -1441,6 +1455,8 @@ mapa.once('style.load', async () => {
       if (noEvento) passado.carregar(String(noEvento.properties.id_evento))
       return
     }
+    // desenhando um aceiro, o clique marca um ponto da linha e não simula
+    if (aceiro.desenhando) return aceiro.ponto(evento.lngLat)
     const escolhida = escolherOrigem(evento)
     if (!escolhida) {
       if (!origem) avisarNoInicio('Escolha um ponto dentro de Roraima.')
