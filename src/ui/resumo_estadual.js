@@ -183,5 +183,8 @@ export function htmlResumoEstadual(r, { quando = '', doCache = false, daReserva 
     }
     if (criterios.length > 0) linhas.push(`<p class="resumo-detalhe">Para conferir primeiro: ${criterios.join('; ')}.</p>`)
   }
-  return `<h3 class="resumo-titulo">${escapar(titulo)} <span class="nota">${escapar(fonte)}</span></h3>${linhas.join('')}`
+  // os números ficam à vista; o resto abre no toque, para a ficha não virar um bloco de texto
+  const detalhes = linhas.slice(2)
+  const mais = detalhes.length > 0 ? `<details class="info"><summary>Mais detalhes</summary>${detalhes.join('')}</details>` : ''
+  return `<h3 class="resumo-titulo">${escapar(titulo)} <span class="nota">${escapar(fonte)}</span></h3>${linhas.slice(0, 2).join('')}${mais}`
 }

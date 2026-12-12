@@ -176,3 +176,41 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Botões de informação: o texto longo fica atrás de um toque (funciona no celular, ao contrário da dica de passar o mouse). */
+details.info > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  list-style: none;
+}
+
+details.info > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.info > summary::before {
+  content: 'i';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 13px/1 Georgia, serif;
+}
+
+details.info[open] > summary::before {
+  background: currentColor;
+  color: transparent;
+  text-shadow: 0 0 0 #fff;
+}
+
+details.info-confianca:has(#apresentacao[hidden]) {
+  display: none;
+}

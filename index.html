@@ -369,9 +369,9 @@
             <ul id="busca-lugar-lista" class="eventos-do-dia" aria-label="Lugares encontrados" hidden></ul>
             <button id="busca-lugar-osm" class="botao botao-leve" type="button" hidden>Procurar também no OpenStreetMap</button>
             <p id="busca-lugar-credito" class="nota" hidden></p>
-            <p class="nota">Se o lugar não estiver na lista do site, a busca consulta o OpenStreetMap. A localização só é pedida no toque do botão. Nada é guardado.</p>
-            <details class="nota">
-              <summary>O que sai do aparelho</summary>
+            <details class="nota info">
+              <summary>Privacidade: o que sai do aparelho</summary>
+              <p class="nota">Se o lugar não estiver na lista do site, a busca consulta o OpenStreetMap. A localização só é pedida no toque do botão. Nada é guardado.</p>
               A simulação roda no seu aparelho: a localização não vem para nós. Igual a um clique no mapa, o ponto vai ao Open-Meteo arredondado a cerca de 100 m, para o vento, a umidade e a chuva; ao INPE vai uma caixa de uns 11 km em volta dele, para os dias sem chuva. Com a imagem de satélite ligada, o ponto vai também ao Painel do Fogo do Censipam, para achar a data da imagem. O mapa de fundo (OpenFreeMap) e o relevo (ladrilhos públicos hospedados na Amazon) recebem pedidos da região que está na tela. Cada serviço vê o endereço de internet (IP) do aparelho, como em qualquer site.
               <p class="nota">Na busca de lugar, o texto digitado só sai do aparelho em dois casos: quando a lista de lugares do próprio site não tem o nome, ou quando você toca em "Procurar também no OpenStreetMap". Aí ele vai ao Nominatim, o serviço de busca do OpenStreetMap, que devolve até 5 lugares. O site não guarda o texto, e a busca só começa quando você aperta "Buscar" ou a tecla Enter, nunca enquanto digita. O lugar escolhido vira o ponto da simulação, com as mesmas consultas de um clique no mapa.</p>
             </details>
@@ -382,7 +382,10 @@
           <ul id="lista-de-fogos" class="eventos-do-dia" aria-label="Fogos de agora, os ativos e maiores primeiro">
             <li class="vazio">Carregando os fogos…</li>
           </ul>
-          <div id="apresentacao" class="apresentacao" hidden></div>
+          <details class="info info-confianca">
+            <summary>Quanto dá para confiar</summary>
+            <div id="apresentacao" class="apresentacao" hidden></div>
+          </details>
         </div>
         <div id="origem" class="origem" hidden>
           <div class="origem-acoes">
@@ -407,7 +410,10 @@
           <div id="aba-projecao" class="aba" role="tabpanel" aria-labelledby="tab-projecao">
             <div id="resultado" class="resultado" aria-live="polite"></div>
             <section id="aceiro" class="aceiro" aria-label="Simulador de aceiros"></section>
-            <div id="previsao" class="previsao" aria-live="polite"></div>
+            <details class="ajustes info">
+              <summary>Vento, umidade e mata agora</summary>
+              <div id="previsao" class="previsao" aria-live="polite"></div>
+            </details>
             <details class="ajustes entenda">
               <summary>Entenda esta projeção</summary>
               <div id="entenda-fogo"></div>
