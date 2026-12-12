@@ -93,6 +93,7 @@ a:hover {
 }
 
 .miolo {
+  overflow-wrap: break-word;
   padding-top: 28px;
   padding-bottom: 40px;
   border-top: 1px solid var(--linha);
