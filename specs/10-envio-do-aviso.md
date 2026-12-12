@@ -21,6 +21,8 @@ Deixar quem está na tela mandar o aviso do fogo direto para um e-mail ou um Wha
 13. Com o serviço configurado e uma projeção aberta, a ficha mostra o bloco "Enviar o aviso direto pelo Propaga": o canal (WhatsApp ou e-mail), um campo de destino e o botão de enviar. O destino não é guardado no navegador, e o campo é limpo depois de um envio aceito. Em qualquer falha a tela mostra a mensagem do serviço, e os botões da [spec 08](08-enviar-e-localizacao.md) continuam ali.
 14. Na demo publicada, `URL_DO_SERVICO_DE_ENVIO` aponta para o serviço publicado pelo autor em 12/12/2026. O endereço é público (o navegador de quem usa o site o vê) e leva só `https` e o nome do serviço: sem caminho, consulta, usuário nem chave. Um teste confere isso.
 
+15. Com o serviço configurado, os botões "WhatsApp" e "E-mail" ao lado de "Copiar aviso" abrem este bloco já no canal escolhido, com o foco no campo de destino.
+
 ## Fora do escopo
 
 - Publicar o serviço, criar conta e cadastrar segredos: é tarefa do dono do projeto (`servico-envio/LEIAME.md`).

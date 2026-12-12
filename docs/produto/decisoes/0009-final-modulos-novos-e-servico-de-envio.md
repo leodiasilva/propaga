@@ -41,3 +41,10 @@ O texto acima fica como foi escrito, com o endereço do serviço "vazio por padr
 - **O endereço público do serviço entrou em `src/config_envio.js`,** por decisão do autor, e a demo passou a mostrar "Enviar o aviso direto pelo Propaga" com uma projeção aberta. Esse endereço não é segredo: o navegador de quem usa o site o vê. As chaves continuam só nos segredos do serviço.
 - **Risco aceito.** Com o envio ligado, qualquer visitante pode mandar o aviso a um telefone ou e-mail, dentro do limite por visitante (5 pedidos por minuto) e do teto diário (200 envios). A conferência contra robôs (Turnstile) não está na tela.
 - **Como desligar.** Esvaziar a lista de origens no serviço corta o envio na hora, sem mexer no site; esvaziar o endereço em `src/config_envio.js` tira o bloco da tela. Nos dois casos ficam os botões que abrem o aplicativo da pessoa.
+
+## Segunda atualização, à tarde de 12/12/2026
+
+- **Entraram mais quatro peças,** todas decididas pelo autor durante a final: a busca de lugar ou endereço (spec 11), as páginas de política com sitemap (spec 12), o indicador de processamento no mapa (spec 02, R21) e a revisão de linguagem simples (`docs/produto/linguagem-simples.md`).
+- **Os botões "WhatsApp" e "E-mail" passaram a enviar pelo serviço** quando ele está ligado. O item 2 da decisão, acima, descreve o comportamento sem o serviço.
+- **O cadastro para receber avisos de uma área não foi feito.** Ele pede guardar contato e lugar de pessoas, confirmação de quem se inscreve, saída a qualquer momento e um disparo confiável do aviso. Coletar esses dados sem o aviso funcionando seria pior que não coletar; fica como próximo passo, com o uso dos dados restrito ao aviso.
+- **O motor e os números da validação continuam os mesmos.**

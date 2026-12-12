@@ -23,6 +23,12 @@ Deixar a pessoa chegar a um ponto do mapa pelo nome: ela digita um lugar ou um e
 15. O texto digitado não é guardado: nem `localStorage`, nem cookie, nem log. Fica só na página aberta (no campo, no texto da busca que está na tela e na última resposta do Nominatim) e some ao fechar a aba. O campo não tem `name`, o formulário não recarrega a página e o texto nunca entra no endereço do site. O pedido ao Nominatim vai com `cache: 'no-store'`, para o navegador não guardar a resposta.
 16. Nenhum nome de pessoa, telefone, e-mail ou endereço de pessoa em código, teste ou exemplo. Os testes usam nomes de localidades públicas e uma resposta resumida do Nominatim para "Boa Vista".
 
+## Atualização de 12/12/2026, à tarde
+
+- **Uma linha só.** O campo, o botão "Buscar" e o botão de ícone de "Usar minha localização" ficam na mesma linha, também no celular. O rótulo do campo fica só para leitor de tela; o próprio campo diz "Lugar ou endereço".
+- **O mapa se aproxima do lugar escolhido** antes de a simulação começar.
+- **O texto de privacidade junto do campo ficou curto** ("Se o lugar não estiver na lista do site, a busca consulta o OpenStreetMap. A localização só é pedida no toque do botão. Nada é guardado.") e fica dentro de "Privacidade: o que sai do aparelho", com o detalhe completo. Vale no lugar das frases citadas nos requisitos acima.
+
 ## Fora do escopo
 
 - Sugestões enquanto a pessoa digita (autocompletar).

@@ -4,6 +4,8 @@ Time Ignis Propaga · Hack Brasil 2026, trilha Meio ambiente e economia verde ·
 
 Os slides estão em [slides.html](slides.html) (autocontido, pensado para imprimir) e em [propaga-pitch.pdf](propaga-pitch.pdf). Este roteiro traz o texto de cada slide e, logo abaixo, a origem de cada número. Como gerar o PDF de novo está no fim.
 
+Atualizado em 12/12/2026, depois de as frentes da final entrarem: o slide 4 é novo, e os de solução, modelo de negócio, tração e próximos passos foram ajustados ao que existe hoje.
+
 Regras seguidas: nenhum número sem fonte e data; nada planejado aparece como pronto; nenhum usuário, parceria, receita ou depoimento inventado; nenhum dado pessoal além do que o README já publica.
 
 ---
@@ -45,7 +47,7 @@ O "não conhecemos" é do README: é o que o time levantou, não uma afirmação
 - Mostra a incerteza: seis cenários por simulação, com o cenário de referência pintado e os cenários adversos em listras.
 - Lista o que está no caminho pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, estradas, escolas, unidades de saúde e linhas de energia.
 - Refaz incêndios passados sobre a imagem de satélite, para qualquer pessoa conferir o modelo.
-- Funciona no celular e não tem servidor.
+- Funciona no celular, e a projeção não depende de servidor.
 
 Imagens: `docs/imagens/projecao.jpg`, `docs/imagens/tela-inicial.jpg` e `docs/imagens/incendio-passado.jpg`. Capturas de 29/11/2026; a projeção é um fogo simulado com um clique no mapa.
 
@@ -55,7 +57,22 @@ Imagens: `docs/imagens/projecao.jpg`, `docs/imagens/tela-inicial.jpg` e `docs/im
 | 5.727 eventos de Roraima no catálogo de incêndios passados, 12 casos de destaque | README, "O que a demo faz hoje" | 29/11/2026 |
 | Incêndio de 5.320 ha de fevereiro de 2026 (legenda da captura) | README, legenda das capturas | 29/11/2026 |
 
-## 4. Como foi conferido
+## 4. Novo na final
+
+**Feito na final, em 12/12/2026: testar um aceiro, mandar o aviso e ver Roraima de uma vez.**
+
+- **"E se houvesse um aceiro?"** Uma linha riscada no mapa vira faixa sem combustível, e a ficha compara a área alcançada com e sem ela. É exercício: supõe o aceiro pronto, limpo e largo o bastante, e não foi validado contra incêndio real.
+- **Aviso por WhatsApp e e-mail.** Dois botões abrem o aplicativo da própria pessoa com o texto pronto. Quem escolhe o destinatário e envia é ela.
+- **Envio direto pelo Propaga.** Manda o aviso a um telefone ou e-mail informado na hora, por um serviço pequeno publicado à parte. O destino não é guardado pelo Propaga. Se o serviço não responder, ficam os dois botões.
+- **"Usar minha localização".** Simula um fogo onde a pessoa está. A localização só é pedida no toque do botão e não é guardada.
+- **Resumo de Roraima** no topo da tela: eventos ativos, área somada, alertas e quantos eventos estão perto de terra indígena, unidade de conservação ou localidade.
+- **Risco de Fogo do INPE** como camada opcional, com crédito e data. É dado do INPE (Programa Queimadas), não é modelo do Propaga e não entra na projeção.
+
+O motor e os números da conferência não mudaram: uma projeção sem aceiro dá o mesmo resultado de antes.
+
+**Fontes:** README, "Novo na final (12/12/2026)"; CHANGELOG de 12/12/2026; ADR 0009 e specs 07 a 10. Sem números neste slide.
+
+## 5. Como foi conferido
 
 **Comparamos o que o Propaga simulou com o que os satélites viram depois, em incêndios reais que não entraram no ajuste.**
 
@@ -77,7 +94,7 @@ Imagens: `docs/imagens/projecao.jpg`, `docs/imagens/tela-inicial.jpg` e `docs/im
 | 87% de 496 pares; 13% além | README, "Como foi conferido" | 23/11/2026 |
 | 13.826 pares, 5.130 incêndios, 1.401 pares no ajuste | README, "Como foi conferido" | 29/11/2026 |
 
-## 5. Limites
+## 6. Limites
 
 **O que os testes não mostraram. Dizer isso faz parte do produto.**
 
@@ -95,7 +112,7 @@ Imagens: `docs/imagens/projecao.jpg`, `docs/imagens/tela-inicial.jpg` e `docs/im
 | 6,7 vezes o observado, de 6 a 12 h | README, tabela de "Como foi conferido" | 23/11/2026 |
 | Derrubada recente: cerca de 4 vezes, em 8 casos | README, "Limites conhecidos" | 29/11/2026 |
 
-## 6. Mercado: quem usa
+## 7. Mercado: quem usa
 
 **Quem decide cedo o que avisar e proteger primeiro.**
 
@@ -113,19 +130,19 @@ Não apresentamos tamanho de mercado em reais: não encontramos fonte pública q
 |---|---|---|
 | Cerca de 40 mil km² de savana, maior bloco contínuo da Amazônia | Barbosa e Fearnside (2005), como citado em `docs/pesquisa/sistemas-de-referencia.md` | Artigo de 2005; levantamento de 21/11/2026 |
 
-## 7. Modelo de negócio (PROPOSTA)
+## 8. Modelo de negócio (PROPOSTA)
 
 **Proposta, não fato: hoje o Propaga não tem receita nem cliente.**
 
 - Núcleo aberto e gratuito: o simulador, os dados preparados e a conferência continuam públicos (código sob licença MIT).
 - Serviço pago para órgãos públicos: implantação, ajuste do modelo à região com os incêndios de lá, treinamento e suporte.
-- Módulos sob contrato: os itens planejados do slide 11, como a central estadual e o envio de avisos.
-- Custo baixo de operação: é um site estático, sem servidor, com dados públicos.
+- Módulos sob contrato: os itens planejados do slide 12, como a central estadual e a dispersão de fumaça.
+- Custo baixo de operação: é um site estático, com dados públicos. A única peça fora do navegador é o serviço opcional de envio do aviso.
 - Caminhos de financiamento a explorar: contratação pública e editais de inovação e de meio ambiente.
 
-**Fontes:** licença MIT, arquivo `LICENSE` e README ("Licença"); site estático sem servidor, README ("Arquitetura"). Nenhum valor, preço ou receita: não existem.
+**Fontes:** licença MIT, arquivo `LICENSE` e README ("Licença"); site estático e serviço opcional de envio, README ("Arquitetura"). Nenhum valor, preço ou receita: não existem.
 
-## 8. Concorrência
+## 9. Concorrência
 
 **Há simuladores maduros. Não conhecemos um ajustado e conferido para Roraima, aberto e com a incerteza na tela.**
 
@@ -146,26 +163,27 @@ O que o Propaga tem de próprio: dois regimes de fogo (lavrado e mata) ajustados
 
 O levantamento foi feito com assistência de IA e o documento avisa disso; por isso a diferença é dita com cautela.
 
-## 9. Tração (só a real)
+## 10. Tração (só a real)
 
 **O que existe hoje, sem usuários, parcerias ou depoimentos: o projeto ainda não tem nenhum deles.**
 
 - Conferido com incêndios reais: 1.206 pares de teste de até 3 horas, fora do ajuste, com a tabela no repositório.
 - Testado em incêndios futuros: de 23 a 27/11/2026, as projeções foram gravadas antes de o fogo acontecer e conferidas depois, com a regra escrita antes de medir. O resultado foi publicado como saiu, inclusive onde foi desfavorável.
 - Finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde.
-- Demo pública no ar e repositório aberto: 162 commits de 21 a 30/11/2026 e 573 testes automatizados passando.
+- Demo pública no ar e repositório aberto: 162 commits de 21 a 30/11/2026, mais os da final (slide 4), e 690 testes automatizados passando.
 - Vídeo de 2 min 36 s com a demo.
 
 | Número | Origem | Data |
 |---|---|---|
 | 1.206 pares de teste de até 3 horas | README, "Como foi conferido" | 29/11/2026 |
 | Teste de 23 a 27/11/2026, cerca de 50 incêndios e 729 detecções distintas | README, "Limites conhecidos"; `docs/pesquisa/acompanhamento-ao-vivo.md` | 29/11/2026 |
-| 162 commits, de 21/11 a 30/11/2026 | `git rev-list --count HEAD` e `git log` neste repositório | Medido em 12/12/2026 |
-| 573 testes passando, em 51 arquivos | `npx vitest run` neste repositório | Medido em 12/12/2026 |
+| 162 commits, de 21/11 a 30/11/2026 | `git rev-list --count 326f2b6` (o último commit de 30/11) e `git log` neste repositório | Medido em 12/12/2026 |
+| Commits da final | `git rev-list --count 326f2b6..HEAD` no ramo da final: 26 até as 11h59 | Medido em 12/12/2026 |
+| 690 testes passando, em 61 arquivos | `npx vitest run --exclude ".claude/**"` no ramo da final | Medido em 12/12/2026 |
 | Vídeo de 2 min 36 s | README (início) | 30/11/2026 |
 | Finalista | Situação do time na final de 12/12/2026 | 12/12/2026 |
 
-## 10. Time
+## 11. Time
 
 **Quem conhece o fogo do lavrado decide; a IA escreve o código sob essa direção.**
 
@@ -177,20 +195,21 @@ O levantamento foi feito com assistência de IA e o documento avisa disso; por i
 
 **Fontes:** README, "Uso de IA no desenvolvimento" e "A ideia, em um minuto". Nenhum dado pessoal além do que o README publica.
 
-## 11. Próximos passos (PLANEJADO)
+## 12. Próximos passos (PLANEJADO)
 
 **Nada desta lista está pronto. São planos.**
 
-- **Propaga Command (planejado):** central de monitoramento estadual, com todos os fogos e as projeções numa tela só.
-- **Propaga Risk (planejado):** suscetibilidade ao fogo, com o Risco de Fogo do INPE como base pública.
-- **Propaga Air (planejado):** dispersão de fumaça.
-- **Simulador de aceiros (planejado):** testar no mapa onde um aceiro seguraria o fogo.
-- **Envio do aviso por e-mail e WhatsApp (planejado):** hoje a demo copia o texto do aviso; o envio ainda não existe.
+Saíram desta lista na final: o simulador de aceiros e o envio do aviso por e-mail e WhatsApp. Estão no slide 4.
+
+- **Propaga Command (planejado):** central de monitoramento estadual, com todos os fogos e as projeções numa tela só. Hoje existe só o resumo de Roraima no topo da tela.
+- **Propaga Risk (planejado):** suscetibilidade ao fogo antes de haver foco. Hoje a demo mostra o Risco de Fogo do INPE de um dia fixo; falta atualizá-lo todo dia.
+- **Propaga Air (planejado):** dispersão de fumaça. Não entra sem conferência contra dado real.
+- **Validar o aceiro (planejado):** conferir o simulador de aceiros com incêndios em que houve aceiro documentado em fonte aberta.
 - **Validação em campo (planejada):** conferir a direção, a área e os horários com quem combate o fogo, antes de qualquer uso operacional.
 
-**Fontes:** o que existe hoje (botão que copia o aviso), README, "O que a demo faz hoje". Sem números.
+**Fontes:** o que existe hoje, README, "Novo na final (12/12/2026)"; o que fica para depois, ADR 0009. Sem números.
 
-## 12. Pedido
+## 13. Pedido
 
 **Um piloto com um órgão público e apoio para validar em campo.**
 

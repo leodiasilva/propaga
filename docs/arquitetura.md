@@ -38,6 +38,15 @@ A opção B reduz o risco de a demo cair durante a avaliação, que é um dos ri
 
 **Acrescentado em 12/12 ([ADR 0009](produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)): um serviço pequeno de envio do aviso.** Mandar e-mail ou WhatsApp exige chave, e chave posta num site estático fica à vista de todos. O envio direto passa por um Cloudflare Worker publicado à parte (`servico-envio/`), que guarda as chaves como segredos; o site só conhece o endereço público dele (`src/config_envio.js`). A projeção não depende dele: com o serviço fora do ar ou o endereço vazio, a tela fica com os botões que abrem o WhatsApp e o e-mail da própria pessoa.
 
+**Decisões da tarde de 12/12, com o motivo:**
+
+- **Busca de endereço pelo Nominatim, do OpenStreetMap, e só depois da lista do próprio site** ([spec 11](../specs/11-busca-de-lugar.md)). A lista das 189 localidades já vem com o site e resolve a maior parte das buscas sem nada sair do aparelho. O Nominatim é gratuito, não pede chave e responde ao navegador; a consulta só acontece no envio do formulário, como a política de uso dele exige, e fica restrita à caixa de Roraima.
+- **Páginas de política estáticas em `public/`,** sem JavaScript e com letra do sistema ([spec 12](../specs/12-paginas-e-politicas.md)). Um rastreador lê o texto inteiro sem rodar o simulador, a página pesa poucos kB e não faz nenhum pedido a terceiros.
+- **Botões "WhatsApp" e "E-mail" pelo serviço de envio.** Com o serviço ligado, o Propaga manda o aviso (Evolution API e Resend) para o contato informado; antes, os botões só abriam o aplicativo da pessoa. Sem o serviço, o comportamento antigo continua.
+- **Explicações atrás de botões de informação** (`details.info`, `src/ui/recolher.js`). A ficha tinha texto demais para a tela do celular. Usamos `<details>` e não dica de passar o mouse porque abre no toque e funciona com teclado e leitor de tela.
+- **Testes em todo push** (`.github/workflows/ci.yml`). Antes os testes só rodavam no GitHub dentro da publicação, a partir do `main`.
+- **Conferência com o Firecrawl** (`scripts/site/conferir_rastreio.mjs` e [docs/pesquisa/conferencia-do-site.md](pesquisa/conferencia-do-site.md)). O site é lido por rastreador de IA; conferir o que ele recebe mostrou o que faltava na página da fase online.
+
 ## Motor
 
 **Decidido em 21/11 ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)):** taxa de propagação em m/min por célula, forma elíptica, hora de chegada por caminho mínimo e conjunto de simulações para a incerteza. Substitui o autômato celular do plano original. A base está na [pesquisa dos sistemas de referência](pesquisa/sistemas-de-referencia.md).

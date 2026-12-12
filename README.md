@@ -10,6 +10,7 @@ Simulador experimental de propagação de incêndios florestais que roda inteiro
 |---|---|
 | **Demo** | <https://leodiasilva.github.io/propaga/> |
 | **Vídeo (2 min 36 s)** | <https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view> |
+| **Slides do pitch** | <https://claude.ai/artifact/ChnLrV1RzPtMiNSpEHoid8> · [PDF](https://leodiasilva.github.io/propaga/pitch/propaga-pitch.pdf) |
 | **Para que serve e quem usa** | <https://leodiasilva.github.io/propaga/para-quem/> |
 | **Políticas** | [Privacidade](https://leodiasilva.github.io/propaga/privacidade/) · [Termos de uso](https://leodiasilva.github.io/propaga/termos/) · [Perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/) |
 | **Testes** | [![Testes e build](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml/badge.svg)](https://github.com/leodiasilva/propaga/actions/workflows/ci.yml) |
@@ -229,7 +230,8 @@ A demo em si não usa IA generativa. O motor é um modelo semiempírico com pouc
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Como contribuir, como avisar de uma falha e o código de conduta |
 | [docs/pesquisa/conferencia-do-site.md](docs/pesquisa/conferencia-do-site.md) | O que um rastreador de IA lê do site, antes e depois da final |
 | [scripts/LEIAME.md](scripts/LEIAME.md) | O que cada pasta de scripts faz |
-| [pitch/](pitch/roteiro.md) | Slides do pitch e a fonte de cada número |
+| [pitch/](pitch/roteiro.md) | Roteiro do pitch com a fonte de cada número, os slides em HTML e o [PDF](https://leodiasilva.github.io/propaga/pitch/propaga-pitch.pdf) |
+| [docs/produto/linguagem-simples.md](docs/produto/linguagem-simples.md) | As regras de linguagem simples e os exemplos de antes e depois |
 | [servico-envio/](servico-envio/LEIAME.md) | Serviço opcional de envio do aviso: o que faz e como publicar |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 

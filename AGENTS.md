@@ -18,6 +18,7 @@ npm run dev      # http://localhost:5173
 npm test         # Vitest, roda uma vez
 npm run build    # site estático em dist/
 npm run preview  # serve o dist/ em http://localhost:4173
+npm run conferir:rastreio  # confere o site publicado com o Firecrawl (pede FIRECRAWL_API_KEY)
 node scripts/reproducao/conferir_numeros.mjs   # refaz os números de até 3 h do README
 ```
 
@@ -37,6 +38,10 @@ Os scripts em Python (`scripts/requirements.txt`) e em Node de `scripts/` só s�
 | `src/aceiro.js`, `src/localizacao.js`, `src/envio_regras.js` | Módulos da final: aceiros, localização do aparelho e regras do envio |
 | `servico-envio/` | Serviço opcional de envio do aviso (Cloudflare Worker), sem chave no repositório |
 | `pitch/` | Slides do pitch, com o roteiro e a fonte de cada número |
+| `public/privacidade/`, `public/termos/`, `public/para-quem/`, `public/perguntas/` | Páginas estáticas de política, sem JavaScript, com `public/paginas.css`; entram no `public/sitemap.xml` |
+| `src/busca_lugar.js`, `src/ui/busca_lugar_tela.js` | Busca de lugar: lista do site primeiro, Nominatim depois |
+| `src/ui/processando.js`, `src/ui/recolher.js` | Indicador de processamento no mapa e botões de informação que recolhem as explicações |
+| `scripts/site/` | Conferência do site publicado com o Firecrawl |
 | `src/ui/` | Textos e desenho da tela, quase tudo em funções puras |
 | `public/dados/` | Dados preparados antes e servidos como arquivos estáticos |
 | `scripts/` | Preparação dos dados, calibração, acompanhamento e reprodução |
@@ -74,6 +79,13 @@ O repositório passou por auditorias em 29/11/2026 que cortaram tudo o que afirm
 - **Não mexa nos ajustes do motor à mão.** `src/motor/calibracao.json` é saída de `scripts/calibracao/`. Mudar o motor muda a validação: rode a calibração de novo e atualize os números, ou não mude.
 - Caminhos de dados sempre com `import.meta.env.BASE_URL`, porque a demo roda num subcaminho do Pages.
 - Os testes não usam a rede.
+
+## Páginas de política e textos da tela
+
+- **As páginas de política dizem só o que o código faz.** Mudou o que sai do aparelho, o que fica guardado ou como o aviso é enviado, mude no mesmo commit a página de privacidade, as perguntas frequentes e o texto junto do campo. `src/paginas.test.js` confere o sitemap, os metadados e as palavras proibidas.
+- **Linguagem simples** em tudo o que a pessoa lê, com as regras e os exemplos de [docs/produto/linguagem-simples.md](docs/produto/linguagem-simples.md).
+- **Pouco texto à vista.** Explicação longa vai para um botão de informação (`details.info`). Os números, o primeiro no caminho e o aviso de segurança não se recolhem.
+- **Página nova entra no sitemap** e no `public/llms.txt`.
 
 ## Como registrar o trabalho
 

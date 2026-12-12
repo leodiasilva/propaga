@@ -27,6 +27,11 @@ Encurtar dois caminhos: do aviso na tela até quem precisa ser avisado (WhatsApp
     - a busca de lugar ou endereço, no mesmo bloco, tem a sua própria spec, com o que acontece com o texto digitado: [spec 11](11-busca-de-lugar.md).
 14. Os dois botões funcionam no celular: alvo de toque de 44 px e nenhuma dependência de mouse.
 
+## Atualização de 12/12/2026, à tarde
+
+- **Com o serviço de envio ligado, os botões "WhatsApp" e "E-mail" abrem o envio direto** já no canal escolhido ([spec 10](10-envio-do-aviso.md)): a pessoa informa o número ou o e-mail e o Propaga manda o aviso. Os requisitos 1 e 7 acima descrevem o que os botões fazem sem o serviço.
+- **"Usar minha localização" virou um botão de ícone** na mesma linha da busca de lugar ([spec 11](11-busca-de-lugar.md)), com nome acessível, e o mapa se aproxima do ponto.
+
 ## Fora do escopo
 
 - Envio por serviço (e-mail transacional, API de WhatsApp): exige um intermediário fora do GitHub Pages e está na [spec 10](10-envio-do-aviso.md).

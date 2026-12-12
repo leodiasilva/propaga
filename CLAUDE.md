@@ -9,7 +9,7 @@ Este repositório será **público**. Tudo o que entra aqui o júri e qualquer p
 1. **Nada de código de outros sistemas da casa.** IGNIS, SIGEO e os demais são privados ou institucionais; copiar código deles pode desclassificar o projeto. Código aberto que já era público antes de 04/11/2026 pode entrar, com atribuição e sem o histórico original.
 2. **Nada de dado de órgão público ou de incidente real** (CBMRR, Defesa Civil, banco do IGNIS). Só dados abertos ([fontes](docs/dados/fontes.md)) ou sintéticos.
 3. **Sem fork e sem histórico importado.** Todos os commits nascem neste repositório.
-4. **Nenhum commit depois de 30/11/2026, 23h59**, até a final de 12/12.
+4. **Nenhum commit depois de 30/11/2026, 23h59**, até a final de 12/12. Na final presencial de 12/12/2026 os commits foram liberados pela organização, e o trabalho daquele dia está no CHANGELOG.
 5. Nada de infraestrutura, endereço, usuário ou senha dos servidores da casa no repositório. A demo roda em hospedagem gratuita própria.
 
 ## Como trabalhar

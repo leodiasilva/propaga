@@ -66,7 +66,7 @@
   <p>Simulador experimental de propagação de incêndios florestais. Roda inteiro no navegador, com dados públicos e a previsão do tempo de agora. É apoio à decisão, não previsão exata.</p>
   <p class="links">Demo: <a href="https://leodiasilva.github.io/propaga/">https://leodiasilva.github.io/propaga/</a><br>
   Código: <a href="https://github.com/leodiasilva/propaga">https://github.com/leodiasilva/propaga</a></p>
-  <div class="rodape"><span class="fonte">Pitch da final, 12/12/2026. A fonte e a data de cada número estão no rodapé de cada slide e em pitch/roteiro.md, no repositório.</span><span>1 / 12</span></div>
+  <div class="rodape"><span class="fonte">Pitch da final, 12/12/2026. A fonte e a data de cada número estão no rodapé de cada slide e em pitch/roteiro.md, no repositório.</span><span>1 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -78,7 +78,7 @@
     <li>Roraima tem dois fogos diferentes. No lavrado (a savana do estado), o capim seco queima depressa e o vento manda. Na floresta, a mata úmida barra o fogo, até o chão da mata secar.</li>
     <li>2026 é ano de El Niño forte. No El Niño de 1998 queimaram mais de 11 mil km² de floresta primária em Roraima.</li>
   </ul>
-  <div class="rodape"><span class="fonte">Fontes: El Niño forte em 2026, NOAA, boletim de 12/11/2026. Floresta queimada em 1998, Barbosa e Fearnside (2000). As duas como citadas no README do repositório (29/11/2026).</span><span>2 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fontes: El Niño forte em 2026, NOAA, boletim de 12/11/2026. Floresta queimada em 1998, Barbosa e Fearnside (2000). As duas como citadas no README do repositório (29/11/2026).</span><span>2 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -92,7 +92,7 @@
       <li style="font-size:17.5px">Mostra a incerteza: seis cenários por simulação, com o cenário de referência pintado e os cenários adversos em listras.</li>
       <li style="font-size:17.5px">Lista quem está no caminho, pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, estradas, escolas, unidades de saúde e linhas de energia.</li>
       <li style="font-size:17.5px">Refaz incêndios passados sobre a imagem de satélite, para qualquer pessoa conferir o modelo.</li>
-      <li style="font-size:17.5px">Funciona no celular e não tem servidor. No ar em <a href="https://leodiasilva.github.io/propaga/">leodiasilva.github.io/propaga</a></li>
+      <li style="font-size:17.5px">Funciona no celular, e a projeção não depende de servidor. No ar em <a href="https://leodiasilva.github.io/propaga/">leodiasilva.github.io/propaga</a></li>
     </ul>
     <div>
       <figure>
@@ -105,7 +105,22 @@
       </div>
     </div>
   </div>
-  <div class="rodape"><span class="fonte">Fonte: README do repositório, "O que a demo faz hoje". Capturas da tela em 29/11/2026.</span><span>3 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fonte: README do repositório, "O que a demo faz hoje". Capturas da tela em 29/11/2026.</span><span>3 / 13</span></div>
+</section>
+
+<section class="slide">
+  <p class="bloco">Novo na final <span class="selo">12/12/2026</span></p>
+  <h1>Feito na final: testar um aceiro, mandar o aviso e ver Roraima de uma vez.</h1>
+  <div class="cartoes" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="cartao"><h2>"E se houvesse um aceiro?"</h2><p>Uma linha riscada no mapa vira faixa sem combustível, e a ficha compara a área alcançada com e sem ela. É exercício: supõe o aceiro pronto, limpo e largo o bastante, e não foi validado contra incêndio real.</p></div>
+    <div class="cartao"><h2>Aviso por WhatsApp e e-mail</h2><p>Dois botões abrem o aplicativo da própria pessoa com o texto pronto. Quem escolhe o destinatário e envia é ela.</p></div>
+    <div class="cartao"><h2>Envio direto pelo Propaga</h2><p>Manda o aviso a um telefone ou e-mail informado na hora, por um serviço pequeno publicado à parte. O destino não é guardado pelo Propaga. Se o serviço não responder, ficam os dois botões.</p></div>
+    <div class="cartao"><h2>"Usar minha localização"</h2><p>Simula um fogo onde a pessoa está. A localização só é pedida no toque do botão e não é guardada.</p></div>
+    <div class="cartao"><h2>Resumo de Roraima</h2><p>No topo da tela: eventos ativos, área somada, alertas e quantos eventos estão perto de terra indígena, unidade de conservação ou localidade.</p></div>
+    <div class="cartao"><h2>Risco de Fogo do INPE</h2><p>Camada opcional, com crédito e data. É dado do INPE (Programa Queimadas), não é modelo do Propaga e não entra na projeção.</p></div>
+  </div>
+  <div class="aviso" style="margin:16px 0 0">O motor e os números da conferência não mudaram: uma projeção sem aceiro dá o mesmo resultado de antes.</div>
+  <div class="rodape"><span class="fonte">Fontes: README, "Novo na final (12/12/2026)"; CHANGELOG de 12/12/2026; ADR 0009 e specs 07 a 10, no repositório. Sem números neste slide.</span><span>4 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -125,7 +140,7 @@
     <li style="font-size:17px">Base: 13.826 pares de observações de 5.130 incêndios de Roraima (junho de 2023 a novembro de 2026). O ajuste usou só 1.401 pares, anteriores a julho de 2025.</li>
     <li style="font-size:17px">Qualquer pessoa refaz as linhas de até 3 horas com um comando do repositório.</li>
   </ul>
-  <div class="rodape"><span class="fonte">Fonte: README, "Como foi conferido" (dados do Painel do Fogo, Censipam). Números congelados em 23/11/2026; contagens e intervalo de 29/11/2026.</span><span>4 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fonte: README, "Como foi conferido" (dados do Painel do Fogo, Censipam). Números congelados em 23/11/2026; contagens e intervalo de 29/11/2026.</span><span>5 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -139,7 +154,7 @@
     <li style="font-size:18.5px"><strong>O que o modelo não vê:</strong> o vento de cada lugar e o fogo entre edificações.</li>
   </ul>
   <div class="aviso" style="margin:10px 0 0">Não serve para posicionar equipes nem para escolher rota de fuga. O fogo pode passar dos cenários adversos. A direção, a área e os horários de chegada ainda não foram validados para uso operacional.</div>
-  <div class="rodape"><span class="fonte">Fontes: README, "Limites conhecidos", e docs/pesquisa/acompanhamento-ao-vivo.md (29/11/2026). A razão de 6,7 é da tabela congelada em 23/11/2026.</span><span>5 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fontes: README, "Limites conhecidos", e docs/pesquisa/acompanhamento-ao-vivo.md (29/11/2026). A razão de 6,7 é da tabela congelada em 23/11/2026.</span><span>6 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -159,7 +174,7 @@
       <p class="nota">Não apresentamos tamanho de mercado em reais: não encontramos fonte pública que pudéssemos abrir e citar com data.</p>
     </div>
   </div>
-  <div class="rodape"><span class="fonte">Fontes: público, README e docs/produto/visao.md. Área do lavrado, Barbosa e Fearnside (2005), como citado em docs/pesquisa/sistemas-de-referencia.md (levantamento de 21/11/2026).</span><span>6 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fontes: público, README e docs/produto/visao.md. Área do lavrado, Barbosa e Fearnside (2005), como citado em docs/pesquisa/sistemas-de-referencia.md (levantamento de 21/11/2026).</span><span>7 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -169,13 +184,13 @@
   <div class="cartoes" style="grid-template-columns:1fr 1fr 1fr">
     <div class="cartao"><h2>1. Núcleo aberto e gratuito</h2><p>O simulador, os dados preparados e a conferência continuam públicos, com o código sob licença MIT. Qualquer brigada abre e usa.</p></div>
     <div class="cartao"><h2>2. Serviço para órgãos públicos</h2><p>Implantação, ajuste do modelo à região com os incêndios de lá, treinamento e suporte.</p></div>
-    <div class="cartao"><h2>3. Módulos sob contrato</h2><p>Os itens planejados do slide 11, como a central de monitoramento estadual e o envio de avisos.</p></div>
+    <div class="cartao"><h2>3. Módulos sob contrato</h2><p>Os itens planejados do slide 12, como a central de monitoramento estadual e a dispersão de fumaça.</p></div>
   </div>
   <ul style="margin-top:18px">
-    <li style="font-size:18.5px">Custo baixo de operação: é um site estático, sem servidor, com dados públicos.</li>
+    <li style="font-size:18.5px">Custo baixo de operação: é um site estático, com dados públicos. A única peça fora do navegador é o serviço opcional de envio do aviso.</li>
     <li style="font-size:18.5px">Caminhos de financiamento a explorar: contratação pública e editais de inovação e de meio ambiente.</li>
   </ul>
-  <div class="rodape"><span class="fonte">Fontes: licença MIT e arquitetura sem servidor, README do repositório (29/11/2026). Nenhum preço ou receita é citado porque não existem.</span><span>7 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fontes: licença MIT e arquitetura, README do repositório (12/12/2026). Nenhum preço ou receita é citado porque não existem.</span><span>8 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -192,7 +207,7 @@
     </tbody>
   </table>
   <p style="font-size:16.5px; margin-top:12px"><strong>O que o Propaga tem de próprio:</strong> dois regimes de fogo (lavrado e mata) ajustados com incêndios de Roraima, e a conferência com os limites publicada na própria tela. <strong>O que ele não tem:</strong> a maturidade e a validação operacional desses sistemas.</p>
-  <div class="rodape"><span class="fonte">Fonte: docs/pesquisa/sistemas-de-referencia.md, levantamento de 21/11/2026 feito com assistência de IA (FISC-Cerrado: Agência FAPESP; Wildfire Analyst: International Journal of Wildland Fire).</span><span>8 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fonte: docs/pesquisa/sistemas-de-referencia.md, levantamento de 21/11/2026 feito com assistência de IA (FISC-Cerrado: Agência FAPESP; Wildfire Analyst: International Journal of Wildland Fire).</span><span>9 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -203,10 +218,10 @@
     <li><strong>Conferido com incêndios reais:</strong> 1.206 pares de teste de até 3 horas, fora do ajuste, com a tabela no repositório.</li>
     <li><strong>Testado em incêndios futuros:</strong> de 23 a 27/11/2026, as projeções foram gravadas antes de o fogo acontecer e conferidas depois, com a regra escrita antes de medir. O resultado foi publicado como saiu, inclusive onde foi desfavorável.</li>
     <li><strong>Finalista do Hack Brasil 2026,</strong> na trilha Meio ambiente e economia verde.</li>
-    <li><strong>Demo pública no ar e repositório aberto:</strong> 162 commits de 21 a 30/11/2026 e 573 testes automatizados passando.</li>
+    <li><strong>Demo pública no ar e repositório aberto:</strong> 162 commits de 21 a 30/11/2026, mais os da final (slide 4), e 690 testes automatizados passando.</li>
     <li><strong>Vídeo de 2 min 36 s</strong> com a demo, publicado no README.</li>
   </ul>
-  <div class="rodape"><span class="fonte">Fontes: README e docs/pesquisa/acompanhamento-ao-vivo.md (29/11/2026). Commits e testes medidos no repositório em 12/12/2026 (git e Vitest: 573 testes em 51 arquivos).</span><span>9 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fontes: README e docs/pesquisa/acompanhamento-ao-vivo.md (29/11/2026). Commits e testes medidos no repositório em 12/12/2026 (git e Vitest: 690 testes em 61 arquivos, no ramo da final).</span><span>10 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -223,21 +238,21 @@
       <li>A demo em si não usa IA generativa: o motor é um modelo semiempírico com poucos parâmetros, ajustado com incêndios reais.</li>
     </ul>
   </div>
-  <div class="rodape"><span class="fonte">Fonte: README do repositório, "A ideia, em um minuto" e "Uso de IA no desenvolvimento" (29/11/2026).</span><span>10 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fonte: README do repositório, "A ideia, em um minuto" e "Uso de IA no desenvolvimento" (29/11/2026).</span><span>11 / 13</span></div>
 </section>
 
 <section class="slide">
   <p class="bloco">Próximos passos <span class="selo">Planejado</span></p>
   <h1>Nada desta lista está pronto. São planos.</h1>
+  <div class="aviso">Saíram desta lista na final: o simulador de aceiros e o envio do aviso por e-mail e WhatsApp. Estão no slide 4.</div>
   <div class="cartoes" style="grid-template-columns:1fr 1fr 1fr">
-    <div class="cartao"><h2>Propaga Command <span class="selo" style="font-size:11px">Planejado</span></h2><p>Central de monitoramento estadual, com todos os fogos e as projeções numa tela só.</p></div>
-    <div class="cartao"><h2>Propaga Risk <span class="selo" style="font-size:11px">Planejado</span></h2><p>Suscetibilidade ao fogo, com o Risco de Fogo do INPE como base pública.</p></div>
-    <div class="cartao"><h2>Propaga Air <span class="selo" style="font-size:11px">Planejado</span></h2><p>Dispersão de fumaça a partir do fogo projetado.</p></div>
-    <div class="cartao"><h2>Simulador de aceiros <span class="selo" style="font-size:11px">Planejado</span></h2><p>Testar no mapa onde um aceiro seguraria o fogo.</p></div>
-    <div class="cartao"><h2>Aviso por e-mail e WhatsApp <span class="selo" style="font-size:11px">Planejado</span></h2><p>Hoje a demo copia o texto do aviso. O envio ainda não existe.</p></div>
+    <div class="cartao"><h2>Propaga Command <span class="selo" style="font-size:11px">Planejado</span></h2><p>Central de monitoramento estadual, com todos os fogos e as projeções numa tela só. Hoje existe só o resumo de Roraima no topo da tela.</p></div>
+    <div class="cartao"><h2>Propaga Risk <span class="selo" style="font-size:11px">Planejado</span></h2><p>Suscetibilidade ao fogo antes de haver foco. Hoje a demo mostra o Risco de Fogo do INPE de um dia fixo; falta atualizá-lo todo dia.</p></div>
+    <div class="cartao"><h2>Propaga Air <span class="selo" style="font-size:11px">Planejado</span></h2><p>Dispersão de fumaça a partir do fogo projetado. Não entra sem conferência contra dado real.</p></div>
+    <div class="cartao"><h2>Validar o aceiro <span class="selo" style="font-size:11px">Planejado</span></h2><p>Conferir o simulador de aceiros com incêndios em que houve aceiro documentado em fonte aberta.</p></div>
     <div class="cartao"><h2>Validação em campo <span class="selo" style="font-size:11px">Planejado</span></h2><p>Conferir a direção, a área e os horários com quem combate o fogo, antes de qualquer uso operacional.</p></div>
   </div>
-  <div class="rodape"><span class="fonte">Fonte do que existe hoje (botão que copia o aviso): README, "O que a demo faz hoje" (29/11/2026). Os demais itens são planos, sem data.</span><span>11 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fontes: o que existe hoje, README, "Novo na final (12/12/2026)"; o que fica para depois, ADR 0009. Os itens são planos, sem data.</span><span>12 / 13</span></div>
 </section>
 
 <section class="slide">
@@ -252,7 +267,7 @@
   <p style="margin-top:14px">O objetivo é reduzir a área de vegetação perdida e as emissões. Esse benefício ainda não foi medido; o piloto é o caminho para medir.</p>
   <p class="links" style="margin-top:6px">Demo: <a href="https://leodiasilva.github.io/propaga/">https://leodiasilva.github.io/propaga/</a><br>
   Código: <a href="https://github.com/leodiasilva/propaga">https://github.com/leodiasilva/propaga</a></p>
-  <div class="rodape"><span class="fonte">Fonte: objetivo e benefício ainda não medido, README, "A ideia, em um minuto" (29/11/2026). Sem números neste slide.</span><span>12 / 12</span></div>
+  <div class="rodape"><span class="fonte">Fonte: objetivo e benefício ainda não medido, README, "A ideia, em um minuto" (29/11/2026). Sem números neste slide.</span><span>13 / 13</span></div>
 </section>
 
 </body>
