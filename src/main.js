@@ -535,7 +535,7 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
       seAMataEstiverSeca: mata ? textoSeAMataEstiverSeca(diasSemChuva) : '',
       piorCasoHa,
     })
-    el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
+    el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>O fogo começa em ${NOME_DA_CLASSE[classe]}.</p>`
     el.entendaFogo.innerHTML = ''
     guardarAviso({ areas: null, piorCasoHa, impacto, climas, inicio })
     return
