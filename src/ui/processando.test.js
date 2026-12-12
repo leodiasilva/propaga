@@ -8,6 +8,7 @@ import {
   comecarPedido,
   criarControle,
   dizerNoPedido,
+  fraseDoClima,
   htmlDaMarca,
   oQueMostrar,
   terminarPedido,
@@ -214,6 +215,13 @@ describe('marca do indicador', () => {
 })
 
 describe('frases dos passos', () => {
+  it('a frase do clima diz só o que a tela vai buscar', () => {
+    expect(fraseDoClima({ previsao: true, diasSemChuva: true })).toBe(PASSOS.clima)
+    expect(fraseDoClima({ previsao: true, diasSemChuva: false })).toBe(PASSOS.soPrevisao)
+    expect(fraseDoClima({ previsao: false, diasSemChuva: true })).toBe(PASSOS.soChuva)
+    expect(fraseDoClima({ previsao: false, diasSemChuva: false })).toBe(PASSOS.climaEscolhido)
+  })
+
   it('são curtas e não usam o vocabulário vetado', () => {
     for (const texto of Object.values(PASSOS)) {
       expect(texto.length).toBeLessThanOrEqual(60)

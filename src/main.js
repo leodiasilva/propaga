@@ -49,7 +49,7 @@ import { pluralizar } from './ui/erros.js'
 import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
 import { htmlResumoEstadual, resumoEstadual } from './ui/resumo_estadual.js'
 import { criarCamadaDoRisco } from './ui/risco_fogo.js'
-import { PASSOS, indicadorDoMapa } from './ui/processando.js'
+import { PASSOS, fraseDoClima, indicadorDoMapa } from './ui/processando.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -869,7 +869,7 @@ async function simularOrigemSemProtecao() {
   mostrarFicha(true)
   el.destaque.innerHTML = '<p class="destaque-rotulo">Calculando até onde o fogo pode chegar…</p>'
   // no mapa, uma frase por passo: o clima, o terreno e os cenários
-  processando.comecar('projecao', PASSOS.clima, estaRodada)
+  processando.comecar('projecao', fraseDoClima({ previsao: el.modo.value !== 'manual', diasSemChuva: el.mata.value === 'auto' }), estaRodada)
 
   const climas = await obterClimas(ponto)
   if (estaRodada !== rodada) return // o usuário já pediu outra simulação

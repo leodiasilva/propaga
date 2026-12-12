@@ -18,12 +18,26 @@ export const TETO_MS = 90_000
 /** Uma frase curta por passo do trabalho. */
 export const PASSOS = {
   clima: 'Buscando o vento, a umidade e os dias sem chuva…',
+  soPrevisao: 'Buscando o vento e a umidade previstos…',
+  soChuva: 'Buscando os dias sem chuva no lugar…',
+  climaEscolhido: 'Usando o clima que você escolheu…',
   terreno: 'Lendo a vegetação e o relevo do lugar…',
   cenarios: 'Calculando os seis cenários do fogo…',
   comAceiro: 'Calculando os seis cenários com o aceiro…',
   semAceiro: 'Calculando os cenários sem o aceiro, para comparar…',
   painel: 'Buscando os fogos de agora…',
   passado: 'Carregando o incêndio passado…',
+}
+
+/**
+ * A frase do primeiro passo diz só o que a tela vai buscar de fato: a previsão
+ * do tempo (clima automático), os dias sem chuva (mata automática) ou os dois.
+ * @param {{previsao: boolean, diasSemChuva: boolean}} busca
+ */
+export function fraseDoClima({ previsao, diasSemChuva }) {
+  if (previsao && diasSemChuva) return PASSOS.clima
+  if (previsao) return PASSOS.soPrevisao
+  return diasSemChuva ? PASSOS.soChuva : PASSOS.climaEscolhido
 }
 
 // ---------- os pedidos, em funções puras ----------
@@ -176,7 +190,7 @@ export function htmlDaMarca() {
         `<rect class="celula ${faixa}" x="${6 + 17 * col}" y="${23 + 17 * lin}" width="14" height="14" rx="2" style="animation-delay:${atrasoMs}ms"/>`,
     )
     .join('')
-  return `<svg class="processando-marca" viewBox="0 17 128 94" aria-hidden="true" focusable="false">${celulas}</svg>`
+  return `<svg class="processando-marca" viewBox="0 17 128 94" width="128" height="94" aria-hidden="true" focusable="false">${celulas}</svg>`
 }
 
 // ---------- a tela ----------
