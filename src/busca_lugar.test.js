@@ -4,6 +4,7 @@ import {
   ENDERECO_DO_NOMINATIM,
   FORA_DA_LISTA,
   MENSAGENS,
+  NADA_NO_OSM,
   criarBuscaDeLugar,
   esperaAteOProximoPedido,
   lerRespostaDoNominatim,
@@ -257,6 +258,17 @@ describe('buscar um lugar', () => {
       soNoNominatim: true,
     })
     expect(resultado).toEqual({ ok: false, motivo: 'sem-conexao', mensagem: MENSAGENS['sem-conexao'] })
+  })
+
+  it('a pedido, se o OpenStreetMap não acha nada em Roraima, a mensagem não nega os lugares da lista do site', async () => {
+    const semNada = await criarBuscaDeLugar({ buscar: queResponde([]) })({ texto: 'apiau', localidades: LOCALIDADES, dentro, soNoNominatim: true })
+    expect(semNada).toEqual({ ok: false, motivo: 'nada', mensagem: NADA_NO_OSM })
+    const soFora = await criarBuscaDeLugar({ buscar: queResponde([RESPOSTA_BOA_VISTA[2]]) })({ texto: 'Boa Vista', localidades: LOCALIDADES, dentro, soNoNominatim: true })
+    expect(soFora).toEqual({ ok: false, motivo: 'fora', mensagem: NADA_NO_OSM })
+    expect(NADA_NO_OSM).not.toBe(MENSAGENS.nada)
+    // sem o pedido (a lista do site não achou), as mensagens de sempre
+    const semPedido = await criarBuscaDeLugar({ buscar: queResponde([]) })({ texto: 'lugar que não existe', localidades: LOCALIDADES, dentro })
+    expect(semPedido.mensagem).toBe(MENSAGENS.nada)
   })
 
   it('serviço fora do ar: erro do servidor, limite de pedidos ou resposta que não é a esperada', async () => {
