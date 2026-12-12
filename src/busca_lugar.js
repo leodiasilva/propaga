@@ -1,8 +1,9 @@
 // Busca de lugar ou endereço (specs/11-busca-de-lugar.md), em duas etapas:
 // 1. na lista de localidades de Roraima que o próprio site publica
 //    (public/dados/territorio/localidades.geojson): não sai do aparelho;
-// 2. só quando a lista não acha nada, no Nominatim, o serviço de busca do
-//    OpenStreetMap, que recebe o texto digitado.
+// 2. no Nominatim, o serviço de busca do OpenStreetMap, que recebe o texto
+//    digitado: só quando a lista não acha nada, ou quando a pessoa, vendo os
+//    lugares da lista, pede para procurar também lá.
 // O texto não é guardado: nem localStorage, nem cookie, nem log. O Nominatim só
 // é consultado no envio do formulário, nunca a cada tecla: a política de uso
 // dele proíbe autocompletar e pede no máximo um pedido por segundo.
@@ -22,14 +23,16 @@ export const INTERVALO_ENTRE_PEDIDOS_MS = 1_000
 export const MENSAGENS = Object.freeze({
   vazio: 'Digite o nome de um lugar ou um endereço.',
   curto: `Digite pelo menos ${MINIMO_DE_LETRAS} letras.`,
-  'sem-conexao':
-    'Esse nome não está na lista de lugares do site, e a busca por endereço precisa de internet. Confira a conexão e tente de novo, ou toque no mapa para escolher o ponto.',
+  'sem-conexao': 'A busca no OpenStreetMap precisa de internet. Confira a conexão e tente de novo, ou toque no mapa para escolher o ponto.',
   'fora-do-ar':
     'O serviço de busca do OpenStreetMap está fora do ar ou ocupado. Tente de novo em instantes ou toque no mapa para escolher o ponto.',
   tempo: 'A busca demorou demais para responder. Tente de novo ou toque no mapa para escolher o ponto.',
   nada: 'Nenhum lugar com esse nome foi encontrado em Roraima. Confira a escrita, tente um nome mais curto ou toque no mapa para escolher o ponto.',
   fora: 'Esse lugar fica fora de Roraima, e o Propaga só simula dentro do estado. Toque no mapa para escolher um ponto.',
 })
+
+// vai na frente da mensagem de falta de conexão quando a busca só saiu do aparelho porque a lista não tinha o nome
+export const FORA_DA_LISTA = 'Esse nome não está na lista de lugares do site.'
 
 /** Minúsculas, sem acento e sem pontuação: " Água-Boa do UNIVINI " vira "agua boa do univini". */
 export function normalizar(texto) {
@@ -180,8 +183,9 @@ function sinalComLimite(ms) {
  * @param {(ms: number) => Promise<void>} [p.esperar]
  * @param {() => boolean} [p.conectado] `false` quando o navegador diz estar sem rede
  * @param {number} [p.tempoLimiteMs]
- * @returns {(p: {texto: string, localidades?: object[], dentro?: ((lon: number, lat: number) => boolean)|null}) =>
+ * @returns {(p: {texto: string, localidades?: object[], dentro?: ((lon: number, lat: number) => boolean)|null, soNoNominatim?: boolean}) =>
  *   Promise<{ok: true, fonte: 'site'|'osm', lugares: object[]} | {ok: false, motivo: string, mensagem: string}>}
+ *   com `soNoNominatim`, pula a lista do site: é o pedido de quem viu os lugares da lista e quer procurar também no OpenStreetMap
  */
 export function criarBuscaDeLugar({
   buscar = (...argumentos) => fetch(...argumentos),
@@ -223,17 +227,20 @@ export function criarBuscaDeLugar({
     return lugares
   }
 
-  return async function buscarLugar({ texto, localidades = [], dentro = null } = {}) {
+  return async function buscarLugar({ texto, localidades = [], dentro = null, soNoNominatim = false } = {}) {
     const limpo = String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, MAXIMO_DE_LETRAS)
     const busca = normalizar(limpo)
     if (!busca) return falha('vazio')
     if (busca.length < MINIMO_DE_LETRAS) return falha('curto')
     const emRoraima = (lugar) => caiEmRoraima(lugar.ponto, dentro)
 
-    const doSite = procurarNasLocalidades(limpo, localidades, { maximo: Infinity }).filter(emRoraima)
-    if (doSite.length > 0) return { ok: true, fonte: 'site', lugares: doSite.slice(0, MAXIMO_DE_RESULTADOS) }
+    if (!soNoNominatim) {
+      const doSite = procurarNasLocalidades(limpo, localidades, { maximo: Infinity }).filter(emRoraima)
+      if (doSite.length > 0) return { ok: true, fonte: 'site', lugares: doSite.slice(0, MAXIMO_DE_RESULTADOS) }
+    }
 
     const doOsm = await consultarNominatim(limpo)
+    if (doOsm === 'sem-conexao' && !soNoNominatim) return { ...falha(doOsm), mensagem: `${FORA_DA_LISTA} ${MENSAGENS[doOsm]}` }
     if (typeof doOsm === 'string') return falha(doOsm)
     if (doOsm.length === 0) return falha('nada')
     const dentroDoEstado = doOsm.filter(emRoraima)

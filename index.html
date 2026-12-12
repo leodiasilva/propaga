@@ -370,13 +370,14 @@
             </div>
             <p id="busca-lugar-estado" class="nota" role="status" aria-live="polite" hidden></p>
             <ul id="busca-lugar-lista" class="eventos-do-dia" aria-label="Lugares encontrados" hidden></ul>
+            <button id="busca-lugar-osm" class="botao botao-leve" type="button" hidden>Procurar também no OpenStreetMap</button>
             <p id="busca-lugar-credito" class="nota" hidden></p>
-            <p class="nota">A busca procura primeiro na lista de lugares de Roraima do próprio site, sem sair do aparelho. Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim). O texto não é guardado.</p>
+            <p class="nota">A busca procura primeiro na lista de lugares de Roraima do próprio site, sem sair do aparelho. Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim). O mesmo acontece se você tocar em "Procurar também no OpenStreetMap". O texto não é guardado.</p>
             <p class="nota">Simula um fogo onde você está. A localização só é pedida quando você toca no botão e não é guardada. Como num clique no mapa, o ponto vai nas consultas de clima (Open-Meteo) e de dias sem chuva (INPE).</p>
             <details class="nota">
               <summary>O que sai do aparelho</summary>
               A simulação roda no seu aparelho: a localização não vem para nós. Igual a um clique no mapa, o ponto vai ao Open-Meteo arredondado a cerca de 100 m, para o vento, a umidade e a chuva; ao INPE vai uma caixa de uns 11 km em volta dele, para os dias sem chuva. Com a imagem de satélite ligada, o ponto vai também ao Painel do Fogo do Censipam, para achar a data da imagem. O mapa de fundo (OpenFreeMap) e o relevo (ladrilhos públicos hospedados na Amazon) recebem pedidos da região que está na tela. Cada serviço vê o endereço de internet (IP) do aparelho, como em qualquer site.
-              <p class="nota">Na busca de lugar, o texto digitado só sai do aparelho quando a lista de lugares do próprio site não tem o nome. Aí ele vai ao Nominatim, o serviço de busca do OpenStreetMap, que devolve até 5 lugares. O site não guarda o texto, e a busca só começa quando você aperta "Buscar" ou a tecla Enter, nunca enquanto digita. O lugar escolhido vira o ponto da simulação, com as mesmas consultas de um clique no mapa.</p>
+              <p class="nota">Na busca de lugar, o texto digitado só sai do aparelho em dois casos: quando a lista de lugares do próprio site não tem o nome, ou quando você toca em "Procurar também no OpenStreetMap". Aí ele vai ao Nominatim, o serviço de busca do OpenStreetMap, que devolve até 5 lugares. O site não guarda o texto, e a busca só começa quando você aperta "Buscar" ou a tecla Enter, nunca enquanto digita. O lugar escolhido vira o ponto da simulação, com as mesmas consultas de um clique no mapa.</p>
             </details>
           </div>
           <p id="inicio-estado" class="alerta" role="status" hidden></p>

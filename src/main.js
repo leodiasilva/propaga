@@ -763,6 +763,7 @@ ligarBuscaDeLugar({
   estado: $('busca-lugar-estado'),
   lista: $('busca-lugar-lista'),
   credito: $('busca-lugar-credito'),
+  botaoDoOsm: $('busca-lugar-osm'),
   localidades: () => territorio.localidades,
   dentro: () => dentroDoEstado,
   aoBuscar: () => avisarNoInicio(''),

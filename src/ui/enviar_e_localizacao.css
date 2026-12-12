@@ -121,6 +121,10 @@
   min-height: 44px;
 }
 
+#busca-lugar-osm {
+  margin-top: 8px;
+}
+
 #busca-lugar-credito a {
   color: inherit;
 }
