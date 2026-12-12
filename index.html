@@ -3,16 +3,145 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Propaga: o avanço do fogo nas próximas 3 horas em Roraima, o alcance possível em 6 e 12 horas, e quem está no caminho." />
+    <title>Propaga: simulador de propagação de incêndios em Roraima</title>
+    <meta name="description" content="Simulador gratuito e de código aberto que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, o alcance possível em 6 e 12 horas e quem está no caminho." />
     <meta name="theme-color" content="#EEF1EF" />
-    <title>Propaga</title>
+    <link rel="canonical" href="https://leodiasilva.github.io/propaga/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Propaga" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://leodiasilva.github.io/propaga/" />
+    <meta property="og:title" content="Propaga: simulador de propagação de incêndios em Roraima" />
+    <meta property="og:description" content="Projeta o avanço do fogo nas próximas 3 horas em Roraima, mostra o alcance possível em 6 e 12 horas e lista quem está no caminho. Gratuito, de código aberto, conferido com incêndios reais vistos por satélite." />
+    <meta property="og:image" content="https://leodiasilva.github.io/propaga/imagem-social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tela do Propaga: mapa com a mancha de um fogo simulado em 3, 6 e 12 horas, os cenários adversos em listras e a hora de chegada à primeira localidade no caminho." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Propaga: simulador de propagação de incêndios em Roraima" />
+    <meta name="twitter:description" content="Projeta o avanço do fogo nas próximas 3 horas em Roraima, mostra o alcance possível em 6 e 12 horas e lista quem está no caminho." />
+    <meta name="twitter:image" content="https://leodiasilva.github.io/propaga/imagem-social.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+    <link rel="preconnect" href="https://panorama.sipam.gov.br" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Propaga",
+        "url": "https://leodiasilva.github.io/propaga/",
+        "description": "Simulador experimental que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, mostra o alcance possível em 6 e 12 horas e lista o que está no caminho. É apoio à decisão, não previsão exata.",
+        "inLanguage": "pt-BR",
+        "applicationCategory": "Simulador de propagação de incêndios florestais",
+        "operatingSystem": "Qualquer um, em navegador atual",
+        "browserRequirements": "Requer JavaScript e WebGL",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+        "license": "https://github.com/leodiasilva/propaga/blob/main/LICENSE",
+        "author": { "@type": "Organization", "name": "Ignis Propaga" },
+        "image": "https://leodiasilva.github.io/propaga/imagem-social.jpg",
+        "sameAs": "https://github.com/leodiasilva/propaga"
+      }
+    </script>
+    <!-- Página "Sobre o Propaga", abaixo do mapa: o aplicativo ocupa a primeira tela e o texto vem na rolagem. -->
+    <style>
+      html > body {
+        height: auto;
+        min-height: 100%;
+        grid-template-rows: var(--altura-do-topo, 56px) calc(100vh - var(--altura-do-topo, 56px)) auto;
+      }
+      @supports (height: 100svh) {
+        html > body {
+          grid-template-rows: var(--altura-do-topo, 56px) calc(100svh - var(--altura-do-topo, 56px)) auto;
+        }
+      }
+      /* a rolagem da ficha e das camadas não puxa a página */
+      .ficha,
+      .camadas {
+        overscroll-behavior: contain;
+      }
+      .sem-js {
+        position: absolute;
+        inset: 12px 12px auto;
+        z-index: 2;
+        padding: 12px 14px;
+        border: 1px solid var(--linha, #cdd5d3);
+        border-radius: 10px;
+        background: var(--superficie, #f8faf9);
+      }
+      .pagina {
+        padding: 40px 20px 56px;
+        border-top: 1px solid var(--linha, #cdd5d3);
+        background: var(--superficie, #f8faf9);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+      .pagina-miolo {
+        max-width: 46rem;
+        margin: 0 auto;
+      }
+      .pagina h2 {
+        font-size: 1.6rem;
+        line-height: 1.2;
+        margin-bottom: 12px;
+      }
+      .pagina h3 {
+        font-size: 1.15rem;
+        margin: 30px 0 8px;
+      }
+      .pagina p + p,
+      .pagina ul + p,
+      .pagina-tabela + p {
+        margin-top: 10px;
+      }
+      .pagina ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .pagina li + li {
+        margin-top: 6px;
+      }
+      .pagina a {
+        color: inherit;
+      }
+      .pagina figure {
+        margin: 20px 0 0;
+      }
+      .pagina img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--linha, #cdd5d3);
+        border-radius: 8px;
+      }
+      .pagina figcaption,
+      .pagina .fonte {
+        margin-top: 6px;
+        color: var(--suave, #56676c);
+        font-size: 0.86rem;
+      }
+      .pagina-tabela {
+        overflow-x: auto;
+      }
+      .pagina table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      .pagina th,
+      .pagina td {
+        padding: 7px 12px 7px 0;
+        border-bottom: 1px solid var(--linha, #cdd5d3);
+        text-align: left;
+        vertical-align: top;
+      }
+    </style>
   </head>
   <body>
     <header class="topo">
@@ -35,6 +164,7 @@
     <div class="palco">
       <div class="area-do-mapa">
         <main id="mapa" aria-label="Mapa de Roraima. Clique num fogo ou num ponto para simular."></main>
+        <noscript><p class="sem-js">O mapa e a simulação precisam de JavaScript. Sem ele, esta página mostra só a descrição do Propaga, logo abaixo.</p></noscript>
 
         <p id="aviso-do-mapa" class="aviso-do-mapa" role="status" hidden></p>
 
@@ -323,6 +453,77 @@
         </div>
       </aside>
     </div>
+    <!-- Sobre o Propaga: conteúdo estático e visível, na rolagem abaixo do mapa. Números do README, seção "Como foi conferido". -->
+    <article id="sobre-o-propaga" class="pagina" aria-labelledby="pagina-titulo">
+      <div class="pagina-miolo">
+        <h2 id="pagina-titulo">Propaga: até onde o fogo pode chegar em Roraima, e quem está no caminho</h2>
+        <p>O Propaga é um simulador gratuito e de código aberto. Ele projeta o avanço de um incêndio de vegetação em Roraima nas próximas 3 horas, mostra o alcance possível em 6 e 12 horas e lista o que o fogo pode alcançar primeiro. Roda inteiro no navegador, com dados públicos e a previsão do tempo de agora. É apoio à decisão, não previsão exata.</p>
+        <figure>
+          <img src="/imagem-social.jpg" width="1200" height="630" loading="lazy" decoding="async" alt="Tela do Propaga: mapa com a mancha de um fogo simulado em 3, 6 e 12 horas, os cenários adversos em listras e, ao lado, a hora de chegada à primeira localidade no caminho." />
+          <figcaption>Recorte de uma captura de tela de 29/11/2026: fogo simulado com um clique num ponto do lavrado ("E se pegar fogo aqui?").</figcaption>
+        </figure>
+
+        <h3>O problema</h3>
+        <p>Quando um incêndio começa, quem coordena a resposta quer saber para onde o fogo vai e o que ele alcança primeiro. Os mapas de focos de calor mostram onde o fogo está. Não conhecemos um que mostre, para Roraima, até onde ele pode chegar nas próximas horas. O Propaga é uma tentativa experimental de responder a essa pergunta.</p>
+
+        <h3>Para quem serve</h3>
+        <ul>
+          <li><strong>Brigadas, defesa civil, bombeiros e gestores de áreas protegidas:</strong> para decidir cedo o que avisar e proteger primeiro.</li>
+          <li><strong>Quem vai fazer uma queima:</strong> um clique no próprio terreno mostra o que o fogo alcançaria se ela escapasse. Não substitui a autorização do órgão ambiental nem o aceiro.</li>
+          <li><strong>Quem quer conferir o modelo:</strong> o modo "Incêndios passados" refaz incêndios que já aconteceram, ao lado do que o satélite registrou.</li>
+        </ul>
+        <p>Não serve para posicionar equipes nem para escolher rota de fuga: o vento no local pode mudar de repente, e o fogo pode passar dos cenários adversos. O objetivo é reduzir a área de vegetação perdida e as emissões; esse benefício ainda não foi medido.</p>
+
+        <h3>O que faz</h3>
+        <ul>
+          <li>Mostra os fogos de agora em Roraima, lidos ao vivo do Painel do Fogo do Censipam, com a localidade mais próxima de cada um.</li>
+          <li>Simula com um clique, num fogo da lista ou em qualquer ponto do mapa.</li>
+          <li>Projeta o avanço em 3 horas e mostra o alcance possível em 6 e 12 horas, com o vento, a temperatura e a umidade previstos hora a hora (Open-Meteo), o tipo de vegetação e o relevo. Só a faixa de 3 horas é projeção.</li>
+          <li>Mostra a incerteza: o mapa pinta o cenário de referência e marca com listras o que só os cenários adversos alcançam.</li>
+          <li>Lista quem está no caminho, pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, estradas, escolas, unidades de saúde e linhas de transmissão.</li>
+          <li>Trata o lavrado e a mata de formas diferentes. No lavrado, a savana de Roraima, o capim seco queima depressa e o vento manda. Na floresta, a mata úmida barra o fogo até secar.</li>
+          <li>Refaz incêndios passados: o catálogo tem 5.727 eventos de Roraima, e 12 casos de destaque trazem a cicatriz da queimada medida em imagem do Sentinel-2.</li>
+        </ul>
+
+        <h3>Como foi conferido</h3>
+        <p>Comparamos o avanço que o Propaga simulou com o que os satélites viram depois, em incêndios reais de Roraima que não entraram no ajuste. Os casos saem do Painel do Fogo, do Censipam, de junho de 2023 a novembro de 2026: 13.826 pares de observações de 5.130 incêndios. O ajuste usou 1.401 pares de até 3 horas, anteriores a julho de 2025; os casos de teste são posteriores. "Dentro do dobro" quer dizer que o avanço simulado ficou entre a metade e o dobro do observado.</p>
+        <div class="pagina-tabela">
+          <table>
+            <thead>
+              <tr><th scope="col">Horizonte</th><th scope="col">Pares de teste</th><th scope="col">Dentro do dobro</th><th scope="col">Erro perigoso</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Até 3 h, acima do piso de medida do satélite</th><td>469, de 431 incêndios</td><td>72% (intervalo de 95%: 68% a 76%)</td><td>20%</td></tr>
+              <tr><th scope="row">Até 3 h, todos os pares em que o fogo cresceu</th><td>871, de 752 incêndios</td><td>62% (sem o ajuste: 28%)</td><td>13%</td></tr>
+              <tr><th scope="row">De 6 a 12 h</th><td>1.870</td><td>7%</td><td>3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fonte">"Erro perigoso" é a parcela em que o simulado ficou abaixo da metade do observado: o erro que faz o aviso chegar tarde. O piso de medida é a incerteza de posição do satélite, de cerca de 377 m. Números congelados em 23/11/2026; contagens e intervalo de 29/11/2026.</p>
+        <p>Os cenários adversos alcançaram a distância do avanço observado em 87% dos 496 pares de teste com o dado de chuva do INPE. Nos outros 13%, o fogo foi além deles: eles não são um limite.</p>
+        <p><strong>Teste em incêndios futuros.</strong> De 23 a 27/11/2026 gravamos as projeções antes de o fogo acontecer e conferimos depois, com a regra escrita antes de medir. Das detecções novas dos satélites, o cenário de referência alcançou 21% em 3 horas e os cenários adversos, 44% (70% em 12 horas). Contra um círculo de mesma área, a diferença não se distinguiu de zero. Foram cerca de 50 incêndios e 729 detecções: é a primeira evidência prospectiva, não a última.</p>
+        <p>Qualquer pessoa pode refazer os números de até 3 horas: a tabela dos 1.206 pares de teste e o roteiro estão <a href="https://github.com/leodiasilva/propaga/blob/main/docs/reproducao/LEIAME.md" rel="noopener">no repositório</a>.</p>
+
+        <h3>Limites</h3>
+        <ul>
+          <li><strong>A medida distingue pouco.</strong> Acima do piso de medida, prever sempre 500 m, sem modelo nenhum, fica dentro do dobro em 84% dos casos, contra 72% do Propaga. O número descreve o tamanho do erro; não prova que o modelo prevê melhor que uma regra simples.</li>
+          <li><strong>A direção é fraca.</strong> 29% dos casos ficam a até 45° do lado projetado, contra 25% se a direção fosse ao acaso. Leia a mancha como alcance, não como rumo certo.</li>
+          <li><strong>De 6 a 12 horas não é previsão.</strong> Nessas faixas a simulação anda, na mediana, 6,7 vezes o observado. A tela as marca como alcance possível.</li>
+          <li><strong>O que o modelo não vê:</strong> o vento de cada lugar, o combate e o fogo entre edificações.</li>
+          <li><strong>Não é para uso operacional.</strong> A direção, a área e os horários de chegada ainda não foram validados para isso.</li>
+        </ul>
+
+        <h3>Quem fez</h3>
+        <p>O Propaga é do time Ignis Propaga e nasceu da experiência de um bombeiro em Roraima. É finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto, com licença MIT; os dados seguem a licença de cada fonte. O código foi escrito com assistência de IA (Claude Code), sob direção e revisão do autor; o simulador em si não usa IA generativa.</p>
+        <ul>
+          <li><a href="https://github.com/leodiasilva/propaga" rel="noopener">Código, documentação e histórico no GitHub</a></li>
+          <li><a href="https://github.com/leodiasilva/propaga#como-foi-conferido" rel="noopener">A conferência por extenso, com todos os limites</a></li>
+          <li><a href="https://github.com/leodiasilva/propaga/blob/main/docs/dados/fontes.md" rel="noopener">Fontes de dados e licenças</a></li>
+          <li><a href="https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view" rel="noopener">Vídeo de demonstração (2 min 36 s)</a></li>
+        </ul>
+        <p><a href="#">Voltar ao mapa</a></p>
+      </div>
+    </article>
 
     <dialog id="sobre" class="sobre" aria-labelledby="sobre-titulo">
       <h2 id="sobre-titulo">O que é o Propaga</h2>
@@ -363,6 +564,7 @@
       </ul>
       </details>
       <p class="nota">Código aberto, licença MIT. Os dados seguem a licença de cada fonte. A grade de combustível, que inclui o PRODES e o DETER, é distribuída sob a licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener" style="color: inherit">CC BY-SA 4.0</a>. Feito para o Hack Brasil 2026.</p>
+      <p class="nota"><a href="#sobre-o-propaga" onclick="this.closest('dialog').close()" style="color: inherit">Como foi conferido, os limites e quem fez: leia a página completa</a></p>
       <form method="dialog"><button class="botao" type="submit">Fechar</button></form>
     </dialog>
 
