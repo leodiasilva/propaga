@@ -26,6 +26,10 @@ Números congelados em 23/11/2026, com contagens e intervalo de 29/11/2026. Caso
 ## Links
 
 - [Demo](https://leodiasilva.github.io/propaga/): o simulador, com a descrição do projeto abaixo do mapa
+- [Para que serve e quem usa](https://leodiasilva.github.io/propaga/para-quem/): os públicos, um exemplo de uso para cada um e o que o Propaga não faz
+- [Perguntas frequentes](https://leodiasilva.github.io/propaga/perguntas/): doze respostas curtas sobre o que é, os dados, a confiança e a privacidade
+- [Política de privacidade](https://leodiasilva.github.io/propaga/privacidade/): o que o navegador guarda e o que sai do aparelho; sem cadastro, cookies, anúncios nem medição de audiência
+- [Termos de uso](https://leodiasilva.github.io/propaga/termos/): o que o Propaga é, o que não é e as licenças do código e dos dados
 - [Repositório](https://github.com/leodiasilva/propaga): código, documentação e histórico
 - [Como foi conferido](https://github.com/leodiasilva/propaga#como-foi-conferido): a conferência por extenso, com todos os limites
 - [Reprodução dos números](https://github.com/leodiasilva/propaga/blob/main/docs/reproducao/LEIAME.md): tabela dos pares de teste e roteiro
