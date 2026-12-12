@@ -7,6 +7,7 @@ import {
   celulasDaMarca,
   comecarPedido,
   criarControle,
+  criarIndicador,
   dizerNoPedido,
   fraseDoClima,
   htmlDaMarca,
@@ -185,6 +186,53 @@ describe('controle do indicador', () => {
       { visivel: true, texto: PASSOS.clima },
       { visivel: false, texto: '' },
     ])
+  })
+})
+
+describe('indicador na tela', () => {
+  /** Uma tela de mentira, só com o que o indicador usa do navegador. */
+  function telaFalsa() {
+    const frase = { textContent: '' }
+    const cartao = { hidden: true, querySelector: (seletor) => (seletor === '.processando-texto' ? frase : null) }
+    const atributos = {}
+    const raiz = { className: '', innerHTML: '', firstElementChild: cartao, setAttribute: (nome, valor) => (atributos[nome] = valor) }
+    const postos = []
+    return { frase, cartao, atributos, raiz, postos, onde: { append: (no) => postos.push(no) } }
+  }
+
+  it('entra no mapa como região de aviso, com o cartão escondido e sem texto', () => {
+    const tela = telaFalsa()
+    globalThis.document = { createElement: () => tela.raiz }
+    try {
+      criarIndicador(tela.onde, relogioFalso())
+    } finally {
+      delete globalThis.document
+    }
+    expect(tela.postos).toEqual([tela.raiz])
+    expect(tela.raiz.className).toBe('processando')
+    expect(tela.atributos).toEqual({ role: 'status', 'aria-live': 'polite' })
+    expect(tela.raiz.innerHTML).toContain('<div class="processando-cartao" hidden>')
+    expect(tela.raiz.innerHTML).toContain('<p class="processando-texto"></p>')
+  })
+
+  it('mostra a frase quando aparece e fica sem texto nenhum quando some', () => {
+    const tela = telaFalsa()
+    const relogio = relogioFalso()
+    globalThis.document = { createElement: () => tela.raiz }
+    let indicador
+    try {
+      indicador = criarIndicador(tela.onde, relogio)
+    } finally {
+      delete globalThis.document
+    }
+    indicador.comecar('projecao', PASSOS.terreno, 1)
+    expect(tela.cartao.hidden).toBe(true)
+    relogio.avancar(ATRASO_MS)
+    expect(tela.cartao.hidden).toBe(false)
+    expect(tela.frase.textContent).toBe(PASSOS.terreno)
+    indicador.terminar('projecao', 1)
+    expect(tela.cartao.hidden).toBe(true)
+    expect(tela.frase.textContent).toBe('')
   })
 })
 
