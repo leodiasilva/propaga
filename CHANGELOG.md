@@ -1,5 +1,19 @@
 # Changelog
 
+## 12/12/2026 (final do Hack Brasil)
+
+Na final o time continuou o mesmo projeto. O motor e os números da validação não mudaram ([ADR 0009](docs/produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)).
+
+- **Simulador de aceiros:** com uma projeção aberta, uma linha riscada no mapa vira faixa sem combustível e a ficha compara a área com e sem o aceiro. É exercício, não validado contra incêndio real ([spec 07](specs/07-aceiros.md)).
+- **"Usar minha localização":** simula um fogo onde a pessoa está. A localização só é pedida no toque e não é guardada ([spec 08](specs/08-enviar-e-localizacao.md)).
+- **Aviso por WhatsApp e e-mail:** dois botões abrem o aplicativo da própria pessoa com o aviso pronto ([spec 08](specs/08-enviar-e-localizacao.md)).
+- **Resumo de Roraima** no topo da ficha inicial: eventos ativos, área somada, alertas e quantos estão perto de terra indígena, unidade de conservação ou localidade ([spec 09](specs/09-resumo-estadual-e-risco.md)).
+- **Camada do Risco de Fogo do INPE,** opcional, com crédito e data. É dado do INPE, não é modelo do Propaga ([spec 09](specs/09-resumo-estadual-e-risco.md)).
+- **Serviço opcional de envio do aviso** por e-mail e WhatsApp (`servico-envio/`), que guarda as chaves fora do site. Desligado enquanto não for publicado ([spec 10](specs/10-envio-do-aviso.md)).
+- **Página "Sobre" abaixo do mapa,** legível sem JavaScript, com o que é, como foi conferido e os limites; título, descrição, `robots.txt`, `sitemap.xml` e `llms.txt`. Os controles do mapa passam a aparecer em português.
+- **`AGENTS.md` e pasta `specs/`:** regras para quem mexe no repositório e o que cada parte da demo tem de fazer, com critérios de aceite. As specs 01 a 06 descrevem o que já estava entregue em 30/11.
+- **Slides do pitch** em `pitch/`, com o roteiro e a fonte de cada número.
+
 ## 30/11/2026
 
 - **Vídeo publicado** e ligado no topo do README (2 min 36 s, com o autor na câmera no começo e no fim e a demo gravada no dia).

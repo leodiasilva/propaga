@@ -50,6 +50,14 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 - **Copia o aviso:** um botão resume o fogo aberto em texto (onde está, quanto avança, o que alcança primeiro e a hora mais cedo), para mandar por mensagem a quem precisa ser avisado. No celular, abre o compartilhamento do aparelho.
 - **Lista quem está no caminho,** pela chegada mais cedo: localidades, terras indígenas, unidades de conservação, rodovias e vicinais, escolas, unidades de saúde e linhas de transmissão. A chegada vem como uma janela entre os cenários adversos e o de referência. Estima quantas pessoas vivem na área projetada (Censo 2022) e o carbono do lavrado em risco.
 
+**Novo na final (12/12/2026)**
+
+- **"E se houvesse um aceiro?":** com uma projeção aberta, risca-se uma linha no mapa e ela vira faixa sem combustível. A ficha compara a área alcançada com e sem o aceiro. É exercício: supõe o aceiro pronto, limpo e largo o bastante, e não foi validado contra incêndio real.
+- **"Usar minha localização":** simula um fogo onde a pessoa está. A localização só é pedida no toque do botão e não é guardada.
+- **Manda o aviso por WhatsApp ou e-mail:** dois botões abrem o aplicativo da própria pessoa com o texto pronto. Um serviço opcional de envio direto está no repositório (`servico-envio/`) e fica desligado enquanto não for publicado.
+- **Resumo de Roraima** no topo da tela: quantos eventos ativos, a área somada, os alertas e quantos eventos estão perto de terra indígena, unidade de conservação ou localidade.
+- **Risco de Fogo do INPE** como camada opcional, com crédito e data. É dado do INPE (Programa Queimadas), não é modelo do Propaga.
+
 **Incêndios passados**
 
 - **Refaz um incêndio que já aconteceu.** Escolhe-se um evento pelo número do Painel do Fogo ou pelo dia, e o fogo anda de novo no mapa com o vento e a umidade daquela época, ao lado do que o satélite registrou em cada passagem. Serve para qualquer pessoa conferir o modelo com os próprios olhos. O catálogo tem 5.727 eventos de Roraima, e 12 casos de destaque, com a cicatriz da queimada medida no Sentinel-2, abrem mesmo sem acesso às fontes. Entre eles estão incêndios grandes de 2024, 2025 e 2026 (até 6.190 ha). Nesses 12, a simulação anda por cima da imagem de satélite de depois do fogo, onde se vê a área que queimou de verdade.
@@ -188,6 +196,10 @@ A demo em si não usa IA generativa. O motor é um modelo semiempírico com pouc
 | [docs/reproducao/](docs/reproducao/LEIAME.md) | Como refazer os números: tabela dos pares de teste, roteiro e manifesto |
 | [docs/pesquisa/nao-adotados.md](docs/pesquisa/nao-adotados.md) | O que foi testado e não entrou, e por quê |
 | [docs/pesquisa/](docs/pesquisa/) | Os demais estudos: satélites, fontes, artigos científicos e sistemas de referência |
+| [specs/](specs/README.md) | O que cada parte da demo tem de fazer, com critérios de aceite |
+| [AGENTS.md](AGENTS.md) | Regras para agentes e pessoas que mexem no repositório |
+| [pitch/](pitch/roteiro.md) | Slides do pitch e a fonte de cada número |
+| [servico-envio/](servico-envio/LEIAME.md) | Serviço opcional de envio do aviso: o que faz e como publicar |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 
 ## Licença

@@ -1,0 +1,34 @@
+# ADR 0009: módulos da final e serviço opcional de envio
+
+**Data:** 12/12/2026 · **Situação:** aceita em 12/12/2026 (decisões do autor na final do Hack Brasil) · Complementa a [ADR 0002](0002-stack-no-navegador.md), sem reabri-la
+
+## Contexto
+
+Na final presencial o time continuou o mesmo projeto e decidiu ampliar o que a demo faz. As ideias vieram do uso em campo: testar um aceiro antes de abri-lo, simular a partir de onde a pessoa está, ver o estado inteiro de uma vez, ver o risco antes de haver foco, e mandar o aviso em vez de só copiá-lo.
+
+A [ADR 0002](0002-stack-no-navegador.md) decidiu que a demo roda inteira no navegador, sem servidor. Mandar e-mail ou WhatsApp em nome do Propaga exige chaves de serviços de envio, e chave posta num site estático fica à vista de qualquer pessoa.
+
+## Decisão
+
+1. **Simulador de aceiros** ([spec 07](../../../specs/07-aceiros.md)). Uma linha riscada no mapa vira faixa sem combustível e a tela compara a área com e sem ela. É exercício: supõe o aceiro pronto, limpo e largo o bastante, e não foi validado contra incêndio real.
+2. **Localização do aparelho e botões de WhatsApp e e-mail** ([spec 08](../../../specs/08-enviar-e-localizacao.md)). A localização só é pedida no toque do botão e não é guardada. Os botões abrem o aplicativo da própria pessoa com o aviso pronto; quem escolhe o destinatário e envia é ela.
+3. **Resumo de Roraima e camada do Risco de Fogo do INPE** ([spec 09](../../../specs/09-resumo-estadual-e-risco.md)). O resumo soma o que o Painel do Fogo já entrega. O risco é dado do INPE, mostrado com crédito e data; não é modelo do Propaga e não entra no motor.
+4. **Serviço opcional de envio** ([spec 10](../../../specs/10-envio-do-aviso.md)). Um serviço pequeno, publicado à parte (`servico-envio/`), guarda as chaves como segredos e faz o envio por e-mail e por WhatsApp. O endereço dele fica em `src/config_envio.js`, vazio por padrão.
+
+## O que não muda
+
+- **A demo continua funcionando sem servidor.** Com o endereço do serviço vazio, ou com o serviço fora do ar, a tela usa os botões do item 2. Nenhuma função de projeção depende dele.
+- **Nenhuma chave, token ou endereço de servidor entra no repositório.** As chaves ficam só nos segredos do serviço publicado.
+- **O motor e os números da validação não mudam.** Uma projeção sem aceiro dá o mesmo resultado de antes.
+
+## Cuidados do serviço de envio
+
+- **Dado pessoal.** O telefone ou e-mail informado é usado só para aquele envio e não é gravado nem registrado pelo serviço. O que o provedor da mensagem guarda está fora do controle do código, e a tela diz por onde o dado passa.
+- **Abuso.** O serviço só aceita as origens da lista, tem limite por visitante e teto diário, e só envia texto que contenha o aviso de uso do Propaga. Sem o limite configurado, ele recusa em vez de enviar sem teto.
+- **Um destinatário por pedido,** informado por quem está usando a tela.
+
+## O que fica para depois
+
+- **Dispersão de fumaça.** É um modelo novo, que não dá para conferir contra dado real no prazo; não entra sem conferência.
+- **Validar o aceiro** contra incêndios em que houve aceiro documentado em fonte aberta.
+- **Risco de Fogo atualizado todo dia,** em vez de um arquivo gerado por script.
