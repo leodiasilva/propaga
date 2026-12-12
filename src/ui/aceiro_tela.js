@@ -92,16 +92,16 @@ export function criarAceiro({ mapa, raiz, aoMudar, aoDesenhar = () => {} }) {
   }
 
   const contagem = () => (pontos.length === 0 ? 'Nenhum ponto ainda.' : pontos.length === 1 ? '1 ponto: marque mais um.' : `${pontos.length} pontos.`)
-  const botoesDoDesenho = () => `
+  const botoesDoDesenho = (desfazer = 'Desfazer ponto') => `
     <button class="botao" type="button" data-aceiro="concluir" ${pontos.length < 2 ? 'disabled' : ''}>Concluir</button>
-    <button class="botao botao-leve" type="button" data-aceiro="desfazer" ${pontos.length ? '' : 'disabled'}>Desfazer ponto</button>
+    <button class="botao botao-leve" type="button" data-aceiro="desfazer" ${pontos.length ? '' : 'disabled'}>${desfazer}</button>
     <button class="botao botao-leve" type="button" data-aceiro="limpar">Limpar aceiro</button>`
 
   function desenhar() {
     desenharNoMapa()
     mapa.getCanvas().style.cursor = estado === 'desenhando' ? 'crosshair' : ''
     barra.hidden = estado !== 'desenhando'
-    barra.innerHTML = estado === 'desenhando' ? `<span><b>Aceiro:</b> toque no mapa para marcar a linha. ${contagem()}</span><span class="aceiro-botoes">${botoesDoDesenho()}</span>` : ''
+    barra.innerHTML = estado === 'desenhando' ? `<span><b>Aceiro:</b> toque no mapa para marcar a linha. ${contagem()}</span><span class="aceiro-botoes">${botoesDoDesenho('Desfazer')}</span>` : ''
     if (estado === 'parado') {
       raiz.innerHTML = `
         <h3 class="aceiro-titulo">E se houvesse um aceiro?</h3>

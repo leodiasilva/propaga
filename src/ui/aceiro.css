@@ -33,6 +33,7 @@
   width: 100%;
   margin: 0 0 10px;
   border-collapse: collapse;
+  table-layout: fixed;
   font-size: 0.84rem;
 }
 
@@ -51,6 +52,14 @@
   font-weight: 400;
 }
 
+.aceiro-tabela th:first-child {
+  width: 30%;
+}
+
+.aceiro-tabela th:last-child {
+  width: 30%;
+}
+
 .aceiro-tabela thead th {
   border-top: 0;
   color: var(--suave);
@@ -60,7 +69,6 @@
 .aceiro-tabela td {
   font-family: var(--numeros);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .aceiro-tabela .alcance {
@@ -114,11 +122,29 @@
     width: auto;
     max-width: none;
     transform: none;
+    top: 6px;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .aceiro-barra .aceiro-botoes {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .aceiro-barra .botao {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
 
   /* alvos de toque folgados */
-  .aceiro .botao,
-  .aceiro-barra .botao {
+  .aceiro .botao {
     min-height: 40px;
+  }
+
+  .aceiro-barra .botao {
+    min-height: 36px;
   }
 }
