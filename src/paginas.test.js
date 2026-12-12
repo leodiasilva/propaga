@@ -285,11 +285,18 @@ describe('a página principal', () => {
     expect(rodape).toContain(`href="${REPOSITORIO}/issues"`)
   })
 
-  it('lista os serviços que o Propaga usa', () => {
-    expect(sobre).toContain('<h3>Serviços que o Propaga usa</h3>')
+  it('lista os serviços que o Propaga usa, os mesmos da política de privacidade', () => {
+    const listaDeServicos = (trecho, nivel) => textoVisivel(trecho.match(new RegExp(`<${nivel}>Serviços que o Propaga usa</${nivel}>\\s*<ul>([\\s\\S]*?)</ul>`))?.[1] ?? '')
+    const lista = listaDeServicos(sobre, 'h3')
     for (const servico of ['GitHub Pages', 'Cloudflare Workers', 'Resend', 'Evolution API', 'OpenFreeMap', 'OpenStreetMap', 'Open-Meteo', 'Censipam', 'INPE']) {
-      expect(sobre, servico).toContain(servico)
+      expect(lista, servico).toContain(servico)
     }
+    expect(listaDeServicos(ler(arquivoDaPagina('privacidade')), 'h2')).toBe(lista)
+  })
+
+  it('tem os links das quatro páginas também na janela "Como funciona"', () => {
+    const janela = html.slice(html.indexOf('<dialog id="sobre"'), html.indexOf('</dialog>'))
+    for (const nome of PAGINAS_NOVAS) expect(janela, nome).toContain(`href="${nome}/"`)
   })
 })
 

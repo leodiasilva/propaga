@@ -36,7 +36,7 @@ Deixar claro, fora da tela do mapa, para que serve o Propaga, quem usa, o que el
 
 ### Parte 3: página principal, sitemap e llms.txt
 
-16. No fim da seção "Sobre" da página principal há um rodapé com os links das quatro páginas, do repositório e do contato.
+16. No fim da seção "Sobre" da página principal há um rodapé com os links das quatro páginas, do repositório e do contato. A janela "Como funciona" também traz os links das quatro páginas.
 17. A seção "Sobre" tem a subseção "Serviços que o Propaga usa": GitHub Pages, Cloudflare Workers, Resend, Evolution API, OpenFreeMap com dados do OpenStreetMap, Open-Meteo, Painel do Fogo do Censipam e Programa Queimadas do INPE.
 18. `public/sitemap.xml` lista a página principal e as quatro páginas, com a data da última mudança. `public/robots.txt` aponta para ele.
 19. `public/llms.txt` lista as quatro páginas na seção de links, no mesmo tom factual do resto do arquivo.
