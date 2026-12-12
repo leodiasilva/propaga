@@ -3,6 +3,11 @@
 // escolhe o destinatário e aperta "enviar" é a pessoa, no aplicativo dela; o site
 // não recebe nem guarda contato de ninguém. Funções puras, testadas.
 
+import { assuntoDoAviso, LIMITE_DO_ASSUNTO } from '../envio_regras.js'
+
+// o assunto do e-mail é regra comum com o serviço de envio (src/envio_regras.js)
+export { assuntoDoAviso, LIMITE_DO_ASSUNTO }
+
 export const CANAIS = Object.freeze(['whatsapp', 'email'])
 
 // Tamanho máximo, já codificado, do texto que vai no endereço. No e-mail o
@@ -11,7 +16,6 @@ export const CANAIS = Object.freeze(['whatsapp', 'email'])
 // dele fica abaixo dos 8 mil que servidores costumam aceitar num endereço.
 export const LIMITE_CODIFICADO = 1800
 export const LIMITE_DO_WHATSAPP = 6000
-export const LIMITE_DO_ASSUNTO = 78
 const RETICENCIAS = '…'
 
 const tamanho = (texto) => encodeURIComponent(texto).length
@@ -32,7 +36,9 @@ function maiorComeco(letras, sufixo, limite) {
  * O texto, encurtado para caber em `limite` caracteres depois de codificado.
  * O corte é feito no texto, antes de codificar e por letra inteira (nunca no
  * meio de um `%C3%A7` nem de um emoji), e é marcado com reticências. O último
- * parágrafo (o aviso de uso e de incerteza) é mantido: corta-se o meio.
+ * parágrafo (o aviso de uso e de incerteza) é mantido: corta-se o meio. Quando
+ * o começo tem várias linhas, o corte recua até o fim de uma linha inteira,
+ * para não deixar frase pela metade na mensagem de quem recebe.
  */
 export function encurtarParaEndereco(texto, limite = LIMITE_CODIFICADO) {
   if (tamanho(texto) <= limite) return texto
@@ -40,19 +46,15 @@ export function encurtarParaEndereco(texto, limite = LIMITE_CODIFICADO) {
   if (quebra > 0) {
     const fim = `${RETICENCIAS}\n\n${texto.slice(quebra + 2)}`
     if (tamanho(fim) < limite) {
-      const comeco = maiorComeco(Array.from(texto.slice(0, quebra)), `\n${fim}`, limite)
+      const antes = texto.slice(0, quebra)
+      let comeco = maiorComeco(Array.from(antes), `\n${fim}`, limite)
+      const ultimaLinha = comeco.lastIndexOf('\n')
+      const noMeioDaLinha = comeco.length < antes.length && antes[comeco.length] !== '\n'
+      if (ultimaLinha > 0 && noMeioDaLinha) comeco = comeco.slice(0, ultimaLinha).trimEnd()
       return comeco ? `${comeco}\n${fim}` : fim
     }
   }
   return maiorComeco(Array.from(texto), RETICENCIAS, limite) + RETICENCIAS
-}
-
-/** Assunto curto do e-mail, com o lugar do fogo, numa linha só. */
-export function assuntoDoAviso(lugar = '') {
-  const limpo = String(lugar).replace(/\s+/g, ' ').trim()
-  const assunto = limpo ? `Propaga · simulação de fogo: ${limpo}` : 'Propaga · simulação de fogo'
-  const letras = Array.from(assunto)
-  return letras.length <= LIMITE_DO_ASSUNTO ? assunto : letras.slice(0, LIMITE_DO_ASSUNTO - 1).join('').trimEnd() + RETICENCIAS
 }
 
 /** Endereço que abre o WhatsApp com o texto pronto, sem destinatário. */

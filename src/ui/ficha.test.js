@@ -64,9 +64,9 @@ describe('destaque', () => {
     const lista = [{ nome: 'Terra Indígena X', tipo: 'Terra indígena', minutos: 200, minutosLivre: 200, soNoPiorCaso: true }]
     const html = htmlDestaque({ itens: lista, inicio: INICIO, areaHa12: 100 })
     expect(html).toContain('Terra Indígena X')
-    expect(html).toContain('a partir de 3 h 20')
-    expect(html).toContain('nos cenários adversos')
-    expect(html).toContain('fora do cenário de referência em 12 h')
+    expect(html).toContain('pode chegar a partir de 3 h 20')
+    expect(html).toContain('só nos cenários adversos')
+    expect(html).toContain('no cenário de referência, o fogo não chega em 12 h')
     expect(html).not.toContain('Nada mapeado')
   })
 
@@ -77,7 +77,7 @@ describe('destaque', () => {
     ]
     const html = htmlDestaque({ itens: lista, inicio: INICIO, areaHa12: 100 })
     expect(html).toContain('Vila Cedo')
-    expect(html).toContain('entre 2 h')
+    expect(html).toContain('pode chegar entre 2 h')
     expect(html).toContain('6 h 40')
     expect(html).not.toContain('Escola Tardia')
   })
@@ -88,12 +88,12 @@ describe('chegada como janela', () => {
 
   it('dá a hora mais cedo primeiro, com os cenários adversos e o de referência', () => {
     const t = textoDaChegada(item(300, 120), INICIO)
-    expect(t).toBe('entre 2 h (nos cenários adversos) e 5 h (referência)')
+    expect(t).toBe('pode chegar entre 2 h (nos cenários adversos) e 5 h (no cenário de referência)')
     expect(t.indexOf('2 h')).toBeLessThan(t.indexOf('5 h'))
   })
 
   it('na lista abreviada, a legenda vem uma vez no topo', () => {
-    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('entre 2 h (adversos) e 5 h (referência)')
+    expect(textoDaChegada(item(300, 120), INICIO, { curto: true })).toBe('pode chegar entre 2 h (adversos) e 5 h (referência)')
   })
 
   it('se as duas horas coincidem, mostra uma só, com o relógio', () => {
@@ -103,8 +103,8 @@ describe('chegada como janela', () => {
 
   it('se o de referência não alcança em 12 h, diz a partir de quando, nos cenários adversos', () => {
     const t = textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO)
-    expect(t).toBe('a partir de 2 h, nos cenários adversos; fora do cenário de referência em 12 h')
-    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('a partir de 2 h (adversos); fora da referência em 12 h')
+    expect(t).toBe('pode chegar a partir de 2 h, só nos cenários adversos; no cenário de referência, o fogo não chega em 12 h')
+    expect(textoDaChegada(item(120, 120, { soNoPiorCaso: true }), INICIO, { curto: true })).toBe('pode chegar a partir de 2 h (adversos); não chega na referência em 12 h')
   })
 
   it('o que já está na área do fogo continua assim', () => {
@@ -149,7 +149,7 @@ describe('fundirCenarios', () => {
 describe('lista com janela e pessoas em dupla', () => {
   it('a lista mostra a janela abreviada e a legenda uma vez', () => {
     const html = htmlCaminho({ itens: [{ nome: 'Vila', tipo: 'Localidade', minutos: 300, minutosLivre: 120 }], vegetacao: { lavradoHa: 0, florestaHa: 0 }, pessoas: null }, INICIO)
-    expect(html).toContain('entre 2 h (adversos) e 5 h (referência)')
+    expect(html).toContain('pode chegar entre 2 h (adversos) e 5 h (referência)')
     expect(html.match(/adversos: cenários adversos/g)).toHaveLength(1)
   })
 
@@ -165,7 +165,7 @@ describe('lista com janela e pessoas em dupla', () => {
       },
       INICIO,
     )
-    expect(html).toContain('a partir de 1 h (adversos); fora da referência em 12 h')
+    expect(html).toContain('pode chegar a partir de 1 h (adversos); não chega na referência em 12 h')
   })
 
   it('pessoas: cenário de referência e cenários adversos, sem zeros repetidos', () => {
@@ -259,14 +259,14 @@ describe('cenário de referência e cenários adversos contando a mesma históri
     expect(fogoPresoNaOrigem(0, 0)).toBe(false) // sem cenários adversos, não há contraste
   })
 
-  it('caso normal: a frase antiga fica intacta', () => {
-    expect(textoDaCabeca({ classe: 'pasto ou lavoura', taxa: '11', preso: false })).toBe('Ignição em pasto ou lavoura. A cabeça do fogo chega a 11 m/min.')
+  it('caso normal: diz onde o fogo começa e explica o que é a cabeça do fogo', () => {
+    expect(textoDaCabeca({ classe: 'pasto ou lavoura', taxa: '11', preso: false })).toBe('O fogo começa em pasto ou lavoura. A cabeça do fogo, que é a parte que avança mais rápido, chega a 11 metros por minuto.')
   })
 
   it('preso, com dado de chuva: o fato, a incerteza e a orientação, nesta ordem (o 7211817)', () => {
     const t = textoDaCabeca({ classe: 'derrubada recente', taxa: '147', preso: true, mataPct: 0.92, piorCasoHa: 8527, diasSemChuva: 2 })
     const ordem = [
-      'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário de referência mantém o fogo em derrubada recente, onde a cabeça chega a 147 m/min.',
+      'Choveu há 2 dias aqui; com a mata ainda úmida, o cenário de referência mantém o fogo em derrubada recente, onde a cabeça do fogo (a parte que avança mais rápido) chega a 147 metros por minuto.',
       'Se a mata estiver mais seca do que a chuva recente indica, o fogo entra nela:'.replace(':', ''),
       'Nos cenários adversos, +8.527 ha em 12 h, 92% em mata.',
       'Em ano de El Niño forte, olhe também os cenários adversos',

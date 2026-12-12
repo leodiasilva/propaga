@@ -130,18 +130,19 @@ const nomeDoFogo = (item) => {
 
 /**
  * O resumo em HTML. Com os fogos vindos de uma cópia ou do retrato publicado
- * com o site (`doCache`), o título troca "agora" pela hora da cópia e diz que
- * não é ao vivo: a mesma hora e o mesmo aviso do resto da tela.
+ * com o site (`doCache`), o título troca "agora" pela data e hora dos registros
+ * e a nota diz o que aconteceu (os dados ao vivo estão indisponíveis), de quando
+ * são os registros e de que fonte: a mesma hora e o mesmo aviso do resto da tela.
  * @param {ReturnType<typeof resumoEstadual>} r
  * @param {{quando?: string, doCache?: boolean, daReserva?: boolean}} [origem] `quando` já formatado, como no aviso do topo
  */
 export function htmlResumoEstadual(r, { quando = '', doCache = false, daReserva = false } = {}) {
   if (!r || (r.eventos === 0 && r.alertas === 0)) return ''
-  const titulo = doCache
-    ? `Roraima ${daReserva ? 'no retrato guardado em' : 'na cópia de'} ${quando || 'hora desconhecida'}`
-    : 'Roraima agora'
+  const registros = quando || 'data desconhecida'
+  const titulo = doCache ? `Roraima em ${registros}` : 'Roraima agora'
+  // sem os dados ao vivo: o que aconteceu, a data dos registros na tela e de onde eles vêm
   const fonte = doCache
-    ? 'Censipam fora do ar: estes números não são ao vivo.'
+    ? `Os dados ao vivo estão indisponíveis. O mapa mostra os registros de ${registros}, da fonte Painel do Fogo (Censipam), ${daReserva ? 'publicados junto com o site' : 'guardados neste navegador'}.`
     : `Painel do Fogo, Censipam${quando ? `, às ${quando}` : ''}.`
   const numeros = [
     `<b>${plural(r.ativos, 'evento de fogo ativo', 'eventos de fogo ativos')}</b>`,

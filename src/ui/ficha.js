@@ -44,7 +44,8 @@ export const maisCedo = (item) => Math.min(item.soNoPiorCaso ? Infinity : item.m
 
 /**
  * A chegada ao item como janela: a hora mais cedo primeiro, dos cenários adversos (fogo
- * mais rápido e mata mais seca) e do cenário de referência. Com `curto`, os nomes
+ * mais rápido e mata mais seca) e do cenário de referência. A janela é dita como
+ * possibilidade ("pode chegar entre…"), nunca como hora marcada. Com `curto`, os nomes
  * saem abreviados (a lista traz a legenda uma vez no topo).
  */
 export function textoDaChegada(item, inicio, { curto = false } = {}) {
@@ -53,13 +54,13 @@ export function textoDaChegada(item, inicio, { curto = false } = {}) {
   if (tipico !== null && !(tipico > 0)) return 'já na área do fogo'
   if (tipico === null) {
     return curto
-      ? `a partir de ${duracao(livre)} (adversos); fora da referência em 12 h`
-      : `a partir de ${duracao(livre)}, nos cenários adversos; fora do cenário de referência em 12 h`
+      ? `pode chegar a partir de ${duracao(livre)} (adversos); não chega na referência em 12 h`
+      : `pode chegar a partir de ${duracao(livre)}, só nos cenários adversos; no cenário de referência, o fogo não chega em 12 h`
   }
   if (duracao(livre) === duracao(tipico)) return `em ${duracao(tipico)}, às ${horaDoRelogio(inicio, tipico)}`
   return curto
-    ? `entre ${duracao(livre)} (adversos) e ${duracao(tipico)} (referência)`
-    : `entre ${duracao(livre)} (nos cenários adversos) e ${duracao(tipico)} (referência)`
+    ? `pode chegar entre ${duracao(livre)} (adversos) e ${duracao(tipico)} (referência)`
+    : `pode chegar entre ${duracao(livre)} (nos cenários adversos) e ${duracao(tipico)} (no cenário de referência)`
 }
 
 /**
@@ -147,17 +148,19 @@ export const fogoPresoNaOrigem = (areaHa12, piorCasoHa) => piorCasoHa >= 1 && ar
  * @param {number|null} [p.diasSemChuva] `null`: sem dado de chuva
  */
 export function textoDaCabeca({ classe, taxa, preso, mataPct = 0, piorCasoHa = 0, diasSemChuva = null }) {
-  if (!preso) return `Ignição em ${classe}. A cabeça do fogo chega a ${taxa} m/min.`
+  // "cabeça do fogo" é termo de combate a incêndio: vai explicado na primeira vez
+  const CABECA_EXPLICADA = 'a cabeça do fogo (a parte que avança mais rápido)'
+  if (!preso) return `O fogo começa em ${classe}. A cabeça do fogo, que é a parte que avança mais rápido, chega a ${taxa} metros por minuto.`
   const piorCaso = `+${inteiro.format(piorCasoHa)} ha em 12 h`
   if (mataPct < FRACAO_DE_MATA_QUE_PESA) {
-    return `Ignição em ${classe}, onde a cabeça chega a ${taxa} m/min. No cenário de referência o fogo quase não avança a partir daqui. Pode haver, na direção do vento, algo que não queima no mapa de vegetação (água ou solo exposto, por exemplo), e para os lados e para trás o fogo anda muito devagar. Nos cenários adversos, ${piorCaso}.`
+    return `O fogo começa em ${classe}, onde ${CABECA_EXPLICADA} chega a ${taxa} metros por minuto. No cenário de referência o fogo quase não avança a partir daqui. Pode haver, na direção do vento, algo que não queima no mapa de vegetação (água ou solo exposto, por exemplo), e para os lados e para trás o fogo anda muito devagar. Nos cenários adversos, ${piorCaso}.`
   }
   const fato =
     diasSemChuva == null
       ? 'Sem dado de chuva recente, o cenário de referência mantém'
       : `${textoDaChuva(diasSemChuva)}; com a mata ainda úmida, o cenário de referência mantém`
   return (
-    `${fato} o fogo em ${classe}, onde a cabeça chega a ${taxa} m/min. ` +
+    `${fato} o fogo em ${classe}, onde ${CABECA_EXPLICADA} chega a ${taxa} metros por minuto. ` +
     `${textoSeAMataEstiverSeca(diasSemChuva)} Nos cenários adversos, ${piorCaso}, ${inteiro.format(Math.round(100 * mataPct))}% em mata. ` +
     orientacaoElNino()
   )

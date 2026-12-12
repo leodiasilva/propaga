@@ -455,7 +455,7 @@ function prepararOrigem() {
       geometrias: [origem.geometria],
       ponto: centroDasGeometrias([origem.geometria]),
       texto: `<h2 class="origem-titulo">Alerta de possível novo evento</h2>
-        <p class="nota">Visto pelo GOES ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
+        <p class="nota">Visto pelo satélite GOES ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
         ${horaLocal(p.dt_maxima, DIA_E_HORA)}. Chance de virar evento de fogo em 12 h: ${inteiro.format(p.acuracia)}%.</p>`,
     }
   }
@@ -537,7 +537,7 @@ function mostrarResultado({ chegada, celula, climas, classe, impacto, piorCasoHa
       seAMataEstiverSeca: mata ? textoSeAMataEstiverSeca(diasSemChuva) : '',
       piorCasoHa,
     })
-    el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>Ignição em ${NOME_DA_CLASSE[classe]}.</p>`
+    el.resultado.innerHTML = `${piorCasoHa >= 1 ? htmlFaixas([], piorCasoHa, { soPiorCaso: true, mataPct: piorCasoMataPct }) : ''}<p>O fogo começa em ${NOME_DA_CLASSE[classe]}.</p>`
     el.entendaFogo.innerHTML = ''
     guardarAviso({ areas: null, piorCasoHa, impacto, climas, inicio })
     return
@@ -1075,8 +1075,8 @@ async function carregarPainel() {
       alertas: soDentroDoEstado(painel.alertas, dentroDoEstado),
     }
   } catch {
-    el.eventosInfo.textContent = 'Não foi possível carregar os eventos de fogo do Censipam agora.'
-    el.listaDeFogos.innerHTML = '<li class="vazio">Não foi possível carregar os fogos do Censipam agora. Clique num ponto do mapa para simular um fogo ali.</li>'
+    el.eventosInfo.textContent = 'Dados ao vivo indisponíveis: o Painel do Fogo (Censipam) não respondeu.'
+    el.listaDeFogos.innerHTML = '<li class="vazio">Os dados ao vivo estão indisponíveis: o Painel do Fogo (Censipam) não respondeu, e não há registros guardados para mostrar. Clique num ponto do mapa para simular um fogo ali.</li>'
     return
   } finally {
     processando.terminar('painel') // com os fogos ou com o aviso de falha, a busca acabou
@@ -1160,7 +1160,7 @@ async function carregarPainel() {
   const quando = horaLocal(painel.quando, painel.doCache ? DIA_E_HORA : SO_HORA)
   const alertas = painel.alertas.features.length
   situacaoBase = painel.doCache
-    ? `Censipam fora do ar: fogos ${painel.daReserva ? 'guardados em' : 'de'} ${quando}`
+    ? `Dados ao vivo indisponíveis. Registros de ${quando}, do Painel do Fogo (Censipam)`
     : `${ativos} ${ativos === 1 ? 'ativo' : 'ativos'} · ${eventos.length - ativos} em observação${alertas > 0 ? ` · ${pluralizar(alertas, 'alerta', 'alertas')}` : ''}`
   definirSituacao(situacaoBase, `${ativos} eventos de fogo ativos, ${eventos.length - ativos} em observação e ${pluralizar(alertas, 'alerta', 'alertas')} de possível novo evento (Painel do Fogo, Censipam, às ${quando})`)
 }

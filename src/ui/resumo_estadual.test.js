@@ -102,17 +102,21 @@ describe('htmlResumoEstadual', () => {
     expect(html).toContain('mais perto de localidade, a 1 km de Vila A (Cantá)')
   })
 
-  it('de cópia, não diz "agora": traz a hora da cópia e avisa que não é ao vivo', () => {
+  it('de cópia, não diz "agora": diz o que aconteceu, a data dos registros e a fonte', () => {
     const html = htmlResumoEstadual(r, { quando: '11/12, 18:05', doCache: true })
     expect(html).not.toContain('agora')
-    expect(html).toContain('Roraima na cópia de 11/12, 18:05')
-    expect(html).toContain('não são ao vivo')
+    expect(html).toContain('Roraima em 11/12, 18:05')
+    expect(html).toContain('Os dados ao vivo estão indisponíveis. O mapa mostra os registros de 11/12, 18:05, da fonte Painel do Fogo (Censipam), guardados neste navegador.')
   })
 
-  it('do retrato publicado com o site, diz que é retrato guardado', () => {
+  it('do retrato publicado com o site, diz a data do retrato e que ele veio com o site', () => {
     const html = htmlResumoEstadual(r, { quando: '29/11, 09:00', doCache: true, daReserva: true })
-    expect(html).toContain('Roraima no retrato guardado em 29/11, 09:00')
-    expect(html).toContain('não são ao vivo')
+    expect(html).toContain('Roraima em 29/11, 09:00')
+    expect(html).toContain('Os dados ao vivo estão indisponíveis. O mapa mostra os registros de 29/11, 09:00, da fonte Painel do Fogo (Censipam), publicados junto com o site.')
+  })
+
+  it('ao vivo, não fala em dados indisponíveis', () => {
+    expect(htmlResumoEstadual(r, { quando: '18:05' })).not.toContain('indisponíveis')
   })
 
   it('sem evento e sem alerta não escreve nada; só com alertas, conta os alertas', () => {

@@ -3,9 +3,10 @@
 // como segredos e faz o envio: e-mail pelo Resend, WhatsApp pela Evolution API.
 // Não registra nem guarda destinatário ou texto.
 
-import { validarDestino, validarTexto } from '../../src/envio_regras.js'
+import { assuntoDoAviso, assuntoDoTexto, validarDestino, validarTexto } from '../../src/envio_regras.js'
 
-export const ASSUNTO_DO_EMAIL = 'Aviso do Propaga: simulação de fogo'
+/** O assunto de um aviso sem o lugar do fogo. Com o lugar, vale assuntoDoTexto. */
+export const ASSUNTO_DO_EMAIL = assuntoDoAviso()
 export const TETO_DIARIO_PADRAO = 200
 const TAMANHO_MAXIMO_DO_PEDIDO = 16 * 1024 // bytes
 const TEMPO_LIMITE_DO_PROVEDOR_MS = 10_000
@@ -48,7 +49,7 @@ function responder(status, corpo, origem = null) {
 
 const erro = (status, mensagem, origem) => responder(status, { ok: false, erro: mensagem }, origem)
 
-/** A chamada ao Resend para um e-mail em texto puro. */
+/** A chamada ao Resend para um e-mail em texto puro; o assunto leva o lugar do fogo, tirado do aviso. */
 export function chamadaDoResend(env, destino, texto) {
   return {
     url: URL_DO_RESEND,
@@ -59,7 +60,7 @@ export function chamadaDoResend(env, destino, texto) {
         'Content-Type': 'application/json',
         'User-Agent': 'propaga-servico-envio',
       },
-      body: JSON.stringify({ from: env.RESEND_REMETENTE, to: [destino], subject: ASSUNTO_DO_EMAIL, text: texto }),
+      body: JSON.stringify({ from: env.RESEND_REMETENTE, to: [destino], subject: assuntoDoTexto(texto), text: texto }),
     },
   }
 }

@@ -16,7 +16,7 @@ Depois da projeção, a pessoa vê o que o fogo pode alcançar primeiro e leva u
 - **R6.** A ficha destaca o primeiro item no caminho.
 - **R7.** A tela estima quantas pessoas vivem na área projetada, pela Grade Estatística do Censo 2022, contando cada célula na fração da área que o fogo alcança.
 - **R8.** A tela estima o carbono do lavrado em risco, como faixa (551 a 1.474 kg por hectare, medida em Roraima).
-- **R9.** O botão "Copiar aviso" resume o fogo aberto em texto: onde está, quanto avança, o que alcança primeiro e a hora mais cedo. No celular, abre o compartilhamento do aparelho.
+- **R9.** O botão "Copiar aviso" resume o fogo aberto em texto, em linguagem simples ([regras](../docs/produto/linguagem-simples.md)): onde está, o que pode alcançar primeiro e quando ("pode chegar entre…", com a hora do relógio de Boa Vista) e quanto pode crescer, com a projeção de 3 horas separada do alcance possível em 6 e 12. No celular, abre o compartilhamento do aparelho.
 - **R10.** O texto copiado leva o mesmo aviso de uso e de incerteza que a tela mostra.
 
 ## Fora do escopo
@@ -30,7 +30,7 @@ Depois da projeção, a pessoa vê o que o fogo pode alcançar primeiro e leva u
 
 - Simular um fogo perto de uma localidade: ela aparece na lista com a janela de chegada, e o primeiro item vem em destaque.
 - Simular num ponto sem nada por perto: a lista diz que nada foi alcançado, sem erro.
-- "Copiar aviso": o texto colado traz lugar, avanço, primeiro item, hora mais cedo e o aviso de uso.
+- "Copiar aviso": o texto colado traz lugar, o que o fogo pode alcançar primeiro com a janela de chegada, quanto ele pode crescer e o aviso de uso.
 - `npm test` passa, incluindo `src/impacto.test.js`, `src/ui/ficha.test.js` e `src/ui/aviso_texto.test.js`.
 
 ## Onde está
