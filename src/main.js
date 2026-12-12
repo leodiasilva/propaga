@@ -50,7 +50,7 @@ import { pluralizar } from './ui/erros.js'
 import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
 import { htmlResumoEstadual, resumoEstadual } from './ui/resumo_estadual.js'
 import { criarCamadaDoRisco } from './ui/risco_fogo.js'
-import { PASSOS, fraseDoClima, indicadorDoMapa } from './ui/processando.js'
+import { PASSOS, fraseDoClima, fraseDoTerreno, indicadorDoMapa } from './ui/processando.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -921,7 +921,7 @@ async function simularOrigemSemProtecao() {
 
   const climas = await obterClimas(ponto)
   if (estaRodada !== rodada) return // o usuário já pediu outra simulação
-  processando.dizer('projecao', PASSOS.terreno, estaRodada)
+  processando.dizer('projecao', fraseDoTerreno(Boolean(metaRelevo)), estaRodada)
   const janela = janelaEmTornoDe(ponto, { ventoDe: ventoMedioDe(climas) }, meta)
   const [classes, elevacao] = await Promise.all([
     carregarJanela(meta, BASE_COMBUSTIVEL, janela.col0, janela.lin0, janela.n),
