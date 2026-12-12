@@ -28,7 +28,7 @@ A frase de segurança não foi alterada: "Não use para posicionar equipe nem ro
 | E-mail, corpo | o mesmo texto do aviso | O corpo é o aviso compartilhado. No botão E-mail, o aviso que não cabe no endereço é cortado em linha inteira, e a frase de segurança fica |
 | Avisos da tela: dados ao vivo indisponíveis | `src/main.js` (topo e lista), `src/ui/resumo_estadual.js` | Dizem o que aconteceu, a data dos registros e a fonte |
 | Avisos da ficha: chegada e velocidade | `src/ui/ficha.js`, `src/main.js` | "pode chegar entre…" no destaque e na lista; "O fogo começa em…"; cabeça do fogo explicada; "metros por minuto" |
-| Mensagens de erro | `src/ui/erros.js`, `src/localizacao.js`, `src/ui/envio_servico.js`, `src/ui/envio_direto_tela.js`, `src/envio_regras.js`, `servico-envio/src/index.js` | Lidas e mantidas: já dizem o que houve e o que a pessoa pode fazer, sem código nem jargão |
+| Mensagens de erro | `src/ui/erros.js`, `src/localizacao.js`, `src/ui/envio_servico.js`, `src/ui/envio_direto_tela.js`, `src/envio_regras.js`, `servico-envio/src/index.js` | Lidas e mantidas: já dizem o que houve e o que a pessoa pode fazer. A mensagem de serviço fora do ar ainda mostra o código do erro entre parênteses, para quem for relatar o problema |
 
 O envio de e-mail em si (provedor, chaves, limites) ficou fora desta revisão.
 
