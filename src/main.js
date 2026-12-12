@@ -42,6 +42,7 @@ import { margensDoMapa } from './ui/enquadro.js'
 import { pluralizar } from './ui/erros.js'
 import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
 import { htmlResumoEstadual, resumoEstadual } from './ui/resumo_estadual.js'
+import { criarCamadaDoRisco } from './ui/risco_fogo.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -1497,6 +1498,15 @@ ligarChave(el.territorios, ['territorio-ti', 'territorio-uc', 'territorio-locali
 ligarChave(el.infraestrutura, ['infra-linhas', 'infra-escolas', 'infra-saude'])
 ligarChave(el.populacao, ['populacao'])
 ligarChave(el.focos, ['focos'])
+// Risco de Fogo do INPE (src/ui/risco_fogo.js): opcional, desligada, só baixa quando ligada; por baixo da máscara de fora do estado e dos fogos
+criarCamadaDoRisco({
+  mapa,
+  caixa: $('risco-fogo'),
+  nota: $('risco-fogo-info'),
+  legenda: $('risco-fogo-legenda'),
+  base: `${import.meta.env.BASE_URL}dados/risco_fogo/`,
+  antesDe: () => ['fora-do-estado', 'eventos-area', 'mancha', 'roraima-contorno'].find((id) => mapa.getLayer(id)),
+})
 el.fogosPequenos.addEventListener('change', () => fogos.visivel(el.fogosPequenos.checked))
 el.fogosSozinhos.addEventListener('change', () => fogos.filtrar(el.fogosSozinhos.checked))
 el.focos.addEventListener('change', () => {
