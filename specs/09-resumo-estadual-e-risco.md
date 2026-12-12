@@ -13,7 +13,7 @@ Dar, na abertura da tela, a situação de Roraima em poucos números, e oferecer
 3. Mostra quantos eventos ativos têm o centro dentro ou a até 5 km de terra indígena, de unidade de conservação e de localidade. A medida é pelo centro do evento, não pelo perímetro, e o texto diz isso ("com o centro dentro ou a até 5 km").
 4. Camada de território que não carregou não entra na frase: a tela não diz "nenhum" sobre o que não pôde conferir.
 5. "Para conferir primeiro" aponta no máximo dois eventos ativos, cada um com o critério dito: maior área e mais perto de localidade. Não há "prioridade de combate" nem ordem para agir.
-6. Com os fogos vindos da cópia do navegador ou do retrato publicado com o site, o título troca "agora" pela hora da cópia (a mesma do aviso do topo) e diz que os números não são ao vivo.
+6. Com os fogos vindos da cópia do navegador ou do retrato publicado com o site, o título troca "agora" pela data e hora dos registros (a mesma do aviso do topo) e a nota diz o que aconteceu, de quando são os registros e de que fonte: "Os dados ao vivo estão indisponíveis. O mapa mostra os registros de [data e hora], da fonte Painel do Fogo (Censipam)", seguido de onde eles estavam guardados (neste navegador ou junto com o site).
 7. Sem evento e sem alerta, o resumo não aparece (a lista já diz que não há fogo).
 8. Na largura de celular (até 760 px) ficam só o título e uma linha curta de números.
 9. Se o resumo falhar, a lista de fogos segue sem ele.
