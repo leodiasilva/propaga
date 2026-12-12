@@ -6,7 +6,7 @@ Deixar a pessoa chegar a um ponto do mapa pelo nome: ela digita um lugar ou um e
 
 ## Requisitos
 
-1. Na ficha inicial, ao lado do botão "Usar minha localização", há um formulário com o campo "Buscar um lugar ou endereço" e o botão "Buscar". Quando a ficha é estreita, o campo desce para a linha de baixo.
+1. Na ficha inicial, ao lado do botão "Usar minha localização", há um formulário com o campo "Buscar um lugar ou endereço" e o botão "Buscar". Os dois ficam lado a lado quando há largura; na ficha de hoje (384 px) e no celular, o campo fica logo abaixo do botão.
 2. O campo tem rótulo visível ligado a ele, funciona só com o teclado (Enter envia, Tab leva aos resultados) e tem alvo de toque de 44 px, como o botão e cada resultado.
 3. A busca só roda no envio do formulário, nunca a cada tecla. A política de uso do Nominatim proíbe autocompletar.
 4. Primeira etapa, sem sair do aparelho: o texto é procurado nos nomes das localidades de Roraima que o próprio site publica (`public/dados/territorio/localidades.geojson`, a mesma lista que a página já carrega para o mapa). A comparação ignora acento, maiúsculas e pontuação e aceita parte do nome. O nome igual vem primeiro, depois o que começa pelo texto, depois o resto.

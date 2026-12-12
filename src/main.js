@@ -755,9 +755,9 @@ $('usar-localizacao').addEventListener('click', async (evento) => {
   simularOrigem()
 })
 
-// "Buscar um lugar ou endereço": procura primeiro nas localidades que a página já carregou e, só se
-// não achar, no Nominatim (OpenStreetMap). O lugar escolhido vira a origem pelo mesmo caminho do
-// "Usar minha localização". Nada roda enquanto a pessoa digita (specs/11-busca-de-lugar.md).
+// "Buscar um lugar ou endereço": procura primeiro nas localidades que a página já carregou; no Nominatim
+// (OpenStreetMap), só se a lista não achar ou a pessoa pedir. O lugar escolhido vira a origem pelo mesmo
+// caminho do "Usar minha localização". Nada roda enquanto a pessoa digita (specs/11-busca-de-lugar.md).
 ligarBuscaDeLugar({
   formulario: $('busca-lugar'),
   campo: $('busca-lugar-texto'),
