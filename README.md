@@ -54,7 +54,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 
 - **"E se houvesse um aceiro?":** com uma projeção aberta, risca-se uma linha no mapa e ela vira faixa sem combustível. A ficha compara a área alcançada com e sem o aceiro. É exercício: supõe o aceiro pronto, limpo e largo o bastante, e não foi validado contra incêndio real.
 - **"Usar minha localização":** simula um fogo onde a pessoa está. A localização só é pedida no toque do botão e não é guardada.
-- **Manda o aviso por WhatsApp ou e-mail:** dois botões abrem o aplicativo da própria pessoa com o texto pronto. Um serviço opcional de envio direto está no repositório (`servico-envio/`) e fica desligado enquanto não for publicado.
+- **Manda o aviso por WhatsApp ou e-mail:** dois botões abrem o aplicativo da própria pessoa com o texto pronto. Com uma projeção aberta, "Enviar o aviso direto pelo Propaga" manda o texto a um telefone ou e-mail informado na hora, por um serviço pequeno publicado à parte (`servico-envio/`), que guarda as chaves fora do site. O telefone ou e-mail é usado só para aquele envio: passa pelo serviço e pelo provedor da mensagem (Resend ou WhatsApp) e não é guardado pelo Propaga. Se o serviço não responder, ficam os dois botões.
 - **Resumo de Roraima** no topo da tela: quantos eventos ativos, a área somada, os alertas e quantos eventos estão perto de terra indígena, unidade de conservação ou localidade.
 - **Risco de Fogo do INPE** como camada opcional, com crédito e data. É dado do INPE (Programa Queimadas), não é modelo do Propaga.
 
@@ -65,7 +65,7 @@ A ideia nasceu da experiência do autor, bombeiro em Roraima, e se apoia em trê
 **Confiança**
 
 - **Diz quanto confiar:** a aba Confiança abre com três números (a parcela dentro do dobro até 3 horas, quanto os cenários adversos alcançaram e o exagero de 6 a 12 horas) e o que o modelo não vê. O detalhe do teste fica a um clique.
-- **Funciona no celular** e não tem servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez, sem cópia, vê os fogos de um retrato guardado no próprio site, com a data à vista. A simulação num ponto clicado e os casos de destaque dos incêndios passados também seguem funcionando.
+- **Funciona no celular,** e a projeção não depende de servidor: se o Censipam falhar, a tela mostra a última cópia guardada naquele navegador e avisa a hora. Quem abre a demo pela primeira vez, sem cópia, vê os fogos de um retrato guardado no próprio site, com a data à vista. A simulação num ponto clicado e os casos de destaque dos incêndios passados também seguem funcionando.
 - **Mostra só Roraima:** o uso do solo, o relevo, as estradas e os fogos aparecem recortados pelo contorno do estado.
 
 ## Como o Propaga trata o lavrado e a mata
@@ -155,7 +155,7 @@ Nem toda fonte pública declara licença por escrito (é o caso do SIGGARR e do 
 
 ## Arquitetura
 
-- **Tudo no navegador, sem servidor** ([ADR 0002](docs/produto/decisoes/0002-stack-no-navegador.md)): Vite, MapLibre GL e Vitest. A demo é um site estático.
+- **Tudo no navegador, sem servidor** ([ADR 0002](docs/produto/decisoes/0002-stack-no-navegador.md)): Vite, MapLibre GL e Vitest. A demo é um site estático. A única peça fora do navegador é o serviço de envio do aviso, opcional: sem ele a projeção funciona igual ([ADR 0009](docs/produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)).
 - **Motor** ([ADR 0003](docs/produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)): taxa de propagação em m/min por célula de 111 m, em função do combustível, do vento, da umidade e da declividade; forma elíptica; hora de chegada por caminho mínimo em 96 direções; clima diferente a cada hora. Os seis cenários rodam num Web Worker, sem travar a tela.
 - **Dados preparados antes:** os scripts de `scripts/` convertem as fontes em blocos PNG e GeoJSON estáticos (`public/dados/`). O fogo ativo e a previsão são lidos ao vivo.
 - **Calibração** ([ADR 0004](docs/produto/decisoes/0004-calibracao-com-eventos-reais.md)): `scripts/calibracao/` monta os casos reais, mede o erro do avanço e ajusta só a velocidade de cada vegetação. O vento e a forma da elipse ficam no valor da literatura.

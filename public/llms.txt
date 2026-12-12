@@ -2,7 +2,7 @@
 
 > Simulador gratuito e de código aberto que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, mostra o alcance possível em 6 e 12 horas e lista o que está no caminho do fogo. É apoio à decisão, não previsão exata.
 
-O Propaga roda inteiro no navegador, sem servidor, com dados públicos e a previsão do tempo de agora. Lê os eventos de fogo do Painel do Fogo (Censipam), junta a previsão do tempo (Open-Meteo), o tipo de vegetação (MapBiomas) e o relevo (TOPODATA, INPE), e desenha no mapa o cenário de referência e os cenários adversos. O lavrado (a savana de Roraima) e a floresta são calculados de formas diferentes. Só a faixa de 3 horas é projeção; as de 6 e 12 horas são alcance possível.
+A simulação roda inteira no navegador, sem servidor, com dados públicos e a previsão do tempo de agora. Lê os eventos de fogo do Painel do Fogo (Censipam), junta a previsão do tempo (Open-Meteo), o tipo de vegetação (MapBiomas) e o relevo (TOPODATA, INPE), e desenha no mapa o cenário de referência e os cenários adversos. O lavrado (a savana de Roraima) e a floresta são calculados de formas diferentes. Só a faixa de 3 horas é projeção; as de 6 e 12 horas são alcance possível.
 
 Projeto do time Ignis Propaga, finalista do Hack Brasil 2026 na trilha Meio ambiente e economia verde. Código sob licença MIT; os dados seguem a licença de cada fonte.
 

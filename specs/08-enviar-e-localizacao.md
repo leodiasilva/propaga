@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Encurtar dois caminhos: do aviso na tela até quem precisa ser avisado (WhatsApp e e-mail) e de "estou aqui" até a simulação de um fogo começando onde a pessoa está. Tudo sem servidor: o site não envia mensagem, não recebe contato e não guarda a localização de ninguém.
+Encurtar dois caminhos: do aviso na tela até quem precisa ser avisado (WhatsApp e e-mail) e de "estou aqui" até a simulação de um fogo começando onde a pessoa está. Nestes dois caminhos, tudo sem servidor: os botões não enviam mensagem nem recebem contato, e o site não guarda a localização de ninguém. O envio direto, que passa por um serviço à parte, está na [spec 10](10-envio-do-aviso.md).
 
 ## Requisitos
 
@@ -12,7 +12,7 @@ Encurtar dois caminhos: do aviso na tela até quem precisa ser avisado (WhatsApp
 4. O texto no endereço tem limite de tamanho já codificado: 1.800 caracteres no e-mail e 6.000 no WhatsApp. Acima disso o texto é cortado antes de codificar, por letra inteira, com reticências; corta-se o meio, e o último parágrafo (o aviso de uso e de incerteza) fica.
 5. O assunto do e-mail é curto (até 78 caracteres), numa linha só, com o lugar do fogo.
 6. Os dois botões ficam desabilitados sem projeção aberta, exatamente como o "Copiar aviso", e abrem em nova aba com `rel="noopener noreferrer"`.
-7. Existe uma única função `enviar(canal, texto)` por onde o aviso sai do site. É o ponto de troca caso um dia haja um serviço de envio. Hoje ela não faz chamada de rede, e não há chave, token ou endereço de serviço no repositório.
+7. Os dois botões saem por uma única função, `enviar(canal, texto)`, que não faz chamada de rede: só abre o endereço do aplicativo. O envio pelo serviço é outro caminho, `enviarPeloServico` ([spec 10](10-envio-do-aviso.md)). Não há chave nem token no repositório; o único endereço de serviço é o público do serviço de envio, em `src/config_envio.js`.
 8. Na ficha inicial há o botão "Usar minha localização", que simula um fogo no ponto onde a pessoa está, pelo mesmo caminho do clique no mapa.
 9. A localização só é pedida quando a pessoa toca no botão; nunca ao abrir a página.
 10. A localização não é guardada: nem `localStorage`, nem cookie, nem log. Fica só na memória da página, como a origem de qualquer simulação, e some ao voltar à lista ou fechar a aba.
@@ -28,7 +28,7 @@ Encurtar dois caminhos: do aviso na tela até quem precisa ser avisado (WhatsApp
 
 ## Fora do escopo
 
-- Envio automático por serviço (e-mail transacional, API de WhatsApp): exige um intermediário fora do GitHub Pages, ainda não decidido.
+- Envio por serviço (e-mail transacional, API de WhatsApp): exige um intermediário fora do GitHub Pages e está na [spec 10](10-envio-do-aviso.md).
 - Lista de contatos, destinatário pré-preenchido ou qualquer cadastro.
 - Acompanhar a posição da pessoa (`watchPosition`) ou mostrar a posição no mapa sem simular.
 - Mudar o conteúdo do aviso.

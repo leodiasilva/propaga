@@ -36,6 +36,8 @@ flowchart LR
 
 A opção B reduz o risco de a demo cair durante a avaliação, que é um dos riscos listados no regulamento. Ela surgiu quando se pensou em fazer tudo pela nuvem, mas também serve ao desenvolvimento local.
 
+**Acrescentado em 12/12 ([ADR 0009](produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)): um serviço pequeno de envio do aviso.** Mandar e-mail ou WhatsApp exige chave, e chave posta num site estático fica à vista de todos. O envio direto passa por um Cloudflare Worker publicado à parte (`servico-envio/`), que guarda as chaves como segredos; o site só conhece o endereço público dele (`src/config_envio.js`). A projeção não depende dele: com o serviço fora do ar ou o endereço vazio, a tela fica com os botões que abrem o WhatsApp e o e-mail da própria pessoa.
+
 ## Motor
 
 **Decidido em 21/11 ([ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md)):** taxa de propagação em m/min por célula, forma elíptica, hora de chegada por caminho mínimo e conjunto de simulações para a incerteza. Substitui o autômato celular do plano original. A base está na [pesquisa dos sistemas de referência](pesquisa/sistemas-de-referencia.md).

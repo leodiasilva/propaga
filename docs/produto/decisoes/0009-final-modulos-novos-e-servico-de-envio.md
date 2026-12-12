@@ -32,3 +32,12 @@ A [ADR 0002](0002-stack-no-navegador.md) decidiu que a demo roda inteira no nave
 - **Dispersão de fumaça.** É um modelo novo, que não dá para conferir contra dado real no prazo; não entra sem conferência.
 - **Validar o aceiro** contra incêndios em que houve aceiro documentado em fonte aberta.
 - **Risco de Fogo atualizado todo dia,** em vez de um arquivo gerado por script.
+
+## Atualização, ainda em 12/12/2026: serviço publicado e ligado na demo
+
+O texto acima fica como foi escrito, com o endereço do serviço "vazio por padrão". Depois dele, no mesmo dia:
+
+- **O autor publicou o serviço** e cadastrou os segredos. Um pedido direto ao serviço publicado, um por canal, foi aceito pelo Resend (e-mail) e pela Evolution API (WhatsApp).
+- **O endereço público do serviço entrou em `src/config_envio.js`,** por decisão do autor, e a demo passou a mostrar "Enviar o aviso direto pelo Propaga" com uma projeção aberta. Esse endereço não é segredo: o navegador de quem usa o site o vê. As chaves continuam só nos segredos do serviço.
+- **Risco aceito.** Com o envio ligado, qualquer visitante pode mandar o aviso a um telefone ou e-mail, dentro do limite por visitante (5 pedidos por minuto) e do teto diário (200 envios). A conferência contra robôs (Turnstile) não está na tela.
+- **Como desligar.** Esvaziar a lista de origens no serviço corta o envio na hora, sem mexer no site; esvaziar o endereço em `src/config_envio.js` tira o bloco da tela. Nos dois casos ficam os botões que abrem o aplicativo da pessoa.

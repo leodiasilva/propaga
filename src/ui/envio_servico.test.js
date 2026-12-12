@@ -8,13 +8,18 @@ const TEXTO = `PROPAGA · simulação de fogo\n\n${AVISO_DE_SEGURANCA}`
 const responde = (status, corpo) => vi.fn(async () => new Response(JSON.stringify(corpo), { status }))
 
 describe('enviarPeloServico', () => {
-  it('vem desligado por padrão: URL vazia, sem chamada, e a tela sabe o motivo', async () => {
-    expect(URL_DO_SERVICO_DE_ENVIO).toBe('')
-    expect(envioDiretoConfigurado()).toBe(false)
+  it('sem endereço do serviço fica desligado: sem chamada, e a tela sabe o motivo', async () => {
+    expect(envioDiretoConfigurado('')).toBe(false)
+    expect(envioDiretoConfigurado('   ')).toBe(false)
     const buscar = vi.fn()
-    const resultado = await enviarPeloServico({ canal: 'email', destino: 'pessoa@example.com', texto: TEXTO }, { buscar })
+    const resultado = await enviarPeloServico({ canal: 'email', destino: 'pessoa@example.com', texto: TEXTO }, { url: '', buscar })
     expect(resultado).toMatchObject({ ok: false, motivo: 'nao_configurado' })
     expect(buscar).not.toHaveBeenCalled()
+  })
+
+  it('o endereço do repositório é vazio ou só https e o nome do serviço: sem caminho, consulta, usuário nem chave', () => {
+    expect(URL_DO_SERVICO_DE_ENVIO).toMatch(/^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+)?$/)
+    expect(envioDiretoConfigurado()).toBe(URL_DO_SERVICO_DE_ENVIO !== '')
   })
 
   it('manda POST /enviar com canal, destino normalizado e texto', async () => {

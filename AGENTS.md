@@ -49,8 +49,8 @@ O detalhe por arquivo está em [docs/arquitetura.md](docs/arquitetura.md).
 
 1. **Só dados abertos ou sintéticos.** Nada de dado de órgão público que não seja aberto, nada de registro de incidente real, nada de dado pessoal. Toda fonte nova entra em [docs/dados/fontes.md](docs/dados/fontes.md) com licença e atribuição.
 2. **Nada de código de sistema privado ou institucional.** Código aberto de terceiros só com atribuição.
-3. **Nenhum segredo no repositório:** chave, senha, token, endereço ou usuário de servidor. A demo não usa variável de ambiente nem chave de API, e deve continuar assim.
-4. **A demo funciona sem servidor.** É um site estático no GitHub Pages ([ADR 0002](docs/produto/decisoes/0002-stack-no-navegador.md)), e nenhuma função de projeção pode depender de backend. A única exceção é o serviço opcional de envio do aviso (`servico-envio/`), publicado à parte e desligado por padrão ([ADR 0009](docs/produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)).
+3. **Nenhum segredo no repositório:** chave, senha, token, endereço ou usuário de servidor. A demo não usa variável de ambiente nem chave de API, e deve continuar assim. O único endereço de serviço no código é o público do serviço de envio (`src/config_envio.js`), que o navegador de quem usa o site já vê.
+4. **A demo funciona sem servidor.** É um site estático no GitHub Pages ([ADR 0002](docs/produto/decisoes/0002-stack-no-navegador.md)), e nenhuma função de projeção pode depender de backend. A única exceção é o serviço opcional de envio do aviso (`servico-envio/`), publicado à parte e ligado na demo desde 12/12/2026: a tela tem de continuar funcionando com ele fora do ar ([ADR 0009](docs/produto/decisoes/0009-final-modulos-novos-e-servico-de-envio.md)).
 5. **A demo não pode cair por causa de terceiros.** Toda leitura ao vivo tem reserva (cópia do navegador ou retrato publicado) e falha com aviso na tela, nunca com tela em branco.
 
 ## O que a tela pode e não pode dizer

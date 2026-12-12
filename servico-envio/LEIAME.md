@@ -2,7 +2,7 @@
 
 O site do Propaga é estático: qualquer chave posta nele ficaria à vista de todos. Este serviço pequeno, um Cloudflare Worker publicado à parte, guarda as chaves como segredos e faz o envio do aviso: e-mail pelo [Resend](https://resend.com) e WhatsApp pela [Evolution API](https://github.com/EvolutionAPI/evolution-api).
 
-O site funciona sem ele. Enquanto `URL_DO_SERVICO_DE_ENVIO` (em `src/config_envio.js`) estiver vazia, o envio direto fica desligado e a tela usa os botões que abrem o WhatsApp e o e-mail da própria pessoa.
+O site funciona sem ele. Com `URL_DO_SERVICO_DE_ENVIO` (em `src/config_envio.js`) vazia, o envio direto fica desligado e a tela usa só os botões que abrem o WhatsApp e o e-mail da própria pessoa. Na demo publicada, o serviço está ligado desde 12/12/2026.
 
 ## O que ele faz
 
@@ -43,7 +43,7 @@ Resposta: `{ "ok": true }`, ou `{ "ok": false, "erro": "mensagem em português" 
 
    O comando mostra o endereço do serviço, no formato `https://propaga-envio.SUA-CONTA.workers.dev`.
 
-4. Cadastre cada segredo. O comando pergunta o valor, que não aparece na tela nem vai para o repositório:
+4. Cadastre cada segredo. O nome do segredo vai no comando, como está abaixo; o comando pergunta o valor, que não aparece na tela nem vai para o repositório. Digite o valor sem aspas. Fora da pasta `servico-envio/`, acrescente `--name propaga-envio` ao comando:
 
    ```
    npx wrangler secret put RESEND_CHAVE
