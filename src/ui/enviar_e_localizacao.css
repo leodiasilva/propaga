@@ -46,3 +46,45 @@
     justify-content: flex-start;
   }
 }
+
+/* envio direto pelo serviço de envio (specs/10-envio-do-aviso.md) */
+.envio-direto {
+  margin-top: 8px;
+}
+
+.envio-direto summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.envio-direto form {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.envio-direto label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.envio-direto select,
+.envio-direto input {
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+.envio-direto .botao {
+  min-height: 44px;
+}
+
+.envio-direto .botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

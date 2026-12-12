@@ -17,7 +17,7 @@ namespace_id = "1001"
 # e troque o id abaixo pelo que o comando mostrar (o id não é segredo).
 [[kv_namespaces]]
 binding = "CONTADOR"
-id = "TROQUE_PELO_ID_DO_KV"
+id = "db77941680764c738ab1def50d01f2f3"
 
 # Teto de envios por dia (UTC), somando e-mail e WhatsApp.
 [vars]

@@ -37,6 +37,7 @@ import { criarRegua } from './ui/regua.js'
 import { criarSomDoFogo } from './ui/som.js'
 import { textoDoAviso } from './ui/aviso_texto.js'
 import { ligarEnvio } from './ui/enviar_aviso.js'
+import { ligarEnvioDireto } from './ui/envio_direto_tela.js'
 import { localizarEmRoraima } from './localizacao.js'
 import './ui/enviar_e_localizacao.css'
 import { criarAceiro } from './ui/aceiro_tela.js'
@@ -719,6 +720,13 @@ el.copiarAviso.addEventListener('click', async () => {
 ligarEnvio({
   referencia: el.copiarAviso,
   botoes: { whatsapp: $('enviar-whatsapp'), email: $('enviar-email') },
+  aviso: () => (dadosDoAviso ? { texto: textoDoAviso(dadosDoAviso), lugar: dadosDoAviso.titulo } : null),
+})
+
+// Envio direto pelo serviço de envio, só quando ele está configurado (specs/10-envio-do-aviso.md).
+ligarEnvioDireto({
+  depoisDe: $('origem-texto'),
+  referencia: el.copiarAviso,
   aviso: () => (dadosDoAviso ? { texto: textoDoAviso(dadosDoAviso), lugar: dadosDoAviso.titulo } : null),
 })
 
