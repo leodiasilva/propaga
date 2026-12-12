@@ -35,7 +35,7 @@ Deixar quem está na tela mandar o aviso do fogo direto para um e-mail ou um Wha
 - `npm test` roda os testes das regras, do serviço e do módulo do site, sem rede.
 - Pedido de origem fora da lista, com destino inválido ou com texto que não é o aviso é recusado sem chamada ao provedor.
 - Passado o limite por IP ou o teto diário, o serviço responde 429 sem chamar o provedor.
-- A chamada ao Resend leva um destinatário, assunto fixo e o texto; a da Evolution leva o número com 55 e o texto.
+- A chamada ao Resend leva um destinatário, o assunto com o lugar do fogo (a segunda linha do aviso; sem ela, "Simulação de fogo do Propaga") e o texto; a da Evolution leva o número com 55 e o texto.
 - Nenhuma chave, token ou endereço de servidor aparece em arquivo do repositório.
 - Com o endereço do serviço vazio, `enviarPeloServico` não faz chamada e devolve o motivo `nao_configurado`.
 - Na demo publicada, com uma projeção aberta, um aviso enviado por e-mail e outro por WhatsApp chegam ao destino informado. Conferido em 12/12/2026 com um pedido direto ao serviço publicado, um por canal, aceito pelos dois provedores.
