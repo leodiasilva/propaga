@@ -40,6 +40,8 @@ export function htmlDoCredito(fonte) {
  * @param {HTMLElement} p.estado onde vão "Procurando…", a contagem e as mensagens de erro
  * @param {HTMLElement} p.lista a lista de resultados
  * @param {HTMLElement} [p.credito] o crédito do OpenStreetMap, só com resultado vindo de lá
+ * @param {HTMLButtonElement} [p.botaoDoOsm] "Procurar também no OpenStreetMap": aparece com os lugares da
+ *   lista do site, para quem procura outro lugar com o mesmo nome (a capital, uma rua)
  * @param {() => object[]} p.localidades as localidades que a página já carregou
  * @param {() => (((lon: number, lat: number) => boolean)|null)} p.dentro o teste pelo contorno do estado
  * @param {() => void} [p.aoBuscar] chamado no começo de cada busca
@@ -47,10 +49,25 @@ export function htmlDoCredito(fonte) {
  *   recebe o lugar escolhido; devolve `false` se não pôde abrir a simulação (a lista fica na tela)
  * @param {ReturnType<typeof criarBuscaDeLugar>} [p.procurar] trocado nos testes
  */
-export function ligarBuscaDeLugar({ formulario, campo, estado, lista, credito, localidades, dentro, aoBuscar, aoEscolher, procurar = criarBuscaDeLugar() }) {
+export function ligarBuscaDeLugar({
+  formulario,
+  campo,
+  estado,
+  lista,
+  credito,
+  botaoDoOsm,
+  localidades,
+  dentro,
+  aoBuscar,
+  aoEscolher,
+  procurar = criarBuscaDeLugar(),
+}) {
   if (!formulario || !campo || !estado || !lista) return null
   const botao = formulario.querySelector('button[type="submit"]')
   let lugares = []
+  // o texto da busca que está na tela, só na memória da página: é ele que vai ao OpenStreetMap se a pessoa pedir
+  let textoDaLista = ''
+  let ocupado = false
   let vez = 0
 
   const dizer = (texto, erro = false) => {
@@ -63,40 +80,61 @@ export function ligarBuscaDeLugar({ formulario, campo, estado, lista, credito, l
     lugares = resultado?.lugares ?? []
     lista.innerHTML = htmlDosResultados(lugares)
     lista.hidden = lugares.length === 0
+    if (botaoDoOsm) botaoDoOsm.hidden = resultado?.fonte !== 'site'
     if (!credito) return
     credito.innerHTML = htmlDoCredito(resultado?.fonte)
     credito.hidden = credito.innerHTML === ''
   }
+  const ocupar = (sim) => {
+    ocupado = sim
+    if (botao) botao.disabled = sim
+    if (botaoDoOsm) botaoDoOsm.disabled = sim
+    if (sim) formulario.setAttribute('aria-busy', 'true')
+    else formulario.removeAttribute('aria-busy')
+  }
   const limpar = () => {
     vez++ // uma busca em andamento não desenha mais nada
+    textoDaLista = ''
     desenhar(null)
     dizer('')
   }
 
-  formulario.addEventListener('submit', async (evento) => {
-    evento.preventDefault() // o texto não vai para o endereço da página
-    if (botao?.disabled) return
+  /** Uma busca: a do formulário (lista do site e, se ela não achar, Nominatim) ou a pedida ao OpenStreetMap. */
+  async function rodar(soNoNominatim) {
+    if (ocupado) return
+    const texto = soNoNominatim ? textoDaLista : campo.value
     const minhaVez = ++vez
     aoBuscar?.()
-    desenhar(null)
+    // pedindo ao OpenStreetMap, os lugares da lista do site ficam na tela até a resposta chegar
+    if (!soNoNominatim) {
+      textoDaLista = ''
+      desenhar(null)
+    }
     dizer(TEXTO_PROCURANDO)
-    if (botao) botao.disabled = true
-    formulario.setAttribute('aria-busy', 'true')
+    ocupar(true)
     let resultado
     try {
-      resultado = await procurar({ texto: campo.value, localidades: localidades?.() ?? [], dentro: dentro?.() ?? null })
+      resultado = await procurar({ texto, localidades: localidades?.() ?? [], dentro: dentro?.() ?? null, soNoNominatim })
     } catch {
       resultado = { ok: false, mensagem: MENSAGENS['fora-do-ar'] }
     } finally {
-      if (botao) botao.disabled = false
-      formulario.removeAttribute('aria-busy')
+      ocupar(false)
     }
     if (minhaVez !== vez) return
     if (!resultado.ok) return dizer(resultado.mensagem, true)
+    textoDaLista = texto
     desenhar(resultado)
     dizer(textoDosResultados(resultado))
     // no celular, o teclado sai da frente da lista
     if (globalThis.matchMedia?.('(pointer: coarse)').matches) campo.blur()
+  }
+
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault() // o texto não vai para o endereço da página
+    rodar(false)
+  })
+  botaoDoOsm?.addEventListener('click', () => {
+    if (textoDaLista) rodar(true)
   })
 
   lista.addEventListener('click', (evento) => {

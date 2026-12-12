@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import {
   ENDERECO_DO_NOMINATIM,
+  FORA_DA_LISTA,
   MENSAGENS,
   criarBuscaDeLugar,
   esperaAteOProximoPedido,
@@ -223,7 +224,7 @@ describe('buscar um lugar', () => {
   it('sem conexão: o navegador avisa e nenhum pedido sai; ou o pedido não chega', async () => {
     const buscar = queResponde(RESPOSTA_BOA_VISTA)
     const semRede = await criarBuscaDeLugar({ buscar, conectado: () => false })({ texto: 'Boa Vista', dentro })
-    expect(semRede).toEqual({ ok: false, motivo: 'sem-conexao', mensagem: MENSAGENS['sem-conexao'] })
+    expect(semRede).toEqual({ ok: false, motivo: 'sem-conexao', mensagem: `${FORA_DA_LISTA} ${MENSAGENS['sem-conexao']}` })
     expect(buscar).not.toHaveBeenCalled()
     const naoChega = await criarBuscaDeLugar({ buscar: queFalha('TypeError') })({ texto: 'Boa Vista', dentro })
     expect(naoChega.motivo).toBe('sem-conexao')
@@ -233,6 +234,29 @@ describe('buscar um lugar', () => {
     const resultado = await criarBuscaDeLugar({ buscar: queFalha('TypeError'), conectado: () => false })({ texto: 'apiau', localidades: LOCALIDADES, dentro })
     expect(resultado.ok).toBe(true)
     expect(resultado.fonte).toBe('site')
+  })
+
+  it('a pedido, procura no OpenStreetMap mesmo com o nome na lista do site', async () => {
+    const buscar = queResponde(RESPOSTA_BOA_VISTA)
+    const procurar = criarBuscaDeLugar({ buscar })
+    const comBoaVista = [...LOCALIDADES, localidade('Boa Vista', 'Caracaraí', -62.0, -0.15)]
+    const daLista = await procurar({ texto: 'Boa Vista', localidades: comBoaVista, dentro })
+    expect(daLista.fonte).toBe('site')
+    expect(buscar).not.toHaveBeenCalled()
+    const doOsm = await procurar({ texto: 'Boa Vista', localidades: comBoaVista, dentro, soNoNominatim: true })
+    expect(buscar).toHaveBeenCalledTimes(1)
+    expect(doOsm.fonte).toBe('osm')
+    expect(doOsm.lugares[0]).toMatchObject({ nome: 'Boa Vista', descricao: 'cidade, Roraima' })
+  })
+
+  it('a pedido e sem conexão, a mensagem não diz que o nome falta na lista', async () => {
+    const resultado = await criarBuscaDeLugar({ buscar: queFalha('TypeError'), conectado: () => false })({
+      texto: 'apiau',
+      localidades: LOCALIDADES,
+      dentro,
+      soNoNominatim: true,
+    })
+    expect(resultado).toEqual({ ok: false, motivo: 'sem-conexao', mensagem: MENSAGENS['sem-conexao'] })
   })
 
   it('serviço fora do ar: erro do servidor, limite de pedidos ou resposta que não é a esperada', async () => {
