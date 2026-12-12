@@ -112,6 +112,11 @@ describe('sitemap, robots.txt e llms.txt', () => {
     expect(new Set(listados).size).toBe(listados.length)
   })
 
+  it('nenhuma entrada do sitemap fica fora da conferência', () => {
+    // a leitura só pega a entrada com <loc> e <lastmod>, nessa ordem: uma entrada escrita de outro jeito não pode passar sem ser conferida
+    expect(sitemap.length).toBe(ler('public/sitemap.xml').match(/<loc>/g)?.length ?? 0)
+  })
+
   it('todo endereço do sitemap corresponde a um arquivo de public/ ou à página principal', () => {
     expect(enderecosDoSitemap.length).toBeGreaterThan(0)
     for (const { loc, arquivo } of enderecosDoSitemap) {
@@ -271,6 +276,22 @@ describe('a chave da cópia guardada no navegador', () => {
     const chave = ler('src/censipam.js').match(/const CHAVE_DO_CACHE = '([^']+)'/)?.[1]
     expect(chave).toBe('propaga:painel-do-fogo')
     expect(ler(arquivoDaPagina('privacidade'))).toContain('<code>' + chave + '</code>')
+  })
+})
+
+describe('a busca de lugar na política de privacidade', () => {
+  const politica = textoVisivel(ler(arquivoDaPagina('privacidade')))
+
+  it('diz os dois casos em que o texto digitado vai ao Nominatim, e que o Propaga não o guarda', () => {
+    expect(politica).toContain('Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim).')
+    expect(politica).toContain('O mesmo acontece se você tocar em "Procurar também no OpenStreetMap".')
+    expect(politica).toContain('O Propaga não guarda o texto.')
+  })
+
+  // a busca é de outra frente (specs/11): com o código dela no repositório, a política tem de bater com ele
+  it.runIf(existe('src/busca_lugar.js'))('bate com o código da busca: o serviço é o Nominatim e o botão existe na tela', () => {
+    expect(ler('src/busca_lugar.js')).toContain('https://nominatim.openstreetmap.org/')
+    expect(ler('index.html')).toContain('Procurar também no OpenStreetMap')
   })
 })
 
