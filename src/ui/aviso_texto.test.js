@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textoDoAviso } from './aviso_texto.js'
+import { O_QUE_SAO_OS_CENARIOS, chegadaNoAviso, textoDoAviso } from './aviso_texto.js'
 
 // 26/11/2026, 21h30 em Boa Vista (UTC-4)
 const INICIO = Date.UTC(2026, 10, 27, 1, 30)
@@ -20,34 +20,52 @@ const base = {
 describe('texto do aviso para copiar', () => {
   const texto = textoDoAviso(base)
 
-  it('abre dizendo o que é e de qual fogo, com a hora da projeção em Boa Vista', () => {
+  it('abre dizendo o que é e de qual fogo, com a hora da simulação em Boa Vista', () => {
     const linhas = texto.split('\n')
-    expect(linhas[0]).toBe('PROPAGA · simulação de fogo (experimental: apoio à decisão, não previsão exata)')
+    expect(linhas[0]).toBe('PROPAGA · simulação de fogo em Roraima. É experimental: ajuda a decidir, não é previsão exata.')
     expect(linhas[1]).toBe('A 15 km de Tezão (Bonfim)')
     expect(linhas[2]).toBe('Evento 7215602, ativo · 14,6 km² em 8 dias · última detecção há 12 h')
-    expect(texto).toContain('Projeção feita em 26/11/2026, às 21h30 (hora de Boa Vista).')
+    expect(linhas[3]).toBe('Simulação feita em 26/11/2026, às 21h30 (hora de Boa Vista).')
   })
 
-  it('dá o avanço em 3 h e trata 6 e 12 h como alcance possível, com os cenários adversos', () => {
-    expect(texto).toContain('Avanço no cenário de referência: +342 ha em 3 h.')
-    expect(texto).toContain('Alcance possível: +911 ha em 6 h e +2.025 ha em 12 h.')
-    expect(texto).toContain('Cenários adversos em 12 h: +5.157 ha.')
+  it('diz primeiro o que o fogo pode alcançar e quando, antes de quanto ele cresce', () => {
+    expect(texto.indexOf('O que o fogo pode alcançar primeiro:')).toBeGreaterThan(0)
+    expect(texto.indexOf('O que o fogo pode alcançar primeiro:')).toBeLessThan(texto.indexOf('Quanto o fogo pode crescer'))
   })
 
-  it('lista o que está no caminho pela hora mais cedo, com a janela', () => {
-    expect(texto).toContain('No caminho, pela hora mais cedo:')
-    expect(texto).toContain('1. Muriru (Terra indígena): entre 9 h 10 (nos cenários adversos) e 11 h (referência)')
-    expect(texto).toContain('2. Vila Nova (Localidade): a partir de 11 h 40, nos cenários adversos; fora do cenário de referência em 12 h')
+  it('dá a chegada como janela, com a hora do relógio, o dia e o tempo desde a simulação', () => {
+    expect(texto).toContain('1. Muriru (Terra indígena): pode chegar entre 06h40 e 08h30 de 27/11 (de 9 h 10 a 11 h depois da simulação)')
+    expect(texto).toContain('2. Vila Nova (Localidade): pode chegar a partir de 09h10 de 27/11 (11 h 40 depois da simulação), só nos cenários adversos')
   })
 
-  it('diz as pessoas na área, o tempo de agora e fecha com o aviso de segurança', () => {
-    expect(texto).toContain('Moradores recenseados na área em 12 h (Censo 2022): 120 no cenário de referência; até 900 nos cenários adversos.')
-    expect(texto).toContain('Vento de 11 km/h do leste, 33 °C, umidade do ar de 51%.')
+  it('explica os dois cenários onde aparecem primeiro e mantém a incerteza das chegadas', () => {
+    expect(texto).toContain('A hora mais cedo vem dos cenários adversos, que supõem vento diferente do previsto, ar mais seco ou fogo mais rápido.')
+    expect(texto).toContain('A mais tarde vem do cenário de referência, que usa a previsão do tempo como ela está.')
+    expect(texto).toContain('O fogo pode chegar antes da hora mais cedo.')
+    expect(texto).toContain('Chegadas depois de 3 horas são alcance possível, não projeção.')
+    // explicados na lista, os cenários não são explicados de novo
+    expect(texto).not.toContain(O_QUE_SAO_OS_CENARIOS)
+  })
+
+  it('só a faixa de 3 horas é projeção: 6 e 12 horas saem como alcance possível, com o hectare explicado', () => {
+    expect(texto).toContain('Quanto o fogo pode crescer (1 hectare, ou ha, é um quadrado de 100 m de lado):')
+    expect(texto).toContain('Em 3 horas, projeção no cenário de referência: mais 342 ha.')
+    expect(texto).toContain('Em 6 e 12 horas, alcance possível (não é projeção): mais 911 ha e mais 2.025 ha.')
+    expect(texto).toContain('Nos cenários adversos, em 12 horas: mais 5.157 ha.')
+  })
+
+  it('diz os moradores da área, o tempo na hora da simulação e fecha com o aviso de segurança', () => {
+    expect(texto).toContain('Moradores na área que o fogo pode alcançar em 12 horas: 120 no cenário de referência; até 900 nos cenários adversos. São moradores contados no Censo 2022 (IBGE), não pessoas atingidas.')
+    expect(texto).toContain('Tempo na hora da simulação: vento de 11 km/h vindo do leste, 33 °C, umidade do ar de 51%.')
     expect(texto.trim().split('\n').at(-1)).toBe('Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. Direção, área e horários de chegada não foram validados para uso operacional: leia como alcance possível.')
   })
 
+  it('a tela descreve e não manda: nenhuma instrução de evacuação no texto', () => {
+    expect(texto).not.toMatch(/evacu|saia d|deixe a área|fuja/i)
+  })
+
   it('sem nada no caminho, diz isso; com muitos itens, mostra os cinco primeiros e conta o resto', () => {
-    expect(textoDoAviso({ ...base, itens: [] })).toContain('Nada mapeado no caminho em 12 h.')
+    expect(textoDoAviso({ ...base, itens: [] })).toContain('Nada mapeado no caminho do fogo em 12 horas. Isso não quer dizer que a área esteja segura.')
     const muitos = Array.from({ length: 8 }, (_, i) => ({ nome: `Lugar ${i + 1}`, tipo: 'Localidade', minutos: 60 * (i + 1) }))
     const longo = textoDoAviso({ ...base, itens: muitos })
     expect(longo).toContain('5. Lugar 5 (Localidade)')
@@ -55,11 +73,12 @@ describe('texto do aviso para copiar', () => {
     expect(longo).toContain('e mais 3.')
   })
 
-  it('quando o cenário de referência não avança, diz isso e dá os cenários adversos', () => {
+  it('quando o cenário de referência não avança, diz isso, dá os cenários adversos e explica os termos ali', () => {
     const parado = textoDoAviso({ ...base, areas: null, itens: [] })
-    expect(parado).toContain('No cenário de referência o fogo não avança a partir daqui.')
-    expect(parado).toContain('Cenários adversos em 12 h: +5.157 ha.')
-    expect(parado).not.toContain('Avanço no cenário de referência')
+    expect(parado).toContain('No cenário de referência, o fogo não avança a partir deste ponto.')
+    expect(parado).toContain('Nos cenários adversos, em 12 horas: mais 5.157 ha.')
+    expect(parado).toContain(O_QUE_SAO_OS_CENARIOS)
+    expect(parado).not.toContain('projeção no cenário de referência')
   })
 
   it('leva o alerta de frente antiga para a mensagem, logo abaixo do detalhe', () => {
@@ -69,9 +88,28 @@ describe('texto do aviso para copiar', () => {
     expect(textoDoAviso(base)).not.toContain('ATENÇÃO')
   })
 
-  it('sem previsão do tempo nem população, as linhas correspondentes não aparecem', () => {
+  it('sem previsão do tempo nem população, as linhas correspondentes não aparecem nem sobra linha em branco dobrada', () => {
     const curto = textoDoAviso({ ...base, clima: null, pessoas: null })
-    expect(curto).not.toContain('Vento de')
-    expect(curto).not.toContain('Moradores recenseados')
+    expect(curto).not.toContain('vento de')
+    expect(curto).not.toContain('Moradores')
+    expect(curto).not.toContain('\n\n\n')
+  })
+})
+
+describe('chegada no aviso', () => {
+  it('janela no mesmo dia da simulação: sem o dia', () => {
+    expect(chegadaNoAviso({ minutos: 120, minutosLivre: 60 }, INICIO)).toBe('pode chegar entre 22h30 e 23h30 (de 1 h a 2 h depois da simulação)')
+  })
+
+  it('janela que atravessa a meia-noite: o dia vai na hora mais tarde', () => {
+    expect(chegadaNoAviso({ minutos: 240, minutosLivre: 60 }, INICIO)).toBe('pode chegar entre 22h30 e 01h30 de 27/11 (de 1 h a 4 h depois da simulação)')
+  })
+
+  it('as duas horas iguais: uma hora só, dita como possibilidade', () => {
+    expect(chegadaNoAviso({ minutos: 60, minutosLivre: 62 }, INICIO)).toBe('pode chegar por volta de 22h30 (1 h depois da simulação)')
+  })
+
+  it('o que já está na área do fogo não leva hora', () => {
+    expect(chegadaNoAviso({ minutos: 0 }, INICIO)).toBe('já está na área do fogo')
   })
 })
