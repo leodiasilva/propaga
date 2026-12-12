@@ -26,6 +26,7 @@ Deixar claro, fora da tela do mapa, para que serve o Propaga, quem usa, o que el
     - o navegador guarda uma coisa só, a cópia dos dados do Painel do Fogo (chave `propaga:painel-do-fogo`, em `src/censipam.js`);
     - o que sai do aparelho numa simulação e para quem ([spec 08](08-enviar-e-localizacao.md), requisitos 9 a 13), mais as letras da página principal, que vêm do Google Fonts;
     - a localização só é pedida no toque do botão e não é guardada;
+    - na busca de lugar, o texto digitado só vai ao serviço de busca do OpenStreetMap (Nominatim) quando a lista do site não acha o lugar ou quando a pessoa toca em "Procurar também no OpenStreetMap", e o Propaga não o guarda (spec 11, da busca de lugar);
     - os botões "WhatsApp" e "E-mail" não levam contato ao Propaga;
     - no envio direto, o contato e o texto passam pelo serviço de envio e pelo provedor da mensagem, e o Propaga não os guarda ([spec 10](10-envio-do-aviso.md) e `servico-envio/LEIAME.md`);
     - os serviços que o Propaga usa, o responsável e o contato.
