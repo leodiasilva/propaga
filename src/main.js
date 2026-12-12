@@ -49,6 +49,7 @@ import { pluralizar } from './ui/erros.js'
 import { fogosParaLista, htmlListaDeFogos, lugarMaisProximo, textoDaFrente, textoDoLugar } from './ui/lista_fogos.js'
 import { htmlResumoEstadual, resumoEstadual } from './ui/resumo_estadual.js'
 import { criarCamadaDoRisco } from './ui/risco_fogo.js'
+import { PASSOS, indicadorDoMapa } from './ui/processando.js'
 import { criarImagemDeSatelite } from './ui/imagem_satelite.js'
 import { regraDaImagem } from './ui/imagem_tela.js'
 import { criarCamadaDeFogos, htmlOrigemFogoPequeno, textoDaCamada } from './ui/fogos_pequenos_tela.js'
@@ -574,6 +575,9 @@ function acenderAlcancados(t) {
 
 // ---------- simulação ----------
 
+// o indicador no centro do mapa: o sinal principal de que há um cálculo em andamento (src/ui/processando.js)
+const processando = indicadorDoMapa(mapa)
+
 // Os cenários rodam num processo separado, para a tela não travar.
 const simulador = new Worker(new URL('./simulador.worker.js', import.meta.url), { type: 'module' })
 let pedidoDoSimulador = 0
@@ -646,6 +650,7 @@ const passado = criarModoPassado({
       return
     }
     rodada++ // uma simulação em andamento é descartada
+    processando.terminar('projecao') // e o indicador dela sai do mapa na hora
     aceiro.esquecer()
     animacao.limpar()
     regua.esconder()
@@ -676,6 +681,7 @@ function voltarAoInicio() {
   if (!origem || passado.ativo) return
   origem = null
   rodada++ // uma simulação em andamento é descartada
+  processando.terminar('projecao') // e o indicador dela sai do mapa na hora
   pontoDaOrigem = null
   itensComPonto = []
   aceiro.esquecer()
@@ -843,6 +849,9 @@ async function simularOrigem() {
     if (rodada !== minhaRodada) return // já há outra simulação na frente
     el.destaque.innerHTML =
       '<p class="alerta">Não foi possível calcular agora: algum dado do mapa não carregou. Confira a conexão e tente de novo.</p>'
+  } finally {
+    // resultado, erro ou abandono: o indicador some, a não ser que outra simulação já tenha tomado a frente
+    processando.terminar('projecao', minhaRodada)
   }
 }
 
@@ -859,9 +868,12 @@ async function simularOrigemSemProtecao() {
   el.copiarAviso.disabled = true // até a projeção terminar
   mostrarFicha(true)
   el.destaque.innerHTML = '<p class="destaque-rotulo">Calculando até onde o fogo pode chegar…</p>'
+  // no mapa, uma frase por passo: o clima, o terreno e os cenários
+  processando.comecar('projecao', PASSOS.clima, estaRodada)
 
   const climas = await obterClimas(ponto)
   if (estaRodada !== rodada) return // o usuário já pediu outra simulação
+  processando.dizer('projecao', PASSOS.terreno, estaRodada)
   const janela = janelaEmTornoDe(ponto, { ventoDe: ventoMedioDe(climas) }, meta)
   const [classes, elevacao] = await Promise.all([
     carregarJanela(meta, BASE_COMBUSTIVEL, janela.col0, janela.lin0, janela.n),
@@ -881,10 +893,12 @@ async function simularOrigemSemProtecao() {
   const gradeSemAceiro = { nx: janela.n, ny: janela.n, celula: janela.celula, classes, ...(elevacao ? { elevacao } : {}) }
   // sem aceiro desenhado, `grade` é a própria grade de sempre
   const grade = aceiro.aplicar(gradeSemAceiro, janela, ignicao)
+  processando.dizer('projecao', grade === gradeSemAceiro ? PASSOS.cenarios : PASSOS.comAceiro, estaRodada)
   const { provavel: chegada, piorCaso } = await simularCenarios(grade, climas, ignicao)
   if (estaRodada !== rodada) return
   if (grade !== gradeSemAceiro) {
     // com aceiro, a projeção sem ele roda também, para a ficha comparar as duas
+    processando.dizer('projecao', PASSOS.semAceiro, estaRodada)
     const semAceiro = await simularCenarios(gradeSemAceiro, climas, ignicao)
     if (estaRodada !== rodada) return
     aceiro.comparar(semAceiro, { provavel: chegada, piorCaso }, grade)
@@ -1013,6 +1027,7 @@ function mostrarFogosDeAgora(visivel) {
 
 /** Eventos de fogo, frentes e alertas do Painel do Fogo do Censipam. */
 async function carregarPainel() {
+  processando.comecar('painel', PASSOS.painel)
   try {
     painel = await buscarPainel(CAIXA_RORAIMA, { reserva: RESERVA_DO_PAINEL })
     // só o que está dentro de Roraima: os eventos e os alertas pelo centro, e as frentes dos eventos que ficaram
@@ -1028,6 +1043,8 @@ async function carregarPainel() {
     el.eventosInfo.textContent = 'Não foi possível carregar os eventos de fogo do Censipam agora.'
     el.listaDeFogos.innerHTML = '<li class="vazio">Não foi possível carregar os fogos do Censipam agora. Clique num ponto do mapa para simular um fogo ali.</li>'
     return
+  } finally {
+    processando.terminar('painel') // com os fogos ou com o aviso de falha, a busca acabou
   }
 
   mapa.addSource('eventos', { type: 'geojson', data: painel.eventos })
