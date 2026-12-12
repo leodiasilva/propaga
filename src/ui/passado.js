@@ -23,6 +23,7 @@ import {
 } from './ficha_passado.js'
 import { margensDoMapa } from './enquadro.js'
 import { mensagemDeErro } from './erros.js'
+import { PASSOS, indicadorDoMapa } from './processando.js'
 import { criarRegua, duracaoPeloRitmo } from './regua.js'
 
 const ID_DA_ANIMACAO = 'mancha-passada'
@@ -106,6 +107,8 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   }
 
   const worker = new Worker(new URL('../reconstituicao/reconstituicao.worker.js', import.meta.url), { type: 'module' })
+  // o indicador no centro do mapa, o mesmo da projeção (src/ui/processando.js)
+  const processando = indicadorDoMapa(mapa)
   let pedidoDoCalculo = 0
   let rodada = 0
   let ativo = false
@@ -423,6 +426,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     el.campo.value = id
     el.lista.innerHTML = ''
     el.busca.setAttribute('aria-busy', 'true')
+    processando.comecar('passado', PASSOS.passado, minha)
     try {
       const r = await prepararReconstituicao(id, {
         meta,
@@ -434,10 +438,16 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
         ...(await medidasDoEvento(id)),
         buscarCicatriz: cicatrizDoEvento,
         pacote: pacoteDoEvento,
-        aoProgresso: (texto) => minha === rodada && dizer(texto),
+        aoProgresso: (texto) => {
+          if (minha !== rodada) return
+          dizer(texto)
+          processando.dizer('passado', texto, minha) // a mesma frase, no centro do mapa
+        },
         aoContinua: (parcial) => {
           if (minha !== rodada) return
           dizer('')
+          // o fogo já aparece no mapa: o indicador sai da frente e as medidas seguem na ficha
+          processando.terminar('passado', minha)
           mostrarEvento(parcial)
         },
       })
@@ -451,6 +461,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
       dizer(mensagemDeErro(erro))
     } finally {
       if (minha === rodada) el.busca.removeAttribute('aria-busy')
+      processando.terminar('passado', minha) // resultado, erro ou abandono
     }
   }
 
@@ -474,6 +485,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
     if (!ativo) return
     ativo = false
     rodada++ // um cálculo em andamento é descartado
+    processando.terminar('passado') // e o indicador dele sai do mapa na hora
     delete document.body.dataset.modo
     el.painel.hidden = true
     el.botaoPassado.setAttribute('aria-pressed', 'false')
@@ -485,6 +497,7 @@ export function criarModoPassado({ mapa, antesDe, dadosDoMapa, bases, ajustes, a
   // sai do evento aberto e volta à busca, com o mapa em Roraima inteira
   el.voltar.addEventListener('click', () => {
     rodada++ // um cálculo em andamento é descartado
+    processando.terminar('passado') // e o indicador dele sai do mapa na hora
     esconderResultado()
     dizer('')
     aoVoltar?.()
