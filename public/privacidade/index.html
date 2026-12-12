@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Política de privacidade | Propaga</title>
+    <meta name="description" content="O Propaga não tem cadastro, cookies, anúncios nem medição de audiência. Veja o que fica no navegador e o que sai do aparelho quando você simula um fogo." />
+    <meta name="theme-color" content="#EEF1EF" />
+    <link rel="canonical" href="https://leodiasilva.github.io/propaga/privacidade/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Propaga" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://leodiasilva.github.io/propaga/privacidade/" />
+    <meta property="og:title" content="Política de privacidade do Propaga" />
+    <meta property="og:description" content="Sem cadastro, sem cookies, sem anúncios. O que fica no navegador e o que sai do aparelho quando você simula um fogo ou envia um aviso." />
+    <meta property="og:image" content="https://leodiasilva.github.io/propaga/imagem-social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tela do Propaga: mapa com a mancha de um fogo simulado em 3, 6 e 12 horas, os cenários adversos em listras e a hora de chegada à primeira localidade no caminho." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="../paginas.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://leodiasilva.github.io/propaga/privacidade/",
+        "url": "https://leodiasilva.github.io/propaga/privacidade/",
+        "name": "Política de privacidade do Propaga",
+        "description": "O Propaga não tem cadastro, cookies, anúncios nem medição de audiência. Esta página diz o que fica no navegador e o que sai do aparelho quando a pessoa simula um fogo ou envia um aviso.",
+        "inLanguage": "pt-BR",
+        "dateModified": "2026-12-12",
+        "isPartOf": { "@type": "WebSite", "name": "Propaga", "url": "https://leodiasilva.github.io/propaga/" },
+        "publisher": { "@type": "Organization", "name": "Ignis Propaga" },
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Propaga", "item": "https://leodiasilva.github.io/propaga/" },
+            { "@type": "ListItem", "position": 2, "name": "Política de privacidade", "item": "https://leodiasilva.github.io/propaga/privacidade/" }
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topo">
+      <a class="marca" href="../"><img src="../logo.svg" alt="" width="32" height="32" />Propaga</a>
+      <a class="botao" href="../">Abrir o simulador</a>
+    </header>
+
+    <main class="miolo">
+      <p class="trilha"><a href="../">Propaga</a> › Política de privacidade</p>
+      <h1>Política de privacidade</h1>
+      <p class="abre">O Propaga é um simulador de propagação de incêndios em Roraima. A simulação roda no seu aparelho. Esta página diz o que o site guarda, o que sai do aparelho e para onde vai.</p>
+
+      <h2>Em resumo</h2>
+      <ul>
+        <li>Não há cadastro, conta nem login.</li>
+        <li>Não há cookies, anúncios nem ferramenta de medição de audiência.</li>
+        <li>O navegador guarda uma coisa só: uma cópia dos dados de fogo, para mostrar quando a fonte está fora do ar.</li>
+        <li>A localização só é pedida quando você toca em "Usar minha localização", e não é guardada.</li>
+        <li>Telefone ou e-mail só entram se você usar o envio direto do aviso. O Propaga usa o contato só para aquele envio e não o guarda.</li>
+      </ul>
+
+      <h2>O que fica guardado no seu navegador</h2>
+      <p>O navegador guarda uma coisa só: uma cópia dos dados de fogo do Painel do Fogo, do Censipam. Ela serve para mostrar os fogos quando a fonte está fora do ar.</p>
+      <p>A cópia fica no armazenamento local, um espaço que o navegador reserva para cada site, com o nome <code>propaga:painel-do-fogo</code>. Ela traz os eventos de fogo, as frentes, os alertas e a hora em que foram lidos. Para apagar a cópia, apague os dados do site no navegador.</p>
+
+      <h2>O que sai do aparelho quando você simula um fogo</h2>
+      <p>A simulação roda no seu aparelho: o ponto que você escolhe não vem para o Propaga. Para montar a projeção, o seu navegador consulta fontes públicas:</p>
+      <ul>
+        <li><strong>Open-Meteo:</strong> recebe o ponto arredondado a cerca de 100 m, para o vento, a umidade e a chuva.</li>
+        <li><strong>INPE:</strong> recebe uma caixa de uns 11 km em volta do ponto, para os dias sem chuva.</li>
+        <li><strong>Painel do Fogo, do Censipam:</strong> recebe o ponto só quando a imagem de satélite está ligada, para achar a data da imagem.</li>
+        <li><strong>Mapa de fundo e relevo:</strong> o OpenFreeMap (mapa de fundo) e o relevo recebem pedidos da região que está na tela. O relevo vem em ladrilhos públicos hospedados na Amazon. Ladrilhos são os quadrados de imagem que formam o mapa.</li>
+        <li><strong>Letras da página principal:</strong> vêm do Google Fonts.</li>
+      </ul>
+      <p>Cada um desses serviços vê o endereço de internet (IP) do aparelho, como em qualquer site.</p>
+
+      <h2>Localização</h2>
+      <p>A localização só é pedida quando você toca em "Usar minha localização". Ela não é guardada. O ponto segue o mesmo caminho de um clique no mapa, descrito acima.</p>
+
+      <h2>Busca de lugar</h2>
+      <p>A busca procura primeiro na lista de lugares do próprio site. Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim). O texto não é guardado.</p>
+
+      <h2>Aviso pelo seu WhatsApp ou e-mail</h2>
+      <p>Os botões "WhatsApp" e "E-mail" abrem o seu próprio aplicativo com o aviso pronto. Você escolhe para quem mandar. Nenhum contato passa pelo Propaga.</p>
+
+      <h2>Enviar o aviso direto pelo Propaga</h2>
+      <p>Nesta opção, você informa um telefone ou um e-mail. O contato e o texto do aviso vão ao serviço de envio do Propaga, um serviço pequeno hospedado na Cloudflare, e ao provedor da mensagem: o Resend, no e-mail, e o WhatsApp, pela Evolution API.</p>
+      <ul>
+        <li>O Propaga usa o contato só para aquele envio e não o guarda.</li>
+        <li>O serviço de envio guarda só a contagem de envios do dia.</li>
+        <li>O endereço de internet (IP) é usado na hora, para limitar abuso.</li>
+        <li>O que os provedores registram segue as regras deles.</li>
+      </ul>
+      <p class="destaque">Envie o aviso só para quem pediu ou autorizou receber.</p>
+
+      <h2>Serviços que o Propaga usa</h2>
+      <ul>
+        <li><strong>GitHub Pages:</strong> hospeda o site.</li>
+        <li><strong>Cloudflare Workers:</strong> hospeda o serviço de envio do aviso.</li>
+        <li><strong>Resend:</strong> entrega o e-mail do aviso.</li>
+        <li><strong>Evolution API:</strong> entrega o aviso por WhatsApp.</li>
+        <li><strong>OpenFreeMap, com dados do OpenStreetMap:</strong> mapa de fundo.</li>
+        <li><strong>Open-Meteo:</strong> previsão do tempo.</li>
+        <li><strong>Painel do Fogo, do Censipam, e Programa Queimadas, do INPE:</strong> fogo ativo.</li>
+      </ul>
+
+      <h2>Responsável e contato</h2>
+      <p>O responsável pelo Propaga é o time Ignis Propaga. O contato é pelas <a href="https://github.com/leodiasilva/propaga/issues" rel="noopener">issues do repositório</a>, a área de perguntas e pedidos do projeto no GitHub.</p>
+      <p class="destaque">As issues são públicas. Não escreva dado pessoal ali.</p>
+    </main>
+
+    <footer class="rodape">
+      <nav aria-label="Páginas do Propaga">
+        <ul>
+          <li><a href="../">Simulador</a></li>
+          <li><a href="../para-quem/">Para que serve e quem usa</a></li>
+          <li><a href="../perguntas/">Perguntas frequentes</a></li>
+          <li><a href="../privacidade/">Política de privacidade</a></li>
+          <li><a href="../termos/">Termos de uso</a></li>
+          <li><a href="https://github.com/leodiasilva/propaga" rel="noopener">Repositório no GitHub</a></li>
+          <li><a href="https://github.com/leodiasilva/propaga/issues" rel="noopener">Contato</a></li>
+        </ul>
+      </nav>
+      <p>Propaga, do time Ignis Propaga. Simulador experimental: apoio à decisão, não previsão exata. Atualizado em 12/12/2026.</p>
+    </footer>
+  </body>
+</html>

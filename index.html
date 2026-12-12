@@ -130,6 +130,26 @@
         text-align: left;
         vertical-align: top;
       }
+      /* rodapé do "Sobre": links das páginas de política, do repositório e do contato */
+      .pagina-rodape {
+        margin-top: 36px;
+        padding-top: 18px;
+        border-top: 1px solid var(--linha, #cdd5d3);
+      }
+      .pagina-rodape ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        padding: 0;
+        list-style: none;
+      }
+      .pagina-rodape li + li {
+        margin-top: 0;
+      }
+      .pagina-rodape li a {
+        display: inline-block;
+        padding: 10px 0;
+      }
     </style>
   </head>
   <body>
@@ -518,6 +538,18 @@
           <li><strong>Não é para uso operacional.</strong> A direção, a área e os horários de chegada ainda não foram validados para isso.</li>
         </ul>
 
+        <h3>Serviços que o Propaga usa</h3>
+        <ul>
+          <li><strong>GitHub Pages:</strong> hospeda o site.</li>
+          <li><strong>Cloudflare Workers:</strong> hospeda o serviço de envio do aviso.</li>
+          <li><strong>Resend:</strong> entrega o e-mail do aviso.</li>
+          <li><strong>Evolution API:</strong> entrega o aviso por WhatsApp.</li>
+          <li><strong>OpenFreeMap, com dados do OpenStreetMap:</strong> mapa de fundo.</li>
+          <li><strong>Open-Meteo:</strong> previsão do tempo.</li>
+          <li><strong>Painel do Fogo, do Censipam, e Programa Queimadas, do INPE:</strong> fogo ativo.</li>
+        </ul>
+        <p>Não há cadastro, cookies, anúncios nem medição de audiência. O que sai do aparelho, e para onde vai, está na <a href="privacidade/">Política de privacidade</a>.</p>
+
         <h3>Quem fez</h3>
         <p>O Propaga é do time Ignis Propaga e nasceu da experiência de um bombeiro em Roraima. É finalista do Hack Brasil 2026, na trilha Meio ambiente e economia verde. O código é aberto, com licença MIT; os dados seguem a licença de cada fonte. O código foi escrito com assistência de IA (Claude Code), sob direção e revisão do autor; o simulador em si não usa IA generativa.</p>
         <ul>
@@ -527,6 +559,20 @@
           <li><a href="https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view" rel="noopener">Vídeo de demonstração (2 min 36 s)</a></li>
         </ul>
         <p><a href="#">Voltar ao mapa</a></p>
+
+        <footer class="pagina-rodape">
+          <nav aria-label="Páginas do Propaga">
+            <ul>
+              <li><a href="para-quem/">Para que serve e quem usa</a></li>
+              <li><a href="perguntas/">Perguntas frequentes</a></li>
+              <li><a href="privacidade/">Política de privacidade</a></li>
+              <li><a href="termos/">Termos de uso</a></li>
+              <li><a href="https://github.com/leodiasilva/propaga" rel="noopener">Repositório no GitHub</a></li>
+              <li><a href="https://github.com/leodiasilva/propaga/issues" rel="noopener">Contato</a></li>
+            </ul>
+          </nav>
+          <p class="fonte">Propaga, do time Ignis Propaga. Simulador experimental: apoio à decisão, não previsão exata. Atualizado em 12/12/2026.</p>
+        </footer>
       </div>
     </article>
 

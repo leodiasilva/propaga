@@ -1,0 +1,258 @@
+/* Páginas de texto do Propaga: privacidade, termos, para quem serve e perguntas.
+   Fonte do sistema e nenhum pedido externo: a página abre rápido e não avisa
+   ninguém de fora. As cores são as da demo (src/estilo.css). */
+
+:root {
+  --tinta: #1f2a2e;
+  --suave: #47575c;
+  --linha: #cdd5d3;
+  --papel: #eef1ef;
+  --superficie: #f8faf9;
+  --brasa: #b3261e;
+  --elo: #26418f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--tinta);
+  background: var(--papel);
+}
+
+a {
+  color: var(--elo);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--brasa);
+}
+
+:focus-visible {
+  outline: 2px solid var(--elo);
+  outline-offset: 2px;
+}
+
+.topo,
+.miolo,
+.rodape {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--tinta);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--tinta);
+  border-radius: 8px;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.botao:hover {
+  background: #33434a;
+  color: #fff;
+}
+
+.miolo {
+  padding-top: 28px;
+  padding-bottom: 40px;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+  background: var(--superficie);
+}
+
+.trilha {
+  margin: 0 0 12px;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 34px 0 8px;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+h3 {
+  margin: 22px 0 6px;
+  font-size: 1.08rem;
+}
+
+p {
+  margin: 0;
+}
+
+p + p,
+ul + p,
+ol + p,
+p + ul,
+p + ol {
+  margin-top: 10px;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+li + li {
+  margin-top: 6px;
+}
+
+.abre {
+  font-size: 1.15rem;
+}
+
+.exemplo {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--linha);
+  background: var(--papel);
+}
+
+.destaque {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--brasa);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.nota {
+  color: var(--suave);
+  font-size: 0.92rem;
+}
+
+.rodape {
+  padding-top: 22px;
+  padding-bottom: 40px;
+  font-size: 0.95rem;
+}
+
+.rodape ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.rodape li + li {
+  margin-top: 0;
+}
+
+.rodape li a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+.rodape p {
+  margin-top: 12px;
+  color: var(--suave);
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 1rem;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+}
+
+/* Impressão: só o texto, em preto no branco, com o endereço dos links de fora */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .miolo {
+    border: 0;
+    background: #fff;
+    padding: 0;
+  }
+
+  .topo,
+  .miolo,
+  .rodape {
+    max-width: none;
+  }
+
+  .botao {
+    border: 0;
+    background: none;
+    color: #000;
+    padding: 0;
+  }
+
+  a {
+    color: #000;
+  }
+
+  .miolo a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.9em;
+    word-break: break-all;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .exemplo,
+  .destaque {
+    background: #fff;
+    break-inside: avoid;
+  }
+}
