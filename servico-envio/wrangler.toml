@@ -1,0 +1,24 @@
+# Serviço de envio do aviso do Propaga. Nenhum segredo neste arquivo:
+# chaves e endereços entram com `wrangler secret put` (veja o LEIAME.md).
+name = "propaga-envio"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Limite de pedidos por IP: 5 por minuto (aproximado, por localidade da Cloudflare).
+[[ratelimits]]
+name = "LIMITE_POR_IP"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Contador do teto diário. Crie com `npx wrangler kv namespace create CONTADOR`
+# e troque o id abaixo pelo que o comando mostrar (o id não é segredo).
+[[kv_namespaces]]
+binding = "CONTADOR"
+id = "TROQUE_PELO_ID_DO_KV"
+
+# Teto de envios por dia (UTC), somando e-mail e WhatsApp.
+[vars]
+TETO_DIARIO = "200"
