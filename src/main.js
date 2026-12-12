@@ -36,6 +36,9 @@ import { FUSO, avisoDaClasse, escapar, fogoPresoNaOrigem, fundirCenarios, htmlCa
 import { criarRegua } from './ui/regua.js'
 import { criarSomDoFogo } from './ui/som.js'
 import { textoDoAviso } from './ui/aviso_texto.js'
+import { ligarEnvio } from './ui/enviar_aviso.js'
+import { localizarEmRoraima } from './localizacao.js'
+import './ui/enviar_e_localizacao.css'
 import { criarAnimacao } from './ui/animacao.js'
 import { criarModoPassado } from './ui/passado.js'
 import { margensDoMapa } from './ui/enquadro.js'
@@ -699,6 +702,31 @@ el.copiarAviso.addEventListener('click', async () => {
     // quem fecha o compartilhamento do celular não precisa de aviso; o resto, sim
     if (erro?.name !== 'AbortError') dizerNoBotao('Não deu para copiar')
   }
+})
+
+// "WhatsApp" e "E-mail": o mesmo texto do "Copiar aviso", aberto no aplicativo da pessoa, que escolhe
+// o destinatário e envia. Habilitados junto com o "Copiar aviso" (specs/08-enviar-e-localizacao.md).
+ligarEnvio({
+  referencia: el.copiarAviso,
+  botoes: { whatsapp: $('enviar-whatsapp'), email: $('enviar-email') },
+  aviso: () => (dadosDoAviso ? { texto: textoDoAviso(dadosDoAviso), lugar: dadosDoAviso.titulo } : null),
+})
+
+// "Usar minha localização": um fogo começando onde a pessoa está, pelo caminho do clique no mapa.
+// A posição só é pedida aqui, no toque, e não é guardada nem registrada (src/localizacao.js).
+$('usar-localizacao').addEventListener('click', async (evento) => {
+  if (passado.ativo) return
+  const botao = evento.currentTarget
+  botao.disabled = true
+  avisarNoInicio('Pedindo a localização ao aparelho…')
+  const resultado = await localizarEmRoraima({ dentro: dentroDoEstado })
+  botao.disabled = false
+  if (!resultado.ok) return avisarNoInicio(resultado.mensagem)
+  if (origem || passado.ativo) return avisarNoInicio('') // a pessoa já abriu outro fogo enquanto esperava
+  avisarNoInicio('')
+  origem = { tipo: 'ponto', ponto: resultado.ponto }
+  mostrarCamadas(false)
+  simularOrigem()
 })
 
 /** Aviso curto na ficha inicial (clique fora de Roraima, dado que não carregou). */

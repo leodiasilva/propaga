@@ -1,0 +1,48 @@
+/* "WhatsApp" e "E-mail" ao lado de "Copiar aviso", e "Usar minha localização" na ficha inicial
+   (specs/08-enviar-e-localizacao.md). Num arquivo à parte para não disputar o estilo.css. */
+
+.origem-acoes {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.origem-acoes .voltar {
+  margin-right: auto;
+}
+
+.localizacao {
+  margin-top: 12px;
+}
+
+.localizacao .botao {
+  min-height: 44px;
+}
+
+.localizacao .botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.localizacao .nota {
+  margin: 6px 0 0;
+}
+
+.localizacao details {
+  margin-top: 4px;
+}
+
+.localizacao summary {
+  cursor: pointer;
+}
+
+/* celular estreito: "Todos os fogos" numa linha, os três botões do aviso na de baixo */
+@media (max-width: 420px) {
+  .origem-acoes .voltar {
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .origem-acoes {
+    justify-content: flex-start;
+  }
+}
