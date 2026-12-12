@@ -1,0 +1,36 @@
+name: Ideia
+description: Uma melhoria, uma fonte de dados aberta ou um pedido de mudança.
+title: "Ideia: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conte a ideia em linguagem simples. Não cole dado pessoal (nome, telefone, e-mail, endereço) nem dado de órgão público que não seja aberto.
+
+        O Propaga é apoio à decisão: ele descreve o que o fogo pode alcançar. Instrução de evacuação, rota de fuga e posicionamento de equipe ficam fora do escopo.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve
+      description: Quem precisa disso, e em que situação.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você propõe
+    validations:
+      required: true
+  - type: textarea
+    id: dados
+    attributes:
+      label: Dados e fontes
+      description: Se a ideia depende de um dado, diga a fonte e a licença. O Propaga só usa dados abertos ou sintéticos.
+  - type: checkboxes
+    id: conferencia
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Conferi que o texto e as imagens não têm dado pessoal, chave nem senha.
+          required: true
