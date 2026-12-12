@@ -17,9 +17,9 @@
 //
 // As contas ficam em funções puras, testadas sem rede em conferir_rastreio.test.mjs.
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 export const ENDERECO_DO_FIRECRAWL = 'https://api.firecrawl.dev/v2/scrape'
 
@@ -189,7 +189,17 @@ async function principal() {
   if (resultados.some((r) => !r.ok)) process.exitCode = 1
 }
 
-// só roda quando chamado direto (node scripts/site/conferir_rastreio.mjs), não quando importado pelo teste
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await principal()
+// Só roda quando chamado direto (node scripts/site/conferir_rastreio.mjs), não
+// quando importado pelo teste. Compara os caminhos reais: com um atalho (link)
+// no caminho da pasta, a comparação simples falharia e o script terminaria
+// calado, com cara de conferência aprovada.
+function chamadoDireto() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
 }
+
+if (chamadoDireto()) await principal()
