@@ -75,11 +75,24 @@ describe('texto do aviso para copiar', () => {
 
   it('quando o cenário de referência não avança, diz isso, dá os cenários adversos e explica os termos ali', () => {
     const parado = textoDoAviso({ ...base, areas: null, itens: [] })
-    expect(parado).toContain('Quanto o fogo pode crescer no cenário de referência (1 ha, ou hectare, é um quadrado de 100 m de lado):\nO fogo não avança a partir deste ponto.')
+    // a frase diz de que cenário fala: lida sozinha, não pode parecer que o fogo está parado
+    expect(parado).toContain('Quanto o fogo pode crescer (1 ha, ou hectare, é um quadrado de 100 m de lado):\nNo cenário de referência, o fogo não avança a partir deste ponto.')
+    expect(parado).not.toMatch(/^O fogo não avança/m)
     expect(parado).toContain('Nos cenários adversos, mais 5.157 ha em 12 horas.')
     expect(parado).toContain(O_QUE_SAO_OS_CENARIOS)
     expect(O_QUE_SAO_OS_CENARIOS).toBe('O cenário de referência usa a previsão do tempo como está. Os cenários adversos supõem vento diferente do previsto, ar mais seco ou fogo mais rápido.')
     expect(parado).not.toContain('(projeção)')
+  })
+
+  it('quando só os cenários adversos alcançam algo, não fala em hora mais tarde do cenário de referência', () => {
+    const soAdversos = textoDoAviso({ ...base, areas: null, itens: [{ nome: 'Vila Nova', tipo: 'Localidade', minutos: 700, minutosLivre: 700, soNoPiorCaso: true }] })
+    expect(soAdversos).toContain('1. Vila Nova (Localidade): pode chegar a partir de 09h10 de 27/11, só nos cenários adversos\n')
+    expect(soAdversos).not.toContain('A mais tarde é a do cenário de referência')
+    // os dois termos são explicados junto da lista, uma vez só
+    expect(soAdversos.split(O_QUE_SAO_OS_CENARIOS)).toHaveLength(2)
+    expect(soAdversos.indexOf(O_QUE_SAO_OS_CENARIOS)).toBeLessThan(soAdversos.indexOf('Quanto o fogo pode crescer'))
+    expect(soAdversos).toContain('O fogo pode chegar antes.')
+    expect(soAdversos).toContain('Depois de 00h30 de 27/11, que são 3 horas de simulação, as chegadas são alcance possível, não projeção.')
   })
 
   it('leva o alerta de frente antiga para a mensagem, logo abaixo do detalhe', () => {

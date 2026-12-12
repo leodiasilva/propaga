@@ -58,7 +58,8 @@ export function chegadaNoAviso(item, inicio) {
   return `pode chegar entre ${horaDoRelogio(inicio, adversos)} e ${horaDaChegada(inicio, referencia)}`
 }
 
-const temJanela = (item) => item.soNoPiorCaso || (item.minutos > 0 && duracao(item.minutosLivre ?? item.minutos) !== duracao(item.minutos))
+/** O item sai com duas horas ("pode chegar entre…"): a dos cenários adversos e a do cenário de referência. */
+const temJanela = (item) => !item.soNoPiorCaso && item.minutos > 0 && duracao(item.minutosLivre ?? item.minutos) !== duracao(item.minutos)
 const maisTarde = (item) => Math.max(item.minutos ?? 0, item.minutosLivre ?? 0)
 
 /**
@@ -97,6 +98,10 @@ export function textoDoAviso({ titulo, detalhe = '', alerta = '', inicio, areas,
     if (listados.some(temJanela)) {
       notas.push(`A hora mais cedo é a dos cenários adversos (${ADVERSOS}). A mais tarde é a do cenário de referência (${REFERENCIA}).`)
       cenariosExplicados = true
+    } else if (listados.some((item) => item.soNoPiorCaso)) {
+      // sem janela na lista não há "hora mais tarde" para explicar: os dois termos vão ditos por extenso
+      notas.push(O_QUE_SAO_OS_CENARIOS)
+      cenariosExplicados = true
     }
     if (listados.some((item) => maisTarde(item) > 0)) notas.push('O fogo pode chegar antes.')
     if (listados.some((item) => maisTarde(item) > MINUTOS_DE_PROJECAO)) {
@@ -107,13 +112,16 @@ export function textoDoAviso({ titulo, detalhe = '', alerta = '', inicio, areas,
   linhas.push('')
 
   // 2. quanto o fogo pode crescer: só a faixa de 3 horas é projeção
-  linhas.push('Quanto o fogo pode crescer no cenário de referência (1 ha, ou hectare, é um quadrado de 100 m de lado):')
+  const hectare = '1 ha, ou hectare, é um quadrado de 100 m de lado'
   if (areas) {
+    linhas.push(`Quanto o fogo pode crescer no cenário de referência (${hectare}):`)
     const [h3, h6, h12] = FAIXAS.map(({ horas }) => horas)
     linhas.push(`Em ${h3} horas, mais ${inteiro.format(areas[0])} ha (projeção).`)
     linhas.push(`Em ${h6} horas, mais ${inteiro.format(areas[1])} ha, e em ${h12} horas, mais ${inteiro.format(areas[2])} ha (alcance possível, não projeção).`)
   } else {
-    linhas.push('O fogo não avança a partir deste ponto.')
+    // a frase leva o cenário junto: lida sozinha, não pode parecer que o fogo está parado
+    linhas.push(`Quanto o fogo pode crescer${piorCasoHa >= 1 ? ` (${hectare})` : ''}:`)
+    linhas.push('No cenário de referência, o fogo não avança a partir deste ponto.')
   }
   if (piorCasoHa >= 1) linhas.push(`Nos cenários adversos, mais ${inteiro.format(piorCasoHa)} ha em 12 horas.`)
   if (!cenariosExplicados) linhas.push(O_QUE_SAO_OS_CENARIOS)

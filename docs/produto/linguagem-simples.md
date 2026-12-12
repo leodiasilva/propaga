@@ -17,7 +17,7 @@ Os exemplos usam os dados dos testes (`src/ui/aviso_texto.test.js`). Não são a
 9. **O vocabulário do projeto não muda:** cenário de referência, cenários adversos, dentro do dobro, alcance possível.
 10. **Números, datas e limites ficam como estavam.** A revisão mexe na forma de dizer, não no que é dito.
 
-A frase de segurança não foi alterada: "Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. Direção, área e horários de chegada não foram validados para uso operacional: leia como alcance possível." O serviço de envio só aceita avisos que a contenham.
+A frase de segurança não foi alterada: "Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. Direção, área e horários de chegada não foram validados para uso operacional: leia como alcance possível." O serviço de envio só aceita avisos que tragam o começo dela ("Não use para posicionar equipe nem rota de fuga").
 
 ## Canais revistos
 
