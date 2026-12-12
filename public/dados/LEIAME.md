@@ -13,6 +13,7 @@ Os arquivos desta pasta são **derivados de fontes abertas**: recortados para Ro
 | `territorio/terras_indigenas.geojson` | Funai, pelo Painel do Fogo (Censipam) | dado aberto federal: livre utilização com crédito da fonte |
 | `territorio/unidades_conservacao.geojson` | ICMBio e MMA/CNUC, pelo Painel do Fogo (Censipam) | dado aberto federal; o CNUC está sob Creative Commons Atribuição |
 | `territorio/localidades.geojson` e `rodovias.geojson` | SIGGARR, FEMARH-RR; localidades com origem no IBGE e na FAB | o portal é público e não declara licença |
+| `risco_fogo/` | Risco de Fogo: Programa Queimadas, INPE (Risco de Fogo observado do dia indicado em `risco_fogo.json`), recortado e pintado por classe por `scripts/preparar_risco_fogo.py` | dado público do INPE, com citação da fonte |
 | `roraima.geojson` | IBGE, malha estadual | uso livre com citação da fonte |
 
 Texto da CC BY-SA 4.0: <https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br>. Texto da CC BY 4.0: <https://creativecommons.org/licenses/by/4.0/deed.pt-br>.

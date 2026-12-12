@@ -135,6 +135,12 @@
           </label>
           <p id="imagem-info" class="nota"></p>
           <label class="chave">
+            <input id="risco-fogo" type="checkbox" />
+            Risco de Fogo do dia (INPE)
+          </label>
+          <p id="risco-fogo-info" class="nota">Risco de Fogo: Programa Queimadas, INPE. Não é modelo do Propaga. Ao ligar, aparece a data do dado.</p>
+          <ul id="risco-fogo-legenda" class="legenda" aria-label="Legenda do Risco de Fogo do INPE" hidden></ul>
+          <label class="chave">
             <input id="relevo-sombreado" type="checkbox" checked />
             Relevo sombreado (serras)
           </label>
@@ -221,6 +227,7 @@
             </details>
           </div>
           <p id="inicio-estado" class="alerta" role="status" hidden></p>
+          <section id="resumo-estadual" class="resumo-estadual" aria-label="Resumo de Roraima" hidden></section>
           <h3 class="lista-titulo">Fogos de agora <span id="eventos-info-movel" class="situacao-movel nota"></span></h3>
           <ul id="lista-de-fogos" class="eventos-do-dia" aria-label="Fogos de agora, os ativos e maiores primeiro">
             <li class="vazio">Carregando os fogos…</li>

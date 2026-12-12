@@ -2109,3 +2109,52 @@ body[data-modo='passado'] #convite-do-mapa {
   position: relative;
   top: 1.5px;
 }
+
+/* Resumo de Roraima no topo da ficha inicial (src/ui/resumo_estadual.js) */
+.resumo-estadual {
+  margin: 10px 0 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.resumo-estadual .resumo-titulo {
+  margin: 0 0 2px;
+  font-size: 0.86rem;
+}
+
+.resumo-estadual .resumo-titulo .nota {
+  font-weight: 400;
+}
+
+.resumo-estadual p {
+  margin: 0;
+}
+
+.resumo-estadual .resumo-detalhe {
+  margin-top: 3px;
+}
+
+.resumo-estadual .resumo-curto {
+  display: none;
+}
+
+/* no celular ficam só o título e a linha dos números: a lista não pode sair da tela */
+@media (max-width: 760px) {
+  .resumo-estadual {
+    margin-top: 6px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .resumo-estadual .resumo-detalhe,
+  .resumo-estadual .resumo-numeros {
+    display: none;
+  }
+
+  .resumo-estadual .resumo-curto {
+    display: block;
+  }
+}
