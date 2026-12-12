@@ -1,0 +1,33 @@
+# Propaga
+
+> Simulador gratuito e de código aberto que projeta o avanço de incêndios de vegetação em Roraima nas próximas 3 horas, mostra o alcance possível em 6 e 12 horas e lista o que está no caminho do fogo. É apoio à decisão, não previsão exata.
+
+O Propaga roda inteiro no navegador, sem servidor, com dados públicos e a previsão do tempo de agora. Lê os eventos de fogo do Painel do Fogo (Censipam), junta a previsão do tempo (Open-Meteo), o tipo de vegetação (MapBiomas) e o relevo (TOPODATA, INPE), e desenha no mapa o cenário de referência e os cenários adversos. O lavrado (a savana de Roraima) e a floresta são calculados de formas diferentes. Só a faixa de 3 horas é projeção; as de 6 e 12 horas são alcance possível.
+
+Projeto do time Ignis Propaga, finalista do Hack Brasil 2026 na trilha Meio ambiente e economia verde. Código sob licença MIT; os dados seguem a licença de cada fonte.
+
+## Conferência com incêndios reais
+
+Números congelados em 23/11/2026, com contagens e intervalo de 29/11/2026. Casos do Painel do Fogo, de junho de 2023 a novembro de 2026: 13.826 pares de observações de 5.130 incêndios. "Dentro do dobro" quer dizer que o avanço simulado ficou entre a metade e o dobro do observado.
+
+- Até 3 h, acima do piso de medida do satélite (cerca de 377 m): 469 pares de teste, de 431 incêndios; 72% dentro do dobro (intervalo de 95%: 68% a 76%); erro perigoso de 20%.
+- Até 3 h, todos os pares em que o fogo cresceu: 871 pares, de 752 incêndios; 62% dentro do dobro (sem o ajuste: 28%); erro perigoso de 13%.
+- De 6 a 12 h: 1.870 pares; 7% dentro do dobro; a simulação anda, na mediana, 6,7 vezes o observado.
+- Os cenários adversos alcançaram a distância do avanço observado em 87% de 496 pares de teste; nos outros 13%, o fogo foi além deles.
+- Teste em incêndios futuros, de 23 a 27/11/2026, com as projeções gravadas antes do fogo: o cenário de referência alcançou 21% das detecções novas em 3 h e os cenários adversos, 44% (70% em 12 h). Contra um círculo de mesma área, a diferença não se distinguiu de zero.
+
+## Limites
+
+- Prever sempre 500 m, sem modelo, fica dentro do dobro em 84% dos casos acima do piso de medida, contra 72% do Propaga: a medida descreve o tamanho do erro e não prova que o modelo prevê melhor que uma regra simples.
+- A direção é fraca: 29% dos casos a até 45° do lado projetado, contra 25% ao acaso.
+- O modelo não vê o vento de cada lugar, o combate nem o fogo entre edificações.
+- Não serve para posicionar equipes nem para escolher rota de fuga. Direção, área e horários de chegada não foram validados para uso operacional.
+
+## Links
+
+- [Demo](https://leodiasilva.github.io/propaga/): o simulador, com a descrição do projeto abaixo do mapa
+- [Repositório](https://github.com/leodiasilva/propaga): código, documentação e histórico
+- [Como foi conferido](https://github.com/leodiasilva/propaga#como-foi-conferido): a conferência por extenso, com todos os limites
+- [Reprodução dos números](https://github.com/leodiasilva/propaga/blob/main/docs/reproducao/LEIAME.md): tabela dos pares de teste e roteiro
+- [Fontes de dados](https://github.com/leodiasilva/propaga/blob/main/docs/dados/fontes.md): licença e atribuição de cada fonte
+- [Vídeo de demonstração](https://drive.google.com/file/d/16XpMBA3oQBpjtRtp7XDpKaAWND1dVZoo/view): 2 min 36 s
