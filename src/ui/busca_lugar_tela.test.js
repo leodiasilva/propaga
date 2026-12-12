@@ -257,7 +257,7 @@ describe('ligação com a página', () => {
   })
 
   it('a página diz para onde o texto digitado vai', () => {
-    expect(bloco).toContain('procura primeiro na lista de lugares de Roraima do próprio site')
+    expect(bloco).toContain('procura primeiro na lista de lugares do próprio site')
     expect(bloco).toContain('o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim)')
     expect(bloco).toContain('O texto não é guardado.')
     // e o detalhe "O que sai do aparelho" também fala da busca

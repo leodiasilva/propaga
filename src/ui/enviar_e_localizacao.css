@@ -113,8 +113,18 @@
   flex: none;
 }
 
+/* a mensagem troca de classe (nota ou alerta) e fica à mesma distância do campo */
+#busca-lugar-estado {
+  margin: 8px 0 0;
+}
+
 #busca-lugar-lista {
   margin-top: 8px;
+}
+
+/* a lista é uma grade: sem esta regra, o atributo hidden não a esconderia */
+#busca-lugar-lista[hidden] {
+  display: none;
 }
 
 #busca-lugar-lista .evento-da-lista {
