@@ -199,8 +199,9 @@ export function htmlDaMarca() {
  * Monta o indicador dentro de `onde` (o mapa) e devolve o controle dele.
  * Escondido, o cartão fica sem texto nenhum.
  * @param {HTMLElement} onde
+ * @param {object} [relogio] `agora`, `agendar` e `cancelar` de `criarControle`, para os testes
  */
-export function criarIndicador(onde) {
+export function criarIndicador(onde, relogio = {}) {
   const raiz = document.createElement('div')
   raiz.className = 'processando'
   raiz.setAttribute('role', 'status')
@@ -210,6 +211,7 @@ export function criarIndicador(onde) {
   const cartao = raiz.firstElementChild
   const frase = cartao.querySelector('.processando-texto')
   return criarControle({
+    ...relogio,
     desenhar({ visivel, texto }) {
       frase.textContent = texto
       cartao.hidden = !visivel
