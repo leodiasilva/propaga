@@ -12,6 +12,29 @@ export const TAMANHO_MAXIMO_DO_TEXTO = 4000
  */
 export const TRECHO_DE_USO = 'Não use para posicionar equipe nem rota de fuga'
 
+export const LIMITE_DO_ASSUNTO = 78
+const RETICENCIAS = '…'
+
+/**
+ * Assunto do e-mail, igual no botão "E-mail" do site e no serviço de envio:
+ * diz que é uma simulação e onde fica o fogo, numa linha só e curta.
+ */
+export function assuntoDoAviso(lugar = '') {
+  const limpo = String(lugar).replace(/\s+/g, ' ').trim()
+  const assunto = limpo ? `Simulação de fogo do Propaga: ${limpo}` : 'Simulação de fogo do Propaga'
+  const letras = Array.from(assunto)
+  return letras.length <= LIMITE_DO_ASSUNTO ? assunto : letras.slice(0, LIMITE_DO_ASSUNTO - 1).join('').trimEnd() + RETICENCIAS
+}
+
+/**
+ * O assunto tirado do próprio aviso: o lugar do fogo é a segunda linha do texto
+ * (src/ui/aviso_texto.js). Texto que não começa como o aviso leva o assunto sem lugar.
+ */
+export function assuntoDoTexto(texto) {
+  const [cabecalho = '', lugar = ''] = String(texto ?? '').split(/\r?\n/)
+  return assuntoDoAviso(cabecalho.startsWith('PROPAGA') ? lugar : '')
+}
+
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/
 const SO_SINAIS_DE_TELEFONE = /^[\d\s()+.-]+$/
 

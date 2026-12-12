@@ -3,6 +3,11 @@
 // escolhe o destinatário e aperta "enviar" é a pessoa, no aplicativo dela; o site
 // não recebe nem guarda contato de ninguém. Funções puras, testadas.
 
+import { assuntoDoAviso, LIMITE_DO_ASSUNTO } from '../envio_regras.js'
+
+// o assunto do e-mail é regra comum com o serviço de envio (src/envio_regras.js)
+export { assuntoDoAviso, LIMITE_DO_ASSUNTO }
+
 export const CANAIS = Object.freeze(['whatsapp', 'email'])
 
 // Tamanho máximo, já codificado, do texto que vai no endereço. No e-mail o
@@ -11,7 +16,6 @@ export const CANAIS = Object.freeze(['whatsapp', 'email'])
 // dele fica abaixo dos 8 mil que servidores costumam aceitar num endereço.
 export const LIMITE_CODIFICADO = 1800
 export const LIMITE_DO_WHATSAPP = 6000
-export const LIMITE_DO_ASSUNTO = 78
 const RETICENCIAS = '…'
 
 const tamanho = (texto) => encodeURIComponent(texto).length
@@ -45,14 +49,6 @@ export function encurtarParaEndereco(texto, limite = LIMITE_CODIFICADO) {
     }
   }
   return maiorComeco(Array.from(texto), RETICENCIAS, limite) + RETICENCIAS
-}
-
-/** Assunto curto do e-mail, com o lugar do fogo, numa linha só. */
-export function assuntoDoAviso(lugar = '') {
-  const limpo = String(lugar).replace(/\s+/g, ' ').trim()
-  const assunto = limpo ? `Propaga · simulação de fogo: ${limpo}` : 'Propaga · simulação de fogo'
-  const letras = Array.from(assunto)
-  return letras.length <= LIMITE_DO_ASSUNTO ? assunto : letras.slice(0, LIMITE_DO_ASSUNTO - 1).join('').trimEnd() + RETICENCIAS
 }
 
 /** Endereço que abre o WhatsApp com o texto pronto, sem destinatário. */

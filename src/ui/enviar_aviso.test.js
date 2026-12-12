@@ -79,7 +79,7 @@ describe('corte para caber no endereço', () => {
 
 describe('assunto do e-mail', () => {
   it('leva o lugar do fogo', () => {
-    expect(assuntoDoAviso('Fogo a 4 km de Mucajaí')).toBe('Propaga · simulação de fogo: Fogo a 4 km de Mucajaí')
+    expect(assuntoDoAviso('Fogo a 4 km de Mucajaí')).toBe('Simulação de fogo do Propaga: Fogo a 4 km de Mucajaí')
   })
 
   it('fica numa linha só e dentro do limite', () => {
@@ -90,7 +90,7 @@ describe('assunto do e-mail', () => {
   })
 
   it('sem lugar, fica só o nome', () => {
-    expect(assuntoDoAviso('  ')).toBe('Propaga · simulação de fogo')
+    expect(assuntoDoAviso('  ')).toBe('Simulação de fogo do Propaga')
   })
 })
 

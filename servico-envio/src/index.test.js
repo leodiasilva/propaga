@@ -40,12 +40,30 @@ function pedido(corpo, { origem = ORIGEM, metodo = 'POST', caminho = '/enviar' }
 const buscarOk = () => vi.fn(async () => new Response('{"id":"x"}', { status: 200 }))
 
 describe('montagem das chamadas', () => {
-  it('Resend: POST com a chave no cabeçalho, um destinatário, assunto fixo e texto puro', () => {
+  it('Resend: POST com a chave no cabeçalho, um destinatário, assunto e texto puro', () => {
     const { url, init } = chamadaDoResend(ambiente(), 'pessoa@example.com', TEXTO)
     expect(url).toBe('https://api.resend.com/emails')
     expect(init.method).toBe('POST')
     expect(init.headers.Authorization).toBe('Bearer re_chave_de_teste')
     expect(JSON.parse(init.body)).toEqual({ from: 'Propaga <aviso@exemplo.com>', to: ['pessoa@example.com'], subject: ASSUNTO_DO_EMAIL, text: TEXTO })
+    expect(ASSUNTO_DO_EMAIL).toBe('Simulação de fogo do Propaga')
+  })
+
+  it('Resend: o assunto diz que é simulação e leva o lugar do fogo, que é a segunda linha do aviso', () => {
+    const comLugar = `PROPAGA · simulação de fogo em Roraima\nA 15 km de Tezão (Bonfim)\nEvento 1, ativo\n\n${AVISO_DE_SEGURANCA}`
+    const { init } = chamadaDoResend(ambiente(), 'pessoa@example.com', comLugar)
+    const { subject, text } = JSON.parse(init.body)
+    expect(subject).toBe('Simulação de fogo do Propaga: A 15 km de Tezão (Bonfim)')
+    expect(text).toBe(comLugar)
+  })
+
+  it('Resend: assunto sempre numa linha só e curto; texto que não abre como o aviso fica sem lugar', () => {
+    const longo = `PROPAGA · simulação de fogo\n${'Caracaraí '.repeat(20)}\n\n${AVISO_DE_SEGURANCA}`
+    const assunto = JSON.parse(chamadaDoResend(ambiente(), 'pessoa@example.com', longo).init.body).subject
+    expect(assunto).not.toMatch(/[\r\n]/)
+    expect(Array.from(assunto).length).toBeLessThanOrEqual(78)
+    const outro = `Outra coisa\nlinha qualquer\n\n${AVISO_DE_SEGURANCA}`
+    expect(JSON.parse(chamadaDoResend(ambiente(), 'pessoa@example.com', outro).init.body).subject).toBe(ASSUNTO_DO_EMAIL)
   })
 
   it('Evolution: sendText na instância, chave em apikey, número e texto', () => {

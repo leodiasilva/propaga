@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AVISO_DE_SEGURANCA } from './ui/aviso_texto.js'
-import { TAMANHO_MAXIMO_DO_TEXTO, TRECHO_DE_USO, telefoneDoBrasil, validarDestino, validarTexto } from './envio_regras.js'
+import { AVISO_DE_SEGURANCA, textoDoAviso } from './ui/aviso_texto.js'
+import { LIMITE_DO_ASSUNTO, TAMANHO_MAXIMO_DO_TEXTO, TRECHO_DE_USO, assuntoDoAviso, assuntoDoTexto, telefoneDoBrasil, validarDestino, validarTexto } from './envio_regras.js'
 
 describe('telefoneDoBrasil', () => {
   it('aceita com 55, sem 55 e com pontuação', () => {
@@ -60,5 +60,26 @@ describe('validarTexto', () => {
     expect(validarTexto('   ').ok).toBe(false)
     expect(validarTexto(42).ok).toBe(false)
     expect(validarTexto(AVISO_DE_SEGURANCA + 'x'.repeat(TAMANHO_MAXIMO_DO_TEXTO)).ok).toBe(false)
+  })
+})
+
+describe('assunto do e-mail', () => {
+  it('diz que é simulação e onde fica o fogo', () => {
+    expect(assuntoDoAviso('A 15 km de Tezão (Bonfim)')).toBe('Simulação de fogo do Propaga: A 15 km de Tezão (Bonfim)')
+    expect(assuntoDoAviso()).toBe('Simulação de fogo do Propaga')
+  })
+
+  it('sai do aviso de verdade: o lugar é a segunda linha do texto', () => {
+    const aviso = textoDoAviso({ titulo: 'A 15 km de Tezão (Bonfim)', inicio: Date.UTC(2026, 10, 27, 1, 30), areas: [342, 911, 2025], piorCasoHa: 5157, itens: [] })
+    expect(assuntoDoTexto(aviso)).toBe('Simulação de fogo do Propaga: A 15 km de Tezão (Bonfim)')
+  })
+
+  it('fica numa linha só, dentro do limite, e sem lugar quando o texto não abre como o aviso', () => {
+    const assunto = assuntoDoTexto(`PROPAGA\r\n${'Caracaraí '.repeat(20)}\r\n${AVISO_DE_SEGURANCA}`)
+    expect(assunto).not.toMatch(/[\r\n]/)
+    expect(Array.from(assunto).length).toBeLessThanOrEqual(LIMITE_DO_ASSUNTO)
+    expect(assunto.endsWith('…')).toBe(true)
+    expect(assuntoDoTexto(`Outra coisa\nlinha qualquer\n${AVISO_DE_SEGURANCA}`)).toBe('Simulação de fogo do Propaga')
+    expect(assuntoDoTexto(undefined)).toBe('Simulação de fogo do Propaga')
   })
 })
