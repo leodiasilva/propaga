@@ -453,7 +453,7 @@ function prepararOrigem() {
       geometrias: [origem.geometria],
       ponto: centroDasGeometrias([origem.geometria]),
       texto: `<h2 class="origem-titulo">Alerta de possível novo evento</h2>
-        <p class="nota">Visto pelo GOES ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
+        <p class="nota">Visto pelo satélite GOES ${inteiro.format(p.n_recorrencia)} vezes entre ${horaLocal(p.dt_minima, SO_HORA)} e
         ${horaLocal(p.dt_maxima, DIA_E_HORA)}. Chance de virar evento de fogo em 12 h: ${inteiro.format(p.acuracia)}%.</p>`,
     }
   }
