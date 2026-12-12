@@ -60,6 +60,13 @@ describe('corte para caber no endereço', () => {
     expect(longo.startsWith(curto.split('\n…')[0])).toBe(true)
   })
 
+  it('com várias linhas, corta em linha inteira: não deixa frase pela metade', () => {
+    const longo = `Primeira linha.\nSegunda linha, bem mais comprida do que a primeira.\nTerceira linha.\n\nAviso final.`
+    const curto = encurtarParaEndereco(longo, 100)
+    expect(encodeURIComponent(curto).length).toBeLessThanOrEqual(100)
+    expect(curto).toBe('Primeira linha.\n…\n\nAviso final.')
+  })
+
   it('nunca parte uma letra codificada nem um emoji', () => {
     const longo = '🔥ção'.repeat(300)
     for (const limite of [50, 51, 52, 53, 54, 55, 56, 57, 58, 59]) {

@@ -16,9 +16,9 @@ export const AVISO_DE_SEGURANCA =
   'Não use para posicionar equipe nem rota de fuga: o vento pode virar, e o fogo pode passar dos cenários adversos. Direção, área e horários de chegada não foram validados para uso operacional: leia como alcance possível.'
 
 /** Os dois termos do projeto, explicados uma vez em cada aviso, onde aparecem primeiro. */
-const REFERENCIA_USA = 'usa a previsão do tempo como ela está'
-const ADVERSOS_SUPOEM = 'supõem vento diferente do previsto, ar mais seco ou fogo mais rápido'
-export const O_QUE_SAO_OS_CENARIOS = `O cenário de referência ${REFERENCIA_USA}. Os cenários adversos ${ADVERSOS_SUPOEM}.`
+const REFERENCIA = 'a previsão do tempo como está'
+const ADVERSOS = 'vento diferente do previsto, ar mais seco ou fogo mais rápido'
+export const O_QUE_SAO_OS_CENARIOS = `O cenário de referência usa ${REFERENCIA}. Os cenários adversos supõem ${ADVERSOS}.`
 
 const partesDaData = (ms, opcoes) =>
   new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hourCycle: 'h23', ...opcoes })
@@ -44,22 +44,18 @@ function horaDaChegada(inicio, minutos) {
 }
 
 /**
- * A chegada a um item, para quem lê fora do site: a hora do relógio primeiro e,
- * entre parênteses, o tempo contado desde a simulação. Com janela, "pode chegar
- * entre…": a hora mais cedo é a dos cenários adversos e a mais tarde, a do
- * cenário de referência.
+ * A chegada a um item, para quem lê fora do site: a hora do relógio de Boa
+ * Vista (com o dia, se já for outro), e não o tempo contado desde a simulação.
+ * Com janela, "pode chegar entre…": a hora mais cedo é a dos cenários adversos
+ * e a mais tarde, a do cenário de referência.
  */
 export function chegadaNoAviso(item, inicio) {
   const referencia = item.soNoPiorCaso ? null : item.minutos
   const adversos = item.minutosLivre ?? item.minutos
   if (referencia !== null && !(referencia > 0)) return 'já está na área do fogo'
-  if (referencia === null) {
-    return `pode chegar a partir de ${horaDaChegada(inicio, adversos)} (${duracao(adversos)} depois da simulação), só nos cenários adversos`
-  }
-  if (duracao(adversos) === duracao(referencia)) {
-    return `pode chegar por volta de ${horaDaChegada(inicio, referencia)} (${duracao(referencia)} depois da simulação)`
-  }
-  return `pode chegar entre ${horaDoRelogio(inicio, adversos)} e ${horaDaChegada(inicio, referencia)} (de ${duracao(adversos)} a ${duracao(referencia)} depois da simulação)`
+  if (referencia === null) return `pode chegar a partir de ${horaDaChegada(inicio, adversos)}, só nos cenários adversos`
+  if (duracao(adversos) === duracao(referencia)) return `pode chegar por volta de ${horaDaChegada(inicio, referencia)}`
+  return `pode chegar entre ${horaDoRelogio(inicio, adversos)} e ${horaDaChegada(inicio, referencia)}`
 }
 
 const temJanela = (item) => item.soNoPiorCaso || (item.minutos > 0 && duracao(item.minutosLivre ?? item.minutos) !== duracao(item.minutos))
@@ -99,25 +95,27 @@ export function textoDoAviso({ titulo, detalhe = '', alerta = '', inicio, areas,
     if (resto > 0) linhas.push(`e mais ${resto}.`)
     const notas = []
     if (listados.some(temJanela)) {
-      notas.push(`A hora mais cedo vem dos cenários adversos, que ${ADVERSOS_SUPOEM}. A mais tarde vem do cenário de referência, que ${REFERENCIA_USA}.`)
+      notas.push(`A hora mais cedo é a dos cenários adversos (${ADVERSOS}). A mais tarde é a do cenário de referência (${REFERENCIA}).`)
       cenariosExplicados = true
     }
-    if (listados.some((item) => maisTarde(item) > 0)) notas.push('O fogo pode chegar antes da hora mais cedo.')
-    if (listados.some((item) => maisTarde(item) > MINUTOS_DE_PROJECAO)) notas.push('Chegadas depois de 3 horas são alcance possível, não projeção.')
+    if (listados.some((item) => maisTarde(item) > 0)) notas.push('O fogo pode chegar antes.')
+    if (listados.some((item) => maisTarde(item) > MINUTOS_DE_PROJECAO)) {
+      notas.push(`Depois de ${horaDaChegada(inicio, MINUTOS_DE_PROJECAO)}, que são 3 horas de simulação, as chegadas são alcance possível, não projeção.`)
+    }
     if (notas.length > 0) linhas.push(notas.join(' '))
   }
   linhas.push('')
 
   // 2. quanto o fogo pode crescer: só a faixa de 3 horas é projeção
-  linhas.push('Quanto o fogo pode crescer (1 hectare, ou ha, é um quadrado de 100 m de lado):')
+  linhas.push('Quanto o fogo pode crescer no cenário de referência (1 ha, ou hectare, é um quadrado de 100 m de lado):')
   if (areas) {
     const [h3, h6, h12] = FAIXAS.map(({ horas }) => horas)
-    linhas.push(`Em ${h3} horas, projeção no cenário de referência: mais ${inteiro.format(areas[0])} ha.`)
-    linhas.push(`Em ${h6} e ${h12} horas, alcance possível (não é projeção): mais ${inteiro.format(areas[1])} ha e mais ${inteiro.format(areas[2])} ha.`)
+    linhas.push(`Em ${h3} horas, mais ${inteiro.format(areas[0])} ha (projeção).`)
+    linhas.push(`Em ${h6} horas, mais ${inteiro.format(areas[1])} ha, e em ${h12} horas, mais ${inteiro.format(areas[2])} ha (alcance possível, não projeção).`)
   } else {
-    linhas.push('No cenário de referência, o fogo não avança a partir deste ponto.')
+    linhas.push('O fogo não avança a partir deste ponto.')
   }
-  if (piorCasoHa >= 1) linhas.push(`Nos cenários adversos, em 12 horas: mais ${inteiro.format(piorCasoHa)} ha.`)
+  if (piorCasoHa >= 1) linhas.push(`Nos cenários adversos, mais ${inteiro.format(piorCasoHa)} ha em 12 horas.`)
   if (!cenariosExplicados) linhas.push(O_QUE_SAO_OS_CENARIOS)
   linhas.push('')
 

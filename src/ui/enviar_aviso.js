@@ -36,7 +36,9 @@ function maiorComeco(letras, sufixo, limite) {
  * O texto, encurtado para caber em `limite` caracteres depois de codificado.
  * O corte é feito no texto, antes de codificar e por letra inteira (nunca no
  * meio de um `%C3%A7` nem de um emoji), e é marcado com reticências. O último
- * parágrafo (o aviso de uso e de incerteza) é mantido: corta-se o meio.
+ * parágrafo (o aviso de uso e de incerteza) é mantido: corta-se o meio. Quando
+ * o começo tem várias linhas, o corte recua até o fim de uma linha inteira,
+ * para não deixar frase pela metade na mensagem de quem recebe.
  */
 export function encurtarParaEndereco(texto, limite = LIMITE_CODIFICADO) {
   if (tamanho(texto) <= limite) return texto
@@ -44,7 +46,11 @@ export function encurtarParaEndereco(texto, limite = LIMITE_CODIFICADO) {
   if (quebra > 0) {
     const fim = `${RETICENCIAS}\n\n${texto.slice(quebra + 2)}`
     if (tamanho(fim) < limite) {
-      const comeco = maiorComeco(Array.from(texto.slice(0, quebra)), `\n${fim}`, limite)
+      const antes = texto.slice(0, quebra)
+      let comeco = maiorComeco(Array.from(antes), `\n${fim}`, limite)
+      const ultimaLinha = comeco.lastIndexOf('\n')
+      const noMeioDaLinha = comeco.length < antes.length && antes[comeco.length] !== '\n'
+      if (ultimaLinha > 0 && noMeioDaLinha) comeco = comeco.slice(0, ultimaLinha).trimEnd()
       return comeco ? `${comeco}\n${fim}` : fim
     }
   }

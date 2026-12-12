@@ -33,25 +33,25 @@ describe('texto do aviso para copiar', () => {
     expect(texto.indexOf('O que o fogo pode alcançar primeiro:')).toBeLessThan(texto.indexOf('Quanto o fogo pode crescer'))
   })
 
-  it('dá a chegada como janela, com a hora do relógio, o dia e o tempo desde a simulação', () => {
-    expect(texto).toContain('1. Muriru (Terra indígena): pode chegar entre 06h40 e 08h30 de 27/11 (de 9 h 10 a 11 h depois da simulação)')
-    expect(texto).toContain('2. Vila Nova (Localidade): pode chegar a partir de 09h10 de 27/11 (11 h 40 depois da simulação), só nos cenários adversos')
+  it('dá a chegada como janela, com a hora do relógio de Boa Vista e o dia', () => {
+    expect(texto).toContain('1. Muriru (Terra indígena): pode chegar entre 06h40 e 08h30 de 27/11\n')
+    expect(texto).toContain('2. Vila Nova (Localidade): pode chegar a partir de 09h10 de 27/11, só nos cenários adversos\n')
   })
 
   it('explica os dois cenários onde aparecem primeiro e mantém a incerteza das chegadas', () => {
-    expect(texto).toContain('A hora mais cedo vem dos cenários adversos, que supõem vento diferente do previsto, ar mais seco ou fogo mais rápido.')
-    expect(texto).toContain('A mais tarde vem do cenário de referência, que usa a previsão do tempo como ela está.')
-    expect(texto).toContain('O fogo pode chegar antes da hora mais cedo.')
-    expect(texto).toContain('Chegadas depois de 3 horas são alcance possível, não projeção.')
+    expect(texto).toContain('A hora mais cedo é a dos cenários adversos (vento diferente do previsto, ar mais seco ou fogo mais rápido).')
+    expect(texto).toContain('A mais tarde é a do cenário de referência (a previsão do tempo como está).')
+    expect(texto).toContain('O fogo pode chegar antes.')
+    expect(texto).toContain('Depois de 00h30 de 27/11, que são 3 horas de simulação, as chegadas são alcance possível, não projeção.')
     // explicados na lista, os cenários não são explicados de novo
     expect(texto).not.toContain(O_QUE_SAO_OS_CENARIOS)
   })
 
   it('só a faixa de 3 horas é projeção: 6 e 12 horas saem como alcance possível, com o hectare explicado', () => {
-    expect(texto).toContain('Quanto o fogo pode crescer (1 hectare, ou ha, é um quadrado de 100 m de lado):')
-    expect(texto).toContain('Em 3 horas, projeção no cenário de referência: mais 342 ha.')
-    expect(texto).toContain('Em 6 e 12 horas, alcance possível (não é projeção): mais 911 ha e mais 2.025 ha.')
-    expect(texto).toContain('Nos cenários adversos, em 12 horas: mais 5.157 ha.')
+    expect(texto).toContain('Quanto o fogo pode crescer no cenário de referência (1 ha, ou hectare, é um quadrado de 100 m de lado):')
+    expect(texto).toContain('Em 3 horas, mais 342 ha (projeção).')
+    expect(texto).toContain('Em 6 horas, mais 911 ha, e em 12 horas, mais 2.025 ha (alcance possível, não projeção).')
+    expect(texto).toContain('Nos cenários adversos, mais 5.157 ha em 12 horas.')
   })
 
   it('diz os moradores da área, o tempo na hora da simulação e fecha com o aviso de segurança', () => {
@@ -75,10 +75,11 @@ describe('texto do aviso para copiar', () => {
 
   it('quando o cenário de referência não avança, diz isso, dá os cenários adversos e explica os termos ali', () => {
     const parado = textoDoAviso({ ...base, areas: null, itens: [] })
-    expect(parado).toContain('No cenário de referência, o fogo não avança a partir deste ponto.')
-    expect(parado).toContain('Nos cenários adversos, em 12 horas: mais 5.157 ha.')
+    expect(parado).toContain('Quanto o fogo pode crescer no cenário de referência (1 ha, ou hectare, é um quadrado de 100 m de lado):\nO fogo não avança a partir deste ponto.')
+    expect(parado).toContain('Nos cenários adversos, mais 5.157 ha em 12 horas.')
     expect(parado).toContain(O_QUE_SAO_OS_CENARIOS)
-    expect(parado).not.toContain('projeção no cenário de referência')
+    expect(O_QUE_SAO_OS_CENARIOS).toBe('O cenário de referência usa a previsão do tempo como está. Os cenários adversos supõem vento diferente do previsto, ar mais seco ou fogo mais rápido.')
+    expect(parado).not.toContain('(projeção)')
   })
 
   it('leva o alerta de frente antiga para a mensagem, logo abaixo do detalhe', () => {
@@ -98,18 +99,22 @@ describe('texto do aviso para copiar', () => {
 
 describe('chegada no aviso', () => {
   it('janela no mesmo dia da simulação: sem o dia', () => {
-    expect(chegadaNoAviso({ minutos: 120, minutosLivre: 60 }, INICIO)).toBe('pode chegar entre 22h30 e 23h30 (de 1 h a 2 h depois da simulação)')
+    expect(chegadaNoAviso({ minutos: 120, minutosLivre: 60 }, INICIO)).toBe('pode chegar entre 22h30 e 23h30')
   })
 
   it('janela que atravessa a meia-noite: o dia vai na hora mais tarde', () => {
-    expect(chegadaNoAviso({ minutos: 240, minutosLivre: 60 }, INICIO)).toBe('pode chegar entre 22h30 e 01h30 de 27/11 (de 1 h a 4 h depois da simulação)')
+    expect(chegadaNoAviso({ minutos: 240, minutosLivre: 60 }, INICIO)).toBe('pode chegar entre 22h30 e 01h30 de 27/11')
   })
 
   it('as duas horas iguais: uma hora só, dita como possibilidade', () => {
-    expect(chegadaNoAviso({ minutos: 60, minutosLivre: 62 }, INICIO)).toBe('pode chegar por volta de 22h30 (1 h depois da simulação)')
+    expect(chegadaNoAviso({ minutos: 60, minutosLivre: 62 }, INICIO)).toBe('pode chegar por volta de 22h30')
   })
 
   it('o que já está na área do fogo não leva hora', () => {
     expect(chegadaNoAviso({ minutos: 0 }, INICIO)).toBe('já está na área do fogo')
+  })
+
+  it('só os cenários adversos alcançam: diz a partir de quando e que é só neles', () => {
+    expect(chegadaNoAviso({ minutos: 700, minutosLivre: 700, soNoPiorCaso: true }, INICIO)).toBe('pode chegar a partir de 09h10 de 27/11, só nos cenários adversos')
   })
 })
