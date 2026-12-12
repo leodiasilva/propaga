@@ -40,6 +40,7 @@ import { ligarEnvio } from './ui/enviar_aviso.js'
 import { ligarEnvioDireto } from './ui/envio_direto_tela.js'
 import { localizarEmRoraima } from './localizacao.js'
 import { ligarBuscaDeLugar } from './ui/busca_lugar_tela.js'
+import { recolherExplicacoes } from './ui/recolher.js'
 import './ui/enviar_e_localizacao.css'
 import { criarAceiro } from './ui/aceiro_tela.js'
 import { criarAnimacao } from './ui/animacao.js'
@@ -724,6 +725,10 @@ el.copiarAviso.addEventListener('click', async () => {
 
 // "WhatsApp" e "E-mail": o mesmo texto do "Copiar aviso", aberto no aplicativo da pessoa, que escolhe
 // o destinatário e envia. Habilitados junto com o "Copiar aviso" (specs/08-enviar-e-localizacao.md).
+// Menos texto na ficha do fogo: as explicações abrem no toque; os números e o aviso de segurança ficam à vista.
+recolherExplicacoes(el.destaque, ':scope > p.destaque-pior', 'Entenda')
+recolherExplicacoes($('resultado'), ':scope > p:not(.alerta)', 'Entenda estes números')
+
 // Envio direto pelo serviço de envio, só quando ele está configurado (specs/10-envio-do-aviso.md).
 const envioDireto = ligarEnvioDireto({
   depoisDe: $('origem-texto'),
