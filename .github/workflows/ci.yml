@@ -1,0 +1,29 @@
+name: Testes e construção
+
+# Roda em todo push e em todo pull request. Só confere: quem publica a demo é
+# o pages.yml, e só a partir do main.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# um envio novo no mesmo branch (ou no mesmo pull request) cancela a execução antiga
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    name: Testar e construir
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

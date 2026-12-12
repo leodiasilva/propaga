@@ -5,11 +5,35 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "homepage": "https://leodiasilva.github.io/propaga/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leodiasilva/propaga.git"
+  },
+  "bugs": {
+    "url": "https://github.com/leodiasilva/propaga/issues"
+  },
+  "keywords": [
+    "incêndio florestal",
+    "propagação do fogo",
+    "simulador",
+    "Roraima",
+    "Amazônia",
+    "lavrado",
+    "dados abertos",
+    "apoio à decisão",
+    "maplibre",
+    "wildfire"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "conferir:rastreio": "node scripts/site/conferir_rastreio.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^6.19.0"
