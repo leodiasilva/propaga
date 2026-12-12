@@ -2,7 +2,7 @@
 
 Time Ignis Propaga · Hack Brasil 2026, trilha Meio ambiente e economia verde · final em 12/12/2026.
 
-Os slides estão em [slides.html](slides.html) (autocontido, pensado para imprimir) e em [propaga-pitch.pdf](propaga-pitch.pdf). Este roteiro traz o texto de cada slide e, logo abaixo, a origem de cada número. Como gerar o PDF de novo está no fim.
+A apresentação da final está em <https://claude.ai/artifact/ChnLrV1RzPtMiNSpEHoid8>. O arquivo [slides.html](slides.html) é a versão em HTML, autocontida, deste roteiro. Este roteiro traz o texto de cada slide e, logo abaixo, a origem de cada número. Como gerar o PDF de novo está no fim.
 
 Atualizado em 12/12/2026, depois de as frentes da final entrarem: o slide 4 é novo, e os de solução, modelo de negócio, tração e próximos passos foram ajustados ao que existe hoje.
 
