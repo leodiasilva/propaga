@@ -78,7 +78,9 @@ function textoEscondido(fonte) {
 }
 
 const sitemap = entradasDoSitemap(ler('public/sitemap.xml'))
-const paginasDoSitemap = sitemap.map(({ loc }) => ({ loc, arquivo: arquivoDoEndereco(loc) }))
+const enderecosDoSitemap = sitemap.map(({ loc }) => ({ loc, arquivo: arquivoDoEndereco(loc) }))
+// o sitemap pode listar também arquivo que não é página (um PDF, por exemplo): as conferências de página valem só para o HTML
+const paginasDoSitemap = enderecosDoSitemap.filter(({ arquivo }) => arquivo?.endsWith('.html'))
 const paginasNovas = PAGINAS_NOVAS.map((nome) => ({ nome, endereco: `${SITE}${nome}/`, html: ler(arquivoDaPagina(nome)) }))
 
 describe('as funções que leem as páginas', () => {
@@ -104,13 +106,15 @@ describe('as funções que leem as páginas', () => {
 })
 
 describe('sitemap, robots.txt e llms.txt', () => {
-  it('o sitemap traz a página principal e as quatro páginas novas, sem repetir', () => {
-    const esperado = [SITE, ...PAGINAS_NOVAS.map((nome) => `${SITE}${nome}/`)]
-    expect(sitemap.map(({ loc }) => loc).sort()).toEqual(esperado.sort())
+  it('o sitemap traz a página principal e as quatro páginas novas, sem repetir endereço', () => {
+    const listados = sitemap.map(({ loc }) => loc)
+    expect(listados).toEqual(expect.arrayContaining([SITE, ...PAGINAS_NOVAS.map((nome) => `${SITE}${nome}/`)]))
+    expect(new Set(listados).size).toBe(listados.length)
   })
 
   it('todo endereço do sitemap corresponde a um arquivo de public/ ou à página principal', () => {
-    for (const { loc, arquivo } of paginasDoSitemap) {
+    expect(enderecosDoSitemap.length).toBeGreaterThan(0)
+    for (const { loc, arquivo } of enderecosDoSitemap) {
       expect(arquivo, `${loc} é do site`).not.toBeNull()
       expect(existe(arquivo), `${loc} leva a ${arquivo}`).toBe(true)
     }
@@ -126,7 +130,7 @@ describe('sitemap, robots.txt e llms.txt', () => {
 
   it('o llms.txt lista todas as páginas do sitemap', () => {
     const llms = ler('public/llms.txt')
-    for (const { loc } of sitemap) expect(llms, loc).toContain(`(${loc})`)
+    for (const { loc } of paginasDoSitemap) expect(llms, loc).toContain(`(${loc})`)
   })
 })
 
