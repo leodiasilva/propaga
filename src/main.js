@@ -751,6 +751,7 @@ $('usar-localizacao').addEventListener('click', async (evento) => {
   avisarNoInicio('')
   origem = { tipo: 'ponto', ponto: resultado.ponto }
   mostrarCamadas(false)
+  aproximarDoPonto(resultado.ponto)
   simularOrigem()
 })
 
@@ -776,9 +777,16 @@ ligarBuscaDeLugar({
     avisarNoInicio('')
     origem = { tipo: 'ponto', ponto: lugar.ponto }
     mostrarCamadas(false)
+    aproximarDoPonto(lugar.ponto)
     simularOrigem()
   },
 })
+
+/** Leva o mapa até o ponto escolhido pela busca ou pela localização; a projeção, quando sai, enquadra de novo. */
+function aproximarDoPonto(ponto) {
+  const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches
+  mapa.flyTo({ center: [ponto.lon, ponto.lat], zoom: Math.max(mapa.getZoom(), 11), duration: reduzido ? 0 : 900 })
+}
 
 /** Aviso curto na ficha inicial (clique fora de Roraima, dado que não carregou). */
 function avisarNoInicio(texto) {

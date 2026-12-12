@@ -128,3 +128,41 @@
 #busca-lugar-credito a {
   color: inherit;
 }
+
+/* O rótulo da busca fica só para leitor de tela: o próprio campo diz o que é. */
+.so-para-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* No celular a folha é curta: a lista de fogos sobe e as notas ficam atrás de "O que sai do aparelho". */
+@media (max-width: 760px) {
+  .localizacao > p.nota:not([role='status']):not([id]) {
+    display: none;
+  }
+  .localizacao-acoes {
+    gap: 8px;
+  }
+}
+
+/* Busca e localização numa linha só: o campo, "Buscar" e o botão de ícone da localização. */
+.localizacao-acoes {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+}
+
+.localizacao .botao-de-icone {
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

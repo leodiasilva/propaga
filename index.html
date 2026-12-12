@@ -350,30 +350,26 @@
 
         <div id="inicio" class="inicio">
           <h2 class="convite">Até onde o fogo pode chegar, e quem está no caminho</h2>
-          <p class="o-que-e">Projeta o avanço dos incêndios de Roraima nas próximas 3 horas e mostra o alcance possível em 6 e 12.</p>
-          <ol class="passos">
-            <li><b>Escolha um fogo</b> na lista, ou <b id="dica-do-mapa">clique em qualquer ponto do mapa</b> para simular um.</li>
-            <li><b>Veja o avanço</b> em 3 horas e o alcance possível em 6 e 12.</li>
-            <li><b>Saiba o que avisar e proteger primeiro.</b></li>
-          </ol>
+          <p class="o-que-e">Escolha um fogo na lista, <b id="dica-do-mapa">clique em qualquer ponto do mapa</b> ou busque um lugar. O Propaga mostra o avanço em 3 horas e o alcance possível em 6 e 12.</p>
           <!-- specs/08: a localização só é pedida no toque deste botão; specs/11: a busca só roda no envio do formulário -->
           <div class="localizacao">
             <div class="localizacao-acoes">
-              <button id="usar-localizacao" class="botao botao-leve" type="button">Usar minha localização</button>
               <form id="busca-lugar" class="busca busca-lugar" role="search" novalidate>
-                <label for="busca-lugar-texto">Buscar um lugar ou endereço</label>
+                <label for="busca-lugar-texto" class="so-para-leitor">Buscar um lugar ou endereço</label>
                 <div class="busca-linha">
-                  <input id="busca-lugar-texto" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="120" placeholder="por exemplo, Apiaú" />
+                  <input id="busca-lugar-texto" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="120" placeholder="Lugar ou endereço" />
                   <button class="botao botao-leve" type="submit">Buscar</button>
                 </div>
               </form>
+              <button id="usar-localizacao" class="botao botao-leve botao-de-icone" type="button" title="Usar minha localização" aria-label="Usar minha localização">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
+              </button>
             </div>
             <p id="busca-lugar-estado" class="nota" role="status" aria-live="polite" hidden></p>
             <ul id="busca-lugar-lista" class="eventos-do-dia" aria-label="Lugares encontrados" hidden></ul>
             <button id="busca-lugar-osm" class="botao botao-leve" type="button" hidden>Procurar também no OpenStreetMap</button>
             <p id="busca-lugar-credito" class="nota" hidden></p>
-            <p class="nota">A busca procura primeiro na lista de lugares de Roraima do próprio site, sem sair do aparelho. Quando não acha, o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim). O mesmo acontece se você tocar em "Procurar também no OpenStreetMap". O texto não é guardado.</p>
-            <p class="nota">Simula um fogo onde você está. A localização só é pedida quando você toca no botão e não é guardada. Como num clique no mapa, o ponto vai nas consultas de clima (Open-Meteo) e de dias sem chuva (INPE).</p>
+            <p class="nota">Se o lugar não estiver na lista do site, a busca consulta o OpenStreetMap. A localização só é pedida no toque do botão. Nada é guardado.</p>
             <details class="nota">
               <summary>O que sai do aparelho</summary>
               A simulação roda no seu aparelho: a localização não vem para nós. Igual a um clique no mapa, o ponto vai ao Open-Meteo arredondado a cerca de 100 m, para o vento, a umidade e a chuva; ao INPE vai uma caixa de uns 11 km em volta dele, para os dias sem chuva. Com a imagem de satélite ligada, o ponto vai também ao Painel do Fogo do Censipam, para achar a data da imagem. O mapa de fundo (OpenFreeMap) e o relevo (ladrilhos públicos hospedados na Amazon) recebem pedidos da região que está na tela. Cada serviço vê o endereço de internet (IP) do aparelho, como em qualquer site.

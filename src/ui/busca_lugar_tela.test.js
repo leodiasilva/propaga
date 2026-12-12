@@ -243,7 +243,7 @@ describe('ligação com a página', () => {
 
   it('a página tem o campo com rótulo, os botões e os lugares da lista, do estado e do crédito', () => {
     expect(bloco).toContain('<form id="busca-lugar"')
-    expect(bloco).toContain('<label for="busca-lugar-texto">Buscar um lugar ou endereço</label>')
+    expect(bloco).toMatch(/<label for="busca-lugar-texto"[^>]*>Buscar um lugar ou endereço<\/label>/)
     expect(bloco).toMatch(/<input id="busca-lugar-texto"[^>]*autocomplete="off"/)
     expect(bloco).toMatch(/<button class="botao botao-leve" type="submit">Buscar<\/button>/)
     for (const id of ['busca-lugar-estado', 'busca-lugar-lista', 'busca-lugar-osm', 'busca-lugar-credito']) expect(bloco).toContain(`id="${id}"`)
@@ -257,9 +257,8 @@ describe('ligação com a página', () => {
   })
 
   it('a página diz para onde o texto digitado vai', () => {
-    expect(bloco).toContain('procura primeiro na lista de lugares de Roraima do próprio site')
-    expect(bloco).toContain('o texto digitado vai ao serviço de busca do OpenStreetMap (Nominatim)')
-    expect(bloco).toContain('O texto não é guardado.')
+    expect(bloco).toContain('Se o lugar não estiver na lista do site, a busca consulta o OpenStreetMap.')
+    expect(bloco).toContain('Nada é guardado.')
     // e o detalhe "O que sai do aparelho" também fala da busca
     expect(bloco).toMatch(/<details[\s\S]*Nominatim[\s\S]*<\/details>/)
   })
