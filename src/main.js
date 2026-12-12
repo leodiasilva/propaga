@@ -39,6 +39,7 @@ import { textoDoAviso } from './ui/aviso_texto.js'
 import { ligarEnvio } from './ui/enviar_aviso.js'
 import { ligarEnvioDireto } from './ui/envio_direto_tela.js'
 import { localizarEmRoraima } from './localizacao.js'
+import { ligarBuscaDeLugar } from './ui/busca_lugar_tela.js'
 import './ui/enviar_e_localizacao.css'
 import { criarAceiro } from './ui/aceiro_tela.js'
 import { criarAnimacao } from './ui/animacao.js'
@@ -745,6 +746,31 @@ $('usar-localizacao').addEventListener('click', async (evento) => {
   origem = { tipo: 'ponto', ponto: resultado.ponto }
   mostrarCamadas(false)
   simularOrigem()
+})
+
+// "Buscar um lugar ou endereço": procura primeiro nas localidades que a página já carregou e, só se
+// não achar, no Nominatim (OpenStreetMap). O lugar escolhido vira a origem pelo mesmo caminho do
+// "Usar minha localização". Nada roda enquanto a pessoa digita (specs/11-busca-de-lugar.md).
+ligarBuscaDeLugar({
+  formulario: $('busca-lugar'),
+  campo: $('busca-lugar-texto'),
+  estado: $('busca-lugar-estado'),
+  lista: $('busca-lugar-lista'),
+  credito: $('busca-lugar-credito'),
+  localidades: () => territorio.localidades,
+  dentro: () => dentroDoEstado,
+  aoBuscar: () => avisarNoInicio(''),
+  aoEscolher: (lugar) => {
+    if (origem || passado.ativo) return false
+    if (!meta) {
+      avisarNoInicio('Os dados do mapa ainda estão carregando. Tente de novo em instantes.')
+      return false
+    }
+    avisarNoInicio('')
+    origem = { tipo: 'ponto', ponto: lugar.ponto }
+    mostrarCamadas(false)
+    simularOrigem()
+  },
 })
 
 /** Aviso curto na ficha inicial (clique fora de Roraima, dado que não carregou). */

@@ -154,6 +154,14 @@ export function esperaAteOProximoPedido(ultimoPedidoEm, agora, intervaloMs = INT
 
 const falha = (motivo) => ({ ok: false, motivo, mensagem: MENSAGENS[motivo] })
 
+/**
+ * O mesmo teste do clique no mapa e do "Usar minha localização": o contorno do
+ * estado (criarDentroDoEstado, em src/regiao.js); sem ele, a caixa envolvente.
+ */
+export function caiEmRoraima(ponto, dentro = null) {
+  return dentro ? dentro(ponto.lon, ponto.lat) : dentroDaCaixa(ponto.lon, ponto.lat)
+}
+
 /** Um sinal que corta o pedido depois do tempo-limite, também em navegador sem `AbortSignal.timeout`. */
 function sinalComLimite(ms) {
   if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms)
@@ -220,8 +228,7 @@ export function criarBuscaDeLugar({
     const busca = normalizar(limpo)
     if (!busca) return falha('vazio')
     if (busca.length < MINIMO_DE_LETRAS) return falha('curto')
-    // o mesmo teste do clique no mapa e do "Usar minha localização": o contorno do estado; sem ele, a caixa
-    const emRoraima = (lugar) => (dentro ? dentro(lugar.ponto.lon, lugar.ponto.lat) : dentroDaCaixa(lugar.ponto.lon, lugar.ponto.lat))
+    const emRoraima = (lugar) => caiEmRoraima(lugar.ponto, dentro)
 
     const doSite = procurarNasLocalidades(limpo, localidades, { maximo: Infinity }).filter(emRoraima)
     if (doSite.length > 0) return { ok: true, fonte: 'site', lugares: doSite.slice(0, MAXIMO_DE_RESULTADOS) }
