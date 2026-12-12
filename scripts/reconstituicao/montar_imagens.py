@@ -120,7 +120,7 @@ def main():
                 "imagens": indice,
             },
             ensure_ascii=False,
-            indent=1,
+            separators=(",", ":"),  # minificado, como todo .json de public/dados (src/peso.test.js confere)
         ),
         encoding="utf-8",
     )

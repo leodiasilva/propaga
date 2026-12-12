@@ -693,13 +693,13 @@
     },
     {
       "caminho": "public/dados/reconstituicao/imagens/indice.json",
-      "tamanhoBytes": 4145,
-      "sha256": "c5adeb3b8e4528e9feb1f9af40cbff77b6b9a6ca86c5c9447757bad76d216020"
+      "tamanhoBytes": 2420,
+      "sha256": "e6ae70c35bab8433ea33b4b384e688f330b9332e81a12b9062435861d25e0a4a"
     },
     {
       "caminho": "public/dados/reconstituicao/medida_agregada.json",
-      "tamanhoBytes": 1397,
-      "sha256": "fa496d01e9ddb5947cd993c964ad7f53ab34c2a9ead1cf9e1d3d4dd543c2f6ea"
+      "tamanhoBytes": 1072,
+      "sha256": "69ad0d20a37c073acfb305db162adab86a1a9c0c47e2c0199bc5965a33b4f726"
     },
     {
       "caminho": "public/dados/reconstituicao/pacotes/4273479.json",
@@ -763,13 +763,13 @@
     },
     {
       "caminho": "public/dados/reconstituicao/vitrine.json",
-      "tamanhoBytes": 2279,
-      "sha256": "048c40eaded96d4455f1d0d69dbd0723dd1fd53bb8a5ed109764d4b10eb6edda"
+      "tamanhoBytes": 1715,
+      "sha256": "6003c8bdb6e54a6d9201836c1c0f34740bd80a828b81c8f440d55776c9aee973"
     },
     {
       "caminho": "public/dados/roraima.geojson",
-      "tamanhoBytes": 9944,
-      "sha256": "dc7156e8e9a1cb3d2cefac455b1ef9b78a39c8d5966d02fa6aac7befb7b8cea1"
+      "tamanhoBytes": 8953,
+      "sha256": "84f3c7c20f0842ca458356b5a94debc0d7745d6e877e5b370c6f0ca509a76789"
     },
     {
       "caminho": "public/dados/territorio/localidades.geojson",
@@ -796,12 +796,12 @@
     {
       "caminho": "public/dados/combustivel",
       "arquivos": 326,
-      "tamanhoBytes": 2988895
+      "tamanhoBytes": 2863214
     },
     {
       "caminho": "public/dados/relevo",
       "arquivos": 277,
-      "tamanhoBytes": 45952930
+      "tamanhoBytes": 45952888
     }
   ]
 }

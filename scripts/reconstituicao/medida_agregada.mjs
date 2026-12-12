@@ -89,7 +89,7 @@ const publico = {
   ...resumo,
 }
 mkdirSync(dirname(RESUMO), { recursive: true })
-writeFileSync(RESUMO, JSON.stringify(publico, null, 1))
+writeFileSync(RESUMO, JSON.stringify(publico)) // minificado, como todo .json de public/dados (src/peso.test.js confere)
 
 const pct = (x) => (x == null ? '-' : `${Math.round(100 * x)}%`)
 const num = (x) => (x == null ? '-' : x.toFixed(2))

@@ -145,7 +145,8 @@ def main():
         "cantos": [[round(v, 4) for v in c] for c in ([oeste, norte], [leste, norte], [leste, sul], [oeste, sul])],
         "classes": [{k: c[k] for k in ("nome", "faixa", "cor")} for c in CLASSES],
     }
-    (SAIDA / "risco_fogo.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # minificado, como todo .json de public/dados (src/peso.test.js confere)
+    (SAIDA / "risco_fogo.json").write_text(json.dumps(info, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Risco de Fogo de {dia}: {valores.shape[1]}x{valores.shape[0]} células; por classe: {contagem}; sem dado: {int(np.isnan(valores).sum())}")
 
 

@@ -109,7 +109,8 @@ def main():
         indice.append({k: r[k] for k in ("id", "inicio", "fim", "ha", "passagens", "antes", "depois", "validos")})
         print(f"{r['id']}: cicatriz de {area_ha} ha (detectada {detectada_ha:.0f} ha; {100 * cega:.0f}% do perímetro sem imagem), {arquivo.stat().st_size // 1024} KB", flush=True)
     (PUBLICO / "vitrine.json").write_text(
-        json.dumps({"gerado": dt.date.today().isoformat(), "regra": "ADR 0006", "eventos": indice}, ensure_ascii=False, indent=1),
+        # minificado, como todo .json de public/dados (src/peso.test.js confere)
+        json.dumps({"gerado": dt.date.today().isoformat(), "regra": "ADR 0006", "eventos": indice}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
     print(f"vitrine.json com {len(indice)} eventos")

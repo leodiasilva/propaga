@@ -35,7 +35,7 @@ export function alinharVitrine() {
     const pacote = JSON.parse(readFileSync(join(PASTA, 'pacotes', `${evento.id}.json`), 'utf8'))
     Object.assign(evento, camposDoPacote(pacote))
   }
-  writeFileSync(arquivo, JSON.stringify(vitrine, null, 1))
+  writeFileSync(arquivo, JSON.stringify(vitrine)) // minificado, como todo .json de public/dados (src/peso.test.js confere)
   return vitrine
 }
 

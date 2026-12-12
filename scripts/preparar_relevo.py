@@ -104,8 +104,8 @@ def main():
                 "bloco": b,
                 "codificacao": "altitude = R * 256 + G; B = 255 com dado, 0 sem dado",
             },
-            indent=2,
             ensure_ascii=False,
+            separators=(",", ":"),  # minificado, como todo .json de public/dados (src/peso.test.js confere)
         ),
         encoding="utf-8",
     )

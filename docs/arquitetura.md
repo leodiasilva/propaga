@@ -116,3 +116,12 @@ Nenhuma continua aberta. Ficam aqui com o que foi decidido e onde está o motivo
 | Como apresentar a validação (29/11) | A projeção é a de 3 horas; 6 e 12 horas são alcance possível. A tela e o README dizem "dentro do dobro" em vez de "acerto", com o número de incêndios, o intervalo e os limites: uma constante de 377 m supera o motor nessa medida, e direção e forma não foram validadas. Motor e números não mudam | [calibracao.md](pesquisa/calibracao.md), seção "O que a medida prova" |
 | Avaliação em incêndios futuros (29/11) | Regra escrita e registrada em commit antes de medir: cobertura das detecções novas, área projetada e comparação com um anel de mesma área, com intervalo por evento. O resultado entra no README e na tela como sair | [acompanhamento-ao-vivo.md](pesquisa/acompanhamento-ao-vivo.md) |
 | Resolução da grade | Células de 0,001 grau (cerca de 111 m), numa janela de 801 × 801 células por simulação. A [ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md) deixou o tamanho para ser ajustado ao tempo de resposta; o valor adotado e o desempenho medido estão na seção Motor, acima | [ADR 0003](produto/decisoes/0003-motor-taxa-e-hora-de-chegada.md) e [fontes](dados/fontes.md) |
+
+## Peso dos arquivos publicados (12/12/2026)
+
+Decisão tomada na final, depois de o júri apontar o peso dos arquivos de `public/`.
+
+- **Só redução sem perda.** A imagem do uso do solo (`visao.png`) virou PNG de paleta, com os mesmos pixels, e os JSON são publicados sem espaços. Motivo: os blocos de relevo e de vegetação guardam dado nos pixels, e qualquer mudança neles mudaria o resultado do simulador e os números da validação.
+- **O relevo fica como está.** A compressão sem perda ganharia menos de 2% em 46 MB de binários; baixar a resolução mudaria as projeções.
+- **MapLibre num arquivo separado** do código do Propaga, para o navegador reaproveitar a cópia guardada quando só o código muda.
+- **Teto como teste.** `src/peso.test.js` falha se um arquivo de `public/` passar de 1,2 MB, se os dados da primeira carga passarem de 2,03 MB (0,61 MB na rede) ou se um JSON tiver espaços. Os tetos são o medido em 12/12/2026 com folga pequena. Os números estão no README, seção "Peso e carregamento".

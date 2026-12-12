@@ -12,6 +12,7 @@ Os scripts em Node são os arquivos `.mjs`. Os scripts em Python pedem as biblio
 |---|---|
 | `baixar_*.py` | Baixam os dados das fontes públicas para pastas de trabalho, que ficam fora do git |
 | `preparar_*.py` | Preparam os arquivos que a demo e a calibração leem: grade de combustível, relevo, território, infraestrutura, queimadas e derrubada datadas, e a camada de Risco de Fogo |
+| `compactar_visao.mjs` | Regrava a imagem do uso do solo (`visao.png`) com paleta, sem mudar nenhum pixel, para a página abrir com menos bytes. Roda depois do `preparar_combustivel.py` |
 | `requirements.txt` | Bibliotecas dos scripts em Python |
 
 ## Subpastas

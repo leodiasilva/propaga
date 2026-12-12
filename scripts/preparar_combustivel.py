@@ -12,7 +12,8 @@ Entradas:
 Saídas, em public/dados/combustivel/:
   meta.json         descrição da grade
   c{C}_l{L}.png     blocos de 500 x 500 células
-  visao.png         imagem colorida para o mapa
+  visao.png         imagem colorida para o mapa (depois, node scripts/compactar_visao.mjs
+                    regrava a imagem com paleta, sem mudar nenhum pixel)
 
 A grade tem células de 0,001 grau (cerca de 111 m). Cada célula recebe a
 classe de combustível mais frequente entre os 9 pontos amostrados nela, com
@@ -202,6 +203,7 @@ def main():
             total += arquivo.stat().st_size
 
     Image.fromarray(visao, mode="RGBA").save(SAIDA / "visao.png", optimize=True)
+    print("visao.png gravada em RGBA: rode agora  node scripts/compactar_visao.mjs  (mesmos pixels, metade do tamanho)")
 
     meta = {
         "fonte": "MapBiomas coleção 11 (2025) no Brasil; ESA WorldCover 2021 fora do Brasil; derrubada recente do DETER e PRODES (INPE)",
@@ -218,7 +220,8 @@ def main():
             "sul": NORTE - linhas * CELULA,
         },
     }
-    (SAIDA / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    # sem espaços nem quebras de linha: os .json de public/dados vão minificados (src/peso.test.js confere)
+    (SAIDA / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     nomes = ["nao queima", "lavrado", "floresta", "pasto", "campo umido", "derrubada"]
     for k, nome in enumerate(nomes):

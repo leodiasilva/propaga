@@ -151,7 +151,8 @@ def main():
                 total += arquivo.stat().st_size
         publico = {k: v for k, v in descricao.items() if k not in ("camadas", "queimasPorCelula")}
         publico.update({"bloco": b, "passoCinza": 1})
-        (PUBLICO / "meta.json").write_text(json.dumps(publico, indent=2, ensure_ascii=False), encoding="utf-8")
+        # minificado, como todo .json de public/dados (src/peso.test.js confere)
+        (PUBLICO / "meta.json").write_text(json.dumps(publico, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"blocos publicados: {total / 1e6:.1f} MB")
 
 

@@ -1,15 +1,1 @@
-{
-  "fonte": "MapBiomas coleção 11 (2025) no Brasil; ESA WorldCover 2021 fora do Brasil; derrubada recente do DETER e PRODES (INPE)",
-  "oeste": -66.0,
-  "norte": 6.0,
-  "celulaGraus": 0.001,
-  "colunas": 9000,
-  "linhas": 9000,
-  "bloco": 500,
-  "passoCinza": 50,
-  "visao": {
-    "arquivo": "visao.png",
-    "leste": -57.0,
-    "sul": -3.0
-  }
-}
+{"fonte":"MapBiomas coleção 11 (2025) no Brasil; ESA WorldCover 2021 fora do Brasil; derrubada recente do DETER e PRODES (INPE)","oeste":-66.0,"norte":6.0,"celulaGraus":0.001,"colunas":9000,"linhas":9000,"bloco":500,"passoCinza":50,"visao":{"arquivo":"visao.png","leste":-57.0,"sul":-3.0}}

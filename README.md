@@ -188,6 +188,33 @@ O que o Propaga usa de terceiros, e para quê. Nenhuma chave desses serviços es
 
 O Resend e o Firecrawl estão entre os parceiros do Hack Brasil 2026 (hackbrasil.com, consulta em 12/12/2026).
 
+## Peso e carregamento
+
+Medido em 12/12/2026, com o site montado por `npm run build`. "Na rede" é o que o GitHub Pages envia: ele comprime texto (HTML, CSS, JavaScript, JSON e GeoJSON) e não comprime imagem.
+
+**Ao abrir a página,** o navegador baixa do Propaga 3,9 MB, que viajam como 1,1 MB:
+
+| O quê | Em disco | Na rede |
+|---|---|---|
+| Página, estilos e código do Propaga | 0,26 MB | 0,09 MB |
+| MapLibre GL, a biblioteca do mapa, em arquivos separados | 1,70 MB | 0,46 MB |
+| Dados do mapa: limite do estado, terras indígenas, unidades de conservação, localidades, estradas, escolas, unidades de saúde, linhas de transmissão, população e a imagem do uso do solo | 1,98 MB | 0,59 MB |
+
+Fora dessa conta ficam o mapa-base, as fontes de letra e os dados ao vivo, que vêm de outros servidores.
+
+**Só quando a pessoa usa:**
+
+- **Simular um fogo num ponto:** de 4 a 9 blocos de relevo e de vegetação em volta do ponto. O relevo pesa de 0,4 a 2,1 MB por lugar novo, perto de 1 MB no caso mais comum; a vegetação, de 4 a 290 kB. Cada bloco é baixado uma vez enquanto a página está aberta. É a parte mais pesada para a rede do celular.
+- **Abrir "Incêndios passados":** o catálogo dos eventos (0,29 MB; 0,10 MB na rede). Ao abrir um incêndio da lista: os dados guardados dele (de 9 a 112 kB na rede), a imagem de satélite (de 49 a 275 kB) e os blocos do lugar.
+- **Ligar a camada Risco de Fogo:** 26 kB.
+- **Se o Painel do Fogo não responder:** o retrato de reserva dos fogos (0,83 MB; 0,21 MB na rede).
+
+A pasta `public/dados/` soma 56,8 MB em 656 arquivos, e 46 MB são os 276 blocos de relevo do estado inteiro. Ninguém baixa tudo: só os blocos do lugar que simula.
+
+O teste `src/peso.test.js` segura esses números. Ele falha se um arquivo de `public/` passar de 1,2 MB, se os dados da primeira carga passarem de 2,03 MB (0,61 MB na rede) ou se um JSON for publicado com espaços.
+
+**Limite conhecido:** o relevo não encolheu. Os blocos já estão perto do menor tamanho que a compressão sem perda alcança (o ganho medido ficou abaixo de 2%), e baixar a resolução mudaria o resultado do simulador.
+
 ## Como rodar e testar
 
 Requer Node 22 ou mais recente.
@@ -243,6 +270,7 @@ A demo em si não usa IA generativa. O motor é um modelo semiempírico com pouc
 | [AGENTS.md](AGENTS.md) | Regras para agentes e pessoas que mexem no repositório |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Como contribuir, como avisar de uma falha e o código de conduta |
 | [docs/pesquisa/conferencia-do-site.md](docs/pesquisa/conferencia-do-site.md) | O que um rastreador de IA lê do site, antes e depois da final |
+| [docs/pesquisa/mercado.md](docs/pesquisa/mercado.md) | Pesquisa de mercado com fontes: números do pitch conferidos, por que agora, mercado em reais como hipótese, custo de operação e caminhos de contratação |
 | [scripts/LEIAME.md](scripts/LEIAME.md) | O que cada pasta de scripts faz |
 | [pitch/](pitch/roteiro.md) | Roteiro do pitch, com a fonte de cada número. A apresentação da final, em PDF, está em <https://drive.google.com/file/d/1UfJjjV6lvnr4jMYmAtsIgydsz4nyOi0r/view?usp=sharing> |
 | [docs/produto/linguagem-simples.md](docs/produto/linguagem-simples.md) | As regras de linguagem simples e os exemplos de antes e depois |

@@ -112,7 +112,8 @@ def main():
         vitrine["eventos"].append({k: r[k] for k in ("id", "inicio", "fim", "ha", "passagens", "antes", "depois", "validos")})
         print(f"{r['id']}: cicatriz de {area_ha} ha (detectada {detectada_ha:.0f} ha; {100 * cega:.0f}% do perímetro sem imagem), {destino.stat().st_size // 1024} KB", flush=True)
     vitrine["eventos"].sort(key=lambda e: e["inicio"])
-    arquivo_da_vitrine.write_text(json.dumps(vitrine, ensure_ascii=False, indent=1), encoding="utf-8")
+    # minificado, como todo .json de public/dados (src/peso.test.js confere)
+    arquivo_da_vitrine.write_text(json.dumps(vitrine, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"\n{len(aceitos)} aceitos de {len(resultados)}: {' '.join(str(r['id']) for r in aceitos)}")
 
 

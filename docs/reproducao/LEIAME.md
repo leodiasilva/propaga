@@ -76,3 +76,5 @@ Os dados brutos e os intermediários não vão no repositório pelo tamanho, e p
 - Node 22 ou mais recente (os números publicados foram gerados com o Node registrado no manifesto) e `npm ci`.
 - Python 3.13 com os pacotes de [scripts/requirements.txt](../../scripts/requirements.txt), só para preparar os dados.
 - A demo e os testes (`npm test`) não precisam de nada disso: os dados prontos estão em `public/dados/`.
+
+**Atualização de 12/12/2026.** Quatro arquivos de `public/dados/` foram regravados sem espaços (`roraima.geojson`, `reconstituicao/vitrine.json`, `reconstituicao/medida_agregada.json` e `reconstituicao/imagens/indice.json`) e a imagem `combustivel/visao.png` foi recomprimida com os mesmos pixels. O conteúdo é o mesmo; o tamanho e o SHA-256 dessas quatro entradas e o total das pastas `combustivel/` e `relevo/` foram atualizados à mão no manifesto, sem gerar o arquivo de novo.
