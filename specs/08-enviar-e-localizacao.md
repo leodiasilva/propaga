@@ -24,6 +24,7 @@ Encurtar dois caminhos: do aviso na tela até quem precisa ser avisado (WhatsApp
     - só com a camada de imagem de satélite ligada, o ponto vai ao Painel do Fogo do Censipam para achar a data da imagem: `src/censipam.js`, `urlDaPassagemSentinel`;
     - o mapa de fundo (OpenFreeMap) e o relevo sombreado (ladrilhos públicos hospedados na Amazon) recebem pedidos da região mostrada na tela;
     - é o mesmo que acontece com um clique no mapa. Os focos do INPE (`src/focos.js`) são um arquivo do país inteiro e não levam coordenada.
+    - a busca de lugar ou endereço, no mesmo bloco, tem a sua própria spec, com o que acontece com o texto digitado: [spec 11](11-busca-de-lugar.md).
 14. Os dois botões funcionam no celular: alvo de toque de 44 px e nenhuma dependência de mouse.
 
 ## Fora do escopo

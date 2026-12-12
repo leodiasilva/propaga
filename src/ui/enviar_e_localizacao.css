@@ -88,3 +88,39 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* busca de lugar ou endereço, ao lado de "Usar minha localização" (specs/11-busca-de-lugar.md):
+   lado a lado quando cabe; na ficha estreita e no celular, o campo desce para a linha de baixo */
+.localizacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.busca-lugar {
+  flex: 1 1 230px;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.busca-lugar input {
+  min-height: 44px;
+  font-size: 16px; /* abaixo disso o iPhone aproxima a tela ao tocar no campo */
+}
+
+.busca-lugar .botao {
+  flex: none;
+}
+
+#busca-lugar-lista {
+  margin-top: 8px;
+}
+
+#busca-lugar-lista .evento-da-lista {
+  min-height: 44px;
+}
+
+#busca-lugar-credito a {
+  color: inherit;
+}
