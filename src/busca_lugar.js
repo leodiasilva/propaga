@@ -32,7 +32,10 @@ export const MENSAGENS = Object.freeze({
 })
 
 // vai na frente da mensagem de falta de conexão quando a busca só saiu do aparelho porque a lista não tinha o nome
-export const FORA_DA_LISTA = 'Esse nome não está na lista de lugares do site.'
+export const FORA_DA_LISTA = 'A lista de lugares do site não achou esse nome.'
+
+// a pedido da pessoa, com os lugares da lista do site ainda na tela: não dá para dizer que nada foi achado em Roraima
+export const NADA_NO_OSM = 'O serviço de busca do OpenStreetMap não achou nenhum lugar com esse nome em Roraima. Os lugares da lista do site continuam aqui.'
 
 /** Minúsculas, sem acento e sem pontuação: " Água-Boa do UNIVINI " vira "agua boa do univini". */
 export function normalizar(texto) {
@@ -242,9 +245,10 @@ export function criarBuscaDeLugar({
     const doOsm = await consultarNominatim(limpo)
     if (doOsm === 'sem-conexao' && !soNoNominatim) return { ...falha(doOsm), mensagem: `${FORA_DA_LISTA} ${MENSAGENS[doOsm]}` }
     if (typeof doOsm === 'string') return falha(doOsm)
-    if (doOsm.length === 0) return falha('nada')
+    const semLugar = (motivo) => (soNoNominatim ? { ...falha(motivo), mensagem: NADA_NO_OSM } : falha(motivo))
+    if (doOsm.length === 0) return semLugar('nada')
     const dentroDoEstado = doOsm.filter(emRoraima)
-    if (dentroDoEstado.length === 0) return falha('fora')
+    if (dentroDoEstado.length === 0) return semLugar('fora')
     return { ok: true, fonte: 'osm', lugares: dentroDoEstado }
   }
 }
